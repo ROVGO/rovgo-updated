@@ -6,6 +6,21 @@
   <title>ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z.</title>
   <meta name="description" content="ROVGO – Schweizer & globaler Marktplatz für Menschen & KI. 20 Sprachen, 0% Provision, Erster Abschluss gratis, nDSG-konform." />
   <link rel="canonical" href="https://rovgo.ch/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <meta property="og:title" content="ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z." />
+  <meta property="og:description" content="Schweizer & globaler Marktplatz für Menschen & KI. 0% Provision, erster Abschluss gratis, nDSG-konform. 3427 Utzenstorf, Bern." />
+  <meta property="og:url" content="https://rovgo.ch/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://rovgo.ch/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="de_CH" />
+  <meta property="og:site_name" content="ROVGO" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z." />
+  <meta name="twitter:description" content="Schweizer & globaler Marktplatz für Menschen & KI. 0% Provision, erster Abschluss gratis, nDSG-konform." />
+  <meta name="twitter:image" content="https://rovgo.ch/og-image.png" />
 
   <script type="application/ld+json">
   {
@@ -32,8 +47,9 @@
 
   <style>
     :root {
-      --red: #d93829;
-      --red-dark: #b82b1e;
+      --red: #E05A50;
+      --red-dark: #c94b42;
+      --hero: #111111;
       --bg: #f6f6f4;
       --white: #ffffff;
       --text: #1c1f23;
@@ -42,10 +58,12 @@
       --dark: #181a1f;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body { background: var(--bg); color: var(--text); line-height: 1.5; }
     body[dir="rtl"] { font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
     .rovgo-brand { display: inline-flex; align-items: baseline; gap: 3px; font-weight: 900; color: var(--red) !important; letter-spacing: 0.4px; text-decoration: none; }
     .rovgo-square { display: inline-block; width: 7px; height: 7px; background: var(--red); border-radius: 1.5px; }
+    .rovgo-inline { font-weight: 800; color: #E05A50; letter-spacing: 0.3px; }
     input, select, textarea {
       background-color: #ffffff !important;
       background: #ffffff !important;
@@ -57,6 +75,18 @@
       width: 100%;
       box-sizing: border-box;
     }
+    input[type="radio"], input[type="checkbox"] {
+      width: auto !important;
+      padding: 0 !important;
+      margin: 0;
+      accent-color: var(--red);
+    }
+    .choice-row { display: flex; gap: 20px; margin-top: 6px; flex-wrap: wrap; }
+    .choice-row label { display: inline-flex !important; align-items: center; gap: 6px; margin: 0; font-weight: 500; }
+    input.field-error, select.field-error, textarea.field-error {
+      border-color: #dc2626 !important;
+      box-shadow: 0 0 0 3px rgba(220,38,38,0.12);
+    }
     header { position: sticky; top: 0; z-index: 100; background: rgba(246,246,244,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(0,0,0,0.06); padding: 14px 32px; }
     .header-inner { max-width: 1240px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
     .header-logo { font-size: 26px; }
@@ -66,28 +96,39 @@
     .btn-partner { background: var(--red); color: #fff; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
     .btn-partner:hover { background: var(--red-dark); }
     .hero { max-width: 880px; margin: 48px auto 36px; padding: 0 20px; text-align: center; }
-    .hero-badge { display: inline-block; color: var(--red); background: rgba(217,56,41,0.08); border: 1px solid rgba(217,56,41,0.25); padding: 5px 15px; border-radius: 20px; font-size: 12.5px; font-weight: 700; margin-bottom: 16px; }
-    .hero h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 800; line-height: 1.18; margin-bottom: 14px; }
+    .hero-badge { display: inline-block; color: var(--red); background: rgba(224,90,80,0.08); border: 1px solid rgba(224,90,80,0.25); padding: 5px 15px; border-radius: 20px; font-size: 12.5px; font-weight: 700; margin-bottom: 16px; }
+    .hero h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 800; line-height: 1.18; margin-bottom: 14px; color: #111111; }
     .hero p { font-size: 15.5px; color: var(--muted); margin-bottom: 6px; }
-    .main-search { max-width: 720px; margin: 26px auto 0; display: flex; gap: 8px; background: #fff; padding: 6px; border-radius: 12px; border: 2px solid var(--red); box-shadow: 0 10px 25px rgba(217,56,41,0.08); position: relative; }
+    .main-search { max-width: 720px; margin: 26px auto 0; display: flex; gap: 8px; background: #fff; padding: 6px; border-radius: 12px; border: 2px solid var(--red); box-shadow: 0 10px 25px rgba(224,90,80,0.08); position: relative; }
     .main-search input { border: none !important; box-shadow: none !important; padding: 10px 14px !important; font-size: 15px; }
-    .main-search button { background: var(--red); color: #fff; border: none; padding: 0 26px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; }
+    .main-search button { background: var(--red); color: #fff; border: none; padding: 0 26px; min-height: 44px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; }
     .search-suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; margin-top: 4px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); display: none; z-index: 10; max-height: 200px; overflow-y: auto; }
     .search-suggestions div { padding: 10px 14px; cursor: pointer; }
     .search-suggestions div:hover { background: #fef2f2; }
     .section-wrap { max-width: 1240px; margin: 40px auto; padding: 0 24px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
-    .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 20px; transition: transform 0.2s, border-color 0.2s; }
-    .card:hover { transform: translateY(-2px); border-color: var(--red); }
-    .card h3 { font-size: 15px; margin-bottom: 6px; }
+    .card { background: #ffffff; border: 1px solid #e6ebf0; border-radius: 12px; padding: 20px; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s; }
+    .card:hover { transform: translateY(-2px); border-color: #f0b8b3; background: #fffafa; box-shadow: 0 8px 20px rgba(224,90,80,0.08); }
+    .card h3 { font-size: 15px; margin-bottom: 6px; color: #E05A50; }
     .card p { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-    .ai-banner { background: linear-gradient(135deg, #d93829, #b52619); color: #fff; border-radius: 16px; padding: 36px 24px; text-align: center; margin: 40px auto; max-width: 900px; }
-    .ai-banner h2 { font-size: 26px; margin-bottom: 8px; }
+    .card input { background: #f8fafc !important; border: 1px solid #d7dee6 !important; }
+    .ai-banner { background: linear-gradient(135deg, #E05A50, #c94b42); color: #fff; border-radius: 16px; padding: 36px 24px; text-align: center; margin: 40px auto; max-width: 900px; }
+    .ai-banner h2 { font-size: 26px; margin-bottom: 8px; color: #fff; }
     .ai-banner p { opacity: 0.94; margin-bottom: 18px; font-size: 15px; }
     .ai-banner button { background: #fff; color: var(--red); border: none; padding: 12px 26px; border-radius: 8px; font-weight: 800; font-size: 14px; cursor: pointer; }
     .form-box { max-width: 720px; margin: 40px auto; background: #ffffff !important; border: 1px solid #cbd5e1; border-radius: 14px; padding: 30px; }
+    .form-box h2 { color: #E05A50; }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+    .desc-box { border: 1px solid #d7dee6; background: #fbfcfd; border-radius: 12px; padding: 16px; margin-bottom: 24px; }
+    .inline-field { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .inline-field label { flex: 0 0 148px; margin: 0; font-weight: 600; font-size: 14px; }
+    .inline-field input { flex: 1; min-width: 0; }
+    .phone-row { display: flex; gap: 8px; align-items: stretch; }
+    .phone-row select { flex: 0 0 148px; width: 148px; }
+    .phone-row input { flex: 1; min-width: 0; }
+    .form-alert { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 10px; padding: 12px 14px; margin: 0 0 14px; font-size: 14px; }
+    .form-alert.open { display: block; }
     .suggestions { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; margin-top: 6px; max-height: 160px; overflow-y: auto; display: none; }
     .suggestions div { padding: 8px 12px; cursor: pointer; }
     .suggestions div:hover { background: #fef2f2; }
@@ -103,6 +144,10 @@
     .footer-links a:hover { color: var(--red); }
     .pay-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
     .pay-pill { background: #232730; border: 1px solid #323744; color: #f3f4f6; padding: 4px 11px; border-radius: 6px; font-size: 12px; }
+    .mobile-sticky { display: none; }
+    .track-details { margin-top: 12px; text-align: start; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; display: none; }
+    .track-details.open { display: block; }
+    .track-details p { font-size: 14px; margin-bottom: 6px; font-weight: 500; }
     @media (max-width: 1024px) {
       .section-wrap { padding: 0 16px; }
       .hero h1 { font-size: clamp(26px, 4.5vw, 40px); }
@@ -112,15 +157,29 @@
       .form-box { margin: 20px 12px; padding: 20px; }
       .ai-banner { margin: 20px 12px; }
       .header-inner { flex-wrap: wrap; }
+      body { padding-bottom: 84px; }
+      .mobile-sticky {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 250;
+        gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        background: rgba(255,255,255,0.96); border-top: 1px solid #e5e7eb; box-shadow: 0 -8px 20px rgba(0,0,0,0.06);
+      }
+      .mobile-sticky button { flex: 1; border: none; border-radius: 8px; padding: 12px 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+      .mobile-sticky .sticky-start { background: var(--red); color: #fff; }
+      .mobile-sticky .sticky-track { background: #fff; color: var(--red); border: 1px solid #f0b8b3; }
+      .inline-field { flex-direction: column; align-items: stretch; gap: 6px; }
+      .inline-field label { flex: none; }
+      .phone-row { flex-direction: column; }
+      .phone-row select { width: 100%; flex: none; }
     }
     @media (max-width: 640px) {
       .header-inner { flex-direction: column; gap: 10px; }
       .main-search { flex-direction: column; }
+      .main-search button { width: 100%; padding: 12px 16px; }
     }
     .modal-overlay { position: fixed; inset: 0; background: rgba(15,18,22,0.55); display: none; align-items: center; justify-content: center; z-index: 400; padding: 16px; }
     .modal-overlay.open { display: flex; }
     .modal-card { background: #fff; border-radius: 14px; max-width: 760px; width: 100%; max-height: 88vh; overflow: auto; padding: 24px 22px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.18); }
-    .modal-card h2 { font-size: 22px; margin-bottom: 10px; }
+    .modal-card h2 { font-size: 22px; margin-bottom: 10px; color: #E05A50; }
     .modal-card h3 { font-size: 16px; margin: 16px 0 6px; }
     .modal-card p, .modal-card li { font-size: 14px; color: #374151; margin-bottom: 8px; }
     .modal-card ul { margin: 0 0 10px 18px; }
@@ -135,7 +194,7 @@
     <div class="header-inner">
       <a href="#" class="rovgo-brand header-logo">ROVGO<span class="rovgo-square"></span></a>
       <div class="lang-bar">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d93829" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E05A50" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         <button class="active" data-lang="de">DE</button>
         <button data-lang="en">EN</button>
         <button data-lang="fr">FR</button>
@@ -168,7 +227,6 @@
 
   <div class="section-wrap">
     <div class="grid-4" id="categories">
-      <!-- أسماء فقط في الرئيسية - الأكواد في data-noga -->
       <div class="card" data-noga="A"><h3><span data-i18n="cat_A">Land- und Forstwirtschaft, Fischerei</span></h3><p>Ackerbau, Forst, Fischerei</p><input placeholder="Beruf suchen…"></div>
       <div class="card" data-noga="B"><h3><span data-i18n="cat_B">Bergbau und Gewinnung von Steinen und Erden</span></h3><p>Rohstoffe</p><input placeholder="Beruf suchen…"></div>
       <div class="card" data-noga="C"><h3><span data-i18n="cat_C">Verarbeitendes Gewerbe / Herstellung von Waren</span></h3><p>Industrie</p><input placeholder="Beruf suchen…"></div>
@@ -205,12 +263,8 @@
     <button data-i18n="aiBtn" onclick="document.getElementById('aiChatSection').scrollIntoView({behavior:'smooth'})">AI-Anfrage starten</button>
   </div>
 
-  <!-- AI Agent Chat -->
   <div class="form-box" id="aiChatSection" style="max-width:720px;">
-    
-    <div id="chatMessages" style="height:280px; overflow-y:auto; background:#fafafa; border-radius:8px; padding:12px; margin-bottom:12px; border:1px solid #e5e7eb;">
-      <div style="background:#e5e7eb; padding:10px 14px; border-radius:16px; display:inline-block; max-width:80%;"><span data-i18n="aiWelcome">.</span></div>
-    </div>
+    <div id="chatMessages" style="height:280px; overflow-y:auto; background:#fafafa; border-radius:8px; padding:12px; margin-bottom:12px; border:1px solid #e5e7eb;"></div>
     <div style="display:flex; gap:8px;">
       <input type="text" id="chatInput" placeholder="z. B. Klempner in Bern…" style="flex:1;">
       <button id="chatSend" class="btn-submit" style="width:auto; padding:0 20px;">Senden</button>
@@ -237,14 +291,20 @@
     </div>
   </div>
 
-  <!-- Herzensprojekt مختصر -->
   <div class="form-box">
     <h2 style="text-align:center;" data-i18n="herzensTitle">ROVGO Herzensprojekt – 3 Monate kostenlos für Familien</h2>
     <p style="text-align:center; margin-bottom:1rem;" data-i18n="herzensDesc">Reicht das Budget gerade nicht? Wir schenken Ihnen das Abo für 3 Monate – ohne Nachweise, 100 % vertraulich.</p>
-    <form id="herzensForm">
+    <form id="herzensForm" novalidate>
+      <div class="form-alert" id="herzensAlert"></div>
       <div class="form-group"><label data-i18n="name">Name</label><input type="text" name="name" required></div>
       <div class="form-group"><label data-i18n="email">E-Mail</label><input type="email" name="email" required></div>
-      <div class="form-group"><label data-i18n="phone">Telefon (erforderlich)</label><input type="tel" name="phone" required></div>
+      <div class="form-group">
+        <label data-i18n="phone">Telefon (erforderlich)</label>
+        <div class="phone-row">
+          <select name="dialCode" aria-label="Ländervorwahl"></select>
+          <input type="tel" name="phone" required>
+        </div>
+      </div>
       <div class="form-group"><label data-i18n="message">Kurze Nachricht</label><textarea name="message" rows="3" required></textarea></div>
       <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off">
       <button type="submit" class="btn-submit" data-i18n="send">Senden</button>
@@ -253,24 +313,30 @@
     </form>
   </div>
 
-  <!-- نموذج الطلب الرئيسي -->
   <div class="form-box" id="partner">
     <h2 style="text-align:center; margin-bottom: 0.5rem;" data-i18n="requestTitle">Anfrage senden</h2>
     <p style="text-align:center; color:#4b5563; margin-bottom:1.25rem;">
-      <strong style="color:var(--red);" data-i18n="firstFree">Erster Abschluss gratis</strong> – 0 % Provision
+      <strong style="color:var(--red);" data-i18n="firstFree">Erster Abschluss gratis</strong> – <span data-i18n="commissionZero">0 % Provision</span>
     </p>
-    <form id="mainForm">
-      <div class="form-group">
+    <form id="mainForm" novalidate>
+      <div class="form-alert" id="mainAlert"></div>
+      <div class="desc-box">
         <label data-i18n="descLabel">Beschreibung der Anfrage / gewünschte Dienstleistung</label>
         <textarea id="descInput" name="description" rows="4" required></textarea>
         <div class="suggestions" id="descSuggestions"></div>
       </div>
       <div class="form-group"><label data-i18n="name">Name</label><input type="text" name="name" required></div>
       <div class="form-group"><label data-i18n="email">E-Mail</label><input type="email" name="email" required></div>
-      <div class="form-group"><label data-i18n="phone">Telefon (erforderlich)</label><input type="tel" name="phone" required></div>
+      <div class="form-group">
+        <label data-i18n="phone">Telefon (erforderlich)</label>
+        <div class="phone-row">
+          <select name="dialCode" id="dialCodeSelect" aria-label="Ländervorwahl"></select>
+          <input type="tel" name="phone" required>
+        </div>
+      </div>
       <div class="form-group">
         <label data-i18n="contactMethod">Bevorzugte Kontaktmethode</label>
-        <div style="display:flex; gap:20px; margin-top:6px;">
+        <div class="choice-row">
           <label><input type="radio" name="contact" value="email" checked> E-Mail</label>
           <label><input type="radio" name="contact" value="whatsapp"> WhatsApp</label>
         </div>
@@ -285,22 +351,15 @@
       </div>
       <div class="form-group">
         <label data-i18n="country">Land</label>
-        <select id="countrySelect" required>
-          <option value="CH">Schweiz</option>
-          <option value="DE">Deutschland</option>
-          <option value="AT">Österreich</option>
-          <option value="FR">Frankreich</option>
-          <option value="IT">Italien</option>
-          <option value="OTHER">Anderes Land</option>
-        </select>
+        <select id="countrySelect" name="country" required></select>
       </div>
       <div id="addressFields">
-        <div class="form-group ch-only"><label data-i18n="canton">Kanton</label><input type="text" name="canton"></div>
-        <div class="form-group other-only" style="display:none;"><label data-i18n="region">Region / Provinz</label><input type="text" name="region"></div>
-        <div class="form-group"><label data-i18n="city">Stadt</label><input type="text" name="city"></div>
-        <div class="form-group"><label data-i18n="village">Dorf</label><input type="text" name="village"></div>
-        <div class="form-group"><label data-i18n="street">Strasse</label><input type="text" name="street"></div>
-        <div class="form-group"><label data-i18n="number">Nr.</label><input type="text" name="number"></div>
+        <div class="inline-field ch-only"><label data-i18n="canton">Kanton</label><input type="text" name="canton" id="cantonInput"></div>
+        <div class="inline-field other-only" style="display:none;"><label data-i18n="region">Region / Provinz</label><input type="text" name="region" id="regionInput"></div>
+        <div class="inline-field"><label data-i18n="city">Stadt</label><input type="text" name="city"></div>
+        <div class="inline-field"><label data-i18n="village">Dorf</label><input type="text" name="village"></div>
+        <div class="inline-field"><label data-i18n="street">Strasse</label><input type="text" name="street"></div>
+        <div class="inline-field"><label data-i18n="number">Nr.</label><input type="text" name="number"></div>
       </div>
       <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off">
       <button type="submit" class="btn-submit" data-i18n="sendRequest">Anfrage senden</button>
@@ -309,7 +368,6 @@
     </form>
   </div>
 
-  <!-- نموذج الآراء -->
   <div class="form-box">
     <h2 style="text-align:center;">Deine Meinung / Partnerschaft</h2>
     <p style="text-align:center; color:var(--muted); margin-bottom:1rem;">Hilf uns, ROVGO besser zu machen.</p>
@@ -330,24 +388,24 @@
     </form>
   </div>
 
-  <!-- تتبع الطلب -->
-  <div class="form-box" style="max-width:500px;">
+  <div class="form-box" id="trackSection" style="max-width:500px;">
     <h2 style="text-align:center;" data-i18n="trackTitle">Auftrag verfolgen</h2>
-    <p style="text-align:center; font-size:14px; margin-bottom:12px;" data-i18n="trackDesc">Gib deine Referenznummer ein.</p>
+    <p style="text-align:center; font-size:14px; margin-bottom:12px;" data-i18n="trackDesc">Gib deine Auftragsnummer ein.</p>
     <div style="display:flex; gap:8px;">
-      <input type="text" id="trackInput" placeholder="ROV-2026-XXXXX" style="flex:1;">
+      <input type="text" id="trackInput" inputmode="numeric" pattern="[0-9]*" placeholder="60037" style="flex:1;" autocomplete="off">
       <button id="trackBtn" class="btn-submit" style="width:auto; padding:0 18px;" data-i18n="trackBtn">Prüfen</button>
     </div>
     <div id="trackResult" style="margin-top:12px; text-align:center; font-weight:600;"></div>
+    <div id="trackDetails" class="track-details"></div>
   </div>
 
   <footer>
     <div class="footer-links">
-      <a href="#partner" class="js-partner-cta" data-i18n="partner">Partner werden</a> • 
-      <a href="#">Dienstleistungen</a> • 
-      <a href="#">KI-Serviceberater</a> • 
-      <a href="/impressum.html" data-legal="impressum">Impressum</a> • 
-      <a href="/datenschutz.html" data-legal="datenschutz">Datenschutz (nDSG)</a> • 
+      <a href="#partner" class="js-partner-cta" data-i18n="partner">Partner werden</a> •
+      <a href="#">Dienstleistungen</a> •
+      <a href="#">KI-Serviceberater</a> •
+      <a href="/impressum.html" data-legal="impressum">Impressum</a> •
+      <a href="/datenschutz.html" data-legal="datenschutz">Datenschutz (nDSG)</a> •
       <a href="/agb.html" data-legal="agb">AGB</a>
     </div>
     <div class="pay-row">
@@ -355,8 +413,13 @@
       <span class="pay-pill">Mastercard</span><span class="pay-pill">Apple Pay</span><span class="pay-pill">Stripe</span>
     </div>
     <div style="margin-bottom: 12px;">🌐 20 Sprachen · Weltweit verfügbar</div>
-    <div><span class="rovgo-brand" style="font-size:1.1rem;">ROVGO<span class="rovgo-square"></span></span> · 3427 Utzenstorf · Bern, Schweiz<br>rovgo.ch · rovgo.com<br>© 2026 ROVGO. Alle Rechte vorbehalten.</div>
+    <div><span class="rovgo-brand" style="font-size:1.1rem;">ROVGO<span class="rovgo-square"></span></span> · 3427 Utzenstorf · Bern, Schweiz<br>rovgo.ch · rovgo.com<br>© <span class="rovgo-brand">ROVGO<span class="rovgo-square"></span></span> Alle Rechte vorbehalten.</div>
   </footer>
+
+  <div class="mobile-sticky" id="mobileSticky">
+    <button type="button" class="sticky-start" id="stickyStart" data-i18n="startRequest">Anfrage starten</button>
+    <button type="button" class="sticky-track" id="stickyTrack" data-i18n="trackTitle">Auftrag verfolgen</button>
+  </div>
 
   <div class="modal-overlay" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
     <div class="modal-card">
@@ -382,6 +445,8 @@
     </div>
   </div>
 
+  <script src="/countries.js"></script>
+  <script src="/i18n.js"></script>
   <script>
     /*
      * ROVGO public configuration
@@ -391,19 +456,17 @@
      * - Stripe/TWINT: Partner-werden opens the payment/contact modal
      * Optional Vite/host injection: window.ROVGO_ENV = { VITE_FIREBASE_DATABASE_URL, VITE_WEB3FORMS_ACCESS_KEY, VITE_STRIPE_PAYMENT_LINK }
      */
-    const ROVGO_ENV = window.ROVGO_ENV || {};
     const ROVGO_CONFIG = {
-      firebaseDatabaseUrl: ROVGO_ENV.VITE_FIREBASE_DATABASE_URL || "",
-      web3formsAccessKey: ROVGO_ENV.VITE_WEB3FORMS_ACCESS_KEY || "",
-      stripePaymentLink: ROVGO_ENV.VITE_STRIPE_PAYMENT_LINK || "",
+      firebaseDatabaseUrl: "",
+      web3formsAccessKey: "",
+      stripePaymentLink: "",
       adminEmail: "info@rovgo.ch",
-      orderPrefix: "ROV-2026-",
       orderStart: 60037
     };
 
     const suggestionsPool = ["Klempner","Elektriker","Schreiner","Maler","Gärtner","Reinigung","Umzug","IT-Support","Architekt","Friseur","Restaurant","Zahnarzt","Dachdecker","Sanitär"];
 
-    const translations = {
+    const translations = window.ROVGO_I18N || {
       de: {
         title: "Jede Branche. Jeder Beruf.<br>Jedes Projekt. Von A bis Z.",
         sub1: "Direkt verbinden. Fair abschliessen – für Kunden & Anbieter weltweit.",
@@ -414,7 +477,6 @@
         aiTitle: "ROVGO AI Agent",
         ai: "Der Agent findet passende Anbieter für dich.",
         aiBtn: "AI-Anfrage starten",
-        aiWelcome: "Hallo! Beschreibe was du brauchst. Ich helfe dir passende Anbieter zu finden.",
         badge: "0% Provision • nDSG-konform • AI-Powered",
         faqTitle: "Häufige Fragen",
         faq1q: "Wie funktioniert ROVGO?",
@@ -430,16 +492,28 @@
         herzensTitle: "ROVGO Herzensprojekt – 3 Monate kostenlos für Familien",
         herzensDesc: "Reicht das Budget gerade nicht? Wir schenken Ihnen das Abo für 3 Monate – ohne Nachweise, 100 % vertraulich.",
         name: "Name", email: "E-Mail", phone: "Telefon (erforderlich)", message: "Kurze Nachricht", send: "Senden",
-        requestTitle: "Anfrage senden", firstFree: "Erster Abschluss gratis",
+        requestTitle: "Anfrage senden", firstFree: "Erster Abschluss gratis", commissionZero: "0 % Provision",
         descLabel: "Beschreibung der Anfrage / gewünschte Dienstleistung",
         contactMethod: "Bevorzugte Kontaktmethode",
         accountType: "Art des Kontos", selectAccount: "Bitte wählen", private: "Privatperson", company: "Unternehmen",
         country: "Land", canton: "Kanton", region: "Region / Provinz", city: "Stadt", village: "Dorf", street: "Strasse", number: "Nr.",
         sendRequest: "Anfrage senden",
         privacy: "Deine Daten werden gemäß nDSG vertraulich behandelt und nicht an Dritte weitergegeben.",
-        trackTitle: "Auftrag verfolgen", trackDesc: "Gib deine Referenznummer ein.", trackBtn: "Prüfen",
+        trackTitle: "Auftrag verfolgen", trackDesc: "Gib deine Auftragsnummer ein.", trackBtn: "Prüfen",
+        startRequest: "Anfrage starten",
         confirmTitle: "Vielen Dank!", confirmText: "Deine Anfrage wurde erfolgreich gesendet.",
-        refNumber: "Referenznummer", emailSent: "Eine Bestätigungs-E-Mail wurde gesendet."
+        refNumber: "Auftragsnummer", emailSent: "Eine Bestätigungs-E-Mail wurde gesendet.",
+        emailPending: "Die Anfrage wurde gespeichert. Eine E-Mail-Bestätigung folgt, sobald der Versand konfiguriert ist.",
+        validationTitle: "Bitte prüfen Sie die markierten Felder:",
+        validationRequired: "Bitte füllen Sie das Feld «{field}» aus.",
+        validationEmail: "Bitte geben Sie eine gültige E-Mail-Adresse im Feld «{field}» ein.",
+        validationPhone: "Bitte geben Sie eine gültige Telefonnummer im Feld «{field}» ein.",
+        trackChecking: "Prüfung läuft…",
+        trackMissing: "Keine Anfrage gefunden.",
+        trackNeedNumber: "Bitte geben Sie eine gültige Auftragsnummer ein.",
+        statusProcessing: "In Bearbeitung",
+        detailStatus: "Status", detailNumber: "Auftragsnummer", detailDate: "Datum",
+        detailType: "Typ", detailDesc: "Beschreibung", detailPlace: "Ort"
       },
       en: {
         title: "Every sector. Every profession.<br>Every project. From A to Z.",
@@ -449,19 +523,43 @@
         searchBtn: "Search", partner: "Become a Partner",
         aiTitle: "ROVGO AI Agent",
         ai: "The agent finds suitable providers for you.", aiBtn: "Start AI Request",
-        aiWelcome: "Hello! Describe what you need. I will help you find suitable providers.",
         badge: "0% Commission • nDSG-compliant • AI-Powered",
+        faqTitle: "Frequently asked questions",
+        faq1q: "How does ROVGO work?",
+        faq1a: "Send a request → compare offers → close fairly. 0% commission.",
+        faq2q: "What does it cost?",
+        faq2a: "Your first deal is free for both sides. After that, a fair subscription without commission.",
+        faq3q: "Is it nDSG-compliant?",
+        faq3a: "Yes. Swiss data protection standards.",
+        secureTitle: "Close securely worldwide",
+        payCh: "Switzerland: pay instantly with TWINT (CHF).",
+        payInt: "International: Visa, Mastercard, Amex, Apple Pay & Google Pay.",
+        paySecure: "🔒 Bank-level security & 100% buyer protection via Stripe.",
+        herzensTitle: "ROVGO Herzensprojekt – 3 months free for families",
+        herzensDesc: "Is the budget tight right now? We gift the subscription for 3 months – no proof required, 100% confidential.",
         name: "Name", email: "Email", phone: "Phone (required)", message: "Short message", send: "Send",
-        requestTitle: "Send Request", firstFree: "First deal free",
+        requestTitle: "Send Request", firstFree: "First deal free", commissionZero: "0% commission",
         descLabel: "Request description / desired service",
         contactMethod: "Preferred contact method",
         accountType: "Account type", selectAccount: "Please select", private: "Private", company: "Company",
         country: "Country", canton: "Canton", region: "Region / Province", city: "City", village: "Village", street: "Street", number: "No.",
         sendRequest: "Send Request",
         privacy: "Your data is treated confidentially according to nDSG.",
-        trackTitle: "Track Order", trackDesc: "Enter your reference number.", trackBtn: "Check",
+        trackTitle: "Track Order", trackDesc: "Enter your order number.", trackBtn: "Check",
+        startRequest: "Start request",
         confirmTitle: "Thank you!", confirmText: "Your request has been successfully submitted.",
-        refNumber: "Reference number", emailSent: "A confirmation email has been sent."
+        refNumber: "Order number", emailSent: "A confirmation email has been sent.",
+        emailPending: "The request was saved. A confirmation email will follow once sending is configured.",
+        validationTitle: "Please check the highlighted fields:",
+        validationRequired: "Please fill in the field “{field}”.",
+        validationEmail: "Please enter a valid email address in the field “{field}”.",
+        validationPhone: "Please enter a valid phone number in the field “{field}”.",
+        trackChecking: "Checking…",
+        trackMissing: "No request found.",
+        trackNeedNumber: "Please enter a valid order number.",
+        statusProcessing: "In progress",
+        detailStatus: "Status", detailNumber: "Order number", detailDate: "Date",
+        detailType: "Type", detailDesc: "Description", detailPlace: "Place"
       },
       ar: {
         title: "كل قطاع. كل مهنة.<br>كل مشروع. من الألف للياء.",
@@ -470,7 +568,6 @@
         search: "إيه اللي محتاجه؟ (مثال: سباك، نجار...)", searchBtn: "بحث", partner: "كن شريكًا",
         aiTitle: "وكيل ROVGO الذكي",
         ai: "الوكيل يلاقي لك المقدمين المناسبين.", aiBtn: "ابدأ طلب الذكاء الاصطناعي",
-        aiWelcome: "أهلاً! وصف اللي محتاجه، وأنا هساعدك تلاقي المقدمين المناسبين.",
         badge: "0% عمولة • متوافق مع nDSG • مدعوم بالذكاء الاصطناعي",
         faqTitle: "أسئلة شائعة",
         faq1q: "إزاي بيشتغل ROVGO؟",
@@ -479,16 +576,22 @@
         faq2a: "أول صفقة مجانية للطرفين. بعد كده اشتراك عادل بدون عمولة.",
         faq3q: "متوافق مع nDSG؟",
         faq3a: "أيوة. معايير حماية البيانات السويسرية.",
+        secureTitle: "أقفل بأمان حول العالم",
+        payCh: "سويسرا: ادفع فورًا عبر TWINT (CHF).",
+        payInt: "دوليًا: Visa وMastercard وAmex وApple Pay وGoogle Pay.",
+        paySecure: "🔒 أمان مصرفي وحماية كاملة للمشتري عبر Stripe.",
+        herzensTitle: "مشروع ROVGO القلبي – 3 أشهر مجانًا للعائلات",
+        herzensDesc: "الميزانية ضيقة؟ نهديكم الاشتراك لمدة 3 أشهر – بدون إثبات، وبسرية تامة.",
         name: "الاسم", email: "البريد الإلكتروني", phone: "رقم الهاتف (إلزامي)", message: "رسالة قصيرة", send: "إرسال",
-        requestTitle: "إرسال طلب", firstFree: "أول صفقة مجانية",
+        requestTitle: "إرسال طلب", firstFree: "أول صفقة مجانية", commissionZero: "0 % عمولة",
         descLabel: "وصف الطلب / الخدمة المطلوبة",
         contactMethod: "طريقة التواصل المفضلة",
         accountType: "نوع الحساب", selectAccount: "يرجى الاختيار", private: "فرد", company: "شركة",
         country: "البلد", canton: "الكانتون", region: "المنطقة / المحافظة", city: "المدينة", village: "القرية", street: "الشارع", number: "رقم",
         sendRequest: "إرسال الطلب",
         privacy: "يتم التعامل مع بياناتك بسرية وفقًا لـ nDSG ولا يتم مشاركتها مع طرف ثالث.",
-        trackTitle: "تتبع الطلب", trackDesc: "أدخل رقم المرجع الخاص بك.", trackBtn: "تحقق",
-        
+        trackTitle: "تتبع الطلب", trackDesc: "أدخل رقم الطلب.", trackBtn: "تحقق",
+        startRequest: "ابدأ الطلب",
         cat_A: "الزراعة والغابات وصيد الأسماك",
         cat_B: "التعدين واستخراج الأحجار",
         cat_C: "الصناعة التحويلية",
@@ -511,62 +614,142 @@
         cat_T: "الخدمات الأخرى",
         cat_U: "الأسر المعيشية",
         cat_V: "المنظمات الدولية",
-
         confirmTitle: "شكرًا لك!", confirmText: "تم إرسال طلبك بنجاح.",
-        refNumber: "رقم المرجع", emailSent: "تم إرسال بريد إلكتروني للتأكيد."
+        refNumber: "رقم الطلب", emailSent: "تم إرسال بريد إلكتروني للتأكيد.",
+        emailPending: "تم حفظ الطلب. ستصل رسالة التأكيد بعد تفعيل الإرسال.",
+        validationTitle: "يرجى مراجعة الحقول المحددة:",
+        validationRequired: "يرجى تعبئة الحقل «{field}».",
+        validationEmail: "يرجى إدخال بريد إلكتروني صالح في الحقل «{field}».",
+        validationPhone: "يرجى إدخال رقم هاتف صالح في الحقل «{field}».",
+        trackChecking: "جارٍ التحقق…",
+        trackMissing: "لم يتم العثور على طلب.",
+        trackNeedNumber: "يرجى إدخال رقم طلب صالح.",
+        statusProcessing: "قيد المعالجة",
+        detailStatus: "الحالة", detailNumber: "رقم الطلب", detailDate: "التاريخ",
+        detailType: "النوع", detailDesc: "الوصف", detailPlace: "المكان"
       }
     };
 
-    let currentLang = 'de';
+    let currentLang = "de";
+
+    function tget(key) {
+      const t = translations[currentLang] || translations.de;
+      return t[key] || translations.de[key] || key;
+    }
+
+    function styleInlineRovgo(root) {
+      const scope = root || document.body;
+      const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
+        acceptNode: function(node) {
+          const parent = node.parentElement;
+          if (!parent) return NodeFilter.FILTER_REJECT;
+          if (parent.closest("script, style, title, textarea, .rovgo-brand, .rovgo-inline")) return NodeFilter.FILTER_REJECT;
+          if (!node.nodeValue || node.nodeValue.indexOf("ROVGO") === -1) return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function(node) {
+        const parts = node.nodeValue.split(/(ROVGO)/g);
+        if (parts.length === 1) return;
+        const frag = document.createDocumentFragment();
+        parts.forEach(function(part) {
+          if (part === "ROVGO") {
+            const span = document.createElement("span");
+            span.className = "rovgo-inline";
+            span.textContent = "ROVGO";
+            frag.appendChild(span);
+          } else if (part) {
+            frag.appendChild(document.createTextNode(part));
+          }
+        });
+        node.parentNode.replaceChild(frag, node);
+      });
+    }
+
+    function countryLabel(country) {
+      return currentLang === "de" ? country.de : country.en;
+    }
+
+    function populateCountryAndDial() {
+      const countries = window.ROVGO_COUNTRIES || [];
+      const countrySelect = document.getElementById("countrySelect");
+      const selectedCountry = countrySelect.value || "CH";
+      countrySelect.innerHTML = countries.map(function(c) {
+        return '<option value="' + c.iso + '">' + c.flag + " " + countryLabel(c) + "</option>";
+      }).join("");
+      countrySelect.value = countries.some(function(c) { return c.iso === selectedCountry; }) ? selectedCountry : "CH";
+
+      document.querySelectorAll('select[name="dialCode"]').forEach(function(select) {
+        const selectedDial = select.value || countrySelect.value || "CH";
+        select.innerHTML = countries.map(function(c) {
+          return '<option value="' + c.iso + '">' + c.flag + " " + c.dial + "</option>";
+        }).join("");
+        select.value = countries.some(function(c) { return c.iso === selectedDial; }) ? selectedDial : "CH";
+      });
+    }
+
+    function syncDialFromCountry() {
+      const countrySelect = document.getElementById("countrySelect");
+      const dial = document.getElementById("dialCodeSelect");
+      if (countrySelect && dial) dial.value = countrySelect.value;
+      const isCH = countrySelect && countrySelect.value === "CH";
+      document.querySelectorAll(".ch-only").forEach(function(el) { el.style.display = isCH ? "flex" : "none"; });
+      document.querySelectorAll(".other-only").forEach(function(el) { el.style.display = isCH ? "none" : "flex"; });
+    }
 
     function applyLang(lang) {
       currentLang = lang;
       const t = translations[lang] || translations.de;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
+      document.querySelectorAll("[data-i18n]").forEach(function(el) {
         const key = el.dataset.i18n;
-        if (t[key]) el.textContent = t[key];
+        if (t[key] || translations.de[key]) el.textContent = t[key] || translations.de[key];
       });
-      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+      document.querySelectorAll("[data-i18n-html]").forEach(function(el) {
         const key = el.dataset.i18nHtml;
-        if (t[key]) el.innerHTML = t[key];
+        if (t[key] || translations.de[key]) el.innerHTML = t[key] || translations.de[key];
       });
-      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(function(el) {
         const key = el.dataset.i18nPlaceholder;
-        if (t[key]) el.placeholder = t[key];
+        if (t[key] || translations.de[key]) el.placeholder = t[key] || translations.de[key];
       });
-      document.querySelectorAll('.lang-bar button, #langPopup button').forEach(b => {
-        b.classList.toggle('active', b.dataset.lang === lang);
+      document.querySelectorAll(".lang-bar button, #langPopup button").forEach(function(b) {
+        b.classList.toggle("active", b.dataset.lang === lang);
       });
-      const popup = document.getElementById('langPopup');
-      if (popup) popup.style.display = 'none';
-      document.body.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+      const popup = document.getElementById("langPopup");
+      if (popup) popup.style.display = "none";
+      const dir = lang === "ar" ? "rtl" : "ltr";
+      document.body.dir = dir;
+      document.documentElement.dir = dir;
       document.documentElement.lang = lang;
+      populateCountryAndDial();
+      syncDialFromCountry();
+      styleInlineRovgo(document.body);
     }
 
-    document.querySelectorAll('.lang-bar button[data-lang], #langPopup button').forEach(btn => {
-      btn.addEventListener('click', e => { e.stopPropagation(); applyLang(btn.dataset.lang); });
+    document.querySelectorAll(".lang-bar button[data-lang], #langPopup button").forEach(function(btn) {
+      btn.addEventListener("click", function(e) { e.stopPropagation(); applyLang(btn.dataset.lang); });
     });
-    document.getElementById('moreLangBtn').addEventListener('click', e => {
+    document.getElementById("moreLangBtn").addEventListener("click", function(e) {
       e.stopPropagation();
-      const p = document.getElementById('langPopup');
-      p.style.display = p.style.display === 'grid' ? 'none' : 'grid';
+      const p = document.getElementById("langPopup");
+      p.style.display = p.style.display === "grid" ? "none" : "grid";
     });
-    document.addEventListener('click', () => document.getElementById('langPopup').style.display = 'none');
+    document.addEventListener("click", function() { document.getElementById("langPopup").style.display = "none"; });
 
-    // Dynamic location
-    document.getElementById('countrySelect').addEventListener('change', function() {
-      const isCH = this.value === 'CH';
-      document.querySelectorAll('.ch-only').forEach(el => el.style.display = isCH ? 'block' : 'none');
-      document.querySelectorAll('.other-only').forEach(el => el.style.display = isCH ? 'none' : 'block');
+    document.getElementById("countrySelect").addEventListener("change", function() {
+      syncDialFromCountry();
+      const first = this.value === "CH" ? document.getElementById("cantonInput") : document.getElementById("regionInput");
+      if (first) first.focus();
     });
 
-    // Suggestions (unified)
-    function setupSuggestions(input, box, includeCategories = false) {
+    function setupSuggestions(input, box, includeCategories) {
       if (!input || !box) return;
-      input.addEventListener('input', () => {
+      input.addEventListener("input", function() {
         const v = input.value.trim().toLowerCase();
-        if (v.length < 2) { box.style.display = 'none'; return; }
-        let matches = suggestionsPool.filter(s => s.toLowerCase().includes(v));
+        if (v.length < 2) { box.style.display = "none"; return; }
+        let matches = suggestionsPool.filter(function(s) { return s.toLowerCase().includes(v); });
         if (includeCategories) {
           const catMatches = [
             {name: "Land- und Forstwirtschaft", code: "A"},
@@ -574,72 +757,39 @@
             {name: "Gastgewerbe", code: "I"},
             {name: "Telekommunikation, IT", code: "K"},
             {name: "Gesundheitswesen", code: "Q"}
-          ].filter(c => c.name.toLowerCase().includes(v) || c.code.toLowerCase() === v)
-           .map(c => `${c.name} (${c.code})`);
+          ].filter(function(c) { return c.name.toLowerCase().includes(v) || c.code.toLowerCase() === v; })
+           .map(function(c) { return c.name + " (" + c.code + ")"; });
           matches = matches.concat(catMatches);
         }
-        if (!matches.length) { box.style.display = 'none'; return; }
-        box.innerHTML = [...new Set(matches)].slice(0, 8).map(m => `<div>${m}</div>`).join('');
-        box.style.display = 'block';
-        box.querySelectorAll('div').forEach(d => d.onclick = () => {
-          input.value = d.textContent.replace(/ \(.*\)$/, '');
-          box.style.display = 'none';
+        if (!matches.length) { box.style.display = "none"; return; }
+        box.innerHTML = Array.from(new Set(matches)).slice(0, 8).map(function(m) { return "<div>" + m + "</div>"; }).join("");
+        box.style.display = "block";
+        box.querySelectorAll("div").forEach(function(d) {
+          d.onclick = function() {
+            input.value = d.textContent.replace(/ \(.*\)$/, "");
+            box.style.display = "none";
+          };
         });
       });
     }
-    setupSuggestions(document.getElementById('mainSearch'), document.getElementById('mainSuggestions'), true);
-    setupSuggestions(document.getElementById('descInput'), document.getElementById('descSuggestions'), false);
+    setupSuggestions(document.getElementById("mainSearch"), document.getElementById("mainSuggestions"), true);
+    setupSuggestions(document.getElementById("descInput"), document.getElementById("descSuggestions"), false);
 
     const LEGAL_PAGES = {
       impressum: {
         title: "Impressum",
         href: "/impressum.html",
-        html: `<p class="legal-note">Entwurf für die finale Prüfung durch Schweizer Rechtsberatung. Noch nicht als verbindliche Rechtsauskunft zu verstehen.</p>
-          <p><strong>ROVGO</strong><br>3427 Utzenstorf<br>Kanton Bern<br>Schweiz</p>
-          <p>Domain: <a href="https://rovgo.ch/">rovgo.ch</a> / rovgo.com<br>E-Mail: <a href="mailto:info@rovgo.ch">info@rovgo.ch</a></p>
-          <h3>Angaben zum Anbieter</h3>
-          <p>ROVGO betreibt einen globalen KI-Marktplatz mit Sitz in 3427 Utzenstorf, Kanton Bern, Schweiz. Verantwortlich für den Inhalt dieser Website ist ROVGO, erreichbar unter info@rovgo.ch.</p>
-          <h3>Haftung</h3>
-          <p>ROVGO vermittelt Kontakte zwischen Kundinnen, Kunden und Anbietenden. Verträge über Dienstleistungen kommen direkt zwischen den Parteien zustande. Trotz sorgfältiger Prüfung übernimmt ROVGO keine Gewähr für die Richtigkeit, Vollständigkeit und Aktualität der bereitgestellten Inhalte.</p>
-          <h3>Urheberrecht</h3>
-          <p>Inhalte, Marken und Gestaltung von ROVGO sind geschützt. Die Nutzung ausserhalb der gesetzlichen Schranken bedarf der vorherigen Zustimmung.</p>`
+        html: '<p class="legal-note">Entwurf für die finale Prüfung durch Schweizer Rechtsberatung. Noch nicht als verbindliche Rechtsauskunft zu verstehen.</p><p><strong>ROVGO</strong><br>3427 Utzenstorf<br>Kanton Bern<br>Schweiz</p><p>Domain: <a href="https://rovgo.ch/">rovgo.ch</a> / rovgo.com<br>E-Mail: <a href="mailto:info@rovgo.ch">info@rovgo.ch</a></p><h3>Angaben zum Anbieter</h3><p>ROVGO betreibt einen globalen KI-Marktplatz mit Sitz in 3427 Utzenstorf, Kanton Bern, Schweiz. Verantwortlich für den Inhalt dieser Website ist ROVGO, erreichbar unter info@rovgo.ch.</p><h3>Haftung</h3><p>ROVGO vermittelt Kontakte zwischen Kundinnen, Kunden und Anbietenden. Verträge über Dienstleistungen kommen direkt zwischen den Parteien zustande. Trotz sorgfältiger Prüfung übernimmt ROVGO keine Gewähr für die Richtigkeit, Vollständigkeit und Aktualität der bereitgestellten Inhalte.</p><h3>Urheberrecht</h3><p>Inhalte, Marken und Gestaltung von ROVGO sind geschützt. Die Nutzung ausserhalb der gesetzlichen Schranken bedarf der vorherigen Zustimmung.</p>'
       },
       datenschutz: {
         title: "Datenschutz (nDSG)",
         href: "/datenschutz.html",
-        html: `<p class="legal-note">Entwurf zur nDSG-/DSGVO-nahen Information, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p>
-          <p>Verantwortlich: ROVGO, 3427 Utzenstorf, Kanton Bern, Schweiz, <a href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p>
-          <h3>Bearbeitung von Personendaten</h3>
-          <p>Wir bearbeiten Personendaten nach dem Schweizer Bundesgesetz über den Datenschutz (nDSG / FADP). Dazu gehören Angaben aus Anfrage-, Herzensprojekt- und Kontaktformularen, insbesondere Name, E-Mail, Telefon, Ort und Beschreibung des Auftrags sowie die Referenznummer ROV-2026-XXXXX.</p>
-          <h3>Zwecke</h3>
-          <ul>
-            <li>Entgegennahme, Zuordnung und Nachverfolgung von Anfragen</li>
-            <li>Benachrichtigung von ROVGO unter info@rovgo.ch</li>
-            <li>Partner-Abos und Zahlungsabwicklung über Stripe / TWINT, sobald der Zahlungslink aktiv ist</li>
-            <li>Betrieb, Sicherheit und Missbrauchsprävention der Website</li>
-          </ul>
-          <h3>Empfänger und Auftragsbearbeiter</h3>
-          <p>Je nach Konfiguration können Cloudflare (Hosting), Firebase Realtime Database (Auftragsnummern und Tracking), Web3Forms (E-Mail-Zustellung) und Stripe (Zahlungen) eingesetzt werden. Eine Weitergabe zu Werbezwecken an Dritte findet nicht statt.</p>
-          <h3>Speicherdauer und Rechte</h3>
-          <p>Daten werden nur so lange gespeichert, wie es für den Auftrag, gesetzliche Pflichten oder die Nachverfolgung erforderlich ist. Betroffene Personen haben nach nDSG insbesondere Auskunfts-, Berichtigungs-, Löschungs- und Herausgaberechte. Anfragen richten Sie an info@rovgo.ch.</p>
-          <h3>Modell</h3>
-          <p>ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Das Herzensprojekt gewährt Familien 3 Monate kostenlos.</p>`
+        html: '<p class="legal-note">Entwurf zur nDSG-/DSGVO-nahen Information, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p><p>Verantwortlich: ROVGO, 3427 Utzenstorf, Kanton Bern, Schweiz, <a href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><h3>Bearbeitung von Personendaten</h3><p>Wir bearbeiten Personendaten nach dem Schweizer Bundesgesetz über den Datenschutz (nDSG / FADP). Dazu gehören Angaben aus Anfrage-, Herzensprojekt- und Kontaktformularen, insbesondere Name, E-Mail, Telefon, Ort und Beschreibung des Auftrags sowie die Auftragsnummer 60037 und folgende.</p><h3>Zwecke</h3><ul><li>Entgegennahme, Zuordnung und Nachverfolgung von Anfragen</li><li>Benachrichtigung von ROVGO unter info@rovgo.ch</li><li>Partner-Abos und Zahlungsabwicklung über Stripe / TWINT, sobald der Zahlungslink aktiv ist</li><li>Betrieb, Sicherheit und Missbrauchsprävention der Website</li></ul><h3>Empfänger und Auftragsbearbeiter</h3><p>Je nach Konfiguration können Cloudflare (Hosting), Firebase Realtime Database (Auftragsnummern und Tracking), Web3Forms (E-Mail-Zustellung) und Stripe (Zahlungen) eingesetzt werden. Eine Weitergabe zu Werbezwecken an Dritte findet nicht statt.</p><h3>Speicherdauer und Rechte</h3><p>Daten werden nur so lange gespeichert, wie es für den Auftrag, gesetzliche Pflichten oder die Nachverfolgung erforderlich ist. Betroffene Personen haben nach nDSG insbesondere Auskunfts-, Berichtigungs-, Löschungs- und Herausgaberechte. Anfragen richten Sie an info@rovgo.ch.</p><h3>Modell</h3><p>ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Das Herzensprojekt gewährt Familien 3 Monate kostenlos.</p>'
       },
       agb: {
         title: "AGB",
         href: "/agb.html",
-        html: `<p class="legal-note">Entwurf der Allgemeinen Geschäftsbedingungen, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p>
-          <p>Diese AGB gelten für die Nutzung von ROVGO, 3427 Utzenstorf, Kanton Bern, Schweiz, rovgo.ch / rovgo.com, Kontakt: info@rovgo.ch.</p>
-          <h3>Leistungsmodell</h3>
-          <p>ROVGO ist ein Marktplatz für Menschen und KI. Es gilt 0% Provision. Der erste Abschluss ist für beide Seiten gratis. Danach können Anbietende ein faires Partner-Abo ohne Provision abschliessen. Das Herzensprojekt bietet Familien 3 Monate kostenlos.</p>
-          <h3>Rolle von ROVGO</h3>
-          <p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p>
-          <h3>Pflichten der Nutzenden</h3>
-          <p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p>
-          <h3>Zahlungen</h3>
-          <p>Partner-Abos können über Stripe und in der Schweiz über TWINT bezahlt werden, sobald der Live-Zahlungslink hinterlegt ist. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p>
-          <h3>Haftung und Recht</h3>
-          <p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>`
+        html: '<p class="legal-note">Entwurf der Allgemeinen Geschäftsbedingungen, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p><p>Diese AGB gelten für die Nutzung von ROVGO, 3427 Utzenstorf, Kanton Bern, Schweiz, rovgo.ch / rovgo.com, Kontakt: info@rovgo.ch.</p><h3>Leistungsmodell</h3><p>ROVGO ist ein Marktplatz für Menschen und KI. Es gilt 0% Provision. Der erste Abschluss ist für beide Seiten gratis. Danach können Anbietende ein faires Partner-Abo ohne Provision abschliessen. Das Herzensprojekt bietet Familien 3 Monate kostenlos.</p><h3>Rolle von ROVGO</h3><p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p><h3>Auftragsnummern</h3><p>Anfragen erhalten eine fortlaufende rein numerische Auftragsnummer, beginnend bei 60037.</p><h3>Pflichten der Nutzenden</h3><p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p><h3>Zahlungen</h3><p>Partner-Abos können über Stripe und in der Schweiz über TWINT bezahlt werden, sobald der Live-Zahlungslink hinterlegt ist. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p><h3>Haftung und Recht</h3><p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>'
       }
     };
 
@@ -652,7 +802,7 @@
     }
 
     function formatRef(seq) {
-      return ROVGO_CONFIG.orderPrefix + String(seq);
+      return String(seq);
     }
 
     function persistLocalCounter(seq) {
@@ -685,7 +835,7 @@
         if (etag) headers["if-match"] = etag;
         const putRes = await fetch(url, {
           method: "PUT",
-          headers,
+          headers: headers,
           body: JSON.stringify(next)
         });
         if (putRes.status === 412) continue;
@@ -730,8 +880,12 @@
       return { firebase: true };
     }
 
+    function digitsOnly(value) {
+      return String(value || "").replace(/\D+/g, "");
+    }
+
     async function lookupOrder(reference) {
-      const normalized = String(reference || "").trim().toUpperCase();
+      const normalized = digitsOnly(reference);
       if (!normalized) return null;
       if (firebaseEnabled()) {
         try {
@@ -740,23 +894,51 @@
             const remote = await res.json();
             if (remote) return remote;
           }
+          const legacy = await fetch(firebaseUrl("/orders/" + encodeURIComponent("ROV-2026-" + normalized)));
+          if (legacy.ok) {
+            const remoteLegacy = await legacy.json();
+            if (remoteLegacy) return remoteLegacy;
+          }
         } catch (err) {
           console.error(err);
         }
       }
-      return readLocalOrders()[normalized] || null;
+      const orders = readLocalOrders();
+      return orders[normalized] || orders["ROV-2026-" + normalized] || null;
+    }
+
+    function countryByIso(iso) {
+      return (window.ROVGO_COUNTRIES || []).find(function(c) { return c.iso === iso; }) || null;
+    }
+
+    function combinePhone(form) {
+      const iso = (form.querySelector('[name="dialCode"]') || {}).value || "CH";
+      const country = countryByIso(iso);
+      const dial = country ? country.dial : "+41";
+      const raw = ((form.querySelector('[name="phone"]') || {}).value || "").trim();
+      const digits = raw.replace(/[^\d+]/g, "");
+      if (!digits) return "";
+      if (digits.charAt(0) === "+") return digits;
+      const dialDigits = dial.replace(/\D+/g, "");
+      let local = digits.replace(/\D+/g, "");
+      if (local.indexOf(dialDigits) === 0) return "+" + local;
+      local = local.replace(/^0+/, "");
+      return dial + local;
     }
 
     function collectMainForm(form) {
+      const countryIso = (form.querySelector("#countrySelect") || {}).value || "";
+      const country = countryByIso(countryIso);
       return {
         type: "request",
         description: (form.querySelector('[name="description"]') || {}).value || "",
         name: (form.querySelector('[name="name"]') || {}).value || "",
         email: (form.querySelector('[name="email"]') || {}).value || "",
-        phone: (form.querySelector('[name="phone"]') || {}).value || "",
+        phone: combinePhone(form),
         contactMethod: (form.querySelector('input[name="contact"]:checked') || {}).value || "email",
         accountType: (form.querySelector('[name="accountType"]') || {}).value || "",
-        country: (form.querySelector("#countrySelect") || {}).value || "",
+        country: country ? countryLabel(country) : countryIso,
+        countryIso: countryIso,
         canton: (form.querySelector('[name="canton"]') || {}).value || "",
         region: (form.querySelector('[name="region"]') || {}).value || "",
         city: (form.querySelector('[name="city"]') || {}).value || "",
@@ -772,14 +954,66 @@
         description: (form.querySelector('[name="message"]') || {}).value || "",
         name: (form.querySelector('[name="name"]') || {}).value || "",
         email: (form.querySelector('[name="email"]') || {}).value || "",
-        phone: (form.querySelector('[name="phone"]') || {}).value || ""
+        phone: combinePhone(form)
       };
+    }
+
+    function fieldLabel(form, field) {
+      const group = field.closest(".form-group, .desc-box, .inline-field");
+      const label = group ? group.querySelector("label") : null;
+      if (label && label.textContent.trim()) return label.textContent.trim();
+      return field.name || "Feld";
+    }
+
+    function clearValidation(form) {
+      form.querySelectorAll(".field-error").forEach(function(el) { el.classList.remove("field-error"); });
+      const alertBox = form.querySelector(".form-alert");
+      if (alertBox) {
+        alertBox.classList.remove("open");
+        alertBox.innerHTML = "";
+      }
+    }
+
+    function validateForm(form) {
+      clearValidation(form);
+      const errors = [];
+      const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      form.querySelectorAll("input, textarea, select").forEach(function(field) {
+        if (field.name === "honeypot" || field.type === "hidden" || field.type === "radio") return;
+        const value = (field.value || "").trim();
+        const label = fieldLabel(form, field);
+        if (field.required && !value) {
+          field.classList.add("field-error");
+          errors.push(tget("validationRequired").replace("{field}", label));
+          return;
+        }
+        if (field.type === "email" && value && !emailRe.test(value)) {
+          field.classList.add("field-error");
+          errors.push(tget("validationEmail").replace("{field}", label));
+        }
+        if (field.name === "phone" && value) {
+          const digits = value.replace(/\D+/g, "");
+          if (digits.length < 6) {
+            field.classList.add("field-error");
+            errors.push(tget("validationPhone").replace("{field}", label));
+          }
+        }
+      });
+      if (!errors.length) return true;
+      const alertBox = form.querySelector(".form-alert");
+      if (alertBox) {
+        alertBox.innerHTML = "<strong>" + tget("validationTitle") + "</strong><ul>" + errors.map(function(msg) { return "<li>" + msg + "</li>"; }).join("") + "</ul>";
+        alertBox.classList.add("open");
+      }
+      const first = form.querySelector(".field-error");
+      if (first) first.focus();
+      return false;
     }
 
     async function sendWeb3Forms(order) {
       if (!ROVGO_CONFIG.web3formsAccessKey) return { ok: false, skipped: true };
       const lines = [
-        "Referenznummer: " + order.reference,
+        "Auftragsnummer: " + order.reference,
         "Typ: " + order.type,
         "Name: " + order.name,
         "E-Mail: " + order.email,
@@ -810,24 +1044,25 @@
           message: lines.join("\n")
         })
       });
-      const data = await res.json().catch(() => ({}));
-      return { ok: Boolean(res.ok && data.success !== false), data };
+      const data = await res.json().catch(function() { return {}; });
+      return { ok: Boolean(res.ok && data.success !== false), data: data };
     }
 
     function showConfirm(el, ref, emailSent) {
-      const t = translations[currentLang] || translations.de;
-      const emailLine = emailSent ? t.emailSent : "Die Anfrage wurde gespeichert. Eine E-Mail-Bestätigung folgt, sobald der Versand konfiguriert ist.";
-      el.innerHTML = `<strong>${t.confirmTitle}</strong><br><br>${t.confirmText}<br><br><strong>${t.refNumber}: ${ref}</strong><br><br>${emailLine}`;
+      const emailLine = emailSent ? tget("emailSent") : tget("emailPending");
+      el.innerHTML = "<strong>" + tget("confirmTitle") + "</strong><br><br>" + tget("confirmText") + "<br><br><strong>" + tget("refNumber") + ": " + ref + "</strong><br><br>" + emailLine;
       el.style.display = "block";
+      styleInlineRovgo(el);
     }
 
     async function submitTrackedForm(form, confirmEl, collector) {
+      if (!validateForm(form)) return;
       const submitBtn = form.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.disabled = true;
       try {
         const reference = await nextOrderNumber();
         const order = Object.assign(collector(form), {
-          reference,
+          reference: reference,
           status: "processing",
           createdAt: new Date().toISOString()
         });
@@ -848,136 +1083,171 @@
         }
         showConfirm(confirmEl, reference, emailSent);
         form.reset();
+        populateCountryAndDial();
+        syncDialFromCountry();
       } finally {
         if (submitBtn) submitBtn.disabled = false;
       }
     }
 
-    document.getElementById("mainForm").addEventListener("submit", e => {
+    document.getElementById("mainForm").addEventListener("submit", function(e) {
       e.preventDefault();
       if (e.target.honeypot && e.target.honeypot.value) return;
       submitTrackedForm(e.target, document.getElementById("mainConfirm"), collectMainForm);
     });
-    document.getElementById("herzensForm").addEventListener("submit", e => {
+    document.getElementById("herzensForm").addEventListener("submit", function(e) {
       e.preventDefault();
       if (e.target.honeypot && e.target.honeypot.value) return;
       submitTrackedForm(e.target, document.getElementById("herzensConfirm"), collectHerzensForm);
     });
 
-    // Stars
-    document.querySelectorAll('#stars span').forEach(s => {
-      s.onclick = () => {
+    document.querySelectorAll("#stars span").forEach(function(s) {
+      s.onclick = function() {
         const v = +s.dataset.v;
-        document.getElementById('ratingValue').value = v;
-        document.querySelectorAll('#stars span').forEach(x => x.classList.toggle('active', +x.dataset.v <= v));
+        document.getElementById("ratingValue").value = v;
+        document.querySelectorAll("#stars span").forEach(function(x) { x.classList.toggle("active", +x.dataset.v <= v); });
       };
     });
-    document.getElementById('reviewForm').addEventListener('submit', e => {
+    document.getElementById("reviewForm").addEventListener("submit", function(e) {
       e.preventDefault();
-      document.getElementById('reviewConfirm').style.display = 'block';
+      document.getElementById("reviewConfirm").style.display = "block";
       e.target.reset();
-      document.querySelectorAll('#stars span').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll("#stars span").forEach(function(x) { x.classList.remove("active"); });
     });
 
-    // Tracking
-    document.getElementById('trackBtn').addEventListener('click', async () => {
-      const num = document.getElementById('trackInput').value.trim().toUpperCase();
-      const res = document.getElementById('trackResult');
-      res.textContent = 'Prüfung läuft…';
-      res.style.color = '#4b5563';
+    const trackInput = document.getElementById("trackInput");
+    trackInput.addEventListener("input", function() {
+      const cleaned = digitsOnly(trackInput.value);
+      if (trackInput.value !== cleaned) trackInput.value = cleaned;
+    });
+
+    document.getElementById("trackBtn").addEventListener("click", async function() {
+      const num = digitsOnly(trackInput.value);
+      const res = document.getElementById("trackResult");
+      const details = document.getElementById("trackDetails");
+      details.classList.remove("open");
+      details.innerHTML = "";
+      if (!num) {
+        res.textContent = tget("trackNeedNumber");
+        res.style.color = "#dc2626";
+        return;
+      }
+      res.textContent = tget("trackChecking");
+      res.style.color = "#4b5563";
       const order = await lookupOrder(num);
       if (order) {
-        const statusLabel = order.status === 'processing' ? 'In Bearbeitung' : (order.status || 'In Bearbeitung');
-        res.textContent = 'Status: ' + statusLabel + ' · ' + (order.reference || num);
-        res.style.color = '#16a34a';
+        const statusLabel = order.status === "processing" ? tget("statusProcessing") : (order.status || tget("statusProcessing"));
+        res.textContent = tget("detailStatus") + ": " + statusLabel + " · " + (order.reference || num);
+        res.style.color = "#16a34a";
+        const place = [order.city, order.canton || order.region, order.country].filter(Boolean).join(", ");
+        details.innerHTML =
+          "<p><strong>" + tget("detailNumber") + ":</strong> " + (order.reference || num) + "</p>" +
+          "<p><strong>" + tget("detailStatus") + ":</strong> " + statusLabel + "</p>" +
+          "<p><strong>" + tget("detailDate") + ":</strong> " + (order.createdAt ? new Date(order.createdAt).toLocaleString(currentLang === "de" ? "de-CH" : currentLang) : "-") + "</p>" +
+          "<p><strong>" + tget("detailType") + ":</strong> " + (order.type === "herzensprojekt" ? tget("herzensTitle") : tget("requestTitle")) + "</p>" +
+          "<p><strong>" + tget("detailDesc") + ":</strong> " + (order.description || "-") + "</p>" +
+          "<p><strong>" + tget("detailPlace") + ":</strong> " + (place || "-") + "</p>";
+        details.classList.add("open");
       } else {
-        res.textContent = 'Keine Anfrage gefunden.';
-        res.style.color = '#dc2626';
+        res.textContent = tget("trackMissing");
+        res.style.color = "#dc2626";
       }
     });
 
     function openOverlay(id) {
       const el = document.getElementById(id);
-      if (el) el.classList.add('open');
+      if (el) el.classList.add("open");
     }
     function closeOverlay(id) {
       const el = document.getElementById(id);
-      if (el) el.classList.remove('open');
+      if (el) el.classList.remove("open");
     }
     function openLegal(key) {
       const page = LEGAL_PAGES[key];
       if (!page) return;
-      document.getElementById('legalModalTitle').textContent = page.title;
-      document.getElementById('legalModalBody').innerHTML = page.html;
-      document.getElementById('legalModalPageLink').href = page.href;
-      openOverlay('legalModal');
+      document.getElementById("legalModalTitle").textContent = page.title;
+      document.getElementById("legalModalBody").innerHTML = page.html;
+      document.getElementById("legalModalPageLink").href = page.href;
+      styleInlineRovgo(document.getElementById("legalModalBody"));
+      openOverlay("legalModal");
     }
-    document.querySelectorAll('[data-legal]').forEach(link => {
-      link.addEventListener('click', e => {
+    document.querySelectorAll("[data-legal]").forEach(function(link) {
+      link.addEventListener("click", function(e) {
         e.preventDefault();
         openLegal(link.dataset.legal);
       });
     });
-    document.getElementById('legalModalClose').addEventListener('click', () => closeOverlay('legalModal'));
-    document.getElementById('legalModal').addEventListener('click', e => {
-      if (e.target.id === 'legalModal') closeOverlay('legalModal');
+    document.getElementById("legalModalClose").addEventListener("click", function() { closeOverlay("legalModal"); });
+    document.getElementById("legalModal").addEventListener("click", function(e) {
+      if (e.target.id === "legalModal") closeOverlay("legalModal");
     });
-    document.getElementById('paymentModalClose').addEventListener('click', () => closeOverlay('paymentModal'));
-    document.getElementById('paymentModal').addEventListener('click', e => {
-      if (e.target.id === 'paymentModal') closeOverlay('paymentModal');
+    document.getElementById("paymentModalClose").addEventListener("click", function() { closeOverlay("paymentModal"); });
+    document.getElementById("paymentModal").addEventListener("click", function(e) {
+      if (e.target.id === "paymentModal") closeOverlay("paymentModal");
     });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        closeOverlay('legalModal');
-        closeOverlay('paymentModal');
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Escape") {
+        closeOverlay("legalModal");
+        closeOverlay("paymentModal");
       }
     });
 
     function setupPartnerCtas() {
       const paymentLink = (ROVGO_CONFIG.stripePaymentLink || "").trim();
-      document.querySelectorAll('.js-partner-cta').forEach(el => {
+      document.querySelectorAll(".js-partner-cta").forEach(function(el) {
         if (paymentLink) {
-          el.setAttribute('href', paymentLink);
-          el.setAttribute('target', '_blank');
-          el.setAttribute('rel', 'noopener noreferrer');
+          el.setAttribute("href", paymentLink);
+          el.setAttribute("target", "_blank");
+          el.setAttribute("rel", "noopener noreferrer");
         } else {
-          el.addEventListener('click', e => {
+          el.addEventListener("click", function(e) {
             e.preventDefault();
-            openOverlay('paymentModal');
+            openOverlay("paymentModal");
           });
         }
       });
-      const payLink = document.getElementById('paymentModalLink');
+      const payLink = document.getElementById("paymentModalLink");
       if (paymentLink && payLink) {
         payLink.href = paymentLink;
-        payLink.target = '_blank';
-        payLink.rel = 'noopener noreferrer';
-        payLink.textContent = 'Jetzt mit Stripe / TWINT bezahlen';
+        payLink.target = "_blank";
+        payLink.rel = "noopener noreferrer";
+        payLink.textContent = "Jetzt mit Stripe / TWINT bezahlen";
       }
     }
     setupPartnerCtas();
 
-    // AI Chat
-    const chatMessages = document.getElementById('chatMessages');
-    const chatInput = document.getElementById('chatInput');
-    document.getElementById('chatSend').addEventListener('click', () => {
+    document.getElementById("stickyStart").addEventListener("click", function() {
+      document.getElementById("mainForm").scrollIntoView({ behavior: "smooth", block: "start" });
+      const desc = document.getElementById("descInput");
+      if (desc) desc.focus({ preventScroll: true });
+    });
+    document.getElementById("stickyTrack").addEventListener("click", function() {
+      document.getElementById("trackSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      const track = document.getElementById("trackInput");
+      if (track) track.focus({ preventScroll: true });
+    });
+
+    const chatMessages = document.getElementById("chatMessages");
+    const chatInput = document.getElementById("chatInput");
+    document.getElementById("chatSend").addEventListener("click", function() {
       const text = chatInput.value.trim();
       if (!text) return;
-      chatMessages.innerHTML += `<div style="text-align:right; margin:8px 0;"><span style="background:var(--red); color:#fff; padding:10px 14px; border-radius:16px; display:inline-block; max-width:80%;">${text}</span></div>`;
-      chatInput.value = '';
-      setTimeout(() => {
-        let reply = 'Verstanden. Ich kann dir helfen passende Anbieter zu finden oder eine Anfrage vorzubereiten.';
-        if (/klempner|sanitär|wasser|سباك/i.test(text)) reply = 'Für Klempnerarbeiten kann ich passende Anbieter in deiner Region vorschlagen. Möchtest du eine Anfrage starten?';
-        else if (/it|software|web|برمج/i.test(text)) reply = 'IT-Dienstleistungen sind verfügbar. Soll ich dir Anbieter mit schneller Antwort zeigen?';
-        chatMessages.innerHTML += `<div style="margin:8px 0;"><span style="background:#e5e7eb; padding:10px 14px; border-radius:16px; display:inline-block; max-width:80%;">${reply}</span></div>`;
+      chatMessages.innerHTML += '<div style="text-align:right; margin:8px 0;"><span style="background:var(--red); color:#fff; padding:10px 14px; border-radius:16px; display:inline-block; max-width:80%;">' + text.replace(/</g, "&lt;") + "</span></div>";
+      chatInput.value = "";
+      setTimeout(function() {
+        let reply = "Verstanden. Ich kann dir helfen passende Anbieter zu finden oder eine Anfrage vorzubereiten.";
+        if (/klempner|sanitär|wasser|سباك/i.test(text)) reply = "Für Klempnerarbeiten kann ich passende Anbieter in deiner Region vorschlagen. Möchtest du eine Anfrage starten?";
+        else if (/it|software|web|برمج/i.test(text)) reply = "IT-Dienstleistungen sind verfügbar. Soll ich dir Anbieter mit schneller Antwort zeigen?";
+        chatMessages.innerHTML += '<div style="margin:8px 0;"><span style="background:#e5e7eb; padding:10px 14px; border-radius:16px; display:inline-block; max-width:80%;">' + reply + "</span></div>";
         chatMessages.scrollTop = chatMessages.scrollHeight;
       }, 600);
       chatMessages.scrollTop = chatMessages.scrollHeight;
     });
-    chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') document.getElementById('chatSend').click(); });
+    chatInput.addEventListener("keypress", function(e) { if (e.key === "Enter") document.getElementById("chatSend").click(); });
 
-    applyLang('de');
+    applyLang("de");
+    const cantonReady = document.getElementById("cantonInput");
+    if (cantonReady) cantonReady.focus({ preventScroll: true });
   </script>
-
 </body>
 </html>

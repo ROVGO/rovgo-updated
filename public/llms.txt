@@ -14,7 +14,7 @@ Contact: info@rovgo.ch
 - Fair subscription afterwards, without commission
 - Herzensprojekt: 3 months free for families
 - Swiss Federal Act on Data Protection (nDSG / FADP) compliance
-- Order tracking with sequential references starting at ROV-2026-60037
+- Order tracking with sequential numeric references starting at 60037
 
 ## Sectors
 
