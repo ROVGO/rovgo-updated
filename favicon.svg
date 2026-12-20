@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="ROVGO.">
+  <rect width="128" height="128" rx="28" fill="#ffffff"/>
+  <text x="64" y="74" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="800" fill="#E05A50" letter-spacing="0.5">ROVGO</text>
+  <rect x="108" y="78" width="8" height="8" rx="1.5" fill="#E05A50"/>
+</svg>

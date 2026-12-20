@@ -18,3 +18,13 @@ npm run dev
 ```
 
 PWA ready: manifest.json + icons in public/.
+
+## Cloudflare Pages
+The live site is the static root `index.html`. `_redirects`, `llms.txt`, `sitemap.xml`, `impressum.html`, `datenschutz.html`, and `agb.html` live next to `index.html` and are also copied into `public/` so a Vite `dist/` build keeps them.
+
+Public configuration is the `ROVGO_CONFIG` block at the top of the `index.html` script:
+- `firebaseDatabaseUrl`
+- `web3formsAccessKey`
+- `stripePaymentLink`
+
+Leave a value empty to use the safe fallback (localStorage tracking, skipped email, or the Partner-werden modal).

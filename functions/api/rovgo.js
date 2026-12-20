@@ -1,12 +1,18 @@
 export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
-    const url = ['https:', '', 'api.resend.com', 'emails'].join('/');
-    
-    const res = await fetch(url, {
+    const apiKey = context.env.RESEND_API_KEY;
+    if (!apiKey) {
+      return new Response(JSON.stringify({ error: 'RESEND_API_KEY is not configured' }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' }
+      });
+    }
+
+    const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
-        'Authorization': ⁠ Bearer ${context.env.RESEND_API_KEY} ⁠,
+        Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
