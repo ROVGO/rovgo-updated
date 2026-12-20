@@ -660,7 +660,19 @@ showConfirm = async function(el, form) {
   if (data.email) await sendEmailNotification(data.email, ref);
   originalShowConfirm(el, form);
 };
-</script>
+  sendEmailNotification = async function(toEmail, reference) {
+  try {
+    await fetch('/api/rovgo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        to: [toEmail],
+        subject: 'ROVGO - Anfrage ' + reference,
+        html: '<p>Vielen Dank.</p><p>Ihre Referenznummer: <strong>' + reference + '</strong></p>'
+      })
+    });
+  } catch (e) { console.error(e); }
+};</script>
 
 </body>
 </html>
