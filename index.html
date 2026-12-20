@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z.</title>
   <meta name="description" content="ROVGO – Schweizer & globaler Marktplatz für Menschen & KI. 20 Sprachen, 0% Provision, Erster Abschluss gratis, nDSG-konform." />
+  <link rel="canonical" href="https://rovgo.ch/" />
 
   <script type="application/ld+json">
   {
@@ -116,6 +117,17 @@
       .header-inner { flex-direction: column; gap: 10px; }
       .main-search { flex-direction: column; }
     }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,18,22,0.55); display: none; align-items: center; justify-content: center; z-index: 400; padding: 16px; }
+    .modal-overlay.open { display: flex; }
+    .modal-card { background: #fff; border-radius: 14px; max-width: 760px; width: 100%; max-height: 88vh; overflow: auto; padding: 24px 22px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.18); }
+    .modal-card h2 { font-size: 22px; margin-bottom: 10px; }
+    .modal-card h3 { font-size: 16px; margin: 16px 0 6px; }
+    .modal-card p, .modal-card li { font-size: 14px; color: #374151; margin-bottom: 8px; }
+    .modal-card ul { margin: 0 0 10px 18px; }
+    .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .modal-actions a, .modal-actions button { border: 1px solid var(--border); background: #fff; color: var(--text); padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .modal-actions .btn-partner { color: #fff; }
+    .legal-note { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
   </style>
 </head>
 <body>
@@ -138,7 +150,7 @@
           <button data-lang="hi">HI</button><button data-lang="sv">SV</button><button data-lang="el">EL</button><button data-lang="sq">SQ</button><button data-lang="id">ID</button>
         </div>
       </div>
-      <a href="#partner" class="btn-partner" data-i18n="partner">Partner werden</a>
+      <a href="#partner" class="btn-partner js-partner-cta" data-i18n="partner">Partner werden</a>
     </div>
   </header>
 
@@ -230,10 +242,10 @@
     <h2 style="text-align:center;" data-i18n="herzensTitle">ROVGO Herzensprojekt – 3 Monate kostenlos für Familien</h2>
     <p style="text-align:center; margin-bottom:1rem;" data-i18n="herzensDesc">Reicht das Budget gerade nicht? Wir schenken Ihnen das Abo für 3 Monate – ohne Nachweise, 100 % vertraulich.</p>
     <form id="herzensForm">
-      <div class="form-group"><label data-i18n="name">Name</label><input type="text" required></div>
-      <div class="form-group"><label data-i18n="email">E-Mail</label><input type="email" required></div>
-      <div class="form-group"><label data-i18n="phone">Telefon (erforderlich)</label><input type="tel" required></div>
-      <div class="form-group"><label data-i18n="message">Kurze Nachricht</label><textarea rows="3" required></textarea></div>
+      <div class="form-group"><label data-i18n="name">Name</label><input type="text" name="name" required></div>
+      <div class="form-group"><label data-i18n="email">E-Mail</label><input type="email" name="email" required></div>
+      <div class="form-group"><label data-i18n="phone">Telefon (erforderlich)</label><input type="tel" name="phone" required></div>
+      <div class="form-group"><label data-i18n="message">Kurze Nachricht</label><textarea name="message" rows="3" required></textarea></div>
       <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off">
       <button type="submit" class="btn-submit" data-i18n="send">Senden</button>
       <p class="privacy-note" data-i18n="privacy">Deine Daten werden gemäß nDSG vertraulich behandelt.</p>
@@ -250,12 +262,12 @@
     <form id="mainForm">
       <div class="form-group">
         <label data-i18n="descLabel">Beschreibung der Anfrage / gewünschte Dienstleistung</label>
-        <textarea id="descInput" rows="4" required></textarea>
+        <textarea id="descInput" name="description" rows="4" required></textarea>
         <div class="suggestions" id="descSuggestions"></div>
       </div>
-      <div class="form-group"><label data-i18n="name">Name</label><input type="text" required></div>
-      <div class="form-group"><label data-i18n="email">E-Mail</label><input type="email" required></div>
-      <div class="form-group"><label data-i18n="phone">Telefon (erforderlich)</label><input type="tel" required></div>
+      <div class="form-group"><label data-i18n="name">Name</label><input type="text" name="name" required></div>
+      <div class="form-group"><label data-i18n="email">E-Mail</label><input type="email" name="email" required></div>
+      <div class="form-group"><label data-i18n="phone">Telefon (erforderlich)</label><input type="tel" name="phone" required></div>
       <div class="form-group">
         <label data-i18n="contactMethod">Bevorzugte Kontaktmethode</label>
         <div style="display:flex; gap:20px; margin-top:6px;">
@@ -265,7 +277,7 @@
       </div>
       <div class="form-group">
         <label data-i18n="accountType">Art des Kontos</label>
-        <select required>
+        <select name="accountType" required>
           <option value="" data-i18n="selectAccount">Bitte wählen</option>
           <option value="private" data-i18n="private">Privatperson</option>
           <option value="company" data-i18n="company">Unternehmen</option>
@@ -331,12 +343,12 @@
 
   <footer>
     <div class="footer-links">
-      <a href="#partner" data-i18n="partner">Partner werden</a> • 
+      <a href="#partner" class="js-partner-cta" data-i18n="partner">Partner werden</a> • 
       <a href="#">Dienstleistungen</a> • 
       <a href="#">KI-Serviceberater</a> • 
-      <a href="/impressum.html">Impressum</a> • 
-      <a href="/datenschutz.html">Datenschutz (nDSG)</a> • 
-      <a href="/agb.html">AGB</a>
+      <a href="/impressum.html" data-legal="impressum">Impressum</a> • 
+      <a href="/datenschutz.html" data-legal="datenschutz">Datenschutz (nDSG)</a> • 
+      <a href="/agb.html" data-legal="agb">AGB</a>
     </div>
     <div class="pay-row">
       <span class="pay-pill">TWINT</span><span class="pay-pill">PostFinance</span><span class="pay-pill">VISA</span>
@@ -346,7 +358,49 @@
     <div><span class="rovgo-brand" style="font-size:1.1rem;">ROVGO<span class="rovgo-square"></span></span> · 3427 Utzenstorf · Bern, Schweiz<br>rovgo.ch · rovgo.com<br>© 2026 ROVGO. Alle Rechte vorbehalten.</div>
   </footer>
 
+  <div class="modal-overlay" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+    <div class="modal-card">
+      <h2 id="legalModalTitle">Impressum</h2>
+      <div id="legalModalBody"></div>
+      <div class="modal-actions">
+        <a id="legalModalPageLink" href="/impressum.html">Vollständige Seite öffnen</a>
+        <button type="button" id="legalModalClose">Schliessen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+    <div class="modal-card">
+      <h2 id="paymentModalTitle">Partner werden</h2>
+      <p>ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Danach gilt ein faires Partner-Abo ohne Provision.</p>
+      <p>Zahlungen in der Schweiz sind für TWINT, Karten und weitere Stripe-Methoden vorgesehen. Der Live-Zahlungslink wird hier hinterlegt, sobald er vorliegt.</p>
+      <p>Bis dahin erreichen Sie uns unter <a href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p>
+      <div class="modal-actions">
+        <a class="btn-partner" id="paymentModalLink" href="mailto:info@rovgo.ch?subject=ROVGO%20Partner%20werden">Zahlungslink / Kontakt</a>
+        <button type="button" id="paymentModalClose">Schliessen</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    /*
+     * ROVGO public configuration
+     * Paste the live values below. Empty values fall back safely:
+     * - Firebase: localStorage order storage/tracking on the same device
+     * - Web3Forms: request is stored, email notification is skipped
+     * - Stripe/TWINT: Partner-werden opens the payment/contact modal
+     * Optional Vite/host injection: window.ROVGO_ENV = { VITE_FIREBASE_DATABASE_URL, VITE_WEB3FORMS_ACCESS_KEY, VITE_STRIPE_PAYMENT_LINK }
+     */
+    const ROVGO_ENV = window.ROVGO_ENV || {};
+    const ROVGO_CONFIG = {
+      firebaseDatabaseUrl: ROVGO_ENV.VITE_FIREBASE_DATABASE_URL || "",
+      web3formsAccessKey: ROVGO_ENV.VITE_WEB3FORMS_ACCESS_KEY || "",
+      stripePaymentLink: ROVGO_ENV.VITE_STRIPE_PAYMENT_LINK || "",
+      adminEmail: "info@rovgo.ch",
+      orderPrefix: "ROV-2026-",
+      orderStart: 60037
+    };
+
     const suggestionsPool = ["Klempner","Elektriker","Schreiner","Maler","Gärtner","Reinigung","Umzug","IT-Support","Architekt","Friseur","Restaurant","Zahnarzt","Dachdecker","Sanitär"];
 
     const translations = {
@@ -536,29 +590,278 @@
     setupSuggestions(document.getElementById('mainSearch'), document.getElementById('mainSuggestions'), true);
     setupSuggestions(document.getElementById('descInput'), document.getElementById('descSuggestions'), false);
 
-    // Forms
-    function generateRef() {
-   return String(Math.floor(10000 + Math.random() * 90000)).padStart(5, '0');
-}
-    function showConfirm(el, form) {
-      const t = translations[currentLang] || translations.de;
-      const ref = generateRef();
-      el.innerHTML = `<strong>${t.confirmTitle}</strong><br><br>${t.confirmText}<br><br><strong>${t.refNumber}: ${ref}</strong><br><br>${t.emailSent}`;
-      el.style.display = 'block';
-      sessionStorage.setItem(ref, 'processing');
-      form.reset();
+    const LEGAL_PAGES = {
+      impressum: {
+        title: "Impressum",
+        href: "/impressum.html",
+        html: `<p class="legal-note">Entwurf für die finale Prüfung durch Schweizer Rechtsberatung. Noch nicht als verbindliche Rechtsauskunft zu verstehen.</p>
+          <p><strong>ROVGO</strong><br>3427 Utzenstorf<br>Kanton Bern<br>Schweiz</p>
+          <p>Domain: <a href="https://rovgo.ch/">rovgo.ch</a> / rovgo.com<br>E-Mail: <a href="mailto:info@rovgo.ch">info@rovgo.ch</a></p>
+          <h3>Angaben zum Anbieter</h3>
+          <p>ROVGO betreibt einen globalen KI-Marktplatz mit Sitz in 3427 Utzenstorf, Kanton Bern, Schweiz. Verantwortlich für den Inhalt dieser Website ist ROVGO, erreichbar unter info@rovgo.ch.</p>
+          <h3>Haftung</h3>
+          <p>ROVGO vermittelt Kontakte zwischen Kundinnen, Kunden und Anbietenden. Verträge über Dienstleistungen kommen direkt zwischen den Parteien zustande. Trotz sorgfältiger Prüfung übernimmt ROVGO keine Gewähr für die Richtigkeit, Vollständigkeit und Aktualität der bereitgestellten Inhalte.</p>
+          <h3>Urheberrecht</h3>
+          <p>Inhalte, Marken und Gestaltung von ROVGO sind geschützt. Die Nutzung ausserhalb der gesetzlichen Schranken bedarf der vorherigen Zustimmung.</p>`
+      },
+      datenschutz: {
+        title: "Datenschutz (nDSG)",
+        href: "/datenschutz.html",
+        html: `<p class="legal-note">Entwurf zur nDSG-/DSGVO-nahen Information, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p>
+          <p>Verantwortlich: ROVGO, 3427 Utzenstorf, Kanton Bern, Schweiz, <a href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p>
+          <h3>Bearbeitung von Personendaten</h3>
+          <p>Wir bearbeiten Personendaten nach dem Schweizer Bundesgesetz über den Datenschutz (nDSG / FADP). Dazu gehören Angaben aus Anfrage-, Herzensprojekt- und Kontaktformularen, insbesondere Name, E-Mail, Telefon, Ort und Beschreibung des Auftrags sowie die Referenznummer ROV-2026-XXXXX.</p>
+          <h3>Zwecke</h3>
+          <ul>
+            <li>Entgegennahme, Zuordnung und Nachverfolgung von Anfragen</li>
+            <li>Benachrichtigung von ROVGO unter info@rovgo.ch</li>
+            <li>Partner-Abos und Zahlungsabwicklung über Stripe / TWINT, sobald der Zahlungslink aktiv ist</li>
+            <li>Betrieb, Sicherheit und Missbrauchsprävention der Website</li>
+          </ul>
+          <h3>Empfänger und Auftragsbearbeiter</h3>
+          <p>Je nach Konfiguration können Cloudflare (Hosting), Firebase Realtime Database (Auftragsnummern und Tracking), Web3Forms (E-Mail-Zustellung) und Stripe (Zahlungen) eingesetzt werden. Eine Weitergabe zu Werbezwecken an Dritte findet nicht statt.</p>
+          <h3>Speicherdauer und Rechte</h3>
+          <p>Daten werden nur so lange gespeichert, wie es für den Auftrag, gesetzliche Pflichten oder die Nachverfolgung erforderlich ist. Betroffene Personen haben nach nDSG insbesondere Auskunfts-, Berichtigungs-, Löschungs- und Herausgaberechte. Anfragen richten Sie an info@rovgo.ch.</p>
+          <h3>Modell</h3>
+          <p>ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Das Herzensprojekt gewährt Familien 3 Monate kostenlos.</p>`
+      },
+      agb: {
+        title: "AGB",
+        href: "/agb.html",
+        html: `<p class="legal-note">Entwurf der Allgemeinen Geschäftsbedingungen, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p>
+          <p>Diese AGB gelten für die Nutzung von ROVGO, 3427 Utzenstorf, Kanton Bern, Schweiz, rovgo.ch / rovgo.com, Kontakt: info@rovgo.ch.</p>
+          <h3>Leistungsmodell</h3>
+          <p>ROVGO ist ein Marktplatz für Menschen und KI. Es gilt 0% Provision. Der erste Abschluss ist für beide Seiten gratis. Danach können Anbietende ein faires Partner-Abo ohne Provision abschliessen. Das Herzensprojekt bietet Familien 3 Monate kostenlos.</p>
+          <h3>Rolle von ROVGO</h3>
+          <p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p>
+          <h3>Pflichten der Nutzenden</h3>
+          <p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p>
+          <h3>Zahlungen</h3>
+          <p>Partner-Abos können über Stripe und in der Schweiz über TWINT bezahlt werden, sobald der Live-Zahlungslink hinterlegt ist. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p>
+          <h3>Haftung und Recht</h3>
+          <p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>`
+      }
+    };
+
+    function firebaseEnabled() {
+      return /^https:\/\//.test(ROVGO_CONFIG.firebaseDatabaseUrl || "");
     }
 
-    document.getElementById('mainForm').addEventListener('submit', e => {
+    function firebaseUrl(path) {
+      return ROVGO_CONFIG.firebaseDatabaseUrl.replace(/\/$/, "") + path + ".json";
+    }
+
+    function formatRef(seq) {
+      return ROVGO_CONFIG.orderPrefix + String(seq);
+    }
+
+    function persistLocalCounter(seq) {
+      const current = parseInt(localStorage.getItem("rovgo_order_counter") || "0", 10);
+      if (!Number.isFinite(current) || seq > current) {
+        localStorage.setItem("rovgo_order_counter", String(seq));
+      }
+    }
+
+    function allocateLocalSequence() {
+      const stored = parseInt(localStorage.getItem("rovgo_order_counter") || "", 10);
+      const current = Number.isFinite(stored) ? stored : (ROVGO_CONFIG.orderStart - 1);
+      const next = Math.max(current, ROVGO_CONFIG.orderStart - 1) + 1;
+      localStorage.setItem("rovgo_order_counter", String(next));
+      return next;
+    }
+
+    async function allocateFirebaseSequence() {
+      const url = firebaseUrl("/counters/orderSeq");
+      for (let attempt = 0; attempt < 10; attempt += 1) {
+        const getRes = await fetch(url, { headers: { "X-Firebase-ETag": "true" } });
+        if (!getRes.ok) throw new Error("Firebase counter read failed");
+        const etag = getRes.headers.get("ETag");
+        const current = await getRes.json();
+        const base = (typeof current === "number" && current >= ROVGO_CONFIG.orderStart - 1)
+          ? current
+          : (ROVGO_CONFIG.orderStart - 1);
+        const next = base + 1;
+        const headers = { "Content-Type": "application/json" };
+        if (etag) headers["if-match"] = etag;
+        const putRes = await fetch(url, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(next)
+        });
+        if (putRes.status === 412) continue;
+        if (!putRes.ok) throw new Error("Firebase counter write failed");
+        return next;
+      }
+      throw new Error("Firebase counter contention");
+    }
+
+    async function nextOrderNumber() {
+      if (firebaseEnabled()) {
+        try {
+          const seq = await allocateFirebaseSequence();
+          persistLocalCounter(seq);
+          return formatRef(seq);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      return formatRef(allocateLocalSequence());
+    }
+
+    function readLocalOrders() {
+      try {
+        return JSON.parse(localStorage.getItem("rovgo_orders") || "{}");
+      } catch (err) {
+        return {};
+      }
+    }
+
+    async function saveOrder(order) {
+      const orders = readLocalOrders();
+      orders[order.reference] = order;
+      localStorage.setItem("rovgo_orders", JSON.stringify(orders));
+      if (!firebaseEnabled()) return { firebase: false };
+      const res = await fetch(firebaseUrl("/orders/" + encodeURIComponent(order.reference)), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(order)
+      });
+      if (!res.ok) throw new Error("Firebase order save failed");
+      return { firebase: true };
+    }
+
+    async function lookupOrder(reference) {
+      const normalized = String(reference || "").trim().toUpperCase();
+      if (!normalized) return null;
+      if (firebaseEnabled()) {
+        try {
+          const res = await fetch(firebaseUrl("/orders/" + encodeURIComponent(normalized)));
+          if (res.ok) {
+            const remote = await res.json();
+            if (remote) return remote;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+      return readLocalOrders()[normalized] || null;
+    }
+
+    function collectMainForm(form) {
+      return {
+        type: "request",
+        description: (form.querySelector('[name="description"]') || {}).value || "",
+        name: (form.querySelector('[name="name"]') || {}).value || "",
+        email: (form.querySelector('[name="email"]') || {}).value || "",
+        phone: (form.querySelector('[name="phone"]') || {}).value || "",
+        contactMethod: (form.querySelector('input[name="contact"]:checked') || {}).value || "email",
+        accountType: (form.querySelector('[name="accountType"]') || {}).value || "",
+        country: (form.querySelector("#countrySelect") || {}).value || "",
+        canton: (form.querySelector('[name="canton"]') || {}).value || "",
+        region: (form.querySelector('[name="region"]') || {}).value || "",
+        city: (form.querySelector('[name="city"]') || {}).value || "",
+        village: (form.querySelector('[name="village"]') || {}).value || "",
+        street: (form.querySelector('[name="street"]') || {}).value || "",
+        number: (form.querySelector('[name="number"]') || {}).value || ""
+      };
+    }
+
+    function collectHerzensForm(form) {
+      return {
+        type: "herzensprojekt",
+        description: (form.querySelector('[name="message"]') || {}).value || "",
+        name: (form.querySelector('[name="name"]') || {}).value || "",
+        email: (form.querySelector('[name="email"]') || {}).value || "",
+        phone: (form.querySelector('[name="phone"]') || {}).value || ""
+      };
+    }
+
+    async function sendWeb3Forms(order) {
+      if (!ROVGO_CONFIG.web3formsAccessKey) return { ok: false, skipped: true };
+      const lines = [
+        "Referenznummer: " + order.reference,
+        "Typ: " + order.type,
+        "Name: " + order.name,
+        "E-Mail: " + order.email,
+        "Telefon: " + order.phone,
+        "Kontaktmethode: " + (order.contactMethod || "-"),
+        "Konto: " + (order.accountType || "-"),
+        "Land: " + (order.country || "-"),
+        "Kanton: " + (order.canton || "-"),
+        "Region: " + (order.region || "-"),
+        "Stadt: " + (order.city || "-"),
+        "Dorf: " + (order.village || "-"),
+        "Strasse: " + (order.street || "-"),
+        "Nr.: " + (order.number || "-"),
+        "Beschreibung: " + order.description
+      ];
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: ROVGO_CONFIG.web3formsAccessKey,
+          subject: "ROVGO Anfrage " + order.reference,
+          from_name: "ROVGO Website",
+          name: order.name,
+          email: order.email,
+          phone: order.phone,
+          replyto: order.email,
+          reference: order.reference,
+          message: lines.join("\n")
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: Boolean(res.ok && data.success !== false), data };
+    }
+
+    function showConfirm(el, ref, emailSent) {
+      const t = translations[currentLang] || translations.de;
+      const emailLine = emailSent ? t.emailSent : "Die Anfrage wurde gespeichert. Eine E-Mail-Bestätigung folgt, sobald der Versand konfiguriert ist.";
+      el.innerHTML = `<strong>${t.confirmTitle}</strong><br><br>${t.confirmText}<br><br><strong>${t.refNumber}: ${ref}</strong><br><br>${emailLine}`;
+      el.style.display = "block";
+    }
+
+    async function submitTrackedForm(form, confirmEl, collector) {
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const reference = await nextOrderNumber();
+        const order = Object.assign(collector(form), {
+          reference,
+          status: "processing",
+          createdAt: new Date().toISOString()
+        });
+        try {
+          await saveOrder(order);
+        } catch (err) {
+          console.error(err);
+          const orders = readLocalOrders();
+          orders[order.reference] = order;
+          localStorage.setItem("rovgo_orders", JSON.stringify(orders));
+        }
+        let emailSent = false;
+        try {
+          const mail = await sendWeb3Forms(order);
+          emailSent = Boolean(mail.ok);
+        } catch (err) {
+          console.error(err);
+        }
+        showConfirm(confirmEl, reference, emailSent);
+        form.reset();
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
+    document.getElementById("mainForm").addEventListener("submit", e => {
       e.preventDefault();
       if (e.target.honeypot && e.target.honeypot.value) return;
-      showConfirm(document.getElementById('mainConfirm'), e.target);
+      submitTrackedForm(e.target, document.getElementById("mainConfirm"), collectMainForm);
     });
-    document.getElementById('herzensForm').addEventListener('submit', e => {
+    document.getElementById("herzensForm").addEventListener("submit", e => {
       e.preventDefault();
-      
       if (e.target.honeypot && e.target.honeypot.value) return;
-      showConfirm(document.getElementById('herzensConfirm'), e.target);
+      submitTrackedForm(e.target, document.getElementById("herzensConfirm"), collectHerzensForm);
     });
 
     // Stars
@@ -577,18 +880,82 @@
     });
 
     // Tracking
-    document.getElementById('trackBtn').addEventListener('click', () => {
-      const num = document.getElementById('trackInput').value.trim();
+    document.getElementById('trackBtn').addEventListener('click', async () => {
+      const num = document.getElementById('trackInput').value.trim().toUpperCase();
       const res = document.getElementById('trackResult');
-      const t = translations[currentLang] || translations.de;
-      if (sessionStorage.getItem(num)) {
-        res.textContent = 'Status: In Bearbeitung';
+      res.textContent = 'Prüfung läuft…';
+      res.style.color = '#4b5563';
+      const order = await lookupOrder(num);
+      if (order) {
+        const statusLabel = order.status === 'processing' ? 'In Bearbeitung' : (order.status || 'In Bearbeitung');
+        res.textContent = 'Status: ' + statusLabel + ' · ' + (order.reference || num);
         res.style.color = '#16a34a';
       } else {
         res.textContent = 'Keine Anfrage gefunden.';
         res.style.color = '#dc2626';
       }
     });
+
+    function openOverlay(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+    function closeOverlay(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+    function openLegal(key) {
+      const page = LEGAL_PAGES[key];
+      if (!page) return;
+      document.getElementById('legalModalTitle').textContent = page.title;
+      document.getElementById('legalModalBody').innerHTML = page.html;
+      document.getElementById('legalModalPageLink').href = page.href;
+      openOverlay('legalModal');
+    }
+    document.querySelectorAll('[data-legal]').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        openLegal(link.dataset.legal);
+      });
+    });
+    document.getElementById('legalModalClose').addEventListener('click', () => closeOverlay('legalModal'));
+    document.getElementById('legalModal').addEventListener('click', e => {
+      if (e.target.id === 'legalModal') closeOverlay('legalModal');
+    });
+    document.getElementById('paymentModalClose').addEventListener('click', () => closeOverlay('paymentModal'));
+    document.getElementById('paymentModal').addEventListener('click', e => {
+      if (e.target.id === 'paymentModal') closeOverlay('paymentModal');
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeOverlay('legalModal');
+        closeOverlay('paymentModal');
+      }
+    });
+
+    function setupPartnerCtas() {
+      const paymentLink = (ROVGO_CONFIG.stripePaymentLink || "").trim();
+      document.querySelectorAll('.js-partner-cta').forEach(el => {
+        if (paymentLink) {
+          el.setAttribute('href', paymentLink);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        } else {
+          el.addEventListener('click', e => {
+            e.preventDefault();
+            openOverlay('paymentModal');
+          });
+        }
+      });
+      const payLink = document.getElementById('paymentModalLink');
+      if (paymentLink && payLink) {
+        payLink.href = paymentLink;
+        payLink.target = '_blank';
+        payLink.rel = 'noopener noreferrer';
+        payLink.textContent = 'Jetzt mit Stripe / TWINT bezahlen';
+      }
+    }
+    setupPartnerCtas();
 
     // AI Chat
     const chatMessages = document.getElementById('chatMessages');
@@ -611,68 +978,6 @@
 
     applyLang('de');
   </script>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-// === ضع مفاتيحك هنا قبل الرفع ===
-const SUPABASE_URL = https://inlzcszbtqprbvuvlzqi.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_WNDdr1NBVT4TjHwO5pRMHw_n8uvIwDe";
-const RESEND_API_KEY = "re_b5gv9T81_N681uHzNBbKpFnCU6rwCwzaY";
-const _supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-async function saveToDatabase(payload) {
-  const { error } = await _supabase.from("requests").insert([payload]);
-  if (error) console.error(error);
-  return !error;
-}
-
-async function sendEmailNotification(toEmail, reference) {
-  try {
-    await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Authorization": "Bearer " + RESEND_API_KEY,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        from: "ROVGO <info@rovgo.ch>",
-        to: [toEmail],
-        subject: "ROVGO – Anfrage " + reference,
-        html: "<p>Vielen Dank.</p><p>Ihre Referenznummer: <strong>" + reference + "</strong></p>"
-      })
-    });
-  } catch (e) { console.error(e); }
-}
-
-// Override main form submit
-const originalShowConfirm = showConfirm;
-showConfirm = async function(el, form) {
-  const ref = generateRef();
-  const inputs = form.querySelectorAll("input, textarea, select");
-  const data = {
-    description: form.querySelector("textarea")?.value || "",
-    name: inputs[0]?.value || "",
-    email: inputs[1]?.value || "",
-    phone: inputs[2]?.value || "",
-    reference: ref
-  };
-  await saveToDatabase(data);
-  if (data.email) await sendEmailNotification(data.email, ref);
-  originalShowConfirm(el, form);
-};
-  sendEmailNotification = async function(toEmail, reference) {
-  try {
-    await fetch('/api/rovgo', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        to: [toEmail],
-        subject: 'ROVGO - Anfrage ' + reference,
-        html: '<p>Vielen Dank.</p><p>Ihre Referenznummer: <strong>' + reference + '</strong></p>'
-      })
-    });
-  } catch (e) { console.error(e); }
-};</script>
 
 </body>
 </html>
