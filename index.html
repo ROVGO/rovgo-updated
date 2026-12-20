@@ -538,9 +538,8 @@
 
     // Forms
     function generateRef() {
-      return 'ROV-' + new Date().getFullYear() + '-' + String(Math.floor(10000 + Math.random() * 90000)).padStart(5, '0');
-    }
-
+   return String(Math.floor(10000 + Math.random() * 90000)).padStart(5, '0');
+}
     function showConfirm(el, form) {
       const t = translations[currentLang] || translations.de;
       const ref = generateRef();
@@ -557,6 +556,7 @@
     });
     document.getElementById('herzensForm').addEventListener('submit', e => {
       e.preventDefault();
+      
       if (e.target.honeypot && e.target.honeypot.value) return;
       showConfirm(document.getElementById('herzensConfirm'), e.target);
     });
