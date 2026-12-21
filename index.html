@@ -62,6 +62,7 @@
     html, body { max-width: 100%; overflow-x: hidden; }
     body { background: var(--bg); color: var(--text); line-height: 1.5; }
     body[dir="rtl"] { font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    .logo, .rovgo-brand, .rovgo-inline { direction: ltr; unicode-bidi: isolate; }
     .rovgo-brand { display: inline-flex; align-items: baseline; gap: 3px; font-weight: 900; color: var(--red) !important; letter-spacing: 0.4px; text-decoration: none; }
     .rovgo-square { display: inline-block; width: 7px; height: 7px; background: var(--red); border-radius: 1.5px; }
     .rovgo-inline { font-weight: 800; color: #E05A50; letter-spacing: 0.3px; }
@@ -120,6 +121,17 @@
     .ai-banner button:hover { background: var(--red-dark); }
     .ai-chat-box { margin-top: 8px !important; }
     .form-box { max-width: 720px; margin: 40px auto; background: #ffffff !important; border: 1px solid #cbd5e1; border-radius: 14px; padding: 30px; }
+    .form-box.chat-box { padding: 16px 20px; transition: padding 0.28s ease; }
+    .form-box.chat-box.has-messages { padding: 30px; }
+    .chat-messages {
+      height: 280px; overflow-y: auto; background: #fafafa; border-radius: 8px;
+      padding: 12px; margin-bottom: 12px; border: 1px solid #e5e7eb;
+      transition: height 0.28s ease, padding 0.28s ease, margin 0.28s ease, opacity 0.28s ease;
+    }
+    .chat-box.is-empty .chat-messages,
+    .chat-messages.is-empty {
+      display: none; height: 0; min-height: 0; margin: 0; padding: 0; border: 0; overflow: hidden;
+    }
     .form-box h2 { color: #E05A50; }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
@@ -144,6 +156,12 @@
     .pay-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pay-badges, .pay-secure-icons { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .pay-svg { display: block; height: 22px; width: auto; }
+    @media (min-width: 768px) {
+      .pay-line { flex-wrap: nowrap; gap: 6px; }
+      .pay-badges, .pay-secure-icons { flex-wrap: nowrap; flex-shrink: 0; gap: 3px; }
+      .pay-line .pay-svg, .pay-secure-line .pay-svg { height: 18px; }
+      .pay-line > [data-i18n], .pay-secure-line > [data-i18n] { white-space: nowrap; font-size: 13.5px; }
+    }
     .pay-secure-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
     .form-alert { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 10px; padding: 12px 14px; margin: 0 0 14px; font-size: 14px; }
     .form-alert.open { display: block; }
@@ -173,6 +191,8 @@
     @media (max-width: 768px) {
       .grid-4 { grid-template-columns: 1fr; }
       .form-box { margin: 20px 12px; padding: 20px; }
+      .form-box.chat-box { padding: 16px 20px; }
+      .form-box.chat-box.has-messages { padding: 20px; }
       .ai-banner { margin: 16px 12px 8px; }
       .header-inner { flex-wrap: wrap; }
       body { padding-bottom: 84px; }
@@ -215,7 +235,7 @@
 <body>
   <header>
     <div class="header-inner">
-      <a href="#" class="rovgo-brand header-logo">ROVGO<span class="rovgo-square"></span></a>
+      <a href="#" class="logo rovgo-brand header-logo">ROVGO<span class="rovgo-square"></span></a>
       <div class="lang-bar">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E05A50" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         <button class="active" data-lang="de">DE</button>
@@ -250,32 +270,32 @@
 
   <div class="section-wrap">
     <div class="grid-4" id="categories">
-      <div class="card" data-noga="A"><h3><span data-i18n="cat_A">Land- und Forstwirtschaft, Fischerei</span></h3><p>Ackerbau, Forst, Fischerei</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="B"><h3><span data-i18n="cat_B">Bergbau und Gewinnung von Steinen und Erden</span></h3><p>Rohstoffe</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="C"><h3><span data-i18n="cat_C">Verarbeitendes Gewerbe / Herstellung von Waren</span></h3><p>Industrie</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="D"><h3><span data-i18n="cat_D">Energieversorgung</span></h3><p>Strom, Gas, Wärme</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="E"><h3><span data-i18n="cat_E">Wasserversorgung; Abwasser- und Abfallentsorgung</span></h3><p>Umwelt</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="F"><h3><span data-i18n="cat_F">Baugewerbe / Bau</span></h3><p>Hochbau, Tiefbau, Ausbau</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="G"><h3><span data-i18n="cat_G">Handel</span></h3><p>Gross- und Einzelhandel</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="H"><h3><span data-i18n="cat_H">Verkehr und Lagerei</span></h3><p>Transport</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="I"><h3><span data-i18n="cat_I">Gastgewerbe / Beherbergung und Gastronomie</span></h3><p>Hotels, Restaurants</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="J"><h3><span data-i18n="cat_J">Verlagswesen, Rundfunk sowie Medieninhalte</span></h3><p>Medien</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="K"><h3><span data-i18n="cat_K">Telekommunikation, Softwareentwicklung, IT-Beratung</span></h3><p>IT</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="L"><h3><span data-i18n="cat_L">Finanz- und Versicherungsdienstleistungen</span></h3><p>Finanzen</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="M"><h3><span data-i18n="cat_M">Grundstücks- und Wohnungswesen</span></h3><p>Immobilien</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="N"><h3><span data-i18n="cat_N">Wissenschaftliche und technische Dienstleistungen</span></h3><p>Beratung</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="O"><h3><span data-i18n="cat_O">Sonstige wirtschaftliche Dienstleistungen</span></h3><p>Wirtschaft</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="P"><h3><span data-i18n="cat_P">Öffentliche Verwaltung, Verteidigung; Sozialversicherung</span></h3><p>Verwaltung</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="Q"><h3><span data-i18n="cat_Q">Erziehung und Unterricht</span></h3><p>Bildung</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="R"><h3><span data-i18n="cat_R">Gesundheits- und Sozialwesen</span></h3><p>Gesundheit</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="S"><h3><span data-i18n="cat_S">Kunst, Sport und Erholung</span></h3><p>Kultur, Sport</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="T"><h3><span data-i18n="cat_T">Erbringung von sonstigen Dienstleistungen</span></h3><p>Sonstige Dienste</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="U"><h3><span data-i18n="cat_U">Private Haushalte mit Hauspersonal</span></h3><p>Haushalte</p><input placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="V"><h3><span data-i18n="cat_V">Exterritoriale Organisationen</span></h3><p>Internationale Organisationen</p><input placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="A"><h3><span data-i18n="cat_A">Land- und Forstwirtschaft, Fischerei</span></h3><p data-i18n="sectorSubA">Ackerbau, Forst, Fischerei</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="B"><h3><span data-i18n="cat_B">Bergbau und Gewinnung von Steinen und Erden</span></h3><p data-i18n="sectorSubB">Rohstoffe</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="C"><h3><span data-i18n="cat_C">Verarbeitendes Gewerbe / Herstellung von Waren</span></h3><p data-i18n="sectorSubC">Industrie</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="D"><h3><span data-i18n="cat_D">Energieversorgung</span></h3><p data-i18n="sectorSubD">Strom, Gas, Wärme</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="E"><h3><span data-i18n="cat_E">Wasserversorgung; Abwasser- und Abfallentsorgung</span></h3><p data-i18n="sectorSubE">Umwelt</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="F"><h3><span data-i18n="cat_F">Baugewerbe / Bau</span></h3><p data-i18n="sectorSubF">Hochbau, Tiefbau, Ausbau</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="G"><h3><span data-i18n="cat_G">Handel</span></h3><p data-i18n="sectorSubG">Gross- und Einzelhandel</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="H"><h3><span data-i18n="cat_H">Verkehr und Lagerei</span></h3><p data-i18n="sectorSubH">Transport</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="I"><h3><span data-i18n="cat_I">Gastgewerbe / Beherbergung und Gastronomie</span></h3><p data-i18n="sectorSubI">Hotels, Restaurants</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="J"><h3><span data-i18n="cat_J">Verlagswesen, Rundfunk sowie Medieninhalte</span></h3><p data-i18n="sectorSubJ">Medien</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="K"><h3><span data-i18n="cat_K">Telekommunikation, Softwareentwicklung, IT-Beratung</span></h3><p data-i18n="sectorSubK">IT</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="L"><h3><span data-i18n="cat_L">Finanz- und Versicherungsdienstleistungen</span></h3><p data-i18n="sectorSubL">Finanzen</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="M"><h3><span data-i18n="cat_M">Grundstücks- und Wohnungswesen</span></h3><p data-i18n="sectorSubM">Immobilien</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="N"><h3><span data-i18n="cat_N">Wissenschaftliche und technische Dienstleistungen</span></h3><p data-i18n="sectorSubN">Beratung</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="O"><h3><span data-i18n="cat_O">Sonstige wirtschaftliche Dienstleistungen</span></h3><p data-i18n="sectorSubO">Wirtschaft</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="P"><h3><span data-i18n="cat_P">Öffentliche Verwaltung, Verteidigung; Sozialversicherung</span></h3><p data-i18n="sectorSubP">Verwaltung</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="Q"><h3><span data-i18n="cat_Q">Erziehung und Unterricht</span></h3><p data-i18n="sectorSubQ">Bildung</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="R"><h3><span data-i18n="cat_R">Gesundheits- und Sozialwesen</span></h3><p data-i18n="sectorSubR">Gesundheit</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="S"><h3><span data-i18n="cat_S">Kunst, Sport und Erholung</span></h3><p data-i18n="sectorSubS">Kultur, Sport</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="T"><h3><span data-i18n="cat_T">Erbringung von sonstigen Dienstleistungen</span></h3><p data-i18n="sectorSubT">Sonstige Dienste</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="U"><h3><span data-i18n="cat_U">Private Haushalte mit Hauspersonal</span></h3><p data-i18n="sectorSubU">Haushalte</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="V"><h3><span data-i18n="cat_V">Exterritoriale Organisationen</span></h3><p data-i18n="sectorSubV">Internationale Organisationen</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
       <div class="card" style="border: 2px solid var(--red); background: #fff8f7;" data-noga="ROVGO">
-        <h3>Sonstiges & Individuelle Projekte</h3>
-        <p>Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z.</p>
-        <input placeholder="Beruf oder Projekt suchen…">
+        <h3 data-i18n="catOther">Sonstiges & Individuelle Projekte</h3>
+        <p data-i18n="sectorSubOther">Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z.</p>
+        <input data-i18n-placeholder="otherSectorSearch" placeholder="Beruf oder Projekt suchen…">
       </div>
     </div>
   </div>
@@ -286,11 +306,11 @@
     <button data-i18n="aiBtn" onclick="document.getElementById('aiChatSection').scrollIntoView({behavior:'smooth'})">AI-Anfrage starten</button>
   </div>
 
-  <div class="form-box ai-chat-box" id="aiChatSection" style="max-width:720px;">
-    <div id="chatMessages" style="height:280px; overflow-y:auto; background:#fafafa; border-radius:8px; padding:12px; margin-bottom:12px; border:1px solid #e5e7eb;"></div>
+  <div class="form-box ai-chat-box chat-box is-empty" id="aiChatSection" style="max-width:720px;">
+    <div id="chatMessages" class="chat-messages is-empty"></div>
     <div style="display:flex; gap:8px;">
-      <input type="text" id="chatInput" placeholder="z. B. Klempner in Bern…" style="flex:1;">
-      <button id="chatSend" class="btn-submit" style="width:auto; padding:0 20px;">Senden</button>
+      <input type="text" id="chatInput" data-i18n-placeholder="chatPlaceholder" placeholder="z. B. Klempner in Bern…" style="flex:1;">
+      <button id="chatSend" class="btn-submit" data-i18n="send" style="width:auto; padding:0 20px;">Senden</button>
     </div>
   </div>
 
@@ -1512,9 +1532,18 @@
 
     const chatMessages = document.getElementById("chatMessages");
     const chatInput = document.getElementById("chatInput");
+    const chatBox = document.getElementById("aiChatSection");
+    function revealChatMessages() {
+      if (chatBox) {
+        chatBox.classList.remove("is-empty");
+        chatBox.classList.add("has-messages");
+      }
+      if (chatMessages) chatMessages.classList.remove("is-empty");
+    }
     document.getElementById("chatSend").addEventListener("click", function() {
       const text = chatInput.value.trim();
       if (!text) return;
+      revealChatMessages();
       chatMessages.innerHTML += '<div style="text-align:right; margin:8px 0;"><span style="background:var(--red); color:#fff; padding:10px 14px; border-radius:16px; display:inline-block; max-width:80%;">' + text.replace(/</g, "&lt;") + "</span></div>";
       chatInput.value = "";
       setTimeout(function() {
