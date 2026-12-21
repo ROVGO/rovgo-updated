@@ -55,6 +55,8 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 - [Datenschutz (nDSG)](https://rovgo.ch/datenschutz.html): Privacy information under the Swiss nDSG / FADP
 - [AGB](https://rovgo.ch/agb.html): Terms covering the 0% commission and first-deal-free model
 - [llms.txt](https://rovgo.ch/llms.txt): This machine-readable site summary
+- [llms-full.txt](https://rovgo.ch/llms-full.txt): Full machine-readable guide for AI agents
+- [AI plugin](https://rovgo.ch/.well-known/ai-plugin.json): Plugin manifest for AI agents
 - [Sitemap](https://rovgo.ch/sitemap.xml): XML sitemap
 
 ## Contact and legal

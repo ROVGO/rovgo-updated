@@ -26,23 +26,39 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "ROVGO",
-    "url": "https://rovgo.ch",
-    "alternateName": ["ROVGO Global", "rovgo.com"],
-    "inLanguage": ["de","en","fr","it","es","ar","pt","tr","nl","pl","ru","uk","zh","ja","ko","hi","sv","el","sq","id"],
-    "address": {
-      "@type": "PostalAddress",
-      "postalCode": "3427",
-      "addressLocality": "Utzenstorf",
-      "addressRegion": "Bern",
-      "addressCountry": "CH"
-    },
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": "https://rovgo.ch/?q={search_term_string}",
-      "query-input": "required name=search_term_string"
-    }
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://rovgo.ch/#organization",
+        "name": "ROVGO",
+        "url": "https://rovgo.ch/",
+        "email": "info@rovgo.ch",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3427 Utzenstorf, Bern, CH",
+          "postalCode": "3427",
+          "addressLocality": "Utzenstorf",
+          "addressRegion": "Bern",
+          "addressCountry": "CH"
+        },
+        "knowsLanguage": ["de","en","fr","it","es","ar","pt","tr","nl","pl","ru","uk","zh","ja","ko","hi","sv","el","sq","id"],
+        "areaServed": "Worldwide"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://rovgo.ch/#website",
+        "name": "ROVGO",
+        "url": "https://rovgo.ch/",
+        "alternateName": ["ROVGO Global", "rovgo.com"],
+        "inLanguage": ["de","en","fr","it","es","ar","pt","tr","nl","pl","ru","uk","zh","ja","ko","hi","sv","el","sq","id"],
+        "publisher": { "@id": "https://rovgo.ch/#organization" },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://rovgo.ch/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      }
+    ]
   }
   </script>
 
@@ -171,6 +187,40 @@
     .btn-submit { width: 100%; background: var(--red); color: #fff; border: none; padding: 13px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
     .privacy-note { font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center; }
     .confirmation { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 16px; margin-top: 16px; display: none; }
+    textarea.ai-highlight {
+      border-color: #E05A50 !important;
+      box-shadow: 0 0 0 3px rgba(224,90,80,0.18) !important;
+    }
+    .ai-msg-row { margin: 8px 0; }
+    .ai-msg-row.user { text-align: end; }
+    .ai-msg-row.agent { text-align: start; }
+    .ai-user-bubble {
+      background: var(--red); color: #fff; padding: 10px 14px; border-radius: 16px;
+      display: inline-block; max-width: 86%; text-align: start;
+    }
+    .ai-reply-card {
+      background: #fff; border: 1px solid #E05A50; border-radius: 12px;
+      padding: 12px 14px; display: inline-block; max-width: 96%; text-align: start;
+    }
+    .ai-reply-card h4 { color: #E05A50; font-size: 14px; margin: 0 0 6px; }
+    .ai-reply-card p { font-size: 14px; color: #1c1f23; margin: 0 0 8px; }
+    .ai-qualify {
+      display: inline-block; background: rgba(224,90,80,0.08); border: 1px solid rgba(224,90,80,0.25);
+      color: #9a3412; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700; margin: 4px 0 10px;
+    }
+    .ai-form-btn {
+      background: var(--red); color: #fff; border: none; border-radius: 8px;
+      padding: 8px 12px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .partner-upsell {
+      background: #FFFFFF; border: 1px solid #E05A50; border-radius: 12px;
+      padding: 18px 16px; margin-top: 14px; text-align: start;
+    }
+    .partner-upsell h3 { color: #E05A50; font-size: 18px; margin: 0 0 8px; }
+    .partner-upsell p, .partner-upsell li { font-size: 14px; color: #1c1f23; }
+    .partner-upsell ul { margin: 8px 0 12px 18px; }
+    .partner-upsell .upsell-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+    .partner-upsell .btn-submit { margin-top: 4px; }
     .stars { display: flex; gap: 6px; font-size: 24px; cursor: pointer; }
     .stars span { color: #ddd; }
     .stars span.active { color: #f59e0b; }
@@ -549,10 +599,42 @@
       web3formsAccessKey: "f036c348-c42e-4b03-a6ee-b936825f26ad",
       stripePaymentLink: "",
       adminEmail: "info@rovgo.ch",
-      orderStart: 10001
+      orderStart: 10001,
+      legalInfo: {
+        companyName: "ROVGO",
+        ownerName: "[wird nachgetragen]",
+        uidNumber: "[wird nachgetragen]",
+        address: "3427 Utzenstorf, Kanton Bern, Schweiz",
+        email: "info@rovgo.ch"
+      }
     };
 
     const suggestionsPool = ["Klempner","Elektriker","Schreiner","Maler","Gärtner","Reinigung","Umzug","IT-Support","Architekt","Friseur","Restaurant","Zahnarzt","Dachdecker","Sanitär"];
+
+    const AI_SECTOR_KEYWORDS = {
+      A: ["landwirt","bauer","bauernhof","ackerbau","forst","förster","fischerei","fischer","gärtner","gartenbau","farm","farmer","agricultur","forestry","fishing","fisher","gardener","agriculteur","ferme","pêche","agricoltore","agricoltura","pesca","agricultor","granja","pesca","مزارع","زراعة","غابات","صيد","çiftçi","tarım","rolnik","фермер","农业","農家","농장","किसान","boer","αγρότης","fermer","petani"],
+      B: ["bergbau","steinbruch","mine","mining","quarry","rohstoff","mineral","mineur","miniera","minería","منجم","تعدين","madencilik","kopalnia","шахта","采矿","鉱山","광산","खान","mijnbouw","ορυχείο","minierë","tambang"],
+      C: ["produktion","herstellung","fabrik","industrie","schreiner","tischler","metallbau","manufactur","factory","production","workshop","carpenter","usine","menuisier","fabbrica","falegname","fábrica","carpintero","مصنع","نجار","fabrika","marangoz","fabryka","stolarz","завод","工厂","工場","공장","कारखाना","fabriek","εργοστάσιο","fabrikë","pabrik"],
+      D: ["energie","strom","elektrizität","gasversorgung","fernwärme","solar","photovoltaik","energy","electricity","power supply","heating","énergie","électricité","energia","elettricità","energía","electricidad","طاقة","كهرباء","enerji","elektrik","energia","elektryczność","энергия","能源","電力","에너지","ऊर्जा","energie","ενέργεια","energji","energi"],
+      E: ["wasserversorgung","abwasser","kläranlage","entsorgung","recycling","kehricht","müll","water supply","wastewater","sewage","recycling","waste","eau potable","assainissement","déchets","acqua","rifiuti","agua","residuos","مياه","صرف","نفايات","su","atık","woda","odpady","вода","отходы","供水","垃圾","水道","폐기물","जल","पानी","water","νερό","ujë","air","limbah"],
+      F: ["klempner","sanitär","sanitaer","installateur","elektriker","dachdecker","maurer","maler","gipser","plattenleger","heizung","bau","umbau","renovation","architekt","plumber","plumbing","electrician","roofer","mason","painter","construction","builder","renovation","architect","plombier","électricien","couvreur","maçon","peintre","construction","idraulico","elettricista","muratore","imbianchino","edilizia","fontanero","electricista","albañil","pintor","construcción","سباك","كهربائي","بناء","دهان","معماري","tesisatçı","elektrikçi","inşaat","hidraulik","elektryk","budowa","сантехник","электрик","строитель","水管","电工","建筑","配管","電気","建設","배관","전기","건설","प्लंबर","इलेक्ट्रीशियन","निर्माण","loodgieter","elektricien","bouw","υδραυλικός","ηλεκτρολόγος","κατασκευή","hidraulik","elektricist","ndërtim","tukang ledeng","listrik","konstruksi"],
+      G: ["handel","laden","shop","einzelhandel","grosshandel","verkauf","einkauf","retail","wholesale","store","commerce","magasin","commercio","negozio","comercio","tienda","تجارة","متجر","ticaret","mağaza","handel","sklep","торговля","магазин","零售","商店","小売","소매","दुकान","winkel","κατάστημα","dyqan","toko"],
+      H: ["transport","umzug","zügel","logistik","lager","kurier","taxi","spedition","moving","relocation","logistics","warehouse","courier","déménagement","transport","trasloco","logistica","mudanza","transporte","نقل","شحن","تخزين","nakliyat","taşıma","przeprowadzka","transport","переезд","логистика","搬家","物流","引っ越し","이사","परिवहन","verhuizing","μετακόμιση","zhvendosje","pindahan"],
+      I: ["restaurant","hotel","gastronomie","café","cafe","catering","koch","bäcker","gasthaus","hospitality","chef","baker","hôtel","restauration","ristorante","albergo","restaurante","hotel","مطعم","فندق","طباخ","restoran","otel","restauracja","ресторан","отель","餐厅","酒店","レストラン","호텔","रेस्तरां","restaurant","εστιατόριο","restorant","restoran"],
+      J: ["verlag","medien","journalist","film","video","radio","podcast","content","publishing","media","journalist","édition","médias","editoria","media","editorial","medios","إعلام","نشر","medya","yayın","media","wydawnictwo","медиа","издательство","媒体","出版","メディア","미디어","मीडिया","media","μέσα","media","media"],
+      K: ["software","informatik","it-support","itsupport","webdesign","website","app","programmier","cyber","telekom","cloud","developer","programming","it support","web design","informatique","logiciel","informatica","software","informática","برمج","تقنية","موقع","yazılım","bilişim","oprogramowanie","informatyka","программ","сайт","软件","网站","ソフトウェア","소프트웨어","सॉफ्टवेयर","software","λογισμικό","softuer","perangkat lunak"],
+      L: ["bank","versicherung","finanz","buchhaltung","steuer","kredit","hypothek","insurance","finance","accounting","tax","bank","assurance","comptabilité","assicurazione","contabilità","seguro","contabilidad","تأمين","مالية","محاسبة","sigorta","finans","muhasebe","ubezpieczenie","finanse","страхование","финансы","保险","金融","保険","保険","보험","बीमा","verzekering","ασφάλεια","sigurim","asuransi"],
+      M: ["immobilie","wohnung","miete","vermietung","makler","hausverwaltung","liegenschaft","real estate","apartment","rent","landlord","property","immobilier","appartement","location","immobiliare","appartamento","affitto","inmobiliaria","piso","alquiler","عقار","شقة","إيجار","emlak","kira","nieruchomość","mieszkanie","недвижимость","квартира","房产","公寓","不動産","부동산","संपत्ति","vastgoed","ακίνητα","patundshmëri","properti"],
+      N: ["beratung","ingenieur","anwalt","übersetzer","forschung","labor","consulting","engineer","lawyer","translator","research","conseil","ingénieur","avocat","consulenza","ingegnere","avvocato","consultoría","ingeniero","abogado","استشار","مهندس","محام","danışmanlık","mühendis","doradztwo","inżynier","консалтинг","инженер","咨询","工程师","コンサル","컨설팅","परामर्श","advies","σύμβουλος","këshillim","konsultan"],
+      O: ["reinigung","sicherheit","personalverleih","facility","reinigungsfirma","cleaning","security","staffing","facility","nettoyage","sécurité","pulizia","sicurezza","limpieza","seguridad","تنظيف","حراسة","temizlik","güvenlik","sprzątanie","ochrona","уборка","охрана","清洁","安保","清掃","청소","सफाई","schoonmaak","καθαρισμός","pastrim","kebersihan"],
+      P: ["verwaltung","behörde","gemeinde","sozialversicherung","public administration","government","municipality","administration","commune","amministrazione","comune","administración","ayuntamiento","إدارة","بلدية","kamu","belediye","administracja","gmina","администрация","行政","行政","행정","प्रशासन","overheid","διοίκηση","administratë","administrasi"],
+      Q: ["schule","unterricht","nachhilfe","lehrer","kurs","ausbildung","tutor","education","school","teacher","course","training","école","cours","professeur","scuola","corso","insegnante","escuela","curso","profesor","تعليم","مدرسة","مدرس","eğitim","okul","öğretmen","edukacja","szkoła","образование","школа","教育","学校","教育","교육","शिक्षा","onderwijs","εκπαίδευση","arsim","pendidikan"],
+      R: ["arzt","zahnarzt","pflege","therapie","apotheke","spital","gesundheit","physio","doctor","dentist","nurse","therapy","pharmacy","health","médecin","dentiste","soins","medico","dentista","salute","médico","dentista","salud","طبيب","أسنان","صحة","doktor","diş","sağlık","lekarz","dentysta","zdrowie","врач","стоматолог","здоровье","医生","牙医","医者","치과","चिकित्सक","arts","tandarts","γιατρός","mjek","dokter"],
+      S: ["kunst","sport","musik","fitness","museum","theater","trainer","art","sport","music","fitness","coach","culture","art","sport","musique","arte","sport","musica","arte","deporte","música","فن","رياضة","موسيقى","sanat","spor","müzik","sztuka","sport","muzyka","искусство","спорт","艺术","体育","芸術","スポーツ","예술","कला","खेल","kunst","sport","τέχνη","αθλητισμός","art","sport","seni","olahraga"],
+      T: ["coiffeur","friseur","kosmetik","wäscherei","reparatur","schneider","bestattung","hairdresser","barber","laundry","repair","tailor","funeral","coiffeur","blanchisserie","réparation","parrucchiere","lavanderia","riparazione","peluquería","lavandería","reparación","حلاق","غسيل","إصلاح","kuaför","çamaşır","tamir","fryzjer","pralnia","naprawa","парикмахер","химчистка","ремонт","理发","洗衣","美容","미용","नाई","kapper","κομμωτήριο","parukier","salon"],
+      U: ["haushaltshilfe","hauspersonal","nanny","babysitter","putzfrau","haushälterin","household","nanny","babysitter","housekeeper","aide ménagère","nounou","collaboratrice domestica","baby-sitter","empleada de hogar","niñera","مدبرة","مربية","خادمة","ev yardımcısı","bakıcı","pomoc domowa","niania","домработница","няня","家政","保姆","家政","가사","घरेलू","huishoudhulp","οικιακή βοηθός","ndihmëse shtëpie","asisten rumah"],
+      V: ["botschaft","uno","internationale organisation","diplomat","embassy","united nations","international organisation","diplomat","ambassade","onu","ambasciata","onu","embajada","onu","سفارة","أمم متحدة","büyükelçilik","bm","ambasada","onz","посольство","оон","大使馆","联合国","大使館","国連","대사관","유엔","दूतावास","ambassade","πρεσβεία","ambasada","kedutaan"]
+    };
 
     const translations = window.ROVGO_I18N || {
       de: {
@@ -993,6 +1075,7 @@
       populateCountryAndDial();
       syncDialFromCountry();
       syncCompanyFields();
+      if (document.getElementById("partnerUpsell")) renderPartnerUpsell();
       styleInlineRovgo(document.body);
     }
 
@@ -1049,17 +1132,17 @@
       impressum: {
         title: "Impressum",
         href: "/impressum.html",
-        html: '<p class="legal-note">Entwurf für die finale Prüfung durch Schweizer Rechtsberatung. Noch nicht als verbindliche Rechtsauskunft zu verstehen.</p><p><strong>ROVGO</strong><br>3427 Utzenstorf, Kanton Bern, Schweiz</p><p>Domain: <a href="https://rovgo.ch/">rovgo.ch</a> / rovgo.com<br>E-Mail: <a href="mailto:info@rovgo.ch">info@rovgo.ch</a></p><p><strong>Verantwortliche Person:</strong> [wird nachgetragen]<br><strong>UID / Handelsregister:</strong> [wird nachgetragen]</p><h3>Angaben zum Anbieter</h3><p>ROVGO betreibt einen globalen KI-Marktplatz mit Sitz in 3427 Utzenstorf, Kanton Bern, Schweiz. Verantwortlich für den Inhalt dieser Website ist ROVGO, erreichbar unter info@rovgo.ch.</p><h3>Haftung</h3><p>ROVGO vermittelt Kontakte zwischen Kundinnen, Kunden und Anbietenden. Verträge über Dienstleistungen kommen direkt zwischen den Parteien zustande. Trotz sorgfältiger Prüfung übernimmt ROVGO keine Gewähr für die Richtigkeit, Vollständigkeit und Aktualität der bereitgestellten Inhalte.</p><h3>Urheberrecht</h3><p>Inhalte, Marken und Gestaltung von ROVGO sind geschützt. Die Nutzung ausserhalb der gesetzlichen Schranken bedarf der vorherigen Zustimmung.</p>'
+        html: '<p class="legal-note">Entwurf für die finale Prüfung durch Schweizer Rechtsberatung. Noch nicht als verbindliche Rechtsauskunft zu verstehen.</p><p><strong data-legal-company>ROVGO</strong><br><span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span></p><p>Domain: <a href="https://rovgo.ch/">rovgo.ch</a> / rovgo.com<br>E-Mail: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a></p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>[wird nachgetragen]</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>[wird nachgetragen]</span></p><h3>Angaben zum Anbieter</h3><p>ROVGO betreibt einen globalen KI-Marktplatz mit Sitz in 3427 Utzenstorf, Kanton Bern, Schweiz. Verantwortlich für den Inhalt dieser Website ist ROVGO, erreichbar unter info@rovgo.ch.</p><h3>Haftung</h3><p>ROVGO vermittelt Kontakte zwischen Kundinnen, Kunden und Anbietenden. Verträge über Dienstleistungen kommen direkt zwischen den Parteien zustande. Trotz sorgfältiger Prüfung übernimmt ROVGO keine Gewähr für die Richtigkeit, Vollständigkeit und Aktualität der bereitgestellten Inhalte.</p><h3>Urheberrecht</h3><p>Inhalte, Marken und Gestaltung von ROVGO sind geschützt. Die Nutzung ausserhalb der gesetzlichen Schranken bedarf der vorherigen Zustimmung.</p>'
       },
       datenschutz: {
         title: "Datenschutz (nDSG)",
         href: "/datenschutz.html",
-        html: '<p class="legal-note">Entwurf zur nDSG-/DSGVO-nahen Information, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p><p>Verantwortlich: ROVGO, 3427 Utzenstorf, Kanton Bern, Schweiz, <a href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> [wird nachgetragen]<br><strong>UID / Handelsregister:</strong> [wird nachgetragen]</p><h3>Bearbeitung von Personendaten</h3><p>Wir bearbeiten Personendaten nach dem Schweizer Bundesgesetz über den Datenschutz (nDSG / FADP). Dazu gehören Angaben aus Anfrage-, Herzensprojekt- und Kontaktformularen, insbesondere Name, E-Mail, Telefon, Ort und Beschreibung des Auftrags sowie die Auftragsnummer 10001 und folgende.</p><h3>Zwecke</h3><ul><li>Entgegennahme, Zuordnung und Nachverfolgung von Anfragen</li><li>Benachrichtigung von ROVGO unter info@rovgo.ch</li><li>Partner-Abos und Zahlungsabwicklung über Stripe / TWINT, sobald der Zahlungslink aktiv ist</li><li>Betrieb, Sicherheit und Missbrauchsprävention der Website</li></ul><h3>Empfänger und Auftragsbearbeiter</h3><p>Je nach Konfiguration können Cloudflare (Hosting), Firebase Realtime Database (Auftragsnummern und Tracking), Web3Forms (E-Mail-Zustellung) und Stripe (Zahlungen) eingesetzt werden. Eine Weitergabe zu Werbezwecken an Dritte findet nicht statt.</p><h3>Speicherdauer und Rechte</h3><p>Daten werden nur so lange gespeichert, wie es für den Auftrag, gesetzliche Pflichten oder die Nachverfolgung erforderlich ist. Betroffene Personen haben nach nDSG insbesondere Auskunfts-, Berichtigungs-, Löschungs- und Herausgaberechte. Anfragen richten Sie an info@rovgo.ch.</p><h3>Modell</h3><p>ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Das Herzensprojekt gewährt Familien 3 Monate kostenlos.</p>'
+        html: '<p class="legal-note">Entwurf zur nDSG-/DSGVO-nahen Information, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p><p>Verantwortlich: <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>[wird nachgetragen]</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>[wird nachgetragen]</span></p><h3>Bearbeitung von Personendaten</h3><p>Wir bearbeiten Personendaten nach dem Schweizer Bundesgesetz über den Datenschutz (nDSG / FADP). Dazu gehören Angaben aus Anfrage-, Herzensprojekt- und Kontaktformularen, insbesondere Name, E-Mail, Telefon, Ort und Beschreibung des Auftrags sowie die Auftragsnummer 10001 und folgende.</p><h3>Zwecke</h3><ul><li>Entgegennahme, Zuordnung und Nachverfolgung von Anfragen</li><li>Benachrichtigung von ROVGO unter info@rovgo.ch</li><li>Partner-Abos und Zahlungsabwicklung über Stripe / TWINT, sobald der Zahlungslink aktiv ist</li><li>Betrieb, Sicherheit und Missbrauchsprävention der Website</li></ul><h3>Empfänger und Auftragsbearbeiter</h3><p>Je nach Konfiguration können Cloudflare (Hosting), Firebase Realtime Database (Auftragsnummern und Tracking), Web3Forms (E-Mail-Zustellung) und Stripe (Zahlungen) eingesetzt werden. Eine Weitergabe zu Werbezwecken an Dritte findet nicht statt.</p><h3>Speicherdauer und Rechte</h3><p>Daten werden nur so lange gespeichert, wie es für den Auftrag, gesetzliche Pflichten oder die Nachverfolgung erforderlich ist. Betroffene Personen haben nach nDSG insbesondere Auskunfts-, Berichtigungs-, Löschungs- und Herausgaberechte. Anfragen richten Sie an info@rovgo.ch.</p><h3>Modell</h3><p>ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Das Herzensprojekt gewährt Familien 3 Monate kostenlos.</p>'
       },
       agb: {
         title: "AGB",
         href: "/agb.html",
-        html: '<p class="legal-note">Entwurf der Allgemeinen Geschäftsbedingungen, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p><p>Diese AGB gelten für die Nutzung von ROVGO, 3427 Utzenstorf, Kanton Bern, Schweiz, rovgo.ch / rovgo.com, Kontakt: info@rovgo.ch.</p><p><strong>Verantwortliche Person:</strong> [wird nachgetragen]<br><strong>UID / Handelsregister:</strong> [wird nachgetragen]</p><h3>Leistungsmodell</h3><p>ROVGO ist ein Marktplatz für Menschen und KI. Es gilt 0% Provision. Der erste Abschluss ist für beide Seiten gratis. Danach können Anbietende ein faires Partner-Abo ohne Provision abschliessen. Das Herzensprojekt bietet Familien 3 Monate kostenlos.</p><h3>Rolle von ROVGO</h3><p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p><h3>Auftragsnummern</h3><p>Anfragen erhalten eine fortlaufende rein numerische Auftragsnummer, beginnend bei 10001.</p><h3>Pflichten der Nutzenden</h3><p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p><h3>Zahlungen</h3><p>Partner-Abos können über Stripe und in der Schweiz über TWINT bezahlt werden, sobald der Live-Zahlungslink hinterlegt ist. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p><h3>Haftung und Recht</h3><p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>'
+        html: '<p class="legal-note">Entwurf der Allgemeinen Geschäftsbedingungen, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p><p>Diese AGB gelten für die Nutzung von <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, rovgo.ch / rovgo.com, Kontakt: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>[wird nachgetragen]</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>[wird nachgetragen]</span></p><h3>Leistungsmodell</h3><p>ROVGO ist ein Marktplatz für Menschen und KI. Es gilt 0% Provision. Der erste Abschluss ist für beide Seiten gratis. Danach können Anbietende ein faires Partner-Abo ohne Provision abschliessen. Das Herzensprojekt bietet Familien 3 Monate kostenlos.</p><h3>Rolle von ROVGO</h3><p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p><h3>Auftragsnummern</h3><p>Anfragen erhalten eine fortlaufende rein numerische Auftragsnummer, beginnend bei 10001.</p><h3>Pflichten der Nutzenden</h3><p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p><h3>Zahlungen</h3><p>Partner-Abos können über Stripe und in der Schweiz über TWINT bezahlt werden, sobald der Live-Zahlungslink hinterlegt ist. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p><h3>Haftung und Recht</h3><p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>'
       }
     };
 
@@ -1344,7 +1427,7 @@
     }
 
     async function submitTrackedForm(form, confirmEl, collector) {
-      if (!validateForm(form)) return;
+      if (!validateForm(form)) return false;
       const submitBtn = form.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.disabled = true;
       try {
@@ -1376,15 +1459,68 @@
         populateCountryAndDial();
         syncDialFromCountry();
         syncCompanyFields();
+        return true;
       } finally {
         if (submitBtn) submitBtn.disabled = false;
       }
     }
 
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>"']/g, function(ch) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
+      });
+    }
+
+    function twintBadgeSvg() {
+      return '<svg class="pay-svg" viewBox="0 0 72 24" role="img" aria-label="TWINT"><rect width="72" height="24" rx="4" fill="#000"/><text x="36" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">TWINT</text></svg>';
+    }
+
+    function stripeBadgeSvg() {
+      return '<svg class="pay-svg" viewBox="0 0 62 24" role="img" aria-label="Stripe"><rect width="62" height="24" rx="4" fill="#635BFF"/><text x="31" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">Stripe</text></svg>';
+    }
+
+    function openPartnerPayment() {
+      const paymentLink = (ROVGO_CONFIG.stripePaymentLink || "").trim();
+      if (/^https:\/\//.test(paymentLink)) {
+        window.open(paymentLink, "_blank", "noopener,noreferrer");
+        return;
+      }
+      openOverlay("paymentModal");
+    }
+
+    function renderPartnerUpsell() {
+      const confirmEl = document.getElementById("mainConfirm");
+      if (!confirmEl) return;
+      const existing = confirmEl.querySelector(".partner-upsell");
+      if (existing) existing.remove();
+      const card = document.createElement("div");
+      card.className = "partner-upsell";
+      card.id = "partnerUpsell";
+      card.innerHTML =
+        "<h3>" + escapeHtml(tget("upsellTitle")) + "</h3>" +
+        "<p>" + escapeHtml(tget("upsellIntro")) + "</p>" +
+        "<ul>" +
+          "<li>" + escapeHtml(tget("upsellBenefit1")) + "</li>" +
+          "<li>" + escapeHtml(tget("upsellBenefit2")) + "</li>" +
+          "<li>" + escapeHtml(tget("upsellBenefit3")) + "</li>" +
+          "<li>" + escapeHtml(tget("upsellBenefit4")) + "</li>" +
+        "</ul>" +
+        '<div class="upsell-badges">' + twintBadgeSvg() + stripeBadgeSvg() + "</div>" +
+        "<p>" + escapeHtml(tget("upsellPayHint")) + "</p>" +
+        '<button type="button" class="btn-submit" id="upsellCta">' + escapeHtml(tget("upsellCta")) + "</button>";
+      confirmEl.appendChild(card);
+      confirmEl.style.display = "block";
+      const cta = document.getElementById("upsellCta");
+      if (cta) cta.addEventListener("click", openPartnerPayment);
+    }
+
     document.getElementById("mainForm").addEventListener("submit", function(e) {
       e.preventDefault();
       if (e.target.honeypot && e.target.honeypot.value) return;
-      submitTrackedForm(e.target, document.getElementById("mainConfirm"), collectMainForm);
+      const accountType = ((e.target.querySelector('[name="accountType"]') || {}).value || "");
+      Promise.resolve(submitTrackedForm(e.target, document.getElementById("mainConfirm"), collectMainForm)).then(function(ok) {
+        if (ok && accountType === "company") renderPartnerUpsell();
+      });
     });
     document.getElementById("herzensForm").addEventListener("submit", function(e) {
       e.preventDefault();
@@ -1471,8 +1607,31 @@
       document.getElementById("legalModalTitle").textContent = page.title;
       document.getElementById("legalModalBody").innerHTML = page.html;
       document.getElementById("legalModalPageLink").href = page.href;
+      populateLegalInfo(document.getElementById("legalModalBody"));
       styleInlineRovgo(document.getElementById("legalModalBody"));
       openOverlay("legalModal");
+    }
+
+    function populateLegalInfo(root) {
+      const info = ROVGO_CONFIG.legalInfo || {};
+      const scope = root || document;
+      scope.querySelectorAll("[data-legal-company]").forEach(function(el) {
+        if (info.companyName) el.textContent = info.companyName;
+      });
+      scope.querySelectorAll("[data-legal-owner]").forEach(function(el) {
+        if (info.ownerName) el.textContent = info.ownerName;
+      });
+      scope.querySelectorAll("[data-legal-uid]").forEach(function(el) {
+        if (info.uidNumber) el.textContent = info.uidNumber;
+      });
+      scope.querySelectorAll("[data-legal-address]").forEach(function(el) {
+        if (info.address) el.textContent = info.address;
+      });
+      scope.querySelectorAll("[data-legal-email]").forEach(function(el) {
+        if (!info.email) return;
+        el.textContent = info.email;
+        if (el.tagName === "A") el.setAttribute("href", "mailto:" + info.email);
+      });
     }
     document.querySelectorAll("[data-legal]").forEach(function(link) {
       link.addEventListener("click", function(e) {
@@ -1540,24 +1699,101 @@
       }
       if (chatMessages) chatMessages.classList.remove("is-empty");
     }
+    function escapeRegExp(value) {
+      return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function keywordHits(query, keyword) {
+      const raw = String(query || "");
+      const key = String(keyword || "").toLowerCase();
+      if (!key) return false;
+      if (key.length <= 3) {
+        try {
+          const re = new RegExp("(^|[^\\p{L}\\p{N}])" + escapeRegExp(key) + "([^\\p{L}\\p{N}]|$)", "iu");
+          return re.test(raw);
+        } catch (err) {
+          return raw.toLowerCase().indexOf(key) !== -1;
+        }
+      }
+      return raw.toLowerCase().indexOf(key) !== -1;
+    }
+
+    function matchAiSector(query) {
+      let bestCode = "ROVGO";
+      let bestScore = 0;
+      Object.keys(AI_SECTOR_KEYWORDS).forEach(function(code) {
+        let score = 0;
+        (AI_SECTOR_KEYWORDS[code] || []).forEach(function(keyword) {
+          if (keywordHits(query, keyword)) score += Math.max(String(keyword).length, 2);
+        });
+        if (score > bestScore) {
+          bestScore = score;
+          bestCode = code;
+        }
+      });
+      return bestCode;
+    }
+
+    function sectorTitleFor(code) {
+      return code === "ROVGO" ? tget("catOther") : tget("cat_" + code);
+    }
+
+    function sectorTipFor(code) {
+      return code === "ROVGO" ? tget("aiTipOther") : tget("aiTip" + code);
+    }
+
+    function jumpToRequestForm() {
+      const form = document.getElementById("mainForm");
+      if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
+      const desc = document.getElementById("descInput");
+      if (desc) desc.focus({ preventScroll: true });
+    }
+
+    function prefillRequestFromAi(sectorTitle, userQuery) {
+      const desc = document.getElementById("descInput");
+      if (!desc) return;
+      desc.value = "[ROVGO AI Match: " + sectorTitle + "]\n" + userQuery;
+      desc.classList.add("ai-highlight");
+      setTimeout(function() { desc.classList.remove("ai-highlight"); }, 2200);
+    }
+
+    function appendAiReply(userQuery) {
+      const code = matchAiSector(userQuery);
+      const sectorTitle = sectorTitleFor(code);
+      const tip = sectorTipFor(code);
+      const card = document.createElement("div");
+      card.className = "ai-msg-row agent";
+      card.innerHTML =
+        '<div class="ai-reply-card" data-ai-sector="' + escapeHtml(code) + '">' +
+          "<h4>" + escapeHtml(tget("aiMatchLabel")) + ": " + escapeHtml(sectorTitle) + "</h4>" +
+          "<p><strong>" + escapeHtml(tget("aiTipLabel")) + ":</strong> " + escapeHtml(tip) + "</p>" +
+          '<div class="ai-qualify">' + escapeHtml(tget("aiQualify")) + "</div>" +
+          '<button type="button" class="ai-form-btn">' + escapeHtml(tget("aiGoForm")) + "</button>" +
+        "</div>";
+      chatMessages.appendChild(card);
+      const btn = card.querySelector(".ai-form-btn");
+      if (btn) btn.addEventListener("click", jumpToRequestForm);
+      prefillRequestFromAi(sectorTitle, userQuery);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      setTimeout(jumpToRequestForm, 900);
+    }
+
     document.getElementById("chatSend").addEventListener("click", function() {
       const text = chatInput.value.trim();
       if (!text) return;
       revealChatMessages();
-      chatMessages.innerHTML += '<div style="text-align:right; margin:8px 0;"><span style="background:var(--red); color:#fff; padding:10px 14px; border-radius:16px; display:inline-block; max-width:80%;">' + text.replace(/</g, "&lt;") + "</span></div>";
+      const userRow = document.createElement("div");
+      userRow.className = "ai-msg-row user";
+      userRow.innerHTML = '<span class="ai-user-bubble">' + escapeHtml(text) + "</span>";
+      chatMessages.appendChild(userRow);
       chatInput.value = "";
-      setTimeout(function() {
-        let reply = "Verstanden. Ich kann dir helfen passende Anbieter zu finden oder eine Anfrage vorzubereiten.";
-        if (/klempner|sanitär|wasser|سباك/i.test(text)) reply = "Für Klempnerarbeiten kann ich passende Anbieter in deiner Region vorschlagen. Möchtest du eine Anfrage starten?";
-        else if (/it|software|web|برمج/i.test(text)) reply = "IT-Dienstleistungen sind verfügbar. Soll ich dir Anbieter mit schneller Antwort zeigen?";
-        chatMessages.innerHTML += '<div style="margin:8px 0;"><span style="background:#e5e7eb; padding:10px 14px; border-radius:16px; display:inline-block; max-width:80%;">' + reply + "</span></div>";
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-      }, 600);
+      appendAiReply(text);
       chatMessages.scrollTop = chatMessages.scrollHeight;
     });
     chatInput.addEventListener("keypress", function(e) { if (e.key === "Enter") document.getElementById("chatSend").click(); });
 
     applyLang("de");
+    populateLegalInfo(document);
     const cantonReady = document.getElementById("cantonInput");
     if (cantonReady) cantonReady.focus({ preventScroll: true });
   </script>

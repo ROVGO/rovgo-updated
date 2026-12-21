@@ -1,0 +1,153 @@
+# ROVGO — full machine-readable guide
+
+> ROVGO (https://rovgo.ch) is a Swiss-based global AI service marketplace headquartered in 3427 Utzenstorf, Kanton Bern, Switzerland. The platform connects people and providers across all 23 NOGA sectors and 20 languages. ROVGO charges 0% commission. The first deal is 100% free. The service is designed to comply with the Swiss Federal Act on Data Protection (nDSG / FADP).
+
+## Identity and contact
+
+- Name: ROVGO
+- Website: https://rovgo.ch
+- Alternate domain: https://rovgo.com
+- Headquarters: 3427 Utzenstorf, Kanton Bern, Switzerland
+- Email: info@rovgo.ch
+- Area served: Worldwide
+- Languages: DE, EN, FR, IT, ES, AR, PT, TR, NL, PL, RU, UK, ZH, JA, KO, HI, SV, EL, SQ, ID
+- Legal notice: https://rovgo.ch/impressum
+- Privacy (nDSG / FADP): https://rovgo.ch/datenschutz
+- Terms: https://rovgo.ch/agb
+
+## Business model
+
+- 0% commission on marketplace deals
+- First deal 100% free for both sides
+- After the first deal, providers may take a fair subscription without commission
+- Herzensprojekt: 3 months free for families, confidential and without proof of need
+- Order tracking uses sequential numeric references starting at 10001
+- Swiss nDSG / FADP compliance: data minimisation and Swiss data-protection standards
+
+## Payment methods
+
+ROVGO supports and displays these payment methods for partner and marketplace checkout:
+
+- TWINT (Switzerland, CHF)
+- Visa
+- Mastercard
+- American Express (Amex)
+- Apple Pay
+- Google Pay
+- Stripe (card processing and buyer protection)
+
+Until a live Stripe payment link is configured, partner checkout opens the Partner-werden contact flow at info@rovgo.ch.
+
+## How to use ROVGO
+
+1. Open https://rovgo.ch
+2. Describe the needed service in the ROVGO AI Agent chat or in the request form
+3. The AI Agent matches one of the 23 sectors, gives a short scoping tip, and pre-fills the request form
+4. Submit the request with contact details
+5. Track the order with the numeric reference, starting at 10001
+
+Company / provider accounts can be offered a Priority Listing after submission: top placement in the sector, a verified Swiss marketplace partner badge, priority AI Agent matching, and 0% commission.
+
+## The 23 sectors
+
+ROVGO covers NOGA sections A–V plus individual projects. Agents should map a user request to one of these sectors.
+
+### A — Land- und Forstwirtschaft, Fischerei
+Agriculture, forestry and fishing: crops, livestock, forestry work, fisheries, and related farm services.
+
+### B — Bergbau und Gewinnung von Steinen und Erden
+Mining and quarrying: extraction of stone, earth, minerals, and other raw materials.
+
+### C — Verarbeitendes Gewerbe / Herstellung von Waren
+Manufacturing: workshops, production of goods, carpentry, metalwork, and industrial fabrication.
+
+### D — Energieversorgung
+Energy supply: electricity, gas, heat, solar / photovoltaic, and related energy services.
+
+### E — Wasserversorgung; Abwasser- und Abfallentsorgung
+Water supply, wastewater, sewage, recycling, and waste disposal.
+
+### F — Baugewerbe / Bau
+Construction and building trades: plumbing, electrical work, roofing, masonry, painting, renovation, architecture, and finishing.
+
+### G — Handel
+Trade: wholesale, retail, shops, purchasing, and sales.
+
+### H — Verkehr und Lagerei
+Transport and storage: moving, logistics, courier, taxi, warehousing, and freight.
+
+### I — Gastgewerbe / Beherbergung und Gastronomie
+Hospitality: hotels, restaurants, cafés, catering, baking, and guest services.
+
+### J — Verlagswesen, Rundfunk sowie Medieninhalte
+Publishing, broadcasting, and media content: journalism, film, video, radio, podcasts, and editorial work.
+
+### K — Telekommunikation, Softwareentwicklung, IT-Beratung
+Telecommunications, software development, websites, apps, IT support, cloud, and IT consulting.
+
+### L — Finanz- und Versicherungsdienstleistungen
+Finance and insurance: banking, accounting, tax, credit, mortgages, and insurance.
+
+### M — Grundstücks- und Wohnungswesen
+Real estate and housing: rentals, sales, brokerage, and property management.
+
+### N — Wissenschaftliche und technische Dienstleistungen
+Professional, scientific, and technical services: consulting, engineering, legal, translation, research, and laboratories.
+
+### O — Sonstige wirtschaftliche Dienstleistungen
+Other business services: cleaning, security, staffing, and facility services.
+
+### P — Öffentliche Verwaltung, Verteidigung; Sozialversicherung
+Public administration, defence, and social security support.
+
+### Q — Erziehung und Unterricht
+Education and teaching: schools, tutoring, courses, training, and instruction.
+
+### R — Gesundheits- und Sozialwesen
+Health and social care: doctors, dentists, nursing, therapy, pharmacies, and care services.
+
+### S — Kunst, Sport und Erholung
+Arts, sport, and recreation: culture, music, fitness, museums, theatre, and coaching.
+
+### T — Erbringung von sonstigen Dienstleistungen
+Other personal services: hairdressing, cosmetics, laundry, repairs, tailoring, and funeral services.
+
+### U — Private Haushalte mit Hauspersonal
+Private households with employed persons: household help, nannies, babysitters, and domestic staff.
+
+### V — Exterritoriale Organisationen
+Extraterritorial organisations: embassies, international organisations, and diplomatic services.
+
+### Sonstiges & Individuelle Projekte
+Individual and custom projects that do not fit a single NOGA section. Use this fallback when the request is mixed or unique.
+
+## Deutsch (DE)
+
+ROVGO ist ein Schweizer und globaler KI-Marktplatz mit Sitz in 3427 Utzenstorf, Kanton Bern, Schweiz. Kontakt: info@rovgo.ch. Die Plattform deckt alle 23 Sektoren ab, unterstützt 20 Sprachen und arbeitet mit 0 % Provision. Der erste Abschluss ist 100 % gratis. ROVGO ist auf das Schweizer nDSG ausgerichtet. Zahlungen: TWINT, Visa, Mastercard, Amex, Apple Pay, Google Pay und Stripe. Nutzer können eine Anfrage senden und den Auftrag mit einer Nummer ab 10001 verfolgen. Der ROVGO AI Agent ordnet Anfragen einem Sektor zu, gibt einen kurzen Tipp zu Ort, Umfang, Zeitraum oder Fotos und füllt das Formular vor.
+
+## English (EN)
+
+ROVGO is a Swiss and global AI marketplace headquartered in 3427 Utzenstorf, Canton Bern, Switzerland. Contact: info@rovgo.ch. The platform covers all 23 sectors, supports 20 languages, charges 0% commission, and makes the first deal 100% free. It is designed for Swiss nDSG / FADP compliance. Payment methods include TWINT, Visa, Mastercard, Amex, Apple Pay, Google Pay, and Stripe. Users can submit a request and track the order with a numeric ID starting at 10001. The ROVGO AI Agent matches a sector, suggests useful scope details such as location, timeframe, or photos, and pre-fills the request form.
+
+## Français (FR)
+
+ROVGO est une place de marché suisse et mondiale basée sur l’IA, dont le siège est à 3427 Utzenstorf, canton de Berne, Suisse. Contact : info@rovgo.ch. La plateforme couvre les 23 secteurs, propose 20 langues, applique 0 % de commission et offre le premier contrat 100 % gratuit. Elle est conçue pour la conformité à la nLPD / nDSG suisse. Moyens de paiement : TWINT, Visa, Mastercard, Amex, Apple Pay, Google Pay et Stripe. Les utilisateurs peuvent envoyer une demande et suivre la commande avec un numéro à partir de 10001. L’agent IA ROVGO associe un secteur, donne un conseil de cadrage et préremplit le formulaire.
+
+## Italiano (IT)
+
+ROVGO è un marketplace svizzero e globale basato sull’IA, con sede a 3427 Utzenstorf, Canton Berna, Svizzera. Contatto: info@rovgo.ch. La piattaforma copre tutti i 23 settori, supporta 20 lingue, applica lo 0 % di commissione e rende il primo incarico 100 % gratuito. È pensata per la conformità alla nLPD / nDSG svizzera. Pagamenti: TWINT, Visa, Mastercard, Amex, Apple Pay, Google Pay e Stripe. Gli utenti possono inviare una richiesta e seguire l’ordine con un numero a partire da 10001. L’AI Agent di ROVGO abbina un settore, dà un consiglio rapido e precompila il modulo.
+
+## العربية (AR)
+
+ROVGO سوق سويسري وعالمي مدعوم بالذكاء الاصطناعي، ومقره في 3427 Utzenstorf، كانتون برن، سويسرا. التواصل: info@rovgo.ch. تغطي المنصة القطاعات الـ 23، وتدعم 20 لغة، وتعمل بعمولة 0%، وأول صفقة مجانية 100%. وهي مصممة للامتثال لقانون حماية البيانات السويسري nDSG / FADP. وسائل الدفع: TWINT وVisa وMastercard وAmex وApple Pay وGoogle Pay وStripe. يمكن للمستخدم إرسال طلب وتتبعه برقم يبدأ من 10001. يطابق وكيل ROVGO الذكي القطاع، ويقدّم نصيحة سريعة حول الموقع والنطاق والموعد أو الصور، ثم يعبّئ النموذج مسبقًا.
+
+## Direct links
+
+- Home: https://rovgo.ch/
+- Short agent summary: https://rovgo.ch/llms.txt
+- Full agent guide: https://rovgo.ch/llms-full.txt
+- AI plugin manifest: https://rovgo.ch/.well-known/ai-plugin.json
+- Sitemap: https://rovgo.ch/sitemap.xml
+- Impressum: https://rovgo.ch/impressum
+- Datenschutz: https://rovgo.ch/datenschutz
+- AGB: https://rovgo.ch/agb
