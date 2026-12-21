@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de">
-<head>script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2223528604263615"
-     crossorigin="anonymous"></script>
+<head>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2223528604263615" crossorigin="anonymous"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z.</title>
@@ -526,7 +526,7 @@
      */
     const ROVGO_CONFIG = {
       firebaseDatabaseUrl: "",
-      web3formsAccessKey: "",
+      web3formsAccessKey: "f036c348-c42e-4b03-a6ee-b936825f26ad",
       stripePaymentLink: "",
       adminEmail: "info@rovgo.ch",
       orderStart: 10001
@@ -580,7 +580,7 @@
         startRequest: "Anfrage starten",
         confirmTitle: "Vielen Dank!", confirmText: "Deine Anfrage wurde erfolgreich gesendet.",
         refNumber: "Auftragsnummer", emailSent: "Eine Bestätigungs-E-Mail wurde gesendet.",
-        emailPending: "Die Anfrage wurde gespeichert. Eine E-Mail-Bestätigung folgt, sobald der Versand konfiguriert ist.",
+        emailError: "Die E-Mail konnte nicht gesendet werden. Bitte versuchen Sie es erneut oder schreiben Sie an info@rovgo.ch.",
         validationTitle: "Bitte prüfen Sie die markierten Felder:",
         validationRequired: "Bitte füllen Sie das Feld «{field}» aus.",
         validationEmail: "Bitte geben Sie eine gültige E-Mail-Adresse im Feld «{field}» ein.",
@@ -635,7 +635,7 @@
         startRequest: "Start request",
         confirmTitle: "Thank you!", confirmText: "Your request has been successfully submitted.",
         refNumber: "Order number", emailSent: "A confirmation email has been sent.",
-        emailPending: "The request was saved. A confirmation email will follow once sending is configured.",
+        emailError: "The email could not be sent. Please try again or write to info@rovgo.ch.",
         validationTitle: "Please check the highlighted fields:",
         validationRequired: "Please fill in the field “{field}”.",
         validationEmail: "Please enter a valid email address in the field “{field}”.",
@@ -711,7 +711,7 @@
         cat_V: "المنظمات الدولية",
         confirmTitle: "شكرًا لك!", confirmText: "تم إرسال طلبك بنجاح.",
         refNumber: "رقم الطلب", emailSent: "تم إرسال بريد إلكتروني للتأكيد.",
-        emailPending: "تم حفظ الطلب. ستصل رسالة التأكيد بعد تفعيل الإرسال.",
+        emailError: "تعذر إرسال البريد الإلكتروني. يرجى المحاولة مرة أخرى أو الكتابة إلى info@rovgo.ch.",
         validationTitle: "يرجى مراجعة الحقول المحددة:",
         validationRequired: "يرجى تعبئة الحقل «{field}».",
         validationEmail: "يرجى إدخال بريد إلكتروني صالح في الحقل «{field}».",
@@ -1267,6 +1267,10 @@
 
     async function sendWeb3Forms(order) {
       if (!ROVGO_CONFIG.web3formsAccessKey) return { ok: false, skipped: true };
+      const address = [order.street, order.number, order.village, order.city, order.canton, order.region]
+        .map(function(part) { return (part || "").trim(); })
+        .filter(Boolean)
+        .join(", ");
       const lines = [
         "Auftragsnummer: " + order.reference,
         "Typ: " + order.type,
@@ -1286,28 +1290,35 @@
         "Nr.: " + (order.number || "-"),
         "Beschreibung: " + order.description
       ];
+      const formData = new FormData();
+      formData.append("access_key", ROVGO_CONFIG.web3formsAccessKey);
+      formData.append("subject", "ROVGO Anfrage " + order.reference);
+      formData.append("from_name", "ROVGO Website");
+      if (order.email) formData.append("replyto", order.email);
+      formData.append("name", order.name || "");
+      if (order.email) formData.append("email", order.email);
+      formData.append("phone", order.phone || "");
+      formData.append("Auftragsnummer", order.reference || "");
+      formData.append("Firmenname", order.companyName || "");
+      formData.append("UID", order.uid || "");
+      formData.append("country", order.country || "");
+      formData.append("address", address);
+      formData.append("description", order.description || "");
+      formData.append("message", lines.join("\n"));
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: ROVGO_CONFIG.web3formsAccessKey,
-          subject: "ROVGO Anfrage " + order.reference,
-          from_name: "ROVGO Website",
-          name: order.name,
-          email: order.email,
-          phone: order.phone,
-          replyto: order.email,
-          reference: order.reference,
-          message: lines.join("\n")
-        })
+        headers: { Accept: "application/json" },
+        body: formData
       });
       const data = await res.json().catch(function() { return {}; });
       return { ok: Boolean(res.ok && data.success !== false), data: data };
     }
 
-    function showConfirm(el, ref, emailSent) {
-      const emailLine = emailSent ? tget("emailSent") : tget("emailPending");
-      el.innerHTML = "<strong>" + tget("confirmTitle") + "</strong><br><br>" + tget("confirmText") + "<br><br><strong>" + tget("refNumber") + ": " + ref + "</strong><br><br>" + emailLine;
+    function showConfirm(el, ref, emailStatus) {
+      let extra = "";
+      if (emailStatus === "sent") extra = "<br><br>" + tget("emailSent");
+      else if (emailStatus === "failed") extra = "<br><br>" + tget("emailError");
+      el.innerHTML = "<strong>" + tget("confirmTitle") + "</strong><br><br>" + tget("confirmText") + "<br><br><strong>" + tget("refNumber") + ": " + ref + "</strong>" + extra;
       el.style.display = "block";
       styleInlineRovgo(el);
     }
@@ -1331,14 +1342,16 @@
           orders[order.reference] = order;
           localStorage.setItem("rovgo_orders", JSON.stringify(orders));
         }
-        let emailSent = false;
+        let emailStatus = "sent";
         try {
           const mail = await sendWeb3Forms(order);
-          emailSent = Boolean(mail.ok);
+          if (mail.skipped) emailStatus = "skipped";
+          else if (!mail.ok) emailStatus = "failed";
         } catch (err) {
           console.error(err);
+          emailStatus = "failed";
         }
-        showConfirm(confirmEl, reference, emailSent);
+        showConfirm(confirmEl, reference, emailStatus);
         form.reset();
         populateCountryAndDial();
         syncDialFromCountry();
