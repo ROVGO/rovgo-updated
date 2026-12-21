@@ -217,6 +217,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ Kopiert",
     "cityGridHeading": "ROVGO. Standorte",
     "qrBillBtn": "Swiss QR-Rechnung",
+    "paymentTierLabel": "Preisstufe wählen",
+    "qrBillPrint": "Drucken / Als PDF speichern",
+    "qrBillClose": "Schliessen",
     "liveTrustPulse": "Swiss Quality (3427 Utzenstorf) • 23 Branchen • 20 Sprachen • 0% Provision"
   },
   en: {
@@ -437,6 +440,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ Copied",
     "cityGridHeading": "ROVGO. Locations",
     "qrBillBtn": "Swiss QR-Bill",
+    "paymentTierLabel": "Choose price tier",
+    "qrBillPrint": "Print / Save as PDF",
+    "qrBillClose": "Close",
     "liveTrustPulse": "Swiss Quality (3427 Utzenstorf) • 23 sectors • 20 languages • 0% commission"
   },
   fr: {
@@ -657,6 +663,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ Copié",
     "cityGridHeading": "Sites ROVGO.",
     "qrBillBtn": "QR-facture suisse",
+    "paymentTierLabel": "Choisir le palier de prix",
+    "qrBillPrint": "Imprimer / Enregistrer en PDF",
+    "qrBillClose": "Fermer",
     "liveTrustPulse": "Qualité suisse (3427 Utzenstorf) • 23 secteurs • 20 langues • 0 % de commission"
   },
   it: {
@@ -877,6 +886,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ Copiato",
     "cityGridHeading": "Sedi ROVGO.",
     "qrBillBtn": "QR-fattura svizzera",
+    "paymentTierLabel": "Scegli la fascia di prezzo",
+    "qrBillPrint": "Stampa / Salva come PDF",
+    "qrBillClose": "Chiudi",
     "liveTrustPulse": "Qualità svizzera (3427 Utzenstorf) • 23 settori • 20 lingue • 0% di commissione"
   },
   es: {
@@ -1097,6 +1109,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ Copiado",
     "cityGridHeading": "Ubicaciones ROVGO.",
     "qrBillBtn": "Factura QR suiza",
+    "paymentTierLabel": "Elegir nivel de precio",
+    "qrBillPrint": "Imprimir / Guardar como PDF",
+    "qrBillClose": "Cerrar",
     "liveTrustPulse": "Calidad suiza (3427 Utzenstorf) • 23 sectores • 20 idiomas • 0% de comisión"
   },
   ar: {
@@ -1317,6 +1332,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ تم النسخ",
     "cityGridHeading": "مواقع ROVGO.",
     "qrBillBtn": "فاتورة QR السويسرية",
+    "paymentTierLabel": "اختر فئة السعر",
+    "qrBillPrint": "طباعة / حفظ كملف PDF",
+    "qrBillClose": "إغلاق",
     "liveTrustPulse": "جودة سويسرية (3427 Utzenstorf) • 23 قطاعاً • 20 لغة • 0% عمولة"
   },
   pt: {
@@ -1537,6 +1555,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ Copiado",
     "cityGridHeading": "Localizações ROVGO.",
     "qrBillBtn": "Fatura QR suíça",
+    "paymentTierLabel": "Escolher o escalão de preço",
+    "qrBillPrint": "Imprimir / Guardar como PDF",
+    "qrBillClose": "Fechar",
     "liveTrustPulse": "Qualidade suíça (3427 Utzenstorf) • 23 setores • 20 idiomas • 0% de comissão"
   },
   tr: {
@@ -1757,6 +1778,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ Kopyalandı",
     "cityGridHeading": "ROVGO. konumları",
     "qrBillBtn": "İsviçre QR faturası",
+    "paymentTierLabel": "Fiyat kademesini seçin",
+    "qrBillPrint": "Yazdır / PDF olarak kaydet",
+    "qrBillClose": "Kapat",
     "liveTrustPulse": "İsviçre kalitesi (3427 Utzenstorf) • 23 sektör • 20 dil • %0 komisyon"
   },
   nl: {
@@ -1977,6 +2001,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ Gekopieerd",
     "cityGridHeading": "ROVGO. locaties",
     "qrBillBtn": "Zwitserse QR-factuur",
+    "paymentTierLabel": "Prijsklasse kiezen",
+    "qrBillPrint": "Afdrukken / Opslaan als PDF",
+    "qrBillClose": "Sluiten",
     "liveTrustPulse": "Zwitserse kwaliteit (3427 Utzenstorf) • 23 sectoren • 20 talen • 0% commissie"
   },
   pl: {
@@ -2197,6 +2224,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ Skopiowano",
     "cityGridHeading": "Lokalizacje ROVGO.",
     "qrBillBtn": "Szwajcarska faktura QR",
+    "paymentTierLabel": "Wybierz poziom cenowy",
+    "qrBillPrint": "Drukuj / Zapisz jako PDF",
+    "qrBillClose": "Zamknij",
     "liveTrustPulse": "Szwajcarska jakość (3427 Utzenstorf) • 23 sektory • 20 języków • 0% prowizji"
   },
   ru: {
@@ -2417,6 +2447,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ Скопировано",
     "cityGridHeading": "Локации ROVGO.",
     "qrBillBtn": "Швейцарский QR-счёт",
+    "paymentTierLabel": "Выбрать ценовой уровень",
+    "qrBillPrint": "Печать / Сохранить как PDF",
+    "qrBillClose": "Закрыть",
     "liveTrustPulse": "Швейцарское качество (3427 Utzenstorf) • 23 отрасли • 20 языков • 0% комиссии"
   },
   uk: {
@@ -2637,6 +2670,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ Скопійовано",
     "cityGridHeading": "Локації ROVGO.",
     "qrBillBtn": "Швейцарський QR-рахунок",
+    "paymentTierLabel": "Обрати ціновий рівень",
+    "qrBillPrint": "Друк / Зберегти як PDF",
+    "qrBillClose": "Закрити",
     "liveTrustPulse": "Швейцарська якість (3427 Utzenstorf) • 23 галузі • 20 мов • 0% комісії"
   },
   zh: {
@@ -2857,6 +2893,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ 已复制",
     "cityGridHeading": "ROVGO. 服务地点",
     "qrBillBtn": "瑞士 QR 账单",
+    "paymentTierLabel": "选择价格档位",
+    "qrBillPrint": "打印 / 另存为 PDF",
+    "qrBillClose": "关闭",
     "liveTrustPulse": "瑞士品质 (3427 Utzenstorf) • 23 个行业 • 20 种语言 • 0% 佣金"
   },
   ja: {
@@ -3077,6 +3116,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ コピーしました",
     "cityGridHeading": "ROVGO. の拠点",
     "qrBillBtn": "スイスQR請求書",
+    "paymentTierLabel": "価格帯を選択",
+    "qrBillPrint": "印刷 / PDFとして保存",
+    "qrBillClose": "閉じる",
     "liveTrustPulse": "スイス品質 (3427 Utzenstorf) • 23業種 • 20言語 • 手数料0%"
   },
   ko: {
@@ -3297,6 +3339,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ 복사됨",
     "cityGridHeading": "ROVGO. 지역",
     "qrBillBtn": "스위스 QR 청구서",
+    "paymentTierLabel": "가격 등급 선택",
+    "qrBillPrint": "인쇄 / PDF로 저장",
+    "qrBillClose": "닫기",
     "liveTrustPulse": "스위스 품질 (3427 Utzenstorf) • 23개 업종 • 20개 언어 • 수수료 0%"
   },
   hi: {
@@ -3517,6 +3562,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ कॉपी हो गया",
     "cityGridHeading": "ROVGO. स्थान",
     "qrBillBtn": "स्विस QR बिल",
+    "paymentTierLabel": "मूल्य स्तर चुनें",
+    "qrBillPrint": "प्रिंट / PDF के रूप में सहेजें",
+    "qrBillClose": "बंद करें",
     "liveTrustPulse": "स्विस गुणवत्ता (3427 Utzenstorf) • 23 क्षेत्र • 20 भाषाएँ • 0% कमीशन"
   },
   sv: {
@@ -3737,6 +3785,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ Kopierad",
     "cityGridHeading": "ROVGO. platser",
     "qrBillBtn": "Schweizisk QR-faktura",
+    "paymentTierLabel": "Välj prisnivå",
+    "qrBillPrint": "Skriv ut / Spara som PDF",
+    "qrBillClose": "Stäng",
     "liveTrustPulse": "Schweizisk kvalitet (3427 Utzenstorf) • 23 branscher • 20 språk • 0 % provision"
   },
   el: {
@@ -3957,6 +4008,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ Αντιγράφηκε",
     "cityGridHeading": "Τοποθεσίες ROVGO.",
     "qrBillBtn": "Ελβετικό τιμολόγιο QR",
+    "paymentTierLabel": "Επιλογή βαθμίδας τιμής",
+    "qrBillPrint": "Εκτύπωση / Αποθήκευση ως PDF",
+    "qrBillClose": "Κλείσιμο",
     "liveTrustPulse": "Ελβετική ποιότητα (3427 Utzenstorf) • 23 κλάδοι • 20 γλώσσες • 0% προμήθεια"
   },
   sq: {
@@ -4177,6 +4231,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ U kopjua",
     "cityGridHeading": "Vendndodhjet ROVGO.",
     "qrBillBtn": "Fatura QR zvicerane",
+    "paymentTierLabel": "Zgjidh nivelin e çmimit",
+    "qrBillPrint": "Printo / Ruaj si PDF",
+    "qrBillClose": "Mbyll",
     "liveTrustPulse": "Cilësi zvicerane (3427 Utzenstorf) • 23 sektorë • 20 gjuhë • 0% komision"
   },
   id: {
@@ -4397,6 +4454,9 @@ window.ROVGO_I18N = {
     "referralCopied": "✓ Tersalin",
     "cityGridHeading": "Lokasi ROVGO.",
     "qrBillBtn": "Tagihan QR Swiss",
+    "paymentTierLabel": "Pilih tingkat harga",
+    "qrBillPrint": "Cetak / Simpan sebagai PDF",
+    "qrBillClose": "Tutup",
     "liveTrustPulse": "Kualitas Swiss (3427 Utzenstorf) • 23 sektor • 20 bahasa • 0% komisi"
   }
 };

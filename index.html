@@ -314,6 +314,9 @@
     .partner-upsell .upsell-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
     .partner-upsell .btn-submit { margin-top: 4px; }
     .geo-price { font-size: 22px; font-weight: 800; color: #E05A50; margin: 6px 0 8px; }
+    .payment-tier-wrap { margin: 0 0 10px; }
+    .payment-tier-wrap label { display: block; font-size: 13px; font-weight: 700; color: #374151; margin: 0 0 6px; }
+    .payment-tier-wrap select { width: 100%; max-width: 100%; }
     .geo-tiers { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
     .geo-free { font-weight: 700; color: #9a3412; margin-bottom: 10px; }
     .payment-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
@@ -747,6 +750,14 @@
     <div class="modal-card">
       <h2 id="paymentModalTitle" data-i18n="partner">Partner werden</h2>
       <p class="geo-price" id="paymentGeoPrice">29 CHF / Monat</p>
+      <div class="payment-tier-wrap">
+        <label for="paymentTierSelect" data-i18n="paymentTierLabel">Preisstufe wählen</label>
+        <select id="paymentTierSelect" aria-label="Preisstufe wählen">
+          <option value="tier1">29 CHF / Monat</option>
+          <option value="tier2">14 CHF / Monat</option>
+          <option value="tier3">7 CHF / Monat</option>
+        </select>
+      </div>
       <p class="geo-tiers" id="paymentGeoTiers" data-i18n="geoTiersSummary">Faire globale Stufen: 29 / 14 / 7 CHF je nach Land</p>
       <p class="geo-free" data-i18n="geoFirstFree">Erster Abschluss 100 % gratis • 0 % Provision</p>
       <p data-i18n="paymentModalIntro">ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Danach gilt ein faires Partner-Pro-Abo ohne Provision.</p>
@@ -1123,6 +1134,7 @@
     const GEO_TIER2 = ["IT","ES","PT","PL","CZ","GR","TR","SA","KW","BH","OM","MX","BR","CL","UY","CR","PA","KR","TW","HK","CN","MY","TH","ZA","HR","HU","RO","BG","SK","SI","EE","LV","LT","CY","MT","RS","AL","BA","ME","MK","XK"];
     let activePricingCountryIso = "CH";
     let lastUpsellCountryIso = "";
+    let paymentTierManual = "";
 
     function getGeoPricingTier(countryIso) {
       let iso = String(countryIso || "CH").trim().toUpperCase();
@@ -1153,16 +1165,56 @@
       return (countrySelect && countrySelect.value) || "CH";
     }
 
+    function paymentTierFromSelectValue(value) {
+      if (value === "tier2") return { key: "tier2_14chf", price: 14 };
+      if (value === "tier3") return { key: "tier3_7chf", price: 7 };
+      return { key: "tier1_29chf", price: 29 };
+    }
+
+    function selectValueFromPrice(price) {
+      if (Number(price) === 14) return "tier2";
+      if (Number(price) === 7) return "tier3";
+      return "tier1";
+    }
+
+    function getActivePaymentTier() {
+      const geoTier = getGeoPricingTier(activePricingCountryIso || currentFormCountryIso());
+      if (!paymentTierManual) return geoTier;
+      const manual = paymentTierFromSelectValue(paymentTierManual);
+      return { key: manual.key, price: manual.price, iso: geoTier.iso };
+    }
+
+    function syncPaymentTierSelect(tier) {
+      const select = document.getElementById("paymentTierSelect");
+      if (!select) return;
+      const label = tget("paymentTierLabel");
+      const wrapLabel = document.querySelector('label[for="paymentTierSelect"]');
+      if (wrapLabel && label && label !== "paymentTierLabel") wrapLabel.textContent = label;
+      if (label && label !== "paymentTierLabel") select.setAttribute("aria-label", label);
+      const options = [
+        { value: "tier1", price: 29 },
+        { value: "tier2", price: 14 },
+        { value: "tier3", price: 7 }
+      ];
+      options.forEach(function(item) {
+        const option = select.querySelector('option[value="' + item.value + '"]');
+        if (option) option.textContent = formatGeoPrice(item.price);
+      });
+      select.value = selectValueFromPrice(tier.price);
+    }
+
     function setActivePricingCountry(iso) {
       activePricingCountryIso = String(iso || "CH").toUpperCase() || "CH";
+      paymentTierManual = "";
       updateGeoPricing();
     }
 
     function updateGeoPricing() {
-      const tier = getGeoPricingTier(activePricingCountryIso || currentFormCountryIso());
+      const tier = getActivePaymentTier();
       const priceLabel = formatGeoPrice(tier.price);
       const paymentPrice = document.getElementById("paymentGeoPrice");
       if (paymentPrice) paymentPrice.textContent = priceLabel;
+      syncPaymentTierSelect(tier);
       const paymentTiers = document.getElementById("paymentGeoTiers");
       if (paymentTiers) paymentTiers.textContent = tget("geoTiersSummary");
       const payLink = document.getElementById("paymentModalLink");
@@ -1448,6 +1500,9 @@
         populateLegalInfo(document.getElementById("legalModalBody"));
       }
       updateGeoPricing();
+      if (typeof window.ROVGO_V7 !== "undefined" && window.ROVGO_V7 && typeof window.ROVGO_V7.localizeQrBillModal === "function") {
+        try { window.ROVGO_V7.localizeQrBillModal(); } catch (err) {}
+      }
       if (document.getElementById("partnerUpsell")) renderPartnerUpsell(lastUpsellCountryIso || activePricingCountryIso);
       if (typeof refreshDynamicUi === "function") refreshDynamicUi();
       polishArabicFaqQuestions(lang);
@@ -2361,8 +2416,17 @@
     document.getElementById("paymentModal").addEventListener("click", function(e) {
       if (e.target.id === "paymentModal") closeOverlay("paymentModal");
     });
+    const paymentTierSelect = document.getElementById("paymentTierSelect");
+    if (paymentTierSelect) {
+      paymentTierSelect.addEventListener("change", function() {
+        paymentTierManual = paymentTierSelect.value || "tier1";
+        updateGeoPricing();
+      });
+    }
     document.addEventListener("keydown", function(e) {
       if (e.key === "Escape") {
+        const qrModal = document.getElementById("rovgo-qrbill-modal");
+        if (qrModal && qrModal.classList.contains("open")) return;
         closeOverlay("legalModal");
         closeOverlay("paymentModal");
       }
