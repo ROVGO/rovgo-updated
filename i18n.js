@@ -208,6 +208,11 @@ window.ROVGO_I18N = {
     "aiTipU": "Nenne Aufgaben, Ort, Stundenumfang und gewünschten Starttermin.",
     "aiTipV": "Beschreibe Organisation, Anliegen, Ort und gewünschten Zeitraum.",
     "aiTipOther": "Beschreibe Ziel, Ort, Umfang, gewünschten Zeitraum und füge Fotos oder Unterlagen bei, falls vorhanden.",
+    "referralEyebrow": "ROVGO. NETWORK & GOLD PARTNER PROGRAM",
+    "referralHeading": "Gemeinsam wachsen – 0 % Provision für alle",
+    "referralBody": "Laden Sie Freunde oder Geschäftspartner ein: Ab 3 aktiven Partner-Abos erhalten Sie 3 Monate gratis & das Gold Founding Partner Badge.",
+    "referralCopy": "Link kopieren",
+    "referralCopied": "✓ Kopiert"
   },
   en: {
     "title": "Every sector. Every profession.<br>Every project. From A to Z.",
@@ -418,6 +423,11 @@ window.ROVGO_I18N = {
     "aiTipU": "Include tasks, location, hours needed, and preferred start date.",
     "aiTipV": "Describe the organisation, matter, location, and preferred timeframe.",
     "aiTipOther": "Describe the goal, location, scope, preferred timeframe, and attach photos or documents if you have them.",
+    "referralEyebrow": "ROVGO. NETWORK & GOLD PARTNER PROGRAM",
+    "referralHeading": "Grow together – 0% commission for everyone",
+    "referralBody": "Invite friends or business partners: From 3 active partner subscriptions you receive 3 months free & the Gold Founding Partner Badge.",
+    "referralCopy": "Copy link",
+    "referralCopied": "✓ Copied"
   },
   fr: {
     "title": "Chaque secteur. Chaque métier.<br>Chaque projet. De A à Z.",
@@ -628,6 +638,11 @@ window.ROVGO_I18N = {
     "aiTipU": "Indiquez les tâches, le lieu, le volume horaire et la date de début souhaitée.",
     "aiTipV": "Décrivez l’organisation, la demande, le lieu et le délai souhaité.",
     "aiTipOther": "Décrivez l’objectif, le lieu, l’ampleur, le délai souhaité et joignez des photos ou documents si possible.",
+    "referralEyebrow": "ROVGO. RÉSEAU & PROGRAMME PARTENAIRE GOLD",
+    "referralHeading": "Grandir ensemble – 0 % de commission pour tous",
+    "referralBody": "Invitez des amis ou des partenaires commerciaux : dès 3 abonnements partenaires actifs, vous recevez 3 mois gratuits et le badge Gold Founding Partner.",
+    "referralCopy": "Copier le lien",
+    "referralCopied": "✓ Copié"
   },
   it: {
     "title": "Ogni settore. Ogni professione.<br>Ogni progetto. Dalla A alla Z.",
@@ -838,6 +853,11 @@ window.ROVGO_I18N = {
     "aiTipU": "Indica mansioni, luogo, ore necessarie e data di inizio desiderata.",
     "aiTipV": "Descrivi organizzazione, richiesta, luogo e tempi desiderati.",
     "aiTipOther": "Descrivi obiettivo, luogo, portata, tempi desiderati e allega foto o documenti se disponibili.",
+    "referralEyebrow": "ROVGO. NETWORK & PROGRAMMA GOLD PARTNER",
+    "referralHeading": "Crescere insieme – 0 % di commissione per tutti",
+    "referralBody": "Invita amici o partner commerciali: da 3 abbonamenti partner attivi ricevi 3 mesi gratis e il badge Gold Founding Partner.",
+    "referralCopy": "Copia link",
+    "referralCopied": "✓ Copiato"
   },
   es: {
     "title": "Cada sector. Cada profesión.<br>Cada proyecto. De la A a la Z.",
@@ -1048,6 +1068,11 @@ window.ROVGO_I18N = {
     "aiTipU": "Indica tareas, lugar, horas necesarias y fecha de inicio deseada.",
     "aiTipV": "Describe la organización, el asunto, el lugar y el plazo deseado.",
     "aiTipOther": "Describe el objetivo, el lugar, el alcance, el plazo deseado y adjunta fotos o documentos si los tienes.",
+    "referralEyebrow": "ROVGO. RED Y PROGRAMA GOLD PARTNER",
+    "referralHeading": "Crecer juntos – 0 % de comisión para todos",
+    "referralBody": "Invite a amigos o socios comerciales: a partir de 3 suscripciones de socio activas recibe 3 meses gratis y la insignia Gold Founding Partner.",
+    "referralCopy": "Copiar enlace",
+    "referralCopied": "✓ Copiado"
   },
   ar: {
     "title": "كل قطاع. كل مهنة.<br>كل مشروع. من الألف للياء.",
@@ -1258,6 +1283,11 @@ window.ROVGO_I18N = {
     "aiTipU": "اذكر المهام والموقع وعدد الساعات وموعد البدء المطلوب.",
     "aiTipV": "صف المنظمة والطلب والموقع والإطار الزمني المطلوب.",
     "aiTipOther": "صف الهدف والموقع والنطاق والإطار الزمني المطلوب وأرفق صورًا أو مستندات إن وُجدت.",
+    "referralEyebrow": "برنامج شركاء ROVGO. والولاء الذهبي",
+    "referralHeading": "ننمو معاً – 0% عمولة للجميع",
+    "referralBody": "ادعُ أصدقاءك أو شركاءك: عند تفعيل 3 اشتراكات شركاء تحصل على 3 أشهر مجاناً وشارة الشريك المؤسس الذهبي.",
+    "referralCopy": "نسخ الرابط",
+    "referralCopied": "✓ تم النسخ"
   },
   pt: {
     "title": "Cada setor. Cada profissão.<br>Cada projeto. De A a Z.",
@@ -1468,6 +1498,11 @@ window.ROVGO_I18N = {
     "aiTipU": "Indique tarefas, local, horas necessárias e data de início desejada.",
     "aiTipV": "Descreva a organização, o assunto, o local e o prazo desejado.",
     "aiTipOther": "Descreva o objetivo, o local, o âmbito, o prazo desejado e anexe fotos ou documentos se os tiver.",
+    "referralEyebrow": "ROVGO. REDE E PROGRAMA GOLD PARTNER",
+    "referralHeading": "Crescer juntos – 0 % de comissão para todos",
+    "referralBody": "Convide amigos ou parceiros de negócios: a partir de 3 subscrições de parceiro ativas recebe 3 meses grátis e o distintivo Gold Founding Partner.",
+    "referralCopy": "Copiar ligação",
+    "referralCopied": "✓ Copiado"
   },
   tr: {
     "title": "Her sektör. Her meslek.<br>Her proje. A’dan Z’ye.",
@@ -1678,6 +1713,11 @@ window.ROVGO_I18N = {
     "aiTipU": "Görevleri, konumu, saat ihtiyacını ve istenen başlangıç tarihini yazın.",
     "aiTipV": "Kuruluşu, konuyu, konumu ve istenen süreyi belirtin.",
     "aiTipOther": "Hedefi, konumu, kapsamı, istenen süreyi yazın ve varsa fotoğraf veya belge ekleyin.",
+    "referralEyebrow": "ROVGO. AĞ VE GOLD PARTNER PROGRAMI",
+    "referralHeading": "Birlikte büyüyelim – herkes için %0 komisyon",
+    "referralBody": "Arkadaşlarınızı veya iş ortaklarınızı davet edin: 3 aktif partner aboneliğinden itibaren 3 ay ücretsiz ve Gold Founding Partner rozeti alırsınız.",
+    "referralCopy": "Bağlantıyı kopyala",
+    "referralCopied": "✓ Kopyalandı"
   },
   nl: {
     "title": "Elke sector. Elk beroep.<br>Elk project. Van A tot Z.",
@@ -1888,6 +1928,11 @@ window.ROVGO_I18N = {
     "aiTipU": "Vermeld taken, locatie, aantal uren en gewenste startdatum.",
     "aiTipV": "Beschrijf organisatie, vraag, locatie en gewenste termijn.",
     "aiTipOther": "Beschrijf doel, locatie, omvang, gewenste termijn en voeg foto’s of documenten toe indien beschikbaar.",
+    "referralEyebrow": "ROVGO. NETWERK & GOLD PARTNER PROGRAMMA",
+    "referralHeading": "Samen groeien – 0 % commissie voor iedereen",
+    "referralBody": "Nodig vrienden of zakenpartners uit: vanaf 3 actieve partnerabonnementen ontvangt u 3 maanden gratis en de Gold Founding Partner-badge.",
+    "referralCopy": "Link kopiëren",
+    "referralCopied": "✓ Gekopieerd"
   },
   pl: {
     "title": "Każda branża. Każdy zawód.<br>Każdy projekt. Od A do Z.",
@@ -2098,6 +2143,11 @@ window.ROVGO_I18N = {
     "aiTipU": "Podaj zadania, lokalizację, liczbę godzin i preferowaną datę rozpoczęcia.",
     "aiTipV": "Opisz organizację, sprawę, lokalizację i preferowany termin.",
     "aiTipOther": "Opisz cel, lokalizację, zakres, preferowany termin i dołącz zdjęcia lub dokumenty, jeśli je masz.",
+    "referralEyebrow": "ROVGO. SIEĆ I PROGRAM GOLD PARTNER",
+    "referralHeading": "Rośnijmy razem – 0% prowizji dla wszystkich",
+    "referralBody": "Zaproś znajomych lub partnerów biznesowych: od 3 aktywnych subskrypcji partnerskich otrzymasz 3 miesiące za darmo i odznakę Gold Founding Partner.",
+    "referralCopy": "Kopiuj link",
+    "referralCopied": "✓ Skopiowano"
   },
   ru: {
     "title": "Каждая отрасль. Каждая профессия.<br>Каждый проект. От А до Я.",
@@ -2308,6 +2358,11 @@ window.ROVGO_I18N = {
     "aiTipU": "Укажите задачи, место, объём часов и желаемую дату начала.",
     "aiTipV": "Опишите организацию, вопрос, место и желаемые сроки.",
     "aiTipOther": "Опишите цель, место, объём, желаемые сроки и приложите фото или документы, если они есть.",
+    "referralEyebrow": "ROVGO. СЕТЬ И ПРОГРАММА GOLD PARTNER",
+    "referralHeading": "Растём вместе — 0 % комиссии для всех",
+    "referralBody": "Пригласите друзей или деловых партнёров: от 3 активных партнёрских подписок вы получаете 3 месяца бесплатно и значок Gold Founding Partner.",
+    "referralCopy": "Копировать ссылку",
+    "referralCopied": "✓ Скопировано"
   },
   uk: {
     "title": "Кожна галузь. Кожна професія.<br>Кожен проєкт. Від А до Я.",
@@ -2518,6 +2573,11 @@ window.ROVGO_I18N = {
     "aiTipU": "Вкажіть завдання, місце, обсяг годин і бажану дату початку.",
     "aiTipV": "Опишіть організацію, питання, місце і бажані строки.",
     "aiTipOther": "Опишіть мету, місце, обсяг, бажані строки і додайте фото чи документи, якщо вони є.",
+    "referralEyebrow": "ROVGO. МЕРЕЖА ТА ПРОГРАМА GOLD PARTNER",
+    "referralHeading": "Зростаємо разом — 0 % комісії для всіх",
+    "referralBody": "Запросіть друзів або ділових партнерів: від 3 активних партнерських підписок ви отримуєте 3 місяці безкоштовно та значок Gold Founding Partner.",
+    "referralCopy": "Копіювати посилання",
+    "referralCopied": "✓ Скопійовано"
   },
   zh: {
     "title": "每个行业。每个职业。<br>每个项目。从 A 到 Z。",
@@ -2728,6 +2788,11 @@ window.ROVGO_I18N = {
     "aiTipU": "请写明工作内容、地点、所需时长和期望开始日期。",
     "aiTipV": "请说明机构、事项、地点和期望时间。",
     "aiTipOther": "请说明目标、地点、范围、期望时间，如有照片或文件请一并附上。",
+    "referralEyebrow": "ROVGO. 网络与金牌合作伙伴计划",
+    "referralHeading": "共同成长 – 人人 0% 佣金",
+    "referralBody": "邀请朋友或商业伙伴：满 3 个有效合作伙伴订阅，即可获得 3 个月免费及金牌创始合作伙伴徽章。",
+    "referralCopy": "复制链接",
+    "referralCopied": "✓ 已复制"
   },
   ja: {
     "title": "すべての業界。すべての職業。<br>すべての案件。AからZまで。",
@@ -2938,6 +3003,11 @@ window.ROVGO_I18N = {
     "aiTipU": "作業内容、場所、必要時間、希望開始日を書いてください。",
     "aiTipV": "組織、内容、場所、希望時期を書いてください。",
     "aiTipOther": "目的、場所、範囲、希望時期を書き、写真や資料があれば添えてください。",
+    "referralEyebrow": "ROVGO. ネットワーク＆ゴールドパートナープログラム",
+    "referralHeading": "ともに成長 – すべての方に手数料 0%",
+    "referralBody": "友人やビジネスパートナーをご招待ください。有効なパートナー契約が 3 件になると、3 か月無料と Gold Founding Partner バッジを受け取れます。",
+    "referralCopy": "リンクをコピー",
+    "referralCopied": "✓ コピーしました"
   },
   ko: {
     "title": "모든 업종. 모든 직업.<br>모든 프로젝트. A부터 Z까지.",
@@ -3148,6 +3218,11 @@ window.ROVGO_I18N = {
     "aiTipU": "업무, 장소, 필요 시간, 희망 시작일을 적어 주세요.",
     "aiTipV": "기관, 내용, 장소, 희망 기간을 적어 주세요.",
     "aiTipOther": "목표, 장소, 범위, 희망 기간을 적고 사진이나 서류가 있으면 첨부해 주세요.",
+    "referralEyebrow": "ROVGO. 네트워크 & 골드 파트너 프로그램",
+    "referralHeading": "함께 성장 – 모두를 위한 수수료 0%",
+    "referralBody": "친구나 비즈니스 파트너를 초대하세요. 활성 파트너 구독 3건부터 3개월 무료와 Gold Founding Partner 배지를 받습니다.",
+    "referralCopy": "링크 복사",
+    "referralCopied": "✓ 복사됨"
   },
   hi: {
     "title": "हर क्षेत्र। हर पेशा।<br>हर परियोजना। A से Z तक।",
@@ -3358,6 +3433,11 @@ window.ROVGO_I18N = {
     "aiTipU": "कार्य, स्थान, घंटे और वांछित प्रारंभ तिथि लिखें।",
     "aiTipV": "संगठन, मामला, स्थान और वांछित समय बताएँ।",
     "aiTipOther": "लक्ष्य, स्थान, दायरा, वांछित समय लिखें और फ़ोटो या दस्तावेज़ हों तो संलग्न करें।",
+    "referralEyebrow": "ROVGO. नेटवर्क और गोल्ड पार्टनर प्रोग्राम",
+    "referralHeading": "साथ बढ़ें – सभी के लिए 0% कमीशन",
+    "referralBody": "मित्रों या व्यावसायिक साझेदारों को आमंत्रित करें: 3 सक्रिय पार्टनर सदस्यताओं से आपको 3 महीने निःशुल्क और गोल्ड फाउंडिंग पार्टनर बैज मिलता है।",
+    "referralCopy": "लिंक कॉपी करें",
+    "referralCopied": "✓ कॉपी हो गया"
   },
   sv: {
     "title": "Varje bransch. Varje yrke.<br>Varje projekt. Från A till Z.",
@@ -3568,6 +3648,11 @@ window.ROVGO_I18N = {
     "aiTipU": "Ange uppgifter, plats, antal timmar och önskat startdatum.",
     "aiTipV": "Beskriv organisationen, ärendet, platsen och önskad tidsram.",
     "aiTipOther": "Beskriv mål, plats, omfattning, önskad tidsram och bifoga foton eller dokument om du har dem.",
+    "referralEyebrow": "ROVGO. NÄTVERK & GOLD PARTNER-PROGRAM",
+    "referralHeading": "Väx tillsammans – 0 % provision för alla",
+    "referralBody": "Bjud in vänner eller affärspartners: från 3 aktiva partnerabonnemang får du 3 månader gratis och Gold Founding Partner-märket.",
+    "referralCopy": "Kopiera länk",
+    "referralCopied": "✓ Kopierad"
   },
   el: {
     "title": "Κάθε κλάδος. Κάθε επάγγελμα.<br>Κάθε έργο. Από το Α έως το Ω.",
@@ -3778,6 +3863,11 @@ window.ROVGO_I18N = {
     "aiTipU": "Αναφέρετε εργασίες, τοποθεσία, ώρες και επιθυμητή ημερομηνία έναρξης.",
     "aiTipV": "Περιγράψτε τον οργανισμό, το θέμα, την τοποθεσία και τον επιθυμητό χρόνο.",
     "aiTipOther": "Περιγράψτε στόχο, τοποθεσία, έκταση, επιθυμητό χρόνο και επισυνάψτε φωτογραφίες ή έγγραφα αν υπάρχουν.",
+    "referralEyebrow": "ROVGO. ΔΙΚΤΥΟ & ΠΡΟΓΡΑΜΜΑ GOLD PARTNER",
+    "referralHeading": "Μεγαλώνουμε μαζί – 0 % προμήθεια για όλους",
+    "referralBody": "Προσκαλέστε φίλους ή επιχειρηματικούς συνεργάτες: από 3 ενεργές συνδρομές συνεργατών λαμβάνετε 3 μήνες δωρεάν και το σήμα Gold Founding Partner.",
+    "referralCopy": "Αντιγραφή συνδέσμου",
+    "referralCopied": "✓ Αντιγράφηκε"
   },
   sq: {
     "title": "Çdo sektor. Çdo profesion.<br>Çdo projekt. Nga A në Z.",
@@ -3988,6 +4078,11 @@ window.ROVGO_I18N = {
     "aiTipU": "Shënoni detyrat, vendndodhjen, orët e nevojshme dhe datën e dëshiruar të fillimit.",
     "aiTipV": "Përshkruani organizatën, çështjen, vendndodhjen dhe afatin e dëshiruar.",
     "aiTipOther": "Përshkruani qëllimin, vendndodhjen, shtrirjen, afatin e dëshiruar dhe bashkëngjitni foto ose dokumente nëse i keni.",
+    "referralEyebrow": "ROVGO. RRJETI DHE PROGRAMI GOLD PARTNER",
+    "referralHeading": "Të rritemi së bashku – 0 % komision për të gjithë",
+    "referralBody": "Ftoni miq ose partnerë biznesi: nga 3 abonime aktive partnerësh merrni 3 muaj falas dhe stemën Gold Founding Partner.",
+    "referralCopy": "Kopjo lidhjen",
+    "referralCopied": "✓ U kopjua"
   },
   id: {
     "title": "Setiap sektor. Setiap profesi.<br>Setiap proyek. Dari A sampai Z.",
@@ -4198,5 +4293,10 @@ window.ROVGO_I18N = {
     "aiTipU": "Sebutkan tugas, lokasi, jumlah jam, dan tanggal mulai yang diinginkan.",
     "aiTipV": "Jelaskan organisasi, urusan, lokasi, dan jangka waktu yang diinginkan.",
     "aiTipOther": "Jelaskan tujuan, lokasi, cakupan, jangka waktu yang diinginkan, dan lampirkan foto atau dokumen jika ada.",
+    "referralEyebrow": "ROVGO. JARINGAN & PROGRAM GOLD PARTNER",
+    "referralHeading": "Tumbuh bersama – 0% komisi untuk semua",
+    "referralBody": "Undang teman atau mitra bisnis: mulai 3 langganan mitra aktif, Anda mendapat 3 bulan gratis dan lencana Gold Founding Partner.",
+    "referralCopy": "Salin tautan",
+    "referralCopied": "✓ Tersalin"
   }
 };
