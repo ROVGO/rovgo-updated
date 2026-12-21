@@ -8,3 +8,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://rovgo.ch/sitemap.xml
+Sitemap: https://rovgo.ch/sitemap-cities.xml
