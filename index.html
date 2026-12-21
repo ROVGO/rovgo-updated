@@ -42,7 +42,36 @@
           "addressCountry": "CH"
         },
         "knowsLanguage": ["de","en","fr","it","es","ar","pt","tr","nl","pl","ru","uk","zh","ja","ko","hi","sv","el","sq","id"],
-        "areaServed": "Worldwide"
+        "areaServed": "Worldwide",
+        "identifier": {
+          "@type": "PropertyValue",
+          "propertyID": "UID / Handelsregister",
+          "value": "In Eintragung – Utzenstorf, Bern"
+        },
+        "makesOffer": [
+          {
+            "@type": "Offer",
+            "name": "ROVGO Partner Pro Tier 1",
+            "description": "Fair Partner Pro subscription after the first deal 100% free, 0% commission. Geographic tier 1.",
+            "price": "29",
+            "priceCurrency": "CHF",
+            "eligibleRegion": ["CH","LI","US","NO","LU","SG","DK","IS","IE","AU","CA","GB","DE","AT","FR","NL","BE","SE","FI","NZ","AE","QA","JP","IL","MC","AD","SM"]
+          },
+          {
+            "@type": "Offer",
+            "name": "ROVGO Partner Pro Tier 2",
+            "description": "Fair Partner Pro subscription after the first deal 100% free, 0% commission. Geographic tier 2.",
+            "price": "14",
+            "priceCurrency": "CHF"
+          },
+          {
+            "@type": "Offer",
+            "name": "ROVGO Partner Pro Tier 3",
+            "description": "Fair Partner Pro subscription after the first deal 100% free, 0% commission. Geographic tier 3 for all other countries.",
+            "price": "7",
+            "priceCurrency": "CHF"
+          }
+        ]
       },
       {
         "@type": "WebSite",
@@ -221,6 +250,10 @@
     .partner-upsell ul { margin: 8px 0 12px 18px; }
     .partner-upsell .upsell-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
     .partner-upsell .btn-submit { margin-top: 4px; }
+    .geo-price { font-size: 22px; font-weight: 800; color: #E05A50; margin: 6px 0 8px; }
+    .geo-tiers { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .geo-free { font-weight: 700; color: #9a3412; margin-bottom: 10px; }
+    .payment-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
     .stars { display: flex; gap: 6px; font-size: 24px; cursor: pointer; }
     .stars span { color: #ddd; }
     .stars span.active { color: #f59e0b; }
@@ -572,13 +605,20 @@
 
   <div class="modal-overlay" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
     <div class="modal-card">
-      <h2 id="paymentModalTitle">Partner werden</h2>
-      <p>ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Danach gilt ein faires Partner-Abo ohne Provision.</p>
-      <p>Zahlungen in der Schweiz sind für TWINT, Karten und weitere Stripe-Methoden vorgesehen. Der Live-Zahlungslink wird hier hinterlegt, sobald er vorliegt.</p>
-      <p>Bis dahin erreichen Sie uns unter <a href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p>
+      <h2 id="paymentModalTitle" data-i18n="partner">Partner werden</h2>
+      <p class="geo-price" id="paymentGeoPrice">29 CHF / Monat</p>
+      <p class="geo-tiers" id="paymentGeoTiers" data-i18n="geoTiersSummary">Faire globale Stufen: 29 / 14 / 7 CHF je nach Land</p>
+      <p class="geo-free" data-i18n="geoFirstFree">Erster Abschluss 100 % gratis • 0 % Provision</p>
+      <p data-i18n="paymentModalIntro">ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Danach gilt ein faires Partner-Pro-Abo ohne Provision.</p>
+      <div class="payment-badges" id="paymentModalBadges" aria-hidden="true">
+        <svg class="pay-svg" viewBox="0 0 72 24" role="img" aria-label="TWINT"><rect width="72" height="24" rx="4" fill="#000"/><text x="36" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">TWINT</text></svg>
+        <svg class="pay-svg" viewBox="0 0 62 24" role="img" aria-label="Stripe"><rect width="62" height="24" rx="4" fill="#635BFF"/><text x="31" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">Stripe</text></svg>
+      </div>
+      <p data-i18n="paymentModalHint">Zahlungen sind für TWINT, Karten und weitere Stripe-Methoden vorgesehen. Der Live-Zahlungslink wird hier hinterlegt, sobald er vorliegt.</p>
+      <p><span data-i18n="paymentModalContact">Bis dahin erreichen Sie uns unter</span> <a href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p>
       <div class="modal-actions">
-        <a class="btn-partner" id="paymentModalLink" href="mailto:info@rovgo.ch?subject=ROVGO%20Partner%20werden">Zahlungslink / Kontakt</a>
-        <button type="button" id="paymentModalClose">Schliessen</button>
+        <a class="btn-partner" id="paymentModalLink" href="mailto:info@rovgo.ch?subject=ROVGO%20Partner%20Pro%20(29%20CHF)">Zahlungslink / Kontakt</a>
+        <button type="button" id="paymentModalClose" data-i18n="closeModal">Schliessen</button>
       </div>
     </div>
   </div>
@@ -597,13 +637,19 @@
     const ROVGO_CONFIG = {
       firebaseDatabaseUrl: "",
       web3formsAccessKey: "f036c348-c42e-4b03-a6ee-b936825f26ad",
-      stripePaymentLink: "",
+      stripePaymentLink: "", // Optional legacy fallback if a single live Stripe link is used
+      // Three live Stripe Payment Links — paste when ready. Empty slots fall back to stripePaymentLink, then mailto.
+      stripeLinks: {
+        tier1_29chf: "", // Tier 1 (29 CHF/Monat): CH, LI, US, NO, DE, AT, FR, UK, etc.
+        tier2_14chf: "", // Tier 2 (14 CHF/Monat): IT, ES, PT, PL, TR, SA, BR, MX, KR, etc.
+        tier3_7chf: ""   // Tier 3 (7 CHF/Monat): EG, MA, IN, PK, ID, UA, NG, etc.
+      },
       adminEmail: "info@rovgo.ch",
       orderStart: 10001,
       legalInfo: {
         companyName: "ROVGO",
         ownerName: "[wird nachgetragen]",
-        uidNumber: "[wird nachgetragen]",
+        uidNumber: "In Eintragung – Utzenstorf, Bern",
         address: "3427 Utzenstorf, Kanton Bern, Schweiz",
         email: "info@rovgo.ch"
       }
@@ -834,6 +880,73 @@
       return t[key] || translations.de[key] || key;
     }
 
+    const GEO_TIER1 = ["CH","LI","US","NO","LU","SG","DK","IS","IE","AU","CA","GB","DE","AT","FR","NL","BE","SE","FI","NZ","AE","QA","JP","IL","MC","AD","SM"];
+    const GEO_TIER2 = ["IT","ES","PT","PL","CZ","GR","TR","SA","KW","BH","OM","MX","BR","CL","UY","CR","PA","KR","TW","HK","CN","MY","TH","ZA","HR","HU","RO","BG","SK","SI","EE","LV","LT","CY","MT","RS","AL","BA","ME","MK","XK"];
+    let activePricingCountryIso = "CH";
+    let lastUpsellCountryIso = "";
+
+    function getGeoPricingTier(countryIso) {
+      let iso = String(countryIso || "CH").trim().toUpperCase();
+      if (iso === "UK") iso = "GB";
+      if (!iso) iso = "CH";
+      if (GEO_TIER1.indexOf(iso) !== -1) return { key: "tier1_29chf", price: 29, iso: iso };
+      if (GEO_TIER2.indexOf(iso) !== -1) return { key: "tier2_14chf", price: 14, iso: iso };
+      return { key: "tier3_7chf", price: 7, iso: iso };
+    }
+
+    function formatGeoPrice(price) {
+      return tget("geoPriceMonth").replace("{price}", String(price));
+    }
+
+    function getStripeCheckoutUrl(tier) {
+      const links = ROVGO_CONFIG.stripeLinks || {};
+      const specific = String((tier && links[tier.key]) || "").trim();
+      if (specific) return specific;
+      return String(ROVGO_CONFIG.stripePaymentLink || "").trim();
+    }
+
+    function geoMailto(price) {
+      return "mailto:info@rovgo.ch?subject=ROVGO%20Partner%20Pro%20(" + price + "%20CHF)";
+    }
+
+    function currentFormCountryIso() {
+      const countrySelect = document.getElementById("countrySelect");
+      return (countrySelect && countrySelect.value) || "CH";
+    }
+
+    function setActivePricingCountry(iso) {
+      activePricingCountryIso = String(iso || "CH").toUpperCase() || "CH";
+      updateGeoPricing();
+    }
+
+    function updateGeoPricing() {
+      const tier = getGeoPricingTier(activePricingCountryIso || currentFormCountryIso());
+      const priceLabel = formatGeoPrice(tier.price);
+      const paymentPrice = document.getElementById("paymentGeoPrice");
+      if (paymentPrice) paymentPrice.textContent = priceLabel;
+      const paymentTiers = document.getElementById("paymentGeoTiers");
+      if (paymentTiers) paymentTiers.textContent = tget("geoTiersSummary");
+      const payLink = document.getElementById("paymentModalLink");
+      if (payLink) {
+        const checkout = getStripeCheckoutUrl(tier);
+        if (/^https:\/\//.test(checkout)) {
+          payLink.href = checkout;
+          payLink.target = "_blank";
+          payLink.rel = "noopener noreferrer";
+          payLink.textContent = tget("paymentCtaLive");
+        } else {
+          payLink.href = geoMailto(tier.price);
+          payLink.removeAttribute("target");
+          payLink.removeAttribute("rel");
+          payLink.textContent = tget("paymentCta");
+        }
+      }
+      const upsellPrice = document.getElementById("upsellGeoPrice");
+      if (upsellPrice && lastUpsellCountryIso) {
+        upsellPrice.textContent = formatGeoPrice(getGeoPricingTier(lastUpsellCountryIso).price);
+      }
+    }
+
     function styleInlineRovgo(root) {
       const scope = root || document.body;
       const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
@@ -969,6 +1082,7 @@
       if (dial && countryCombo) setComboValue(countryCombo, dial.value, false);
       if (countrySelect && dial) countrySelect.value = dial.value;
       syncRegionFields();
+      if (countrySelect) setActivePricingCountry(countrySelect.value || "CH");
     }
 
     function setupCombos() {
@@ -1075,7 +1189,12 @@
       populateCountryAndDial();
       syncDialFromCountry();
       syncCompanyFields();
-      if (document.getElementById("partnerUpsell")) renderPartnerUpsell();
+      populateLegalInfo(document);
+      if (document.getElementById("legalModal") && document.getElementById("legalModal").classList.contains("open")) {
+        populateLegalInfo(document.getElementById("legalModalBody"));
+      }
+      updateGeoPricing();
+      if (document.getElementById("partnerUpsell")) renderPartnerUpsell(lastUpsellCountryIso || activePricingCountryIso);
       styleInlineRovgo(document.body);
     }
 
@@ -1093,6 +1212,7 @@
     document.getElementById("accountTypeSelect").addEventListener("change", syncCompanyFields);
     document.getElementById("countrySelect").addEventListener("change", function() {
       syncDialFromCountry();
+      setActivePricingCountry(this.value || "CH");
       const first = this.value === "CH" ? document.getElementById("cantonInput") : document.getElementById("regionInput");
       if (first) first.focus();
     });
@@ -1132,17 +1252,17 @@
       impressum: {
         title: "Impressum",
         href: "/impressum.html",
-        html: '<p class="legal-note">Entwurf für die finale Prüfung durch Schweizer Rechtsberatung. Noch nicht als verbindliche Rechtsauskunft zu verstehen.</p><p><strong data-legal-company>ROVGO</strong><br><span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span></p><p>Domain: <a href="https://rovgo.ch/">rovgo.ch</a> / rovgo.com<br>E-Mail: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a></p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>[wird nachgetragen]</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>[wird nachgetragen]</span></p><h3>Angaben zum Anbieter</h3><p>ROVGO betreibt einen globalen KI-Marktplatz mit Sitz in 3427 Utzenstorf, Kanton Bern, Schweiz. Verantwortlich für den Inhalt dieser Website ist ROVGO, erreichbar unter info@rovgo.ch.</p><h3>Haftung</h3><p>ROVGO vermittelt Kontakte zwischen Kundinnen, Kunden und Anbietenden. Verträge über Dienstleistungen kommen direkt zwischen den Parteien zustande. Trotz sorgfältiger Prüfung übernimmt ROVGO keine Gewähr für die Richtigkeit, Vollständigkeit und Aktualität der bereitgestellten Inhalte.</p><h3>Urheberrecht</h3><p>Inhalte, Marken und Gestaltung von ROVGO sind geschützt. Die Nutzung ausserhalb der gesetzlichen Schranken bedarf der vorherigen Zustimmung.</p>'
+        html: '<p class="legal-note">Entwurf für die finale Prüfung durch Schweizer Rechtsberatung. Noch nicht als verbindliche Rechtsauskunft zu verstehen.</p><p><strong data-legal-company>ROVGO</strong><br><span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span></p><p>Domain: <a href="https://rovgo.ch/">rovgo.ch</a> / rovgo.com<br>E-Mail: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a></p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>[wird nachgetragen]</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>In Eintragung – Utzenstorf, Bern</span></p><h3>Angaben zum Anbieter</h3><p>ROVGO betreibt einen globalen KI-Marktplatz mit Sitz in 3427 Utzenstorf, Kanton Bern, Schweiz. Verantwortlich für den Inhalt dieser Website ist ROVGO, erreichbar unter info@rovgo.ch.</p><h3>Haftung</h3><p>ROVGO vermittelt Kontakte zwischen Kundinnen, Kunden und Anbietenden. Verträge über Dienstleistungen kommen direkt zwischen den Parteien zustande. Trotz sorgfältiger Prüfung übernimmt ROVGO keine Gewähr für die Richtigkeit, Vollständigkeit und Aktualität der bereitgestellten Inhalte.</p><h3>Urheberrecht</h3><p>Inhalte, Marken und Gestaltung von ROVGO sind geschützt. Die Nutzung ausserhalb der gesetzlichen Schranken bedarf der vorherigen Zustimmung.</p>'
       },
       datenschutz: {
         title: "Datenschutz (nDSG)",
         href: "/datenschutz.html",
-        html: '<p class="legal-note">Entwurf zur nDSG-/DSGVO-nahen Information, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p><p>Verantwortlich: <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>[wird nachgetragen]</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>[wird nachgetragen]</span></p><h3>Bearbeitung von Personendaten</h3><p>Wir bearbeiten Personendaten nach dem Schweizer Bundesgesetz über den Datenschutz (nDSG / FADP). Dazu gehören Angaben aus Anfrage-, Herzensprojekt- und Kontaktformularen, insbesondere Name, E-Mail, Telefon, Ort und Beschreibung des Auftrags sowie die Auftragsnummer 10001 und folgende.</p><h3>Zwecke</h3><ul><li>Entgegennahme, Zuordnung und Nachverfolgung von Anfragen</li><li>Benachrichtigung von ROVGO unter info@rovgo.ch</li><li>Partner-Abos und Zahlungsabwicklung über Stripe / TWINT, sobald der Zahlungslink aktiv ist</li><li>Betrieb, Sicherheit und Missbrauchsprävention der Website</li></ul><h3>Empfänger und Auftragsbearbeiter</h3><p>Je nach Konfiguration können Cloudflare (Hosting), Firebase Realtime Database (Auftragsnummern und Tracking), Web3Forms (E-Mail-Zustellung) und Stripe (Zahlungen) eingesetzt werden. Eine Weitergabe zu Werbezwecken an Dritte findet nicht statt.</p><h3>Speicherdauer und Rechte</h3><p>Daten werden nur so lange gespeichert, wie es für den Auftrag, gesetzliche Pflichten oder die Nachverfolgung erforderlich ist. Betroffene Personen haben nach nDSG insbesondere Auskunfts-, Berichtigungs-, Löschungs- und Herausgaberechte. Anfragen richten Sie an info@rovgo.ch.</p><h3>Modell</h3><p>ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Das Herzensprojekt gewährt Familien 3 Monate kostenlos.</p>'
+        html: '<p class="legal-note">Entwurf zur nDSG-/DSGVO-nahen Information, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p><p>Verantwortlich: <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>[wird nachgetragen]</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>In Eintragung – Utzenstorf, Bern</span></p><h3>Bearbeitung von Personendaten</h3><p>Wir bearbeiten Personendaten nach dem Schweizer Bundesgesetz über den Datenschutz (nDSG / FADP). Dazu gehören Angaben aus Anfrage-, Herzensprojekt- und Kontaktformularen, insbesondere Name, E-Mail, Telefon, Ort und Beschreibung des Auftrags sowie die Auftragsnummer 10001 und folgende.</p><h3>Zwecke</h3><ul><li>Entgegennahme, Zuordnung und Nachverfolgung von Anfragen</li><li>Benachrichtigung von ROVGO unter info@rovgo.ch</li><li>Partner-Abos und Zahlungsabwicklung über Stripe / TWINT, sobald der Zahlungslink aktiv ist</li><li>Betrieb, Sicherheit und Missbrauchsprävention der Website</li></ul><h3>Empfänger und Auftragsbearbeiter</h3><p>Je nach Konfiguration können Cloudflare (Hosting), Firebase Realtime Database (Auftragsnummern und Tracking), Web3Forms (E-Mail-Zustellung) und Stripe (Zahlungen) eingesetzt werden. Eine Weitergabe zu Werbezwecken an Dritte findet nicht statt.</p><h3>Speicherdauer und Rechte</h3><p>Daten werden nur so lange gespeichert, wie es für den Auftrag, gesetzliche Pflichten oder die Nachverfolgung erforderlich ist. Betroffene Personen haben nach nDSG insbesondere Auskunfts-, Berichtigungs-, Löschungs- und Herausgaberechte. Anfragen richten Sie an info@rovgo.ch.</p><h3>Modell</h3><p>ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Das Herzensprojekt gewährt Familien 3 Monate kostenlos.</p>'
       },
       agb: {
         title: "AGB",
         href: "/agb.html",
-        html: '<p class="legal-note">Entwurf der Allgemeinen Geschäftsbedingungen, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p><p>Diese AGB gelten für die Nutzung von <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, rovgo.ch / rovgo.com, Kontakt: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>[wird nachgetragen]</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>[wird nachgetragen]</span></p><h3>Leistungsmodell</h3><p>ROVGO ist ein Marktplatz für Menschen und KI. Es gilt 0% Provision. Der erste Abschluss ist für beide Seiten gratis. Danach können Anbietende ein faires Partner-Abo ohne Provision abschliessen. Das Herzensprojekt bietet Familien 3 Monate kostenlos.</p><h3>Rolle von ROVGO</h3><p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p><h3>Auftragsnummern</h3><p>Anfragen erhalten eine fortlaufende rein numerische Auftragsnummer, beginnend bei 10001.</p><h3>Pflichten der Nutzenden</h3><p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p><h3>Zahlungen</h3><p>Partner-Abos können über Stripe und in der Schweiz über TWINT bezahlt werden, sobald der Live-Zahlungslink hinterlegt ist. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p><h3>Haftung und Recht</h3><p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>'
+        html: '<p class="legal-note">Entwurf der Allgemeinen Geschäftsbedingungen, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p><p>Diese AGB gelten für die Nutzung von <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, rovgo.ch / rovgo.com, Kontakt: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>[wird nachgetragen]</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>In Eintragung – Utzenstorf, Bern</span></p><h3>Leistungsmodell</h3><p>ROVGO ist ein Marktplatz für Menschen und KI. Es gilt 0% Provision. Der erste Abschluss ist für beide Seiten gratis. Danach können Anbietende ein faires Partner-Abo ohne Provision abschliessen. Das Herzensprojekt bietet Familien 3 Monate kostenlos.</p><h3>Rolle von ROVGO</h3><p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p><h3>Auftragsnummern</h3><p>Anfragen erhalten eine fortlaufende rein numerische Auftragsnummer, beginnend bei 10001.</p><h3>Pflichten der Nutzenden</h3><p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p><h3>Zahlungen</h3><p>Partner-Abos können über Stripe und in der Schweiz über TWINT bezahlt werden, sobald der Live-Zahlungslink hinterlegt ist. Das faire Partner-Pro-Abo beträgt je nach Land 29 / 14 / 7 CHF pro Monat, nach dem ersten Abschluss 100 % gratis und mit 0 % Provision. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p><h3>Haftung und Recht</h3><p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>'
       }
     };
 
@@ -1479,18 +1599,23 @@
       return '<svg class="pay-svg" viewBox="0 0 62 24" role="img" aria-label="Stripe"><rect width="62" height="24" rx="4" fill="#635BFF"/><text x="31" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">Stripe</text></svg>';
     }
 
-    function openPartnerPayment() {
-      const paymentLink = (ROVGO_CONFIG.stripePaymentLink || "").trim();
+    function openPartnerPayment(countryIso) {
+      const iso = countryIso || lastUpsellCountryIso || activePricingCountryIso || currentFormCountryIso();
+      const tier = getGeoPricingTier(iso);
+      const paymentLink = getStripeCheckoutUrl(tier);
       if (/^https:\/\//.test(paymentLink)) {
         window.open(paymentLink, "_blank", "noopener,noreferrer");
         return;
       }
+      setActivePricingCountry(iso);
       openOverlay("paymentModal");
     }
 
-    function renderPartnerUpsell() {
+    function renderPartnerUpsell(countryIso) {
       const confirmEl = document.getElementById("mainConfirm");
       if (!confirmEl) return;
+      lastUpsellCountryIso = String(countryIso || lastUpsellCountryIso || activePricingCountryIso || "CH").toUpperCase();
+      const tier = getGeoPricingTier(lastUpsellCountryIso);
       const existing = confirmEl.querySelector(".partner-upsell");
       if (existing) existing.remove();
       const card = document.createElement("div");
@@ -1499,6 +1624,9 @@
       card.innerHTML =
         "<h3>" + escapeHtml(tget("upsellTitle")) + "</h3>" +
         "<p>" + escapeHtml(tget("upsellIntro")) + "</p>" +
+        '<p class="geo-price" id="upsellGeoPrice">' + escapeHtml(formatGeoPrice(tier.price)) + "</p>" +
+        '<p class="geo-tiers">' + escapeHtml(tget("geoTiersSummary")) + "</p>" +
+        '<p class="geo-free">' + escapeHtml(tget("geoFirstFree")) + "</p>" +
         "<ul>" +
           "<li>" + escapeHtml(tget("upsellBenefit1")) + "</li>" +
           "<li>" + escapeHtml(tget("upsellBenefit2")) + "</li>" +
@@ -1511,15 +1639,19 @@
       confirmEl.appendChild(card);
       confirmEl.style.display = "block";
       const cta = document.getElementById("upsellCta");
-      if (cta) cta.addEventListener("click", openPartnerPayment);
+      if (cta) cta.addEventListener("click", function() { openPartnerPayment(lastUpsellCountryIso); });
     }
 
     document.getElementById("mainForm").addEventListener("submit", function(e) {
       e.preventDefault();
       if (e.target.honeypot && e.target.honeypot.value) return;
       const accountType = ((e.target.querySelector('[name="accountType"]') || {}).value || "");
+      const submittedCountryIso = ((e.target.querySelector("#countrySelect") || {}).value || "CH");
       Promise.resolve(submitTrackedForm(e.target, document.getElementById("mainConfirm"), collectMainForm)).then(function(ok) {
-        if (ok && accountType === "company") renderPartnerUpsell();
+        if (ok && accountType === "company") {
+          setActivePricingCountry(submittedCountryIso);
+          renderPartnerUpsell(submittedCountryIso);
+        }
       });
     });
     document.getElementById("herzensForm").addEventListener("submit", function(e) {
@@ -1622,7 +1754,7 @@
         if (info.ownerName) el.textContent = info.ownerName;
       });
       scope.querySelectorAll("[data-legal-uid]").forEach(function(el) {
-        if (info.uidNumber) el.textContent = info.uidNumber;
+        el.textContent = tget("uidStatus") || info.uidNumber || "In Eintragung – Utzenstorf, Bern";
       });
       scope.querySelectorAll("[data-legal-address]").forEach(function(el) {
         if (info.address) el.textContent = info.address;
@@ -1655,26 +1787,14 @@
     });
 
     function setupPartnerCtas() {
-      const paymentLink = (ROVGO_CONFIG.stripePaymentLink || "").trim();
       document.querySelectorAll(".js-partner-cta").forEach(function(el) {
-        if (paymentLink) {
-          el.setAttribute("href", paymentLink);
-          el.setAttribute("target", "_blank");
-          el.setAttribute("rel", "noopener noreferrer");
-        } else {
-          el.addEventListener("click", function(e) {
-            e.preventDefault();
-            openOverlay("paymentModal");
-          });
-        }
+        el.addEventListener("click", function(e) {
+          e.preventDefault();
+          setActivePricingCountry(currentFormCountryIso());
+          openOverlay("paymentModal");
+        });
       });
-      const payLink = document.getElementById("paymentModalLink");
-      if (paymentLink && payLink) {
-        payLink.href = paymentLink;
-        payLink.target = "_blank";
-        payLink.rel = "noopener noreferrer";
-        payLink.textContent = "Jetzt mit Stripe / TWINT bezahlen";
-      }
+      updateGeoPricing();
     }
     setupPartnerCtas();
 
@@ -1794,6 +1914,7 @@
 
     applyLang("de");
     populateLegalInfo(document);
+    updateGeoPricing();
     const cantonReady = document.getElementById("cantonInput");
     if (cantonReady) cantonReady.focus({ preventScroll: true });
   </script>
