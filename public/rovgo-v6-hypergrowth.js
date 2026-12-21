@@ -468,23 +468,23 @@
       try {
         window.localStorage.setItem(INDEXNOW_PING_KEY, String(now));
       } catch (err) {}
-      fetch("https://api.indexnow.org/indexnow", {
-        method: "POST",
-        mode: "no-cors",
-        keepalive: true,
-        headers: { "Content-Type": "text/plain;charset=UTF-8" },
-        body: JSON.stringify({
-          host: "rovgo.ch",
-          key: key,
-          keyLocation: "https://rovgo.ch/" + key + ".txt",
-          urlList: [
-            "https://rovgo.ch/",
-            "https://rovgo.ch/llms.txt",
-            "https://rovgo.ch/llms-full.txt",
-            "https://rovgo.ch/sitemap.xml"
-          ]
-        })
-      }).catch(function () {});
+      // Browser POST JSON is blocked by CORS, and text/plain POST is rejected
+      // with HTTP 415 (Chrome logs that as a console error). IndexNow documents
+      // GET ?url=&key=&keyLocation= for submissions; no-cors keeps it silent.
+      var keyLocation = "https://rovgo.ch/" + key + ".txt";
+      [
+        "https://rovgo.ch/",
+        "https://rovgo.ch/llms.txt",
+        "https://rovgo.ch/llms-full.txt",
+        "https://rovgo.ch/sitemap.xml"
+      ].forEach(function (pageUrl) {
+        fetch(
+          "https://api.indexnow.org/indexnow?url=" + encodeURIComponent(pageUrl)
+            + "&key=" + encodeURIComponent(key)
+            + "&keyLocation=" + encodeURIComponent(keyLocation),
+          { method: "GET", mode: "no-cors", keepalive: true }
+        ).catch(function () {});
+      });
     } catch (err) {}
   }
 
