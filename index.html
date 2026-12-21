@@ -281,6 +281,18 @@
     .stars { display: flex; gap: 6px; font-size: 24px; cursor: pointer; }
     .stars span { color: #ddd; }
     .stars span.active { color: #f59e0b; }
+    .review-order-field { margin-bottom: 12px; }
+    .review-order-field label { font-weight: 500; font-size: 13px; color: var(--muted); }
+    .review-order-field input { max-width: 220px; }
+    .verified-review-pill {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+      padding: 4px 10px; border-radius: 999px; border: 1px solid #86efac;
+      background: #f0fdf4; color: #166534; font-size: 13px; font-weight: 600;
+    }
+    .verified-review-pill[hidden] { display: none; }
+    @media (max-width: 768px) {
+      .review-order-field input { max-width: 100%; }
+    }
     footer { background: var(--dark); color: #9ca3af; padding: 48px 24px 32px; margin-top: 60px; text-align: center; }
     .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 18px; font-size: 13.5px; margin-bottom: 18px; }
     .footer-links a { color: #e5e7eb; text-decoration: none; }
@@ -631,10 +643,17 @@
       </div>
       <div class="form-group">
         <label data-i18n="reviewFeedback">Dein Feedback oder Idee</label>
-        <textarea rows="3" data-i18n-placeholder="reviewPlaceholder" placeholder="Was können wir verbessern?"></textarea>
+        <textarea id="reviewFeedbackText" name="feedback" rows="3" data-i18n-placeholder="reviewPlaceholder" placeholder="Was können wir verbessern?"></textarea>
+      </div>
+      <div class="form-group review-order-field">
+        <label for="reviewOrderNumber" data-i18n="reviewOrderLabel">Auftragsnummer (optional)</label>
+        <input type="text" id="reviewOrderNumber" name="orderNumber" inputmode="numeric" data-i18n-placeholder="reviewOrderPlaceholder" placeholder="10001" autocomplete="off">
       </div>
       <button type="submit" class="btn-submit" data-i18n="send">Senden</button>
-      <div class="confirmation" id="reviewConfirm" data-i18n="reviewThanks">Danke! Deine Meinung stärkt die Partnerschaft.</div>
+      <div class="confirmation" id="reviewConfirm">
+        <span id="reviewThanksText" data-i18n="reviewThanks">Danke! Deine Meinung stärkt die Partnerschaft.</span>
+        <div id="reviewVerifiedBadge" class="verified-review-pill" hidden></div>
+      </div>
     </form>
   </div>
 
@@ -844,6 +863,7 @@
         reviewTitle: "Deine Meinung / Partnerschaft", reviewDesc: "Hilf uns, ROVGO besser zu machen.",
         reviewRating: "Bewertung", reviewFeedback: "Dein Feedback oder Idee",
         reviewPlaceholder: "Was können wir verbessern?", reviewThanks: "Danke! Deine Meinung stärkt die Partnerschaft.",
+        reviewOrderLabel: "Auftragsnummer (optional)", reviewOrderPlaceholder: "10001", reviewVerifiedBadge: "✓ Verifizierter Abschluss",
         trackPlaceholder: "10001",
         herzensTitle: "ROVGO Herzensprojekt – 3 Monate kostenlos für Familien",
         herzensDesc: "Reicht das Budget gerade nicht? Wir schenken Ihnen das Abo für 3 Monate – ohne Nachweise, 100 % vertraulich.",
@@ -910,6 +930,7 @@
         reviewTitle: "Your opinion / Partnership", reviewDesc: "Help us make ROVGO better.",
         reviewRating: "Rating", reviewFeedback: "Your feedback or idea",
         reviewPlaceholder: "What can we improve?", reviewThanks: "Thank you! Your opinion strengthens the partnership.",
+        reviewOrderLabel: "Order number (optional)", reviewOrderPlaceholder: "10001", reviewVerifiedBadge: "✓ Verified Deal",
         trackPlaceholder: "10001",
         herzensTitle: "ROVGO Herzensprojekt – 3 months free for families",
         herzensDesc: "Is the budget tight right now? We gift the subscription for 3 months – no proof required, 100% confidential.",
@@ -975,6 +996,7 @@
         reviewTitle: "رأيك / الشراكة", reviewDesc: "ساعدنا في تحسين ROVGO.",
         reviewRating: "التقييم", reviewFeedback: "ملاحظاتك أو فكرتك",
         reviewPlaceholder: "ما الذي يمكننا تحسينه؟", reviewThanks: "شكرًا! رأيك يعزز الشراكة.",
+        reviewOrderLabel: "رقم الطلب (اختياري)", reviewOrderPlaceholder: "10001", reviewVerifiedBadge: "✓ صفقة موثقة",
         trackPlaceholder: "10001",
         herzensTitle: "مشروع ROVGO القلبي – 3 أشهر مجانًا للعائلات",
         herzensDesc: "الميزانية ضيقة؟ نهديكم الاشتراك لمدة 3 أشهر – بدون إثبات، وبسرية تامة.",
@@ -1609,6 +1631,107 @@
       return null;
     }
 
+    function parseReviewOrderId(raw) {
+      const trimmed = String(raw || "").trim();
+      if (!trimmed || !/^\d+$/.test(trimmed)) return "";
+      const numeric = Number(trimmed);
+      if (!Number.isFinite(numeric) || numeric < (ROVGO_CONFIG.orderStart || 10001)) return "";
+      return String(numeric);
+    }
+
+    function isRecordedReviewOrder(order) {
+      return Boolean(order && typeof order === "object" && !order.demo);
+    }
+
+    async function findRecordedReviewOrder(id) {
+      if (!id) return null;
+      const orders = readLocalOrders();
+      const local = orders[id] || orders["ROV-2026-" + id] || null;
+      if (isRecordedReviewOrder(local)) return local;
+      if (!firebaseEnabled()) return null;
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = controller ? setTimeout(function() { controller.abort(); }, 4500) : null;
+      try {
+        const opts = controller ? { signal: controller.signal } : {};
+        const res = await fetch(firebaseUrl("/orders/" + encodeURIComponent(id)), opts);
+        if (res.ok) {
+          const remote = await res.json();
+          if (isRecordedReviewOrder(remote)) return remote;
+        }
+        const legacy = await fetch(firebaseUrl("/orders/" + encodeURIComponent("ROV-2026-" + id)), opts);
+        if (legacy.ok) {
+          const remoteLegacy = await legacy.json();
+          if (isRecordedReviewOrder(remoteLegacy)) return remoteLegacy;
+        }
+      } catch (err) {
+        /* Firebase unavailable: keep the local recorded-order result. */
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      return null;
+    }
+
+    let lastVerifiedReviewId = "";
+    let reviewConfirmVisible = false;
+
+    function renderReviewConfirm(verifiedId) {
+      const box = document.getElementById("reviewConfirm");
+      const thanks = document.getElementById("reviewThanksText");
+      const badge = document.getElementById("reviewVerifiedBadge");
+      if (thanks) thanks.textContent = tget("reviewThanks");
+      if (badge) {
+        if (verifiedId) {
+          badge.hidden = false;
+          badge.textContent = tget("reviewVerifiedBadge") + " · #" + verifiedId;
+        } else {
+          badge.hidden = true;
+          badge.textContent = "";
+        }
+      }
+      if (box) box.style.display = "block";
+      reviewConfirmVisible = true;
+      lastVerifiedReviewId = verifiedId || "";
+    }
+
+    async function sendReviewWeb3Forms(payload) {
+      if (!ROVGO_CONFIG.web3formsAccessKey) return { ok: false, skipped: true };
+      const badge = tget("reviewVerifiedBadge");
+      const verifiedReview = payload.verifiedId
+        ? (badge + " (" + tget("refNumber") + " #" + payload.verifiedId + ")")
+        : "";
+      const subjectBase = "ROVGO Meinung / Partnerschaft";
+      const subject = payload.verifiedId
+        ? (subjectBase + " [" + badge + " #" + payload.verifiedId + "]")
+        : subjectBase;
+      const lines = [
+        "Bewertung: " + (payload.rating || "0"),
+        "Feedback: " + (payload.feedback || "-")
+      ];
+      if (payload.verifiedId) {
+        lines.push("Auftragsnummer: " + payload.verifiedId);
+        lines.push("Verifiziert: " + verifiedReview);
+        lines.push("[" + badge + " #" + payload.verifiedId + "]");
+      }
+      const formData = new FormData();
+      formData.append("access_key", ROVGO_CONFIG.web3formsAccessKey);
+      formData.append("subject", subject);
+      formData.append("from_name", "ROVGO Website");
+      formData.append("rating", payload.rating || "0");
+      formData.append("feedback", payload.feedback || "");
+      formData.append("message", lines.join("\n"));
+      if (payload.verifiedId) {
+        formData.append("order_number", payload.verifiedId);
+        formData.append("verified_review", verifiedReview);
+      }
+      const res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: formData
+      });
+      const data = await res.json().catch(function() { return {}; });
+      return { ok: Boolean(res.ok && data.success !== false), data: data };
+    }
+
     function countryByIso(iso) {
       return (window.ROVGO_COUNTRIES || []).find(function(c) { return c.iso === iso; }) || null;
     }
@@ -1903,9 +2026,34 @@
     });
     document.getElementById("reviewForm").addEventListener("submit", function(e) {
       e.preventDefault();
-      document.getElementById("reviewConfirm").style.display = "block";
-      e.target.reset();
-      document.querySelectorAll("#stars span").forEach(function(x) { x.classList.remove("active"); });
+      const form = e.target;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const rating = (document.getElementById("ratingValue") || {}).value || "0";
+      const feedback = ((document.getElementById("reviewFeedbackText") || {}).value || "").trim();
+      const orderRaw = ((document.getElementById("reviewOrderNumber") || {}).value || "").trim();
+      if (submitBtn) submitBtn.disabled = true;
+      Promise.resolve().then(async function() {
+        let verifiedId = "";
+        const parsedId = parseReviewOrderId(orderRaw);
+        if (parsedId) {
+          const recorded = await findRecordedReviewOrder(parsedId);
+          if (recorded) verifiedId = parsedId;
+        }
+        try {
+          await sendReviewWeb3Forms({
+            rating: rating,
+            feedback: feedback,
+            verifiedId: verifiedId
+          });
+        } catch (err) {
+          /* Keep the thank-you confirmation even if email delivery fails. */
+        }
+        renderReviewConfirm(verifiedId);
+        form.reset();
+        document.querySelectorAll("#stars span").forEach(function(x) { x.classList.remove("active"); });
+      }).finally(function() {
+        if (submitBtn) submitBtn.disabled = false;
+      });
     });
 
     const trackInput = document.getElementById("trackInput");
@@ -2372,6 +2520,7 @@
         }
         renderTrackTimeline(lastTrackedOrder, lastTrackedNumber);
       }
+      if (reviewConfirmVisible) renderReviewConfirm(lastVerifiedReviewId);
     }
 
     document.getElementById("chatSend").addEventListener("click", function() {
