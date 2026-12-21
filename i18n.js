@@ -212,7 +212,10 @@ window.ROVGO_I18N = {
     "referralHeading": "Gemeinsam wachsen – 0 % Provision für alle",
     "referralBody": "Laden Sie Freunde oder Geschäftspartner ein: Ab 3 aktiven Partner-Abos erhalten Sie 3 Monate gratis & das Gold Founding Partner Badge.",
     "referralCopy": "Link kopieren",
-    "referralCopied": "✓ Kopiert"
+    "referralCopied": "✓ Kopiert",
+    "cityGridHeading": "ROVGO. Standorte",
+    "qrBillBtn": "Swiss QR-Rechnung",
+    "liveTrustPulse": "Swiss Quality (3427 Utzenstorf) • 23 Branchen • 20 Sprachen • 0% Provision"
   },
   en: {
     "title": "Every sector. Every profession.<br>Every project. From A to Z.",
@@ -427,7 +430,10 @@ window.ROVGO_I18N = {
     "referralHeading": "Grow together – 0% commission for everyone",
     "referralBody": "Invite friends or business partners: From 3 active partner subscriptions you receive 3 months free & the Gold Founding Partner Badge.",
     "referralCopy": "Copy link",
-    "referralCopied": "✓ Copied"
+    "referralCopied": "✓ Copied",
+    "cityGridHeading": "ROVGO. Locations",
+    "qrBillBtn": "Swiss QR-Bill",
+    "liveTrustPulse": "Swiss Quality (3427 Utzenstorf) • 23 sectors • 20 languages • 0% commission"
   },
   fr: {
     "title": "Chaque secteur. Chaque métier.<br>Chaque projet. De A à Z.",
@@ -642,7 +648,10 @@ window.ROVGO_I18N = {
     "referralHeading": "Grandir ensemble – 0 % de commission pour tous",
     "referralBody": "Invitez des amis ou des partenaires commerciaux : dès 3 abonnements partenaires actifs, vous recevez 3 mois gratuits et le badge Gold Founding Partner.",
     "referralCopy": "Copier le lien",
-    "referralCopied": "✓ Copié"
+    "referralCopied": "✓ Copié",
+    "cityGridHeading": "Sites ROVGO.",
+    "qrBillBtn": "QR-facture suisse",
+    "liveTrustPulse": "Qualité suisse (3427 Utzenstorf) • 23 secteurs • 20 langues • 0 % de commission"
   },
   it: {
     "title": "Ogni settore. Ogni professione.<br>Ogni progetto. Dalla A alla Z.",
@@ -857,7 +866,10 @@ window.ROVGO_I18N = {
     "referralHeading": "Crescere insieme – 0 % di commissione per tutti",
     "referralBody": "Invita amici o partner commerciali: da 3 abbonamenti partner attivi ricevi 3 mesi gratis e il badge Gold Founding Partner.",
     "referralCopy": "Copia link",
-    "referralCopied": "✓ Copiato"
+    "referralCopied": "✓ Copiato",
+    "cityGridHeading": "Sedi ROVGO.",
+    "qrBillBtn": "QR-fattura svizzera",
+    "liveTrustPulse": "Qualità svizzera (3427 Utzenstorf) • 23 settori • 20 lingue • 0% di commissione"
   },
   es: {
     "title": "Cada sector. Cada profesión.<br>Cada proyecto. De la A a la Z.",
@@ -1072,7 +1084,10 @@ window.ROVGO_I18N = {
     "referralHeading": "Crecer juntos – 0 % de comisión para todos",
     "referralBody": "Invite a amigos o socios comerciales: a partir de 3 suscripciones de socio activas recibe 3 meses gratis y la insignia Gold Founding Partner.",
     "referralCopy": "Copiar enlace",
-    "referralCopied": "✓ Copiado"
+    "referralCopied": "✓ Copiado",
+    "cityGridHeading": "Ubicaciones ROVGO.",
+    "qrBillBtn": "Factura QR suiza",
+    "liveTrustPulse": "Calidad suiza (3427 Utzenstorf) • 23 sectores • 20 idiomas • 0% de comisión"
   },
   ar: {
     "title": "كل قطاع. كل مهنة.<br>كل مشروع. من الألف للياء.",
@@ -1287,7 +1302,10 @@ window.ROVGO_I18N = {
     "referralHeading": "ننمو معاً – 0% عمولة للجميع",
     "referralBody": "ادعُ أصدقاءك أو شركاءك: عند تفعيل 3 اشتراكات شركاء تحصل على 3 أشهر مجاناً وشارة الشريك المؤسس الذهبي.",
     "referralCopy": "نسخ الرابط",
-    "referralCopied": "✓ تم النسخ"
+    "referralCopied": "✓ تم النسخ",
+    "cityGridHeading": "مواقع ROVGO.",
+    "qrBillBtn": "فاتورة QR السويسرية",
+    "liveTrustPulse": "جودة سويسرية (3427 Utzenstorf) • 23 قطاعاً • 20 لغة • 0% عمولة"
   },
   pt: {
     "title": "Cada setor. Cada profissão.<br>Cada projeto. De A a Z.",
@@ -1502,7 +1520,10 @@ window.ROVGO_I18N = {
     "referralHeading": "Crescer juntos – 0 % de comissão para todos",
     "referralBody": "Convide amigos ou parceiros de negócios: a partir de 3 subscrições de parceiro ativas recebe 3 meses grátis e o distintivo Gold Founding Partner.",
     "referralCopy": "Copiar ligação",
-    "referralCopied": "✓ Copiado"
+    "referralCopied": "✓ Copiado",
+    "cityGridHeading": "Localizações ROVGO.",
+    "qrBillBtn": "Fatura QR suíça",
+    "liveTrustPulse": "Qualidade suíça (3427 Utzenstorf) • 23 setores • 20 idiomas • 0% de comissão"
   },
   tr: {
     "title": "Her sektör. Her meslek.<br>Her proje. A’dan Z’ye.",
@@ -1717,7 +1738,10 @@ window.ROVGO_I18N = {
     "referralHeading": "Birlikte büyüyelim – herkes için %0 komisyon",
     "referralBody": "Arkadaşlarınızı veya iş ortaklarınızı davet edin: 3 aktif partner aboneliğinden itibaren 3 ay ücretsiz ve Gold Founding Partner rozeti alırsınız.",
     "referralCopy": "Bağlantıyı kopyala",
-    "referralCopied": "✓ Kopyalandı"
+    "referralCopied": "✓ Kopyalandı",
+    "cityGridHeading": "ROVGO. konumları",
+    "qrBillBtn": "İsviçre QR faturası",
+    "liveTrustPulse": "İsviçre kalitesi (3427 Utzenstorf) • 23 sektör • 20 dil • %0 komisyon"
   },
   nl: {
     "title": "Elke sector. Elk beroep.<br>Elk project. Van A tot Z.",
@@ -1932,7 +1956,10 @@ window.ROVGO_I18N = {
     "referralHeading": "Samen groeien – 0 % commissie voor iedereen",
     "referralBody": "Nodig vrienden of zakenpartners uit: vanaf 3 actieve partnerabonnementen ontvangt u 3 maanden gratis en de Gold Founding Partner-badge.",
     "referralCopy": "Link kopiëren",
-    "referralCopied": "✓ Gekopieerd"
+    "referralCopied": "✓ Gekopieerd",
+    "cityGridHeading": "ROVGO. locaties",
+    "qrBillBtn": "Zwitserse QR-factuur",
+    "liveTrustPulse": "Zwitserse kwaliteit (3427 Utzenstorf) • 23 sectoren • 20 talen • 0% commissie"
   },
   pl: {
     "title": "Każda branża. Każdy zawód.<br>Każdy projekt. Od A do Z.",
@@ -2147,7 +2174,10 @@ window.ROVGO_I18N = {
     "referralHeading": "Rośnijmy razem – 0% prowizji dla wszystkich",
     "referralBody": "Zaproś znajomych lub partnerów biznesowych: od 3 aktywnych subskrypcji partnerskich otrzymasz 3 miesiące za darmo i odznakę Gold Founding Partner.",
     "referralCopy": "Kopiuj link",
-    "referralCopied": "✓ Skopiowano"
+    "referralCopied": "✓ Skopiowano",
+    "cityGridHeading": "Lokalizacje ROVGO.",
+    "qrBillBtn": "Szwajcarska faktura QR",
+    "liveTrustPulse": "Szwajcarska jakość (3427 Utzenstorf) • 23 sektory • 20 języków • 0% prowizji"
   },
   ru: {
     "title": "Каждая отрасль. Каждая профессия.<br>Каждый проект. От А до Я.",
@@ -2362,7 +2392,10 @@ window.ROVGO_I18N = {
     "referralHeading": "Растём вместе — 0 % комиссии для всех",
     "referralBody": "Пригласите друзей или деловых партнёров: от 3 активных партнёрских подписок вы получаете 3 месяца бесплатно и значок Gold Founding Partner.",
     "referralCopy": "Копировать ссылку",
-    "referralCopied": "✓ Скопировано"
+    "referralCopied": "✓ Скопировано",
+    "cityGridHeading": "Локации ROVGO.",
+    "qrBillBtn": "Швейцарский QR-счёт",
+    "liveTrustPulse": "Швейцарское качество (3427 Utzenstorf) • 23 отрасли • 20 языков • 0% комиссии"
   },
   uk: {
     "title": "Кожна галузь. Кожна професія.<br>Кожен проєкт. Від А до Я.",
@@ -2577,7 +2610,10 @@ window.ROVGO_I18N = {
     "referralHeading": "Зростаємо разом — 0 % комісії для всіх",
     "referralBody": "Запросіть друзів або ділових партнерів: від 3 активних партнерських підписок ви отримуєте 3 місяці безкоштовно та значок Gold Founding Partner.",
     "referralCopy": "Копіювати посилання",
-    "referralCopied": "✓ Скопійовано"
+    "referralCopied": "✓ Скопійовано",
+    "cityGridHeading": "Локації ROVGO.",
+    "qrBillBtn": "Швейцарський QR-рахунок",
+    "liveTrustPulse": "Швейцарська якість (3427 Utzenstorf) • 23 галузі • 20 мов • 0% комісії"
   },
   zh: {
     "title": "每个行业。每个职业。<br>每个项目。从 A 到 Z。",
@@ -2792,7 +2828,10 @@ window.ROVGO_I18N = {
     "referralHeading": "共同成长 – 人人 0% 佣金",
     "referralBody": "邀请朋友或商业伙伴：满 3 个有效合作伙伴订阅，即可获得 3 个月免费及金牌创始合作伙伴徽章。",
     "referralCopy": "复制链接",
-    "referralCopied": "✓ 已复制"
+    "referralCopied": "✓ 已复制",
+    "cityGridHeading": "ROVGO. 服务地点",
+    "qrBillBtn": "瑞士 QR 账单",
+    "liveTrustPulse": "瑞士品质 (3427 Utzenstorf) • 23 个行业 • 20 种语言 • 0% 佣金"
   },
   ja: {
     "title": "すべての業界。すべての職業。<br>すべての案件。AからZまで。",
@@ -3007,7 +3046,10 @@ window.ROVGO_I18N = {
     "referralHeading": "ともに成長 – すべての方に手数料 0%",
     "referralBody": "友人やビジネスパートナーをご招待ください。有効なパートナー契約が 3 件になると、3 か月無料と Gold Founding Partner バッジを受け取れます。",
     "referralCopy": "リンクをコピー",
-    "referralCopied": "✓ コピーしました"
+    "referralCopied": "✓ コピーしました",
+    "cityGridHeading": "ROVGO. の拠点",
+    "qrBillBtn": "スイスQR請求書",
+    "liveTrustPulse": "スイス品質 (3427 Utzenstorf) • 23業種 • 20言語 • 手数料0%"
   },
   ko: {
     "title": "모든 업종. 모든 직업.<br>모든 프로젝트. A부터 Z까지.",
@@ -3222,7 +3264,10 @@ window.ROVGO_I18N = {
     "referralHeading": "함께 성장 – 모두를 위한 수수료 0%",
     "referralBody": "친구나 비즈니스 파트너를 초대하세요. 활성 파트너 구독 3건부터 3개월 무료와 Gold Founding Partner 배지를 받습니다.",
     "referralCopy": "링크 복사",
-    "referralCopied": "✓ 복사됨"
+    "referralCopied": "✓ 복사됨",
+    "cityGridHeading": "ROVGO. 지역",
+    "qrBillBtn": "스위스 QR 청구서",
+    "liveTrustPulse": "스위스 품질 (3427 Utzenstorf) • 23개 업종 • 20개 언어 • 수수료 0%"
   },
   hi: {
     "title": "हर क्षेत्र। हर पेशा।<br>हर परियोजना। A से Z तक।",
@@ -3437,7 +3482,10 @@ window.ROVGO_I18N = {
     "referralHeading": "साथ बढ़ें – सभी के लिए 0% कमीशन",
     "referralBody": "मित्रों या व्यावसायिक साझेदारों को आमंत्रित करें: 3 सक्रिय पार्टनर सदस्यताओं से आपको 3 महीने निःशुल्क और गोल्ड फाउंडिंग पार्टनर बैज मिलता है।",
     "referralCopy": "लिंक कॉपी करें",
-    "referralCopied": "✓ कॉपी हो गया"
+    "referralCopied": "✓ कॉपी हो गया",
+    "cityGridHeading": "ROVGO. स्थान",
+    "qrBillBtn": "स्विस QR बिल",
+    "liveTrustPulse": "स्विस गुणवत्ता (3427 Utzenstorf) • 23 क्षेत्र • 20 भाषाएँ • 0% कमीशन"
   },
   sv: {
     "title": "Varje bransch. Varje yrke.<br>Varje projekt. Från A till Z.",
@@ -3652,7 +3700,10 @@ window.ROVGO_I18N = {
     "referralHeading": "Väx tillsammans – 0 % provision för alla",
     "referralBody": "Bjud in vänner eller affärspartners: från 3 aktiva partnerabonnemang får du 3 månader gratis och Gold Founding Partner-märket.",
     "referralCopy": "Kopiera länk",
-    "referralCopied": "✓ Kopierad"
+    "referralCopied": "✓ Kopierad",
+    "cityGridHeading": "ROVGO. platser",
+    "qrBillBtn": "Schweizisk QR-faktura",
+    "liveTrustPulse": "Schweizisk kvalitet (3427 Utzenstorf) • 23 branscher • 20 språk • 0 % provision"
   },
   el: {
     "title": "Κάθε κλάδος. Κάθε επάγγελμα.<br>Κάθε έργο. Από το Α έως το Ω.",
@@ -3867,7 +3918,10 @@ window.ROVGO_I18N = {
     "referralHeading": "Μεγαλώνουμε μαζί – 0 % προμήθεια για όλους",
     "referralBody": "Προσκαλέστε φίλους ή επιχειρηματικούς συνεργάτες: από 3 ενεργές συνδρομές συνεργατών λαμβάνετε 3 μήνες δωρεάν και το σήμα Gold Founding Partner.",
     "referralCopy": "Αντιγραφή συνδέσμου",
-    "referralCopied": "✓ Αντιγράφηκε"
+    "referralCopied": "✓ Αντιγράφηκε",
+    "cityGridHeading": "Τοποθεσίες ROVGO.",
+    "qrBillBtn": "Ελβετικό τιμολόγιο QR",
+    "liveTrustPulse": "Ελβετική ποιότητα (3427 Utzenstorf) • 23 κλάδοι • 20 γλώσσες • 0% προμήθεια"
   },
   sq: {
     "title": "Çdo sektor. Çdo profesion.<br>Çdo projekt. Nga A në Z.",
@@ -4082,7 +4136,10 @@ window.ROVGO_I18N = {
     "referralHeading": "Të rritemi së bashku – 0 % komision për të gjithë",
     "referralBody": "Ftoni miq ose partnerë biznesi: nga 3 abonime aktive partnerësh merrni 3 muaj falas dhe stemën Gold Founding Partner.",
     "referralCopy": "Kopjo lidhjen",
-    "referralCopied": "✓ U kopjua"
+    "referralCopied": "✓ U kopjua",
+    "cityGridHeading": "Vendndodhjet ROVGO.",
+    "qrBillBtn": "Fatura QR zvicerane",
+    "liveTrustPulse": "Cilësi zvicerane (3427 Utzenstorf) • 23 sektorë • 20 gjuhë • 0% komision"
   },
   id: {
     "title": "Setiap sektor. Setiap profesi.<br>Setiap proyek. Dari A sampai Z.",
@@ -4297,6 +4354,9 @@ window.ROVGO_I18N = {
     "referralHeading": "Tumbuh bersama – 0% komisi untuk semua",
     "referralBody": "Undang teman atau mitra bisnis: mulai 3 langganan mitra aktif, Anda mendapat 3 bulan gratis dan lencana Gold Founding Partner.",
     "referralCopy": "Salin tautan",
-    "referralCopied": "✓ Tersalin"
+    "referralCopied": "✓ Tersalin",
+    "cityGridHeading": "Lokasi ROVGO.",
+    "qrBillBtn": "Tagihan QR Swiss",
+    "liveTrustPulse": "Kualitas Swiss (3427 Utzenstorf) • 23 sektor • 20 bahasa • 0% komisi"
   }
 };
