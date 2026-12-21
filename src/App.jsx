@@ -72,8 +72,7 @@ export default function App() {
     alert('Link kopiert!');
   };
 
-  const savings = calcAmount * 0.15;
-  const withMwst = mwst ? savings * 1.081 : savings;
+  const keptAmount = calcAmount;
 
   return (
     <div className="min-h-screen bg-white text-gray-900 font-sans">
@@ -259,13 +258,14 @@ export default function App() {
                 <p className="text-gray-800">Vorteile für Schweizer KMU: 6 Monate Gratis, 0% Provision, faire CHF-Abrechnung.</p>
                 <div className="text-center text-2xl font-bold text-[#D52B1E]">{freeSpots} / 500 frei</div>
                 <div>
-                  <label className="block text-sm font-medium">Sparrechner (0% vs 15%)</label>
+                  <label className="block text-sm font-medium">0 % Provision – Ihr voller Betrag</label>
                   <input type="number" value={calcAmount} onChange={e => setCalcAmount(Number(e.target.value))} className="border rounded px-3 py-2 w-full" />
                   <div className="mt-2 flex items-center gap-2">
                     <input type="checkbox" checked={mwst} onChange={() => setMwst(!mwst)} id="mwst" />
                     <label htmlFor="mwst">Inkl. / Exkl. 8.1% MWST</label>
                   </div>
-                  <p className="mt-2 font-semibold">Ersparnis: CHF {withMwst.toFixed(2)}</p>
+                  <p className="mt-2 font-semibold">ROVGO. Provision: 0 CHF (0 %)</p>
+                  <p className="mt-1 font-semibold">Dein voller Betrag: CHF {keptAmount.toFixed(2)} (100 %)</p>
                 </div>
               </div>
             )}

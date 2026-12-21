@@ -14,6 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="ROVGO" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <script src="/rovgo-v4-final.js" defer></script>
+  <script src="/rovgo-v5-engine.js" defer></script>
   <meta property="og:title" content="ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z." />
   <meta property="og:description" content="Schweizer & globaler Marktplatz für Menschen & KI. 0% Provision, erster Abschluss gratis, nDSG-konform. 3427 Utzenstorf, Bern." />
   <meta property="og:url" content="https://rovgo.ch/" />
@@ -183,6 +184,14 @@
       display: none; height: 0; min-height: 0; margin: 0; padding: 0; border: 0; overflow: hidden;
     }
     .form-box h2 { color: #E05A50; }
+    #faqSection details, #faqSection summary, #faqSection p { unicode-bidi: isolate; }
+    [dir="rtl"] #faqSection,
+    [dir="rtl"] #faqSection details,
+    [dir="rtl"] #faqSection summary,
+    [dir="rtl"] #faqSection h2,
+    [dir="rtl"] #faqSection p { direction: rtl; text-align: start; }
+    #faqSection summary .rovgo-inline,
+    #faqSection summary .latin-isolate { direction: ltr; unicode-bidi: isolate; }
     .form-group { margin-bottom: 14px; }
     .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
     .desc-box { border: 1px solid #d7dee6; background: #fbfcfd; border-radius: 12px; padding: 16px; margin-bottom: 24px; }
@@ -601,6 +610,7 @@
         <div class="inline-field"><label data-i18n="street">Strasse</label><input type="text" name="street"></div>
         <div class="inline-field"><label data-i18n="number">Nr.</label><input type="text" name="number"></div>
       </div>
+      <input type="hidden" name="rovgo_lead_priority" id="rovgoLeadPriority" value="">
       <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off">
       <button type="submit" class="btn-submit" data-i18n="sendRequest">Anfrage senden</button>
       <p class="privacy-note" data-i18n="privacy">Deine Daten werden gemäß nDSG vertraulich behandelt und nicht an Dritte weitergegeben.</p>
@@ -947,11 +957,11 @@
         ai: "الوكيل يلاقي لك المقدمين المناسبين.", aiBtn: "ابدأ طلب الذكاء الاصطناعي",
         badge: "0% عمولة • متوافق مع nDSG • مدعوم بالذكاء الاصطناعي",
         faqTitle: "أسئلة شائعة",
-        faq1q: "إزاي بيشتغل ROVGO؟",
+        faq1q: "إزاي بيشتغل \u2066ROVGO\u2069\u200F؟",
         faq1a: "ابعت طلب → قارن العروض → أقفل بعدل. 0% عمولة.",
-        faq2q: "بكام؟",
+        faq2q: "بكام\u200F؟",
         faq2a: "أول صفقة مجانية للطرفين. بعد كده اشتراك عادل بدون عمولة.",
-        faq3q: "متوافق مع nDSG؟",
+        faq3q: "متوافق مع \u2066nDSG\u2069\u200F؟",
         faq3a: "أيوة. معايير حماية البيانات السويسرية.",
         secureTitle: "أقفل بأمان حول العالم",
         payCh: "سويسرا: ادفع فورًا عبر TWINT (CHF).",
@@ -1350,7 +1360,54 @@
       updateGeoPricing();
       if (document.getElementById("partnerUpsell")) renderPartnerUpsell(lastUpsellCountryIso || activePricingCountryIso);
       if (typeof refreshDynamicUi === "function") refreshDynamicUi();
+      polishArabicFaqQuestions(lang);
       styleInlineRovgo(document.body);
+    }
+
+    function polishArabicFaqQuestions(lang) {
+      const faq = document.getElementById("faqSection");
+      if (!faq) return;
+      const isAr = lang === "ar";
+      const dir = isAr ? "rtl" : "ltr";
+      faq.setAttribute("dir", dir);
+      faq.querySelectorAll("h2, details, summary, p").forEach(function(el) {
+        el.setAttribute("dir", dir);
+      });
+      if (!isAr) return;
+      faq.querySelectorAll("summary[data-i18n]").forEach(function(summary) {
+        let text = summary.textContent || "";
+        text = text.replace(/\?/g, "؟");
+        text = text.replace(/\u200F*؟/g, "\u200F؟");
+        text = text.replace(/(^|[^\u2066A-Za-z0-9])(ROVGO\.?|nDSG)(?=$|[^\u2069A-Za-z0-9])/g, function(_, pre, token) {
+          return pre + "\u2066" + token + "\u2069";
+        });
+        summary.textContent = text;
+        isolateFaqLatinTokens(summary);
+      });
+    }
+
+    function isolateFaqLatinTokens(summary) {
+      const walker = document.createTreeWalker(summary, NodeFilter.SHOW_TEXT, null);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function(node) {
+        if (!node.nodeValue || !/nDSG/.test(node.nodeValue)) return;
+        const parts = node.nodeValue.split(/(nDSG)/g);
+        if (parts.length === 1) return;
+        const frag = document.createDocumentFragment();
+        parts.forEach(function(part) {
+          if (part === "nDSG") {
+            const span = document.createElement("span");
+            span.className = "latin-isolate";
+            span.setAttribute("dir", "ltr");
+            span.textContent = "nDSG";
+            frag.appendChild(span);
+          } else if (part) {
+            frag.appendChild(document.createTextNode(part));
+          }
+        });
+        node.parentNode.replaceChild(frag, node);
+      });
     }
 
     document.querySelectorAll(".lang-bar button[data-lang], #langPopup button").forEach(function(btn) {
@@ -1593,7 +1650,8 @@
         city: (form.querySelector('[name="city"]') || {}).value || "",
         village: (form.querySelector('[name="village"]') || {}).value || "",
         street: (form.querySelector('[name="street"]') || {}).value || "",
-        number: (form.querySelector('[name="number"]') || {}).value || ""
+        number: (form.querySelector('[name="number"]') || {}).value || "",
+        leadPriority: (form.querySelector('[name="rovgo_lead_priority"]') || {}).value || ""
       };
     }
 
@@ -1686,7 +1744,8 @@
         "Strasse: " + (order.street || "-"),
         "Nr.: " + (order.number || "-"),
         "Sektor: " + (order.sectorTitle || order.sector || "-"),
-        "Beschreibung: " + order.description
+        "Beschreibung: " + order.description,
+        "Lead-Priorität: " + (order.leadPriority || "-")
       ];
       const formData = new FormData();
       formData.append("access_key", ROVGO_CONFIG.web3formsAccessKey);
@@ -1703,6 +1762,7 @@
       formData.append("address", address);
       formData.append("sector", order.sectorTitle || order.sector || "");
       formData.append("description", order.description || "");
+      formData.append("rovgo_lead_priority", order.leadPriority || ((document.querySelector('#mainForm input[name="rovgo_lead_priority"]') || {}).value || ""));
       formData.append("message", lines.join("\n"));
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",

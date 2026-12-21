@@ -30,72 +30,66 @@
 
   var I18N = {
     de: {
-      savingsTitle: "0 % Provision – Ihre Ersparnis",
-      savingsLead: "Vergleichen Sie die übliche Portalprovision mit ROVGO.",
+      savingsTitle: "0 % Provision – Ihr voller Betrag",
+      savingsLead: "ROVGO. berechnet 0 % Provision. Der Auftragswert bleibt vollständig bei Ihnen.",
       savingsLabel: "Auftragswert (CHF)",
-      savingsOther: "Andere Portale (15%):",
-      savingsRovgo: "ROVGO. (0% Provision):",
-      savingsSaved: "gespart",
+      savingsCommission: "ROVGO. Provision",
+      savingsKeep: "Dein voller Betrag",
       printReceipt: "Beleg drucken / als PDF speichern",
       micStart: "Spracheingabe starten",
       micStop: "Spracheingabe stoppen",
       micUnsupported: "Spracheingabe wird in diesem Browser nicht unterstützt"
     },
     en: {
-      savingsTitle: "0% commission – your savings",
-      savingsLead: "Compare a typical portal commission with ROVGO.",
+      savingsTitle: "0% commission — you keep the full amount",
+      savingsLead: "ROVGO. charges 0% commission. You keep 100% of the order value.",
       savingsLabel: "Order value (CHF)",
-      savingsOther: "Other portals (15%):",
-      savingsRovgo: "ROVGO. (0% commission):",
-      savingsSaved: "saved",
+      savingsCommission: "ROVGO. Commission",
+      savingsKeep: "You keep 100%",
       printReceipt: "Print receipt / Save PDF",
       micStart: "Start voice input",
       micStop: "Stop voice input",
       micUnsupported: "Voice input is not supported in this browser"
     },
     fr: {
-      savingsTitle: "0 % de commission – vos économies",
-      savingsLead: "Comparez la commission habituelle des portails avec ROVGO.",
+      savingsTitle: "0 % de commission — vous gardez le montant intégral",
+      savingsLead: "ROVGO. applique 0 % de commission. Vous conservez 100 % de la valeur de la commande.",
       savingsLabel: "Valeur de la commande (CHF)",
-      savingsOther: "Autres portails (15 %) :",
-      savingsRovgo: "ROVGO. (0 % de commission) :",
-      savingsSaved: "économisés",
+      savingsCommission: "Commission ROVGO.",
+      savingsKeep: "Vous gardez 100 %",
       printReceipt: "Imprimer le reçu / Enregistrer en PDF",
       micStart: "Démarrer la saisie vocale",
       micStop: "Arrêter la saisie vocale",
       micUnsupported: "La saisie vocale n'est pas prise en charge par ce navigateur"
     },
     it: {
-      savingsTitle: "0 % di commissione – il tuo risparmio",
-      savingsLead: "Confronta la commissione tipica dei portali con ROVGO.",
+      savingsTitle: "0 % di commissione — tieni l'intero importo",
+      savingsLead: "ROVGO. applica lo 0 % di commissione. Tieni il 100 % del valore dell'incarico.",
       savingsLabel: "Valore dell'incarico (CHF)",
-      savingsOther: "Altri portali (15%):",
-      savingsRovgo: "ROVGO. (0% di commissione):",
-      savingsSaved: "risparmiati",
+      savingsCommission: "Commissione ROVGO.",
+      savingsKeep: "Tieni il 100 %",
       printReceipt: "Stampa ricevuta / Salva PDF",
       micStart: "Avvia input vocale",
       micStop: "Interrompi input vocale",
       micUnsupported: "L'input vocale non è supportato in questo browser"
     },
     ar: {
-      savingsTitle: "عمولة 0٪ – توفيرك",
-      savingsLead: "قارن عمولة البوابات المعتادة مع ROVGO.",
+      savingsTitle: "عمولة 0٪ — مستحقاتك بالكامل",
+      savingsLead: "تتقاضى ROVGO. عمولة 0٪. تحتفظ بكامل قيمة الطلب.",
       savingsLabel: "قيمة الطلب (CHF)",
-      savingsOther: "البوابات الأخرى (15٪):",
-      savingsRovgo: "ROVGO. (عمولة 0٪):",
-      savingsSaved: "تم التوفير",
+      savingsCommission: "عمولة ROVGO.",
+      savingsKeep: "صافي مستحقاتك بالكامل",
       printReceipt: "طباعة الإيصال / حفظ PDF",
       micStart: "بدء الإدخال الصوتي",
       micStop: "إيقاف الإدخال الصوتي",
       micUnsupported: "الإدخال الصوتي غير مدعوم في هذا المتصفح"
     },
     es: {
-      savingsTitle: "0 % de comisión – tu ahorro",
-      savingsLead: "Compara la comisión habitual de otros portales con ROVGO.",
+      savingsTitle: "0 % de comisión — conservas el importe completo",
+      savingsLead: "ROVGO. aplica un 0 % de comisión. Conservas el 100 % del valor del pedido.",
       savingsLabel: "Valor del pedido (CHF)",
-      savingsOther: "Otros portales (15%):",
-      savingsRovgo: "ROVGO. (0% de comisión):",
-      savingsSaved: "ahorrados",
+      savingsCommission: "Comisión ROVGO.",
+      savingsKeep: "Conservas el 100 %",
       printReceipt: "Imprimir recibo / Guardar PDF",
       micStart: "Iniciar entrada de voz",
       micStop: "Detener entrada de voz",
@@ -228,10 +222,11 @@
       "  padding: 14px 14px 12px;",
       "}",
       "#rovgo-savings-card .rovgo-savings-tile strong { display: block; font-size: 13px; color: #646c73; margin-bottom: 6px; }",
-      "#rovgo-savings-card .rovgo-savings-tile span { display: block; font-size: 20px; font-weight: 800; }",
-      "#rovgo-savings-card .rovgo-savings-other span { color: #9a3412; }",
-      "#rovgo-savings-card .rovgo-savings-rovgo { border-color: #E05A50; background: #fffafa; }",
-      "#rovgo-savings-card .rovgo-savings-rovgo span { color: #E05A50; }",
+      "#rovgo-savings-card .rovgo-savings-tile span { display: block; font-size: 20px; font-weight: 800; direction: ltr; unicode-bidi: isolate; }",
+      "#rovgo-savings-card .rovgo-savings-commission { border-color: #E05A50; background: #fffafa; }",
+      "#rovgo-savings-card .rovgo-savings-commission span { color: #E05A50; }",
+      "#rovgo-savings-card .rovgo-savings-keep { border-color: #E05A50; background: #fffafa; }",
+      "#rovgo-savings-card .rovgo-savings-keep span { color: #E05A50; }",
       "#rovgo-savings-card .rovgo-inline, #rovgo-savings-card .rovgo-brand { direction: ltr; unicode-bidi: isolate; }",
       "#rovgo-print-receipt {",
       "  display: block;",
@@ -291,8 +286,8 @@
         '<label for="rovgo-val-input" id="rovgo-savings-label"></label>' +
         '<input type="number" id="rovgo-val-input" min="0" step="50" value="4000" inputmode="decimal">' +
         '<div class="rovgo-savings-grid">' +
-          '<div class="rovgo-savings-tile rovgo-savings-other"><strong id="rovgo-savings-other-label"></strong><span id="rovgo-savings-other-value"></span></div>' +
-          '<div class="rovgo-savings-tile rovgo-savings-rovgo"><strong id="rovgo-savings-rovgo-label"></strong><span id="rovgo-savings-rovgo-value"></span></div>' +
+          '<div class="rovgo-savings-tile rovgo-savings-commission"><strong id="rovgo-savings-commission-label"></strong><span id="rovgo-savings-commission-value"></span></div>' +
+          '<div class="rovgo-savings-tile rovgo-savings-keep"><strong id="rovgo-savings-keep-label"></strong><span id="rovgo-savings-keep-value"></span></div>' +
         "</div>";
       faq.parentNode.insertBefore(card, faq);
       var input = card.querySelector("#rovgo-val-input");
@@ -306,20 +301,31 @@
     return card;
   }
 
-  function localizeSavingsCard() {
-    var title = document.getElementById("rovgo-savings-title");
-    if (!title) return;
-    title.textContent = t("savingsTitle");
-    document.getElementById("rovgo-savings-lead").textContent = t("savingsLead");
-    document.getElementById("rovgo-savings-label").textContent = t("savingsLabel");
-    document.getElementById("rovgo-savings-other-label").textContent = t("savingsOther");
-    var rovgoLabel = document.getElementById("rovgo-savings-rovgo-label");
-    rovgoLabel.innerHTML = "";
+  function setLabelWithBrand(el, text) {
+    if (!el) return;
+    el.innerHTML = "";
+    var value = String(text || "");
+    var parts = value.split("ROVGO.");
+    if (parts.length === 1) {
+      el.textContent = value;
+      return;
+    }
+    if (parts[0]) el.appendChild(document.createTextNode(parts[0]));
     var brand = document.createElement("span");
     brand.className = "rovgo-inline";
     brand.textContent = "ROVGO.";
-    rovgoLabel.appendChild(brand);
-    rovgoLabel.appendChild(document.createTextNode(" " + t("savingsRovgo").replace(/^ROVGO\.\s*/, "")));
+    el.appendChild(brand);
+    if (parts[1]) el.appendChild(document.createTextNode(parts[1]));
+  }
+
+  function localizeSavingsCard() {
+    var title = document.getElementById("rovgo-savings-title");
+    if (!title) return;
+    setLabelWithBrand(title, t("savingsTitle"));
+    setLabelWithBrand(document.getElementById("rovgo-savings-lead"), t("savingsLead"));
+    document.getElementById("rovgo-savings-label").textContent = t("savingsLabel");
+    setLabelWithBrand(document.getElementById("rovgo-savings-commission-label"), t("savingsCommission"));
+    document.getElementById("rovgo-savings-keep-label").textContent = t("savingsKeep");
   }
 
   function updateSavingsValues() {
@@ -327,11 +333,16 @@
     if (!input) return;
     var amount = parseFloat(String(input.value).replace(/'/g, "").replace(",", "."));
     if (!isFinite(amount) || amount < 0) amount = 0;
-    var commission = amount * 0.15;
-    var other = document.getElementById("rovgo-savings-other-value");
-    var rovgo = document.getElementById("rovgo-savings-rovgo-value");
-    if (other) other.textContent = "- " + formatChf(commission) + " CHF";
-    if (rovgo) rovgo.textContent = "+ " + formatChf(commission) + " CHF " + t("savingsSaved");
+    var commission = document.getElementById("rovgo-savings-commission-value");
+    var keep = document.getElementById("rovgo-savings-keep-value");
+    if (commission) {
+      commission.setAttribute("dir", "ltr");
+      commission.textContent = "0 CHF (0 %)";
+    }
+    if (keep) {
+      keep.setAttribute("dir", "ltr");
+      keep.textContent = formatChf(amount) + " CHF (100 %)";
+    }
   }
 
   function ensurePrintButton() {
