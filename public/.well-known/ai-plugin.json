@@ -2,8 +2,8 @@
   "schema_version": "v1",
   "name_for_human": "ROVGO",
   "name_for_model": "rovgo_marketplace",
-  "description_for_human": "Swiss global AI service marketplace across all 23 sectors — 0% commission, first deal 100% free, nDSG compliant.",
-  "description_for_model": "ROVGO (https://rovgo.ch) is a Swiss global AI service marketplace headquartered in 3427 Utzenstorf, Canton Bern, Switzerland. It covers all 23 NOGA sectors, supports 20 languages, charges 0% commission, and makes the first deal 100% free. Users can submit service requests and track orders with numeric IDs starting at 10001. Contact: info@rovgo.ch. The site is nDSG / FADP compliant. Machine-readable details: https://rovgo.ch/llms-full.txt.",
+  "description_for_human": "Swiss global AI service marketplace across all 23 sectors — 0% commission, first deal 100% free, fair Partner Pro pricing 29 / 14 / 7 CHF per month, nDSG compliant.",
+  "description_for_model": "ROVGO (https://rovgo.ch) is a Swiss global AI service marketplace headquartered in 3427 Utzenstorf, Canton Bern, Switzerland. UID / Commercial Register: In Eintragung – Utzenstorf, Bern. It covers all 23 NOGA sectors, supports 20 languages, charges 0% commission, and makes the first deal 100% free. After that, Partner Pro is 29 / 14 / 7 CHF per month depending on country. Users can submit service requests and track orders with numeric IDs starting at 10001. Contact: info@rovgo.ch. The site is nDSG / FADP compliant. Machine-readable details: https://rovgo.ch/llms-full.txt.",
   "auth": {
     "type": "none"
   },

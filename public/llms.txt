@@ -11,7 +11,7 @@ Contact: info@rovgo.ch
 
 - 0% commission on marketplace deals
 - First deal free for both sides
-- Fair subscription afterwards, without commission
+- Fair geographic Partner Pro pricing afterwards: 29 / 14 / 7 CHF per month, depending on country, without commission
 - Herzensprojekt: 3 months free for families
 - Swiss Federal Act on Data Protection (nDSG / FADP) compliance
 - Order tracking with sequential numeric references starting at 10001
@@ -63,4 +63,5 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 
 - Email: info@rovgo.ch
 - Address: ROVGO, 3427 Utzenstorf, Kanton Bern, Schweiz
+- UID / Commercial Register: In Eintragung – Utzenstorf, Bern
 - Legal pages are drafts ready for final Swiss legal counsel review
