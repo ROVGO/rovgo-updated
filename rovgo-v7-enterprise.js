@@ -10,6 +10,7 @@
   var TRUST_ID = "rovgo-live-trust-bar";
   var GRID_ID = "rovgo-seo-city-grid";
   var QR_BTN_ID = "rovgo-qr-bill-btn";
+  var QR_MODAL_ID = "rovgo-qrbill-modal";
   var ORDERS_KEY = "rovgo_orders";
   var COUNTER_KEY = "rovgo_order_counter";
   var FALLBACK_ORDER_ID = "10001";
@@ -44,22 +45,30 @@
     de: {
       cityGridHeading: "ROVGO. Standorte",
       qrBillBtn: "Swiss QR-Rechnung",
+      qrBillPrint: "Drucken / Als PDF speichern",
+      qrBillClose: "Schliessen",
       liveTrustPulse: "Swiss Quality (3427 Utzenstorf) • 23 Branchen • 20 Sprachen • 0% Provision"
     },
     en: {
       cityGridHeading: "ROVGO. Locations",
       qrBillBtn: "Swiss QR-Bill",
+      qrBillPrint: "Print / Save as PDF",
+      qrBillClose: "Close",
       liveTrustPulse: "Swiss Quality (3427 Utzenstorf) • 23 sectors • 20 languages • 0% commission"
     },
     ar: {
       cityGridHeading: "مواقع ROVGO.",
       qrBillBtn: "فاتورة QR السويسرية",
+      qrBillPrint: "طباعة / حفظ كملف PDF",
+      qrBillClose: "إغلاق",
       liveTrustPulse: "جودة سويسرية (3427 Utzenstorf) • 23 قطاعاً • 20 لغة • 0% عمولة"
     }
   };
 
   var applyingUi = false;
   var seoState = { city: "", sector: "", sectorTitle: "" };
+  var qrModalBound = false;
+  var qrModalLastFocus = null;
 
   function currentLang() {
     return (document.documentElement.lang || document.body.lang || "de").slice(0, 2).toLowerCase();
@@ -300,7 +309,19 @@
     return FALLBACK_ORDER_ID;
   }
 
+  function selectedTierAmount() {
+    var select = document.getElementById("paymentTierSelect");
+    if (!select) return "";
+    var value = String(select.value || "");
+    if (value === "tier2") return "14.00";
+    if (value === "tier3") return "7.00";
+    if (value === "tier1") return "29.00";
+    return "";
+  }
+
   function detectedGeoAmount() {
+    var selected = selectedTierAmount();
+    if (selected) return selected;
     var priceEl = document.getElementById("paymentGeoPrice");
     var text = priceEl ? String(priceEl.textContent || "") : "";
     var match = text.match(/\b(29|14|7)\b/);
@@ -387,7 +408,177 @@
     return QR_API + encodeURIComponent(payload);
   }
 
-  function openSwissQRBillWindow() {
+  function isSafeQrUrl(url) {
+    return /^https:\/\/api\.qrserver\.com\/v1\/create-qr-code\/\?/.test(String(url || ""));
+  }
+
+  function setText(el, value) {
+    if (el) el.textContent = String(value == null ? "" : value);
+  }
+
+  function ensureQrBillModal() {
+    var modal = document.getElementById(QR_MODAL_ID);
+    if (modal) return modal;
+    modal = document.createElement("div");
+    modal.id = QR_MODAL_ID;
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-labelledby", "rovgo-qrbill-title");
+
+    var backdrop = document.createElement("div");
+    backdrop.className = "rovgo-qrbill-backdrop rovgo-no-print";
+    backdrop.setAttribute("aria-hidden", "true");
+
+    var card = document.createElement("div");
+    card.className = "rovgo-qrbill-card";
+
+    var closeX = document.createElement("button");
+    closeX.type = "button";
+    closeX.className = "rovgo-qrbill-close rovgo-no-print";
+    closeX.id = "rovgo-qrbill-close-x";
+    closeX.setAttribute("aria-label", t("qrBillClose"));
+    closeX.textContent = "✕";
+
+    var swissBar = document.createElement("div");
+    swissBar.className = "rovgo-qrbill-swissbar";
+    swissBar.setAttribute("aria-hidden", "true");
+
+    var title = document.createElement("h2");
+    title.id = "rovgo-qrbill-title";
+    title.className = "rovgo-qrbill-title";
+
+    var subtitle = document.createElement("p");
+    subtitle.className = "rovgo-qrbill-sub";
+    subtitle.id = "rovgo-qrbill-sub";
+
+    var pending = document.createElement("p");
+    pending.className = "rovgo-qrbill-pending";
+    pending.id = "rovgo-qrbill-pending";
+    pending.hidden = true;
+
+    var qr = document.createElement("img");
+    qr.className = "rovgo-qrbill-qr";
+    qr.id = "rovgo-qrbill-qr";
+    qr.width = 220;
+    qr.height = 220;
+    qr.alt = "Swiss QR-Bill";
+    qr.setAttribute("decoding", "async");
+
+    var meta = document.createElement("div");
+    meta.className = "rovgo-qrbill-meta";
+
+    function addMetaRow(labelId, valueId, ltr) {
+      var row = document.createElement("p");
+      row.className = "rovgo-qrbill-row";
+      var label = document.createElement("strong");
+      label.id = labelId;
+      var value = document.createElement("span");
+      value.id = valueId;
+      if (ltr) value.setAttribute("dir", "ltr");
+      row.appendChild(label);
+      row.appendChild(document.createTextNode(" "));
+      row.appendChild(value);
+      meta.appendChild(row);
+    }
+
+    addMetaRow("rovgo-qrbill-iban-label", "rovgo-qrbill-iban", true);
+    addMetaRow("rovgo-qrbill-creditor-label", "rovgo-qrbill-creditor", false);
+    addMetaRow("rovgo-qrbill-ref-label", "rovgo-qrbill-ref", true);
+    addMetaRow("rovgo-qrbill-amount-label", "rovgo-qrbill-amount", true);
+
+    var actions = document.createElement("div");
+    actions.className = "rovgo-qrbill-actions rovgo-no-print";
+
+    var printBtn = document.createElement("button");
+    printBtn.type = "button";
+    printBtn.id = "rovgo-qrbill-print";
+    printBtn.className = "rovgo-qrbill-print rovgo-no-print";
+
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.id = "rovgo-qrbill-close";
+    closeBtn.className = "rovgo-qrbill-close-btn rovgo-no-print";
+
+    actions.appendChild(printBtn);
+    actions.appendChild(closeBtn);
+
+    card.appendChild(closeX);
+    card.appendChild(swissBar);
+    card.appendChild(title);
+    card.appendChild(subtitle);
+    card.appendChild(pending);
+    card.appendChild(qr);
+    card.appendChild(meta);
+    card.appendChild(actions);
+    modal.appendChild(backdrop);
+    modal.appendChild(card);
+    document.body.appendChild(modal);
+    bindQrBillModal(modal);
+    return modal;
+  }
+
+  function bindQrBillModal(modal) {
+    if (qrModalBound || !modal) return;
+    qrModalBound = true;
+    modal.addEventListener("click", function (event) {
+      if (event.target === modal || (event.target && event.target.classList && event.target.classList.contains("rovgo-qrbill-backdrop"))) {
+        closeSwissQRBillModal();
+      }
+    });
+    var closeX = document.getElementById("rovgo-qrbill-close-x");
+    var closeBtn = document.getElementById("rovgo-qrbill-close");
+    var printBtn = document.getElementById("rovgo-qrbill-print");
+    if (closeX) closeX.addEventListener("click", function (event) {
+      event.preventDefault();
+      closeSwissQRBillModal();
+    });
+    if (closeBtn) closeBtn.addEventListener("click", function (event) {
+      event.preventDefault();
+      closeSwissQRBillModal();
+    });
+    if (printBtn) printBtn.addEventListener("click", function (event) {
+      event.preventDefault();
+      window.print();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      var openModal = document.getElementById(QR_MODAL_ID);
+      if (!openModal || !openModal.classList.contains("open")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      closeSwissQRBillModal();
+    }, true);
+  }
+
+  function localizeQrBillModal() {
+    var modal = document.getElementById(QR_MODAL_ID);
+    if (!modal) return;
+    modal.setAttribute("dir", currentDir());
+    modal.setAttribute("lang", currentLang());
+    var title = document.getElementById("rovgo-qrbill-title");
+    if (title) {
+      appendBrandSafeText(title, "ROVGO. " + t("qrBillBtn"));
+      var cross = document.createElement("span");
+      cross.className = "rovgo-qrbill-cross";
+      cross.setAttribute("aria-hidden", "true");
+      title.insertBefore(cross, title.firstChild);
+    }
+    setText(document.getElementById("rovgo-qrbill-sub"), "Partner Pro · 0% · 3427 Utzenstorf, Bern");
+    setText(document.getElementById("rovgo-qrbill-iban-label"), "IBAN");
+    setText(document.getElementById("rovgo-qrbill-creditor-label"), currentLang() === "de" ? "Zahlbar an" : "Payable to");
+    setText(document.getElementById("rovgo-qrbill-ref-label"), currentLang() === "de" ? "Referenz" : "Reference");
+    setText(document.getElementById("rovgo-qrbill-amount-label"), currentLang() === "de" ? "Betrag" : "Amount");
+    var printBtn = document.getElementById("rovgo-qrbill-print");
+    var closeBtn = document.getElementById("rovgo-qrbill-close");
+    var closeX = document.getElementById("rovgo-qrbill-close-x");
+    if (printBtn) printBtn.textContent = t("qrBillPrint");
+    if (closeBtn) closeBtn.textContent = t("qrBillClose");
+    if (closeX) closeX.setAttribute("aria-label", t("qrBillClose"));
+    var iban = document.getElementById("rovgo-qrbill-iban");
+    if (iban) iban.setAttribute("dir", "ltr");
+  }
+
+  function fillQrBillModal() {
     var cfg = readConfig();
     var ibanRaw = String(cfg.swissIban || "");
     var pending = isPendingIban(ibanRaw);
@@ -397,48 +588,52 @@
     var refNum = latestOrderId();
     var payload = buildSpcPayload(ibanRaw, amount, refNum, creditor);
     var qrUrl = qrImageUrl(payload);
-    var safeIban = escapeHtml(ibanDisplay);
-    var safeCreditor = escapeHtml(creditor);
-    var safeRef = escapeHtml(refNum);
-    var safeAmount = escapeHtml(amount);
-    var safeQr = escapeHtml(qrUrl);
-    var pendingNote = pending
-      ? '<p class="pending">' + escapeHtml(IBAN_PENDING_NOTE) + "</p>"
-      : "";
-    var html = "<!DOCTYPE html><html lang=\"de\"><head><meta charset=\"UTF-8\">"
-      + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-      + "<title>ROVGO Swiss QR-Rechnung</title>"
-      + "<style>"
-      + "body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;margin:0;padding:24px;color:#1c1f23;background:#fff;}"
-      + "h1{font-size:20px;margin:0 0 8px;color:#E05A50;}"
-      + "p{margin:0 0 8px;font-size:14px;}"
-      + ".bill{max-width:420px;margin:0 auto;border:1px solid #dfe3e8;border-radius:12px;padding:20px;}"
-      + ".qr{display:block;width:220px;height:220px;margin:16px auto;}"
-      + ".pending{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:8px;padding:10px 12px;font-size:13px;}"
-      + ".meta{margin-top:12px;}"
-      + ".meta strong{display:inline-block;min-width:92px;}"
-      + "@media print{body{padding:0}.bill{border:0}}"
-      + "</style></head><body><div class=\"bill\">"
-      + "<h1>ROVGO. Swiss QR-Rechnung</h1>"
-      + "<p>Partner Pro · 0% Provision · 3427 Utzenstorf, Bern</p>"
-      + pendingNote
-      + "<img class=\"qr\" src=\"" + safeQr + "\" width=\"220\" height=\"220\" alt=\"Swiss QR-Bill\">"
-      + "<div class=\"meta\">"
-      + "<p><strong>IBAN</strong> " + safeIban + "</p>"
-      + "<p><strong>Zahlbar an</strong> " + safeCreditor + "</p>"
-      + "<p><strong>Referenz</strong> " + safeRef + "</p>"
-      + "<p><strong>Betrag</strong> " + safeAmount + " CHF</p>"
-      + "</div>"
-      + "<p><button type=\"button\" onclick=\"window.print()\">Drucken</button></p>"
-      + "</div></body></html>";
-    var popup = window.open("", "rovgoSwissQrBill", "width=460,height=760,noopener=no");
-    if (!popup) return null;
-    popup.document.open();
-    popup.document.write(html);
-    popup.document.close();
-    popup.__rovgoQrPayload = payload;
-    popup.__rovgoQrUrl = qrUrl;
-    return popup;
+    var modal = ensureQrBillModal();
+    localizeQrBillModal();
+    var pendingEl = document.getElementById("rovgo-qrbill-pending");
+    if (pendingEl) {
+      pendingEl.hidden = !pending;
+      setText(pendingEl, pending ? IBAN_PENDING_NOTE : "");
+    }
+    var qr = document.getElementById("rovgo-qrbill-qr");
+    if (qr && isSafeQrUrl(qrUrl)) {
+      qr.src = qrUrl;
+      qr.alt = "Swiss QR-Bill " + amount + " CHF";
+    }
+    setText(document.getElementById("rovgo-qrbill-iban"), ibanDisplay);
+    var ibanEl = document.getElementById("rovgo-qrbill-iban");
+    if (ibanEl) ibanEl.setAttribute("dir", "ltr");
+    setText(document.getElementById("rovgo-qrbill-creditor"), creditor);
+    setText(document.getElementById("rovgo-qrbill-ref"), refNum);
+    setText(document.getElementById("rovgo-qrbill-amount"), amount + " CHF");
+    modal.__rovgoQrPayload = payload;
+    modal.__rovgoQrUrl = qrUrl;
+    modal.__rovgoQrAmount = amount;
+    return modal;
+  }
+
+  function closeSwissQRBillModal() {
+    var modal = document.getElementById(QR_MODAL_ID);
+    if (!modal) return;
+    modal.classList.remove("open");
+    document.body.classList.remove("rovgo-qrbill-open");
+    if (qrModalLastFocus && typeof qrModalLastFocus.focus === "function") {
+      try { qrModalLastFocus.focus(); } catch (err) {}
+    }
+    qrModalLastFocus = null;
+  }
+
+  function openSwissQRBillWindow() {
+    injectStyles();
+    var modal = fillQrBillModal();
+    qrModalLastFocus = document.activeElement;
+    modal.classList.add("open");
+    document.body.classList.add("rovgo-qrbill-open");
+    var closeX = document.getElementById("rovgo-qrbill-close-x");
+    if (closeX && typeof closeX.focus === "function") {
+      try { closeX.focus(); } catch (err) {}
+    }
+    return modal;
   }
 
   function injectSwissQRBillGenerator() {
@@ -463,6 +658,8 @@
         event.preventDefault();
         openSwissQRBillWindow();
       });
+      btn.setAttribute("aria-haspopup", "dialog");
+      btn.setAttribute("aria-controls", QR_MODAL_ID);
     }
     var actions = card.querySelector(".modal-actions");
     if (actions && btn.parentNode !== card) {
@@ -473,6 +670,7 @@
       card.appendChild(btn);
     }
     localizeQrButton();
+    if (document.getElementById(QR_MODAL_ID)) localizeQrBillModal();
     return btn;
   }
 
@@ -537,12 +735,82 @@
       "  font-weight: 700; font-size: 13px; cursor: pointer;",
       "}",
       "#" + QR_BTN_ID + ":hover { background: #fff8f7; }",
+      "#" + QR_MODAL_ID + " {",
+      "  display: none; position: fixed; inset: 0; z-index: 520;",
+      "  align-items: center; justify-content: center; padding: 16px;",
+      "  box-sizing: border-box;",
+      "}",
+      "#" + QR_MODAL_ID + ".open { display: flex; }",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-backdrop {",
+      "  position: absolute; inset: 0; background: rgba(15,18,22,0.58);",
+      "}",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-card {",
+      "  position: relative; z-index: 1; width: 100%; max-width: 420px;",
+      "  max-height: calc(100vh - 32px); overflow: auto; background: #fff;",
+      "  border: 1px solid #eadfdd; border-radius: 14px; padding: 22px 20px 18px;",
+      "  box-shadow: 0 22px 50px rgba(0,0,0,0.2); color: #1c1f23;",
+      "  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;",
+      "}",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-close {",
+      "  position: absolute; top: 14px; inset-inline-end: 10px; width: 36px; height: 36px; z-index: 2;",
+      "  border: 0; background: transparent; color: #6b7280; font-size: 20px; cursor: pointer;",
+      "}",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-swissbar {",
+      "  height: 8px; margin: -22px -20px 18px; background: #D52B1E; border-radius: 14px 14px 0 0;",
+      "}",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-cross {",
+      "  display: inline-block; width: 18px; height: 18px; margin: 0 8px 0 0; vertical-align: -3px;",
+      "  background: #D52B1E; position: relative;",
+      "}",
+      "[dir='rtl'] #" + QR_MODAL_ID + " .rovgo-qrbill-cross { margin: 0 0 0 8px; }",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-cross:before, #" + QR_MODAL_ID + " .rovgo-qrbill-cross:after {",
+      "  content: ''; position: absolute; background: #fff;",
+      "}",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-cross:before { left: 7px; top: 3px; width: 4px; height: 12px; }",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-cross:after { left: 3px; top: 7px; width: 12px; height: 4px; }",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-title {",
+      "  margin: 0 36px 6px 0; font-size: 20px; color: #E05A50; line-height: 1.3;",
+      "}",
+      "[dir='rtl'] #" + QR_MODAL_ID + " .rovgo-qrbill-title { margin: 0 0 6px 36px; }",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-sub { margin: 0 0 10px; font-size: 13px; color: #4b5563; }",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-pending {",
+      "  background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412;",
+      "  border-radius: 8px; padding: 10px 12px; font-size: 13px;",
+      "}",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-qr {",
+      "  display: block; width: 220px; height: 220px; max-width: 100%; margin: 12px auto;",
+      "}",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-meta { margin-top: 8px; }",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-row { margin: 0 0 8px; font-size: 14px; overflow-wrap: anywhere; }",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-row strong { display: inline-block; min-width: 92px; }",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-print, #" + QR_MODAL_ID + " .rovgo-qrbill-close-btn {",
+      "  width: 100%; padding: 10px 12px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer;",
+      "}",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-print { background: #E05A50; color: #fff; border: 1px solid #E05A50; }",
+      "#" + QR_MODAL_ID + " .rovgo-qrbill-close-btn { background: #fff; color: #1c1f23; border: 1px solid #d1d5db; }",
       "[dir='rtl'] #" + TRUST_ID + ", [dir='rtl'] #" + GRID_ID + " { text-align: center; }",
       "@media (max-width: 390px) {",
       "  #" + TRUST_ID + " { border-radius: 12px; font-size: 12px; padding: 8px 10px; margin-left: 0; margin-right: 0; }",
       "  #" + GRID_ID + " { padding: 0 12px 8px; margin-bottom: 20px; }",
       "  #" + GRID_ID + " .rovgo-city-heading { font-size: 16px; }",
       "  #" + GRID_ID + " .rovgo-city-list a { font-size: 12px; padding: 6px 8px; }",
+      "  #" + QR_MODAL_ID + " { padding: 10px; }",
+      "  #" + QR_MODAL_ID + " .rovgo-qrbill-card { padding: 18px 14px 14px; max-width: 100%; }",
+      "  #" + QR_MODAL_ID + " .rovgo-qrbill-qr { width: min(220px, 100%); height: auto; aspect-ratio: 1 / 1; }",
+      "}",
+      "@media print {",
+      "  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }",
+      "  body > *:not(#" + QR_MODAL_ID + ") { display: none !important; }",
+      "  #" + QR_MODAL_ID + ", #" + QR_MODAL_ID + ".open {",
+      "    display: block !important; position: static !important; inset: auto !important;",
+      "    background: #fff !important; padding: 0 !important; overflow: visible !important;",
+      "  }",
+      "  #" + QR_MODAL_ID + " .rovgo-qrbill-backdrop, #" + QR_MODAL_ID + " .rovgo-no-print { display: none !important; }",
+      "  #" + QR_MODAL_ID + " .rovgo-qrbill-card {",
+      "    box-shadow: none !important; border: 0 !important; max-width: 100% !important;",
+      "    max-height: none !important; overflow: visible !important; margin: 0 auto !important;",
+      "  }",
       "}"
     ].join("\n");
     document.head.appendChild(style);
@@ -591,6 +859,8 @@
     initProgrammaticCitySEO: initProgrammaticCitySEO,
     injectSwissQRBillGenerator: injectSwissQRBillGenerator,
     openSwissQRBillWindow: openSwissQRBillWindow,
+    closeSwissQRBillModal: closeSwissQRBillModal,
+    localizeQrBillModal: localizeQrBillModal,
     injectLiveTrustPulse: injectLiveTrustPulse,
     latestOrderId: latestOrderId,
     detectedGeoAmount: detectedGeoAmount,
@@ -600,6 +870,7 @@
   window.initProgrammaticCitySEO = initProgrammaticCitySEO;
   window.injectSwissQRBillGenerator = injectSwissQRBillGenerator;
   window.openSwissQRBillWindow = openSwissQRBillWindow;
+  window.closeSwissQRBillModal = closeSwissQRBillModal;
   window.injectLiveTrustPulse = injectLiveTrustPulse;
 
   if (document.readyState === "loading") {
