@@ -325,6 +325,12 @@
     return String(raw || "").replace(/\s+/g, "").toUpperCase();
   }
 
+  function formatIbanDisplay(raw) {
+    var compact = normalizeIban(raw);
+    if (!compact) return "";
+    return compact.replace(/(.{4})/g, "$1 ").trim();
+  }
+
   function isPendingIban(raw) {
     var iban = normalizeIban(raw);
     if (!iban) return true;
@@ -385,7 +391,7 @@
     var cfg = readConfig();
     var ibanRaw = String(cfg.swissIban || "");
     var pending = isPendingIban(ibanRaw);
-    var ibanDisplay = pending ? IBAN_PENDING_NOTE : normalizeIban(ibanRaw);
+    var ibanDisplay = pending ? IBAN_PENDING_NOTE : formatIbanDisplay(ibanRaw);
     var creditor = creditorName();
     var amount = detectedGeoAmount();
     var refNum = latestOrderId();
