@@ -8,7 +8,12 @@
   <meta name="description" content="ROVGO – Schweizer & globaler Marktplatz für Menschen & KI. 20 Sprachen, 0% Provision, Erster Abschluss gratis, nDSG-konform." />
   <link rel="canonical" href="https://rovgo.ch/" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#E05A50" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ROVGO" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <script src="/rovgo-v4-final.js" defer></script>
   <meta property="og:title" content="ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z." />
   <meta property="og:description" content="Schweizer & globaler Marktplatz für Menschen & KI. 0% Provision, erster Abschluss gratis, nDSG-konform. 3427 Utzenstorf, Bern." />
   <meta property="og:url" content="https://rovgo.ch/" />
@@ -432,7 +437,7 @@
     </div>
   </div>
 
-  <div class="section-wrap" style="max-width: 800px;">
+  <div class="section-wrap" id="faqSection" style="max-width: 800px;">
     <div class="form-box">
       <h2 data-i18n="faqTitle">Häufige Fragen</h2>
       <details open><summary data-i18n="faq1q">Wie funktioniert ROVGO?</summary><p data-i18n="faq1a">Anfrage stellen → Angebote vergleichen → Fair abschließen. 0% Provision.</p></details>
@@ -968,8 +973,8 @@
         descLabel: "وصف الطلب / الخدمة المطلوبة",
         contactMethod: "طريقة التواصل المفضلة",
         accountType: "نوع الحساب", selectAccount: "يرجى الاختيار", private: "فرد", company: "شركة",
-        country: "البلد", canton: "الكانتون", region: "المنطقة / الولاية", city: "المدينة", village: "القرية", street: "الشارع", number: "رقم",
-        sendRequest: "إرسال الطلب",
+        country: "البلد", canton: "الكانتون", region: "المنطقة / الولاية", city: "المدينة", village: "القرية", street: "الشارع", number: "رقم المبنى",
+        sendRequest: "إرسال طلب",
         privacy: "يتم التعامل مع بياناتك بسرية وفقًا لـ nDSG ولا يتم مشاركتها مع طرف ثالث.",
         trackTitle: "تتبع الطلب", trackDesc: "أدخل رقم الطلب.", trackBtn: "تحقق",
         startRequest: "ابدأ الطلب",
