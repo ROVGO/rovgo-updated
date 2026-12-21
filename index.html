@@ -175,7 +175,7 @@
     .form-box.chat-box { padding: 16px 20px; transition: padding 0.28s ease; }
     .form-box.chat-box.has-messages { padding: 30px; }
     .chat-messages {
-      height: 340px; overflow-y: auto; background: #fafafa; border-radius: 8px;
+      height: 420px; overflow-y: auto; background: #fafafa; border-radius: 8px;
       padding: 12px; margin-bottom: 12px; border: 1px solid #e5e7eb;
       transition: height 0.28s ease, padding 0.28s ease, margin 0.28s ease, opacity 0.28s ease;
     }
@@ -265,6 +265,43 @@
     .ai-analysis-card .ai-summary-label { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.04em; }
     .ai-analysis-card p { font-size: 14px; color: #1c1f23; margin: 0 0 8px; }
     .ai-analysis-card .ai-form-btn { width: 100%; padding: 10px 12px; }
+    .ai-analysis-card .ai-qualify { display: inline-block; }
+    .ai-followup {
+      font-size: 14px; font-weight: 700; color: #1c1f23; margin: 4px 0 8px;
+    }
+    .ai-quick-replies {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; justify-content: flex-start;
+    }
+    .ai-quick-btn {
+      appearance: none; -webkit-appearance: none;
+      background: #ffffff; color: #1c1f23;
+      border: 1px solid #E05A50; border-radius: 999px;
+      padding: 7px 12px; min-height: 34px; width: auto;
+      font-size: 13px; font-weight: 700; line-height: 1.2;
+      cursor: pointer; box-shadow: none;
+    }
+    .ai-quick-btn:hover,
+    .ai-quick-btn:focus-visible {
+      background: #ffffff; color: #1c1f23; border-color: #E05A50;
+      box-shadow: 0 0 0 3px rgba(224,90,80,0.16); outline: none;
+    }
+    .ai-quick-btn.is-selected,
+    .ai-quick-btn.is-selected:hover,
+    .ai-quick-btn.is-selected:focus-visible {
+      background: #E05A50; color: #ffffff; border-color: #E05A50;
+      box-shadow: 0 0 0 3px rgba(224,90,80,0.18);
+    }
+    .ai-advisor-confirm {
+      display: none; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; font-weight: 700; margin: 2px 0 6px;
+    }
+    .ai-advisor-confirm.is-visible { display: block; }
+    .ai-advisor-hint { font-size: 12px; color: var(--muted); margin: 0; }
+    [dir="rtl"] .ai-analysis-card,
+    [dir="rtl"] .ai-followup,
+    [dir="rtl"] .ai-quick-replies,
+    [dir="rtl"] .ai-advisor-confirm,
+    [dir="rtl"] .ai-advisor-hint { direction: rtl; text-align: start; }
     .partner-upsell {
       background: #FFFFFF; border: 1px solid #E05A50; border-radius: 12px;
       padding: 18px 16px; margin-top: 14px; text-align: start;
@@ -891,6 +928,9 @@
         detailStatus: "Status", detailNumber: "Auftragsnummer", detailDate: "Datum",
         detailType: "Typ", detailDesc: "Beschreibung", detailPlace: "Ort",
         aiAnalysisTitle: "Smart-Analyse", aiSummaryLabel: "Zusammenfassung", aiFillForm: "Anfrageformular ausfüllen",
+        aiFollowUpQuestion: "Wie schnell brauchst du Unterstützung?", aiTimingUrgent: "Heute dringend", aiTimingWeek: "Diese Woche", aiTimingConsult: "Beratung / Offerte",
+        aiAdvisorConfirmed: "Professionelle Anfrage erstellt & im Formular eingetragen", aiComposeSectorLabel: "Sektor", aiComposeRequestLabel: "Anfrage", aiComposeTimingLabel: "Zeitrahmen",
+        aiAdvisorChangeHint: "Andere Auswahl antippen, um die Anfrage anzupassen.",
         sectorLabel: "Sektor", selectSector: "Sektor wählen",
         trackCopy: "Nummer kopieren / teilen", trackCopied: "Kopiert",
         trackCopyFail: "Kopieren nicht möglich. Bitte Nummer manuell markieren.",
@@ -958,6 +998,9 @@
         detailStatus: "Status", detailNumber: "Order number", detailDate: "Date",
         detailType: "Type", detailDesc: "Description", detailPlace: "Place",
         aiAnalysisTitle: "Smart analysis", aiSummaryLabel: "Summary", aiFillForm: "Fill the request form",
+        aiFollowUpQuestion: "How soon do you need this?", aiTimingUrgent: "Urgent today", aiTimingWeek: "This week", aiTimingConsult: "Consultation / Quote",
+        aiAdvisorConfirmed: "Structured request prepared & filled in the form", aiComposeSectorLabel: "Sector", aiComposeRequestLabel: "Request", aiComposeTimingLabel: "Timing",
+        aiAdvisorChangeHint: "Tap another option to update the request.",
         sectorLabel: "Sector", selectSector: "Select a sector",
         trackCopy: "Copy / share number", trackCopied: "Copied",
         trackCopyFail: "Copy failed. Please select the number manually.",
@@ -1046,6 +1089,9 @@
         detailStatus: "الحالة", detailNumber: "رقم الطلب", detailDate: "التاريخ",
         detailType: "النوع", detailDesc: "الوصف", detailPlace: "المكان",
         aiAnalysisTitle: "تحليل ذكي", aiSummaryLabel: "الملخص", aiFillForm: "تعبئة نموذج الطلب",
+        aiFollowUpQuestion: "متى تحتاج هذه الخدمة؟", aiTimingUrgent: "عاجل اليوم", aiTimingWeek: "خلال هذا الأسبوع", aiTimingConsult: "استشارة / عرض سعر",
+        aiAdvisorConfirmed: "تمت صياغة طلبك وتعبئة النموذج تلقائياً", aiComposeSectorLabel: "القطاع", aiComposeRequestLabel: "الطلب", aiComposeTimingLabel: "الإطار الزمني",
+        aiAdvisorChangeHint: "اختر توقيتاً آخر لتحديث الطلب.",
         sectorLabel: "القطاع", selectSector: "اختر القطاع",
         trackCopy: "نسخ / مشاركة الرقم", trackCopied: "تم النسخ",
         trackCopyFail: "تعذر النسخ. يرجى تحديد الرقم يدويًا.",
@@ -2417,17 +2463,16 @@
       select.value = value;
     }
 
-    function prefillRequestFromAi(sectorCode, userQuery) {
-      const desc = document.getElementById("descInput");
-      if (!desc) return;
-      setSelectedSector(sectorCode);
-      desc.value = String(userQuery || "").slice(0, 2000);
-      desc.classList.add("ai-highlight");
-      setTimeout(function() { desc.classList.remove("ai-highlight"); }, 2200);
+    function sanitizePlainText(value, maxLen) {
+      return String(value || "")
+        .replace(/[\u0000-\u001F\u007F]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, maxLen || 2000);
     }
 
     function clipSummary(text) {
-      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      const clean = sanitizePlainText(text, 2000);
       if (clean.length <= 180) return clean;
       return clean.slice(0, 177) + "…";
     }
@@ -2438,7 +2483,74 @@
       return lead + " " + excerpt + " " + tip;
     }
 
+    const ADVISOR_TIMING = [
+      { id: "urgent", key: "aiTimingUrgent" },
+      { id: "week", key: "aiTimingWeek" },
+      { id: "consult", key: "aiTimingConsult" }
+    ];
+
     let chatHistory = [];
+    let lastAdvisorComposed = "";
+
+    function historyQuery(item) {
+      return typeof item === "string" ? item : String((item && item.query) || "");
+    }
+
+    function historyTiming(item) {
+      return typeof item === "string" ? "" : String((item && item.timing) || "");
+    }
+
+    function timingLabelFor(timingId) {
+      const found = ADVISOR_TIMING.find(function(entry) { return entry.id === timingId; });
+      return found ? tget(found.key) : "";
+    }
+
+    function composeAdvisorRequest(sectorCode, userQuery, timingId) {
+      const sectorTitle = sectorTitleFor(sectorCode);
+      const request = sanitizePlainText(userQuery, 1800);
+      const timingLabel = timingLabelFor(timingId);
+      return [
+        tget("aiComposeSectorLabel") + ": " + sectorTitle,
+        tget("aiComposeRequestLabel") + ": " + request,
+        tget("aiComposeTimingLabel") + ": " + timingLabel
+      ].join("\n").slice(0, 2000);
+    }
+
+    function applyAdvisorPrefill(sectorCode, composed, shouldScroll) {
+      const desc = document.getElementById("descInput");
+      if (!desc) return;
+      setSelectedSector(sectorCode);
+      desc.value = String(composed || "").slice(0, 2000);
+      desc.classList.add("ai-highlight");
+      setTimeout(function() { desc.classList.remove("ai-highlight"); }, 2200);
+      desc.dispatchEvent(new Event("input", { bubbles: true }));
+      desc.dispatchEvent(new Event("change", { bubbles: true }));
+      lastAdvisorComposed = desc.value;
+      if (shouldScroll) jumpToRequestForm();
+    }
+
+    function applyAdvisorChoice(index, timingId, shouldScroll) {
+      const item = chatHistory[index];
+      if (!item || typeof item === "string") return;
+      item.timing = timingId;
+      const query = historyQuery(item);
+      const code = matchAiSector(query);
+      applyAdvisorPrefill(code, composeAdvisorRequest(code, query, timingId), shouldScroll);
+    }
+
+    function maybeRefreshAdvisorPrefill() {
+      if (!chatHistory.length || !lastAdvisorComposed) return;
+      const desc = document.getElementById("descInput");
+      if (!desc || desc.value !== lastAdvisorComposed) return;
+      for (let i = chatHistory.length - 1; i >= 0; i -= 1) {
+        const timing = historyTiming(chatHistory[i]);
+        if (!timing) continue;
+        const query = historyQuery(chatHistory[i]);
+        const code = matchAiSector(query);
+        applyAdvisorPrefill(code, composeAdvisorRequest(code, query, timing), false);
+        return;
+      }
+    }
 
     function appendUserBubble(text) {
       const userRow = document.createElement("div");
@@ -2450,7 +2562,9 @@
       chatMessages.appendChild(userRow);
     }
 
-    function appendAiReply(userQuery) {
+    function appendAiReply(item, index) {
+      const userQuery = historyQuery(item);
+      const selectedTiming = historyTiming(item);
       const code = matchAiSector(userQuery);
       const sectorTitle = sectorTitleFor(code);
       const tip = sectorTipFor(code);
@@ -2459,6 +2573,7 @@
       const card = document.createElement("div");
       card.className = "ai-analysis-card";
       card.setAttribute("data-ai-sector", code);
+      card.setAttribute("data-ai-advisor", "1");
       const heading = document.createElement("h4");
       heading.textContent = tget("aiAnalysisTitle");
       const sectorLine = document.createElement("p");
@@ -2471,21 +2586,44 @@
       summary.textContent = buildAnalysisSummary(sectorTitle, userQuery, tip);
       const badge = document.createElement("div");
       badge.className = "ai-qualify";
-      badge.textContent = tget("commissionLine");
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "ai-form-btn";
-      btn.textContent = tget("aiFillForm");
-      btn.addEventListener("click", function() {
-        prefillRequestFromAi(code, userQuery);
-        jumpToRequestForm();
+      badge.textContent = tget("aiQualify") || tget("commissionLine");
+      const followUp = document.createElement("p");
+      followUp.className = "ai-followup";
+      followUp.textContent = tget("aiFollowUpQuestion");
+      const replies = document.createElement("div");
+      replies.className = "ai-quick-replies";
+      replies.setAttribute("role", "group");
+      replies.setAttribute("aria-label", tget("aiFollowUpQuestion"));
+      ADVISOR_TIMING.forEach(function(entry) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ai-quick-btn" + (selectedTiming === entry.id ? " is-selected" : "");
+        btn.setAttribute("data-ai-timing", entry.id);
+        btn.setAttribute("aria-pressed", selectedTiming === entry.id ? "true" : "false");
+        btn.textContent = tget(entry.key);
+        btn.addEventListener("click", function() {
+          applyAdvisorChoice(index, entry.id, true);
+          renderChatHistory();
+        });
+        replies.appendChild(btn);
       });
+      const confirm = document.createElement("div");
+      confirm.className = "ai-advisor-confirm" + (selectedTiming ? " is-visible" : "");
+      confirm.setAttribute("role", "status");
+      confirm.textContent = selectedTiming ? tget("aiAdvisorConfirmed") : "";
+      const hint = document.createElement("p");
+      hint.className = "ai-advisor-hint";
+      hint.textContent = selectedTiming ? tget("aiAdvisorChangeHint") : "";
+      if (!selectedTiming) hint.hidden = true;
       card.appendChild(heading);
       card.appendChild(sectorLine);
       card.appendChild(summaryLabel);
       card.appendChild(summary);
       card.appendChild(badge);
-      card.appendChild(btn);
+      card.appendChild(followUp);
+      card.appendChild(replies);
+      card.appendChild(confirm);
+      card.appendChild(hint);
       row.appendChild(card);
       chatMessages.appendChild(row);
       chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -2503,14 +2641,15 @@
         return;
       }
       revealChatMessages();
-      chatHistory.forEach(function(item) {
-        appendUserBubble(item);
-        appendAiReply(item);
+      chatHistory.forEach(function(item, index) {
+        appendUserBubble(historyQuery(item));
+        appendAiReply(item, index);
       });
     }
 
     function refreshDynamicUi() {
       renderChatHistory();
+      maybeRefreshAdvisorPrefill();
       if (lastTrackedOrder && lastTrackedNumber) {
         const res = document.getElementById("trackResult");
         const statusLabel = lastTrackedOrder.status === "processing" ? tget("statusProcessing") : (lastTrackedOrder.status || tget("statusProcessing"));
@@ -2527,20 +2666,17 @@
       const text = chatInput.value.trim();
       if (!text) return;
       revealChatMessages();
-      chatHistory.push(text);
+      const item = { query: text, timing: "" };
+      chatHistory.push(item);
       appendUserBubble(text);
       chatInput.value = "";
-      appendAiReply(text);
+      appendAiReply(item, chatHistory.length - 1);
       chatMessages.scrollTop = chatMessages.scrollHeight;
     });
     chatInput.addEventListener("keypress", function(e) { if (e.key === "Enter") document.getElementById("chatSend").click(); });
 
     function sanitizeQueryValue(value, maxLen) {
-      return String(value || "")
-        .replace(/[\u0000-\u001F\u007F]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim()
-        .slice(0, maxLen);
+      return sanitizePlainText(value, maxLen);
     }
 
     function resolveSectorParam(raw) {
