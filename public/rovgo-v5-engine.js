@@ -15,7 +15,9 @@
     "urgent", "asap", "today", "immediately",
     "immédiatement",
     "urgente", "subito",
-    "عاجل", "فوري", "اليوم", "ضروري", "مستعجل"
+    "عاجل", "فوري", "اليوم", "ضروري", "مستعجل",
+    "acil", "pilne", "срочно", "терміново", "紧急", "緊急", "긴급",
+    "तत्काल", "brådskande", "επείγον", "urgjent", "mendesak"
   ];
 
   var I18N = {
