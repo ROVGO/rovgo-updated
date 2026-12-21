@@ -1,3 +1,10 @@
+# Serve machine-readable and well-known files directly with HTTP 200.
+# These rules stay ahead of any later SPA fallback so agents never receive index.html.
+/llms.txt /llms.txt 200
+/llms-full.txt /llms-full.txt 200
+/.well-known/ai-plugin.json /.well-known/ai-plugin.json 200
+/.well-known/* /.well-known/:splat 200
+
 http://rovgo.ch/* https://rovgo.ch/:splat 301
 http://www.rovgo.ch/* https://rovgo.ch/:splat 301
 https://www.rovgo.ch/* https://rovgo.ch/:splat 301
