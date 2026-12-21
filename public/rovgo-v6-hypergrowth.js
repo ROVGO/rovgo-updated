@@ -41,6 +41,9 @@
   var copiedActive = false;
   var applyingUi = false;
   var watchingOrders = false;
+  var INDEXNOW_PING_KEY = "rovgo_indexnow_last_ping";
+  var INDEXNOW_INTERVAL_MS = 86400000;
+  var INDEXNOW_FALLBACK_KEY = "cacfd2a5091778bde712875d6f581230";
 
   function currentLang() {
     return (document.documentElement.lang || document.body.lang || "de").slice(0, 2).toLowerCase();
@@ -440,6 +443,70 @@
     });
   }
 
+  function readIndexNowKey() {
+    try {
+      if (typeof ROVGO_CONFIG !== "undefined" && ROVGO_CONFIG && ROVGO_CONFIG.indexNowKey) {
+        return String(ROVGO_CONFIG.indexNowKey).trim();
+      }
+    } catch (err) {}
+    return INDEXNOW_FALLBACK_KEY;
+  }
+
+  function pingIndexNow() {
+    try {
+      if (!window.location || window.location.hostname !== "rovgo.ch") return;
+      var now = Date.now();
+      var last = 0;
+      try {
+        last = parseInt(window.localStorage.getItem(INDEXNOW_PING_KEY) || "0", 10) || 0;
+      } catch (err) {
+        last = 0;
+      }
+      if (last && (now - last) < INDEXNOW_INTERVAL_MS) return;
+      var key = readIndexNowKey();
+      if (!/^[0-9a-f]{32}$/.test(key)) return;
+      try {
+        window.localStorage.setItem(INDEXNOW_PING_KEY, String(now));
+      } catch (err) {}
+      fetch("https://api.indexnow.org/indexnow", {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: JSON.stringify({
+          host: "rovgo.ch",
+          key: key,
+          keyLocation: "https://rovgo.ch/" + key + ".txt",
+          urlList: [
+            "https://rovgo.ch/",
+            "https://rovgo.ch/llms.txt",
+            "https://rovgo.ch/llms-full.txt",
+            "https://rovgo.ch/sitemap.xml"
+          ]
+        })
+      }).catch(function () {});
+    } catch (err) {}
+  }
+
+  function scheduleIndexNowPing() {
+    try {
+      var run = function () {
+        try { pingIndexNow(); } catch (err) {}
+      };
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(run, { timeout: 4000 });
+      } else {
+        window.setTimeout(run, 4000);
+      }
+    } catch (err) {
+      try {
+        window.setTimeout(function () {
+          try { pingIndexNow(); } catch (inner) {}
+        }, 4000);
+      } catch (timerErr) {}
+    }
+  }
+
   function boot() {
     captureReferralCode();
     injectPartnerReferralCard();
@@ -447,6 +514,7 @@
     watchOrderUpdates();
     window.setTimeout(refreshReferralUi, 50);
     window.setTimeout(refreshReferralUi, 300);
+    scheduleIndexNowPing();
   }
 
   window.ROVGO_V6 = {
@@ -454,7 +522,8 @@
     injectPartnerReferralCard: injectPartnerReferralCard,
     latestOrderId: latestOrderId,
     referralUrl: referralUrl,
-    sanitizeRef: sanitizeRef
+    sanitizeRef: sanitizeRef,
+    pingIndexNow: pingIndexNow
   };
   window.captureReferralCode = captureReferralCode;
   window.injectPartnerReferralCard = injectPartnerReferralCard;
