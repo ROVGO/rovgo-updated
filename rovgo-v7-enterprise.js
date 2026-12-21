@@ -636,6 +636,19 @@
     return modal;
   }
 
+  function bindQrBillButton(btn) {
+    if (!btn) return;
+    if (btn.getAttribute("type") !== "button") btn.setAttribute("type", "button");
+    btn.setAttribute("aria-haspopup", "dialog");
+    btn.setAttribute("aria-controls", QR_MODAL_ID);
+    if (btn.getAttribute("data-rovgo-qr-bound") === "1") return;
+    btn.setAttribute("data-rovgo-qr-bound", "1");
+    btn.addEventListener("click", function (event) {
+      event.preventDefault();
+      openSwissQRBillWindow();
+    });
+  }
+
   function injectSwissQRBillGenerator() {
     var modal = document.getElementById("paymentModal");
     if (!modal) return null;
@@ -654,13 +667,8 @@
       btn = document.createElement("button");
       btn.type = "button";
       btn.id = QR_BTN_ID;
-      btn.addEventListener("click", function (event) {
-        event.preventDefault();
-        openSwissQRBillWindow();
-      });
-      btn.setAttribute("aria-haspopup", "dialog");
-      btn.setAttribute("aria-controls", QR_MODAL_ID);
     }
+    bindQrBillButton(btn);
     var actions = card.querySelector(".modal-actions");
     if (actions && btn.parentNode !== card) {
       card.insertBefore(btn, actions);
