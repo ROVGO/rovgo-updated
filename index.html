@@ -169,7 +169,7 @@
     .form-box.chat-box { padding: 16px 20px; transition: padding 0.28s ease; }
     .form-box.chat-box.has-messages { padding: 30px; }
     .chat-messages {
-      height: 280px; overflow-y: auto; background: #fafafa; border-radius: 8px;
+      height: 340px; overflow-y: auto; background: #fafafa; border-radius: 8px;
       padding: 12px; margin-bottom: 12px; border: 1px solid #e5e7eb;
       transition: height 0.28s ease, padding 0.28s ease, margin 0.28s ease, opacity 0.28s ease;
     }
@@ -241,6 +241,16 @@
       background: var(--red); color: #fff; border: none; border-radius: 8px;
       padding: 8px 12px; font-weight: 700; font-size: 13px; cursor: pointer;
     }
+    .ai-analysis-card {
+      background: #fff; border: 1px solid #E05A50; border-radius: 12px;
+      padding: 14px 14px 12px; display: inline-block; max-width: 96%; text-align: start;
+      box-shadow: 0 8px 18px rgba(224,90,80,0.08);
+    }
+    .ai-analysis-card h4 { color: #E05A50; font-size: 14px; margin: 0 0 8px; }
+    .ai-analysis-card .ai-sector-line { font-size: 14px; font-weight: 700; color: #1c1f23; margin: 0 0 8px; }
+    .ai-analysis-card .ai-summary-label { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .ai-analysis-card p { font-size: 14px; color: #1c1f23; margin: 0 0 8px; }
+    .ai-analysis-card .ai-form-btn { width: 100%; padding: 10px 12px; }
     .partner-upsell {
       background: #FFFFFF; border: 1px solid #E05A50; border-radius: 12px;
       padding: 18px 16px; margin-top: 14px; text-align: start;
@@ -267,6 +277,31 @@
     .track-details { margin-top: 12px; text-align: start; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; display: none; }
     .track-details.open { display: block; }
     .track-details p { font-size: 14px; margin-bottom: 6px; font-weight: 500; }
+    .track-timeline { margin-top: 14px; text-align: start; background: #fff; border: 1px solid #E05A50; border-radius: 12px; padding: 14px; display: none; }
+    .track-timeline.open { display: block; }
+    .track-timeline h3 { color: #E05A50; font-size: 16px; margin: 0 0 12px; }
+    .track-steps { list-style: none; margin: 0; padding: 0; }
+    .track-step { display: flex; gap: 12px; position: relative; padding-bottom: 16px; }
+    .track-step:last-child { padding-bottom: 0; }
+    .track-step:not(:last-child)::before {
+      content: ""; position: absolute; inset-inline-start: 13px; top: 28px; bottom: 0; width: 2px; background: #f0b8b3;
+    }
+    .track-step-dot {
+      flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #f0b8b3;
+      background: #fff; color: #9a3412; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    .track-step.done .track-step-dot { background: #16a34a; border-color: #16a34a; color: #fff; }
+    .track-step.active .track-step-dot { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 0 0 4px rgba(224,90,80,0.16); }
+    .track-step.next .track-step-dot { background: #fff7ed; }
+    .track-step-body strong { display: block; font-size: 14px; color: #1c1f23; }
+    .track-step-body span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .track-copy-btn {
+      margin-top: 12px; width: 100%; background: #fff; color: var(--red); border: 1px solid #f0b8b3;
+      border-radius: 8px; padding: 10px 12px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .track-copy-btn:hover { background: #fff8f7; }
+    .track-copy-feedback { display: none; margin-top: 8px; font-size: 13px; font-weight: 700; color: #16a34a; text-align: center; }
+    .track-copy-feedback.show { display: block; }
     @media (max-width: 1024px) {
       .section-wrap { padding: 0 16px; }
       .hero h1 { font-size: clamp(26px, 4.5vw, 40px); }
@@ -478,6 +513,35 @@
         <textarea id="descInput" name="description" rows="4" required></textarea>
         <div class="suggestions" id="descSuggestions"></div>
       </div>
+      <div class="form-group">
+        <label data-i18n="sectorLabel">Sektor</label>
+        <select name="sector" id="sectorSelect">
+          <option value="" data-i18n="selectSector">Sektor wählen</option>
+          <option value="A" data-i18n="cat_A">Land- und Forstwirtschaft, Fischerei</option>
+          <option value="B" data-i18n="cat_B">Bergbau und Gewinnung von Steinen und Erden</option>
+          <option value="C" data-i18n="cat_C">Verarbeitendes Gewerbe / Herstellung von Waren</option>
+          <option value="D" data-i18n="cat_D">Energieversorgung</option>
+          <option value="E" data-i18n="cat_E">Wasserversorgung; Abwasser- und Abfallentsorgung</option>
+          <option value="F" data-i18n="cat_F">Baugewerbe / Bau</option>
+          <option value="G" data-i18n="cat_G">Handel</option>
+          <option value="H" data-i18n="cat_H">Verkehr und Lagerei</option>
+          <option value="I" data-i18n="cat_I">Gastgewerbe / Beherbergung und Gastronomie</option>
+          <option value="J" data-i18n="cat_J">Verlagswesen, Rundfunk sowie Medieninhalte</option>
+          <option value="K" data-i18n="cat_K">Telekommunikation, Softwareentwicklung, IT-Beratung</option>
+          <option value="L" data-i18n="cat_L">Finanz- und Versicherungsdienstleistungen</option>
+          <option value="M" data-i18n="cat_M">Grundstücks- und Wohnungswesen</option>
+          <option value="N" data-i18n="cat_N">Wissenschaftliche und technische Dienstleistungen</option>
+          <option value="O" data-i18n="cat_O">Sonstige wirtschaftliche Dienstleistungen</option>
+          <option value="P" data-i18n="cat_P">Öffentliche Verwaltung, Verteidigung; Sozialversicherung</option>
+          <option value="Q" data-i18n="cat_Q">Erziehung und Unterricht</option>
+          <option value="R" data-i18n="cat_R">Gesundheits- und Sozialwesen</option>
+          <option value="S" data-i18n="cat_S">Kunst, Sport und Erholung</option>
+          <option value="T" data-i18n="cat_T">Erbringung von sonstigen Dienstleistungen</option>
+          <option value="U" data-i18n="cat_U">Private Haushalte mit Hauspersonal</option>
+          <option value="V" data-i18n="cat_V">Exterritoriale Organisationen</option>
+          <option value="ROVGO" data-i18n="catOther">Sonstiges & Individuelle Projekte</option>
+        </select>
+      </div>
       <div class="form-group"><label data-i18n="name">Name</label><input type="text" name="name" required></div>
       <div class="form-group"><label data-i18n="email">E-Mail</label><input type="email" name="email" required></div>
       <div class="form-group">
@@ -559,7 +623,7 @@
     </form>
   </div>
 
-  <div class="form-box" id="trackSection" style="max-width:500px;">
+  <div class="form-box" id="trackSection" style="max-width:640px;">
     <h2 style="text-align:center;" data-i18n="trackTitle">Auftrag verfolgen</h2>
     <p style="text-align:center; font-size:14px; margin-bottom:12px;" data-i18n="trackDesc">Gib deine Auftragsnummer ein.</p>
     <div style="display:flex; gap:8px;">
@@ -567,6 +631,7 @@
       <button id="trackBtn" class="btn-submit" style="width:auto; padding:0 18px;" data-i18n="trackBtn">Prüfen</button>
     </div>
     <div id="trackResult" style="margin-top:12px; text-align:center; font-weight:600;"></div>
+    <div id="trackTimeline" class="track-timeline" aria-live="polite"></div>
     <div id="trackDetails" class="track-details"></div>
   </div>
 
@@ -682,6 +747,57 @@
       V: ["botschaft","uno","internationale organisation","diplomat","embassy","united nations","international organisation","diplomat","ambassade","onu","ambasciata","onu","embajada","onu","سفارة","أمم متحدة","büyükelçilik","bm","ambasada","onz","посольство","оон","大使馆","联合国","大使館","国連","대사관","유엔","दूतावास","ambassade","πρεσβεία","ambasada","kedutaan"]
     };
 
+    const AI_SECTOR_KEYWORDS_V3 = {
+      A: ["gärtner","gaertner","garten","landschaftsgärtner","landschaftsgaertner","bauernhof","agricultura","jardinero","بستاني","حديقة","مزرعة"],
+      B: ["kieswerk","steinbruch","quarry","محجر"],
+      C: ["schreiner","schreinerei","tischler","metallbauer","schlosser","schmied","werkstatt","carpenter","joiner","blacksmith","welder","menuisier","serrurier","falegname","fabbro","carpintero","herrero","نجار","حداد","ورشة","marangoz","demirci","stolarz","ślusarz","столяр","плотник","木工","铁匠","大工","목수","बढ़ई","timmerman","ξυλουργός","marangoz","tukang kayu"],
+      D: ["photovoltaik","wärmepumpe","waermepumpe","elektrizitätswerk","solar","طاقة شمسية"],
+      E: ["kläranlage","kehricht","entsorgung","recycling","صرف صحي"],
+      F: ["handwerk","handwerker","sanitär","sanitaer","sanitaerinstallateur","maler","gipser","plattenleger","dachdecker","maurer","heizung","klima","klimaanlage","elektriker","klempner","installateur","umbau","renovation","bauunternehmer","plumber","electrician","painter","hvac","air conditioning","contractor","artisan","plombier","électricien","peintre","chauffagiste","idraulico","elettricista","imbianchino","fontanero","electricista","pintor","سباك","كهربائي","مقاول","دهان","تكييف","سباكة","كهرباء منزلية","tesisatçı","boyacı","klima","loodgieter","schilder","υδραυλικός","ελαιοχρωματιστής","hidraulik","bojaxhi","tukang cat","ac"],
+      G: ["einzelhandel","grosshandel","laden","shop","einkaufen","تجارة","تسوق"],
+      H: ["zügeln","zuegeln","züglete","umzug","umzugsfirma","transport","spedition","kurier","möbeltransport","moving","relocation","haulage","shipping","freight","déménagement","trasloco","mudanza","نقل عفش","نقل اثاث","شحن","عفش","نقل","nakliyat","przeprowadzka","переезд","搬家","引っ越し","이사","स्थानांतरण","verhuizing","μετακόμιση","zhvendosje","pindahan","سفر"],
+      I: ["hotel","restaurant","catering","gasthaus","übernachtung","uebernachtung","فندق","مطعم","ضيافة","سفر","سياحة"],
+      J: ["verlag","medien","podcast","video","تصميم محتوى"],
+      K: ["it","software","webdesign","website","webseite","app","anwendung","programmier","informatik","homepage","online shop","web design","developer","موقع","تطبيق","برمجة","تصميم مواقع","تصميم","yazılım","site","sito","sitio","сайт","网站","アプリ","앱","वेबसाइट"],
+      L: ["treuhand","steuerberater","buchhaltung","versicherung","krankenkasse","bank","finanz","steuer","accountant","tax advisor","insurance","fiduciaire","comptable","commercialista","contable","محاسب","تأمين","محاسبة","ضرائب","mali müşavir","księgowy","бухгалтер","会计","会計士","회계사","लेखाकार","boekhouder","λογιστής","kontabilist","akuntan"],
+      M: ["immobilien","immobilie","wohnung","miete","makler","liegenschaft","apartment","flat","real estate","logement","appartamento","piso","شقة","عقار","سكن","إيجار","emlak","mieszkanie","квартира","房产","不動産","부동산","मकान","woning","διαμέρισμα","banesë","apartemen"],
+      N: ["anwalt","anwältin","rechtsanwalt","jurist","recht","übersetzer","übersetzung","dolmetscher","beratung","marketing","ingenieur","lawyer","attorney","legal","translator","translation","consulting","avocat","traducteur","avvocato","traduttore","abogado","traductor","محامي","محاماة","ترجمة","مترجم","استشارة","تسويق","avukat","çeviri","advocaat","δικηγόρος","avokat","pengacara","penerjemah"],
+      O: ["reinigung","putzen","putzfirma","reinigungsfirma","wohnungsreinigung","facility","cleaning","janitor","nettoyage","pulizia","limpieza","تنظيف","شركة تنظيف","temizlik","sprzątanie","уборка","清洁","清掃","청소","सफाई","schoonmaak","καθαρισμός","pastrim","kebersihan"],
+      P: ["gemeinde","behörde","verwaltung","sozialversicherung"],
+      Q: ["lehrer","nachhilfe","unterricht","schule","kurs","tutor","teacher","tutoring","professeur","insegnante","profesor","مدرس","معلم","دروس","تعليم","öğretmen","nauczyciel","учитель","老师","教師","교사","शिक्षक","leraar","δάσκαλος","mësues","guru"],
+      R: ["arzt","ärztin","doktor","zahnarzt","pflege","therapie","apotheke","spital","gesundheit","krankenhaus","doctor","physician","dentist","clinic","médecin","medico","médico","دكتور","طبيب","عيادة","مستشفى","صحة","doktor","lekarz","врач","医生","医者","의사","डॉक्टर","arts","γιατρός","mjek","dokter"],
+      S: ["kunst","sport","fitness","musik","theater","تصميم فني"],
+      T: ["coiffeur","friseur","garage","autowerkstatt","reparatur","kosmetik","wäscherei","hairdresser","barber","car repair","mechanic","coiffeur","parrucchiere","peluquería","حلاق","كوافير","تصليح سيارات","عربية","سيارة","kuaför","fryzjer","парикмахер","理发","美容室","미용실","नाई","kapper","κομμωτήριο","parukier","salon"],
+      U: ["haushaltshilfe","putzfrau","nanny","babysitter","hauspersonal","مدبرة منزل"],
+      V: ["botschaft","uno","embassy","سفارة"]
+    };
+
+    const SECTOR_PARAM_ALIASES = {
+      a: "A", agriculture: "A", landwirtschaft: "A", farming: "A", fischerei: "A",
+      b: "B", mining: "B", bergbau: "B",
+      c: "C", manufacturing: "C", industrie: "C", schreiner: "C", carpenter: "C", produktion: "C",
+      d: "D", energie: "D", energy: "D", solar: "D",
+      e: "E", wasser: "E", waste: "E", recycling: "E",
+      f: "F", bau: "F", handwerk: "F", construction: "F", building: "F", sanitär: "F", sanitaer: "F", plumber: "F",
+      g: "G", handel: "G", trade: "G", retail: "G",
+      h: "H", umzug: "H", transport: "H", moving: "H", logistics: "H", zügeln: "H", zuegeln: "H",
+      i: "I", hotel: "I", gastro: "I", restaurant: "I", hospitality: "I", gastgewerbe: "I",
+      j: "J", medien: "J", media: "J", publishing: "J",
+      k: "K", it: "K", software: "K", webdesign: "K", website: "K", informatik: "K",
+      l: "L", finanz: "L", finance: "L", versicherung: "L", insurance: "L", treuhand: "L",
+      m: "M", immobilien: "M", immobilie: "M", realestate: "M", "real-estate": "M", housing: "M",
+      n: "N", recht: "N", legal: "N", anwalt: "N", lawyer: "N", beratung: "N", consulting: "N", translation: "N",
+      o: "O", reinigung: "O", cleaning: "O", facility: "O",
+      p: "P", verwaltung: "P", government: "P", administration: "P",
+      q: "Q", bildung: "Q", education: "Q", schule: "Q", teaching: "Q",
+      r: "R", gesundheit: "R", health: "R", arzt: "R", doctor: "R", medizin: "R",
+      s: "S", kunst: "S", sport: "S", arts: "S",
+      t: "T", coiffeur: "T", beauty: "T", reparatur: "T", services: "T",
+      u: "U", haushalt: "U", household: "U", nanny: "U",
+      v: "V", botschaft: "V", embassy: "V",
+      rovgo: "ROVGO", other: "ROVGO", sonstiges: "ROVGO", individuelle: "ROVGO", custom: "ROVGO", otherprojects: "ROVGO"
+    };
+
     const translations = window.ROVGO_I18N || {
       de: {
         title: "Jede Branche. Jeder Beruf.<br>Jedes Projekt. Von A bis Z.",
@@ -738,7 +854,18 @@
         trackNeedNumber: "Bitte geben Sie eine gültige Auftragsnummer ein.",
         statusProcessing: "In Bearbeitung",
         detailStatus: "Status", detailNumber: "Auftragsnummer", detailDate: "Datum",
-        detailType: "Typ", detailDesc: "Beschreibung", detailPlace: "Ort"
+        detailType: "Typ", detailDesc: "Beschreibung", detailPlace: "Ort",
+        aiAnalysisTitle: "Smart-Analyse", aiSummaryLabel: "Zusammenfassung", aiFillForm: "Anfrageformular ausfüllen",
+        sectorLabel: "Sektor", selectSector: "Sektor wählen",
+        trackCopy: "Nummer kopieren / teilen", trackCopied: "Kopiert",
+        trackCopyFail: "Kopieren nicht möglich. Bitte Nummer manuell markieren.",
+        trackTimelineTitle: "Auftragsstatus", trackStepReceived: "Eingegangen",
+        trackStepMatching: "KI-Matching läuft", trackStepOffers: "Anbieter-Angebote (0 % Provision)",
+        trackStepReceivedHint: "Ihre Anfrage ist bei ROVGO eingegangen.",
+        trackStepMatchingHint: "Der ROVGO AI Agent ordnet passende Anbieter zu.",
+        trackStepOffersHint: "Als Nächstes folgen Angebote ohne Provision.",
+        trackDemoDesc: "Beispielauftrag zur Statusanzeige.",
+        aiSummaryLead: "Die Anfrage wurde dem Sektor {sector} zugeordnet."
       },
       en: {
         title: "Every sector. Every profession.<br>Every project. From A to Z.",
@@ -793,7 +920,18 @@
         trackNeedNumber: "Please enter a valid order number.",
         statusProcessing: "In progress",
         detailStatus: "Status", detailNumber: "Order number", detailDate: "Date",
-        detailType: "Type", detailDesc: "Description", detailPlace: "Place"
+        detailType: "Type", detailDesc: "Description", detailPlace: "Place",
+        aiAnalysisTitle: "Smart analysis", aiSummaryLabel: "Summary", aiFillForm: "Fill the request form",
+        sectorLabel: "Sector", selectSector: "Select a sector",
+        trackCopy: "Copy / share number", trackCopied: "Copied",
+        trackCopyFail: "Copy failed. Please select the number manually.",
+        trackTimelineTitle: "Order status", trackStepReceived: "Received",
+        trackStepMatching: "AI matching in progress", trackStepOffers: "Provider offers (0% commission)",
+        trackStepReceivedHint: "Your request has been received by ROVGO.",
+        trackStepMatchingHint: "The ROVGO AI Agent is matching suitable providers.",
+        trackStepOffersHint: "Provider offers without commission come next.",
+        trackDemoDesc: "Sample order for the status display.",
+        aiSummaryLead: "The request was matched to the sector {sector}."
       },
       ar: {
         title: "كل قطاع. كل مهنة.<br>كل مشروع. من الألف للياء.",
@@ -869,7 +1007,18 @@
         trackNeedNumber: "يرجى إدخال رقم طلب صالح.",
         statusProcessing: "قيد المعالجة",
         detailStatus: "الحالة", detailNumber: "رقم الطلب", detailDate: "التاريخ",
-        detailType: "النوع", detailDesc: "الوصف", detailPlace: "المكان"
+        detailType: "النوع", detailDesc: "الوصف", detailPlace: "المكان",
+        aiAnalysisTitle: "تحليل ذكي", aiSummaryLabel: "الملخص", aiFillForm: "تعبئة نموذج الطلب",
+        sectorLabel: "القطاع", selectSector: "اختر القطاع",
+        trackCopy: "نسخ / مشاركة الرقم", trackCopied: "تم النسخ",
+        trackCopyFail: "تعذر النسخ. يرجى تحديد الرقم يدويًا.",
+        trackTimelineTitle: "حالة الطلب", trackStepReceived: "تم الاستلام",
+        trackStepMatching: "جاري المطابقة بالذكاء الاصطناعي", trackStepOffers: "بانتظار عروض المزودين بـ 0% عمولة",
+        trackStepReceivedHint: "تم استلام طلبك لدى ROVGO.",
+        trackStepMatchingHint: "وكيل ROVGO الذكي يطابق المزودين المناسبين.",
+        trackStepOffersHint: "بعد ذلك تصل عروض المزودين بدون عمولة.",
+        trackDemoDesc: "طلب تجريبي لعرض الحالة.",
+        aiSummaryLead: "تم مطابقة الطلب مع القطاع {sector}."
       }
     };
 
@@ -1195,6 +1344,7 @@
       }
       updateGeoPricing();
       if (document.getElementById("partnerUpsell")) renderPartnerUpsell(lastUpsellCountryIso || activePricingCountryIso);
+      if (typeof refreshDynamicUi === "function") refreshDynamicUi();
       styleInlineRovgo(document.body);
     }
 
@@ -1325,7 +1475,7 @@
           persistLocalCounter(seq);
           return formatRef(seq);
         } catch (err) {
-          console.error(err);
+          /* Firebase counter unavailable: use the local sequential fallback. */
         }
       }
       return formatRef(allocateLocalSequence());
@@ -1357,6 +1507,20 @@
       return String(value || "").replace(/\D+/g, "");
     }
 
+    function demoOrder10001() {
+      return {
+        reference: "10001",
+        status: "processing",
+        createdAt: new Date().toISOString(),
+        type: "request",
+        description: tget("trackDemoDesc"),
+        city: "Utzenstorf",
+        canton: "Bern",
+        country: "Schweiz",
+        demo: true
+      };
+    }
+
     async function lookupOrder(reference) {
       const normalized = digitsOnly(reference);
       if (!normalized) return null;
@@ -1373,11 +1537,14 @@
             if (remoteLegacy) return remoteLegacy;
           }
         } catch (err) {
-          console.error(err);
+          /* Firebase unavailable: fall through to localStorage. */
         }
       }
       const orders = readLocalOrders();
-      return orders[normalized] || orders["ROV-2026-" + normalized] || null;
+      const local = orders[normalized] || orders["ROV-2026-" + normalized] || null;
+      if (local) return local;
+      if (normalized === "10001") return demoOrder10001();
+      return null;
     }
 
     function countryByIso(iso) {
@@ -1412,6 +1579,8 @@
         accountType: (form.querySelector('[name="accountType"]') || {}).value || "",
         companyName: (form.querySelector('[name="companyName"]') || {}).value || "",
         uid: (form.querySelector('[name="uid"]') || {}).value || "",
+        sector: (form.querySelector('[name="sector"]') || {}).value || "",
+        sectorTitle: sectorTitleFor((form.querySelector('[name="sector"]') || {}).value || "ROVGO"),
         country: country ? countryLabel(country) : countryIso,
         countryIso: countryIso,
         canton: (form.querySelector('[name="canton"]') || {}).value || "",
@@ -1511,6 +1680,7 @@
         "Dorf: " + (order.village || "-"),
         "Strasse: " + (order.street || "-"),
         "Nr.: " + (order.number || "-"),
+        "Sektor: " + (order.sectorTitle || order.sector || "-"),
         "Beschreibung: " + order.description
       ];
       const formData = new FormData();
@@ -1526,6 +1696,7 @@
       formData.append("UID", order.uid || "");
       formData.append("country", order.country || "");
       formData.append("address", address);
+      formData.append("sector", order.sectorTitle || order.sector || "");
       formData.append("description", order.description || "");
       formData.append("message", lines.join("\n"));
       const res = await fetch("https://api.web3forms.com/submit", {
@@ -1560,7 +1731,6 @@
         try {
           await saveOrder(order);
         } catch (err) {
-          console.error(err);
           const orders = readLocalOrders();
           orders[order.reference] = order;
           localStorage.setItem("rovgo_orders", JSON.stringify(orders));
@@ -1571,7 +1741,6 @@
           if (mail.skipped) emailStatus = "skipped";
           else if (!mail.ok) emailStatus = "failed";
         } catch (err) {
-          console.error(err);
           emailStatus = "failed";
         }
         showConfirm(confirmEl, reference, emailStatus);
@@ -1676,13 +1845,133 @@
 
     const trackInput = document.getElementById("trackInput");
     let trackTimer = null;
+    let lastTrackedOrder = null;
+    let lastTrackedNumber = "";
+
+    function appendDetailLine(parent, label, value) {
+      const p = document.createElement("p");
+      const strong = document.createElement("strong");
+      strong.textContent = label + ": ";
+      p.appendChild(strong);
+      p.appendChild(document.createTextNode(value || "-"));
+      parent.appendChild(p);
+    }
+
+    function trackingShareUrl(reference) {
+      const origin = (window.location && window.location.origin) ? window.location.origin : "https://rovgo.ch";
+      return origin.replace(/\/$/, "") + "/?track=" + encodeURIComponent(reference);
+    }
+
+    function copyTextFallback(text) {
+      return new Promise(function(resolve, reject) {
+        try {
+          const area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "");
+          area.style.position = "fixed";
+          area.style.insetInlineStart = "-9999px";
+          document.body.appendChild(area);
+          area.select();
+          const ok = document.execCommand("copy");
+          area.remove();
+          if (ok) resolve();
+          else reject(new Error("copy failed"));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        return navigator.clipboard.writeText(text).catch(function() {
+          return copyTextFallback(text);
+        });
+      }
+      return copyTextFallback(text);
+    }
+
+    function renderTrackTimeline(order, num) {
+      const timeline = document.getElementById("trackTimeline");
+      const details = document.getElementById("trackDetails");
+      if (!timeline || !details) return;
+      timeline.replaceChildren();
+      details.replaceChildren();
+      const title = document.createElement("h3");
+      title.textContent = tget("trackTimelineTitle");
+      timeline.appendChild(title);
+      const list = document.createElement("ol");
+      list.className = "track-steps";
+      const steps = [
+        { state: "done", label: tget("trackStepReceived"), hint: tget("trackStepReceivedHint"), mark: "✓" },
+        { state: "active", label: tget("trackStepMatching"), hint: tget("trackStepMatchingHint"), mark: "2" },
+        { state: "next", label: tget("trackStepOffers"), hint: tget("trackStepOffersHint"), mark: "3" }
+      ];
+      steps.forEach(function(step) {
+        const item = document.createElement("li");
+        item.className = "track-step " + step.state;
+        const dot = document.createElement("div");
+        dot.className = "track-step-dot";
+        dot.textContent = step.mark;
+        const body = document.createElement("div");
+        body.className = "track-step-body";
+        const strong = document.createElement("strong");
+        strong.textContent = step.label;
+        const hint = document.createElement("span");
+        hint.textContent = step.hint;
+        body.appendChild(strong);
+        body.appendChild(hint);
+        item.appendChild(dot);
+        item.appendChild(body);
+        list.appendChild(item);
+      });
+      timeline.appendChild(list);
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "track-copy-btn";
+      copyBtn.textContent = tget("trackCopy");
+      const feedback = document.createElement("div");
+      feedback.className = "track-copy-feedback";
+      copyBtn.addEventListener("click", function() {
+        const payload = trackingShareUrl(order.reference || num);
+        copyTextSafe(payload).then(function() {
+          feedback.textContent = tget("trackCopied");
+          feedback.classList.add("show");
+        }).catch(function() {
+          feedback.textContent = tget("trackCopyFail");
+          feedback.classList.add("show");
+        });
+      });
+      timeline.appendChild(copyBtn);
+      timeline.appendChild(feedback);
+      timeline.classList.add("open");
+
+      const statusLabel = order.status === "processing" ? tget("statusProcessing") : (order.status || tget("statusProcessing"));
+      const place = [order.city, order.canton || order.region, order.country].filter(Boolean).join(", ");
+      appendDetailLine(details, tget("detailNumber"), order.reference || num);
+      appendDetailLine(details, tget("detailStatus"), statusLabel);
+      appendDetailLine(details, tget("detailDate"), order.createdAt ? new Date(order.createdAt).toLocaleString(currentLang === "de" ? "de-CH" : currentLang) : "-");
+      appendDetailLine(details, tget("detailType"), order.type === "herzensprojekt" ? tget("herzensTitle") : tget("requestTitle"));
+      if (order.sectorTitle || order.sector) appendDetailLine(details, tget("sectorLabel"), order.sectorTitle || sectorTitleFor(order.sector));
+      appendDetailLine(details, tget("detailDesc"), order.description || "-");
+      appendDetailLine(details, tget("detailPlace"), place || "-");
+      details.classList.add("open");
+    }
+
     async function runTrackLookup(showEmptyError) {
       const num = digitsOnly(trackInput.value);
       const res = document.getElementById("trackResult");
       const details = document.getElementById("trackDetails");
+      const timeline = document.getElementById("trackTimeline");
       details.classList.remove("open");
-      details.innerHTML = "";
+      details.replaceChildren();
+      if (timeline) {
+        timeline.classList.remove("open");
+        timeline.replaceChildren();
+      }
       if (!num) {
+        lastTrackedOrder = null;
+        lastTrackedNumber = "";
         if (showEmptyError) {
           res.textContent = tget("trackNeedNumber");
           res.style.color = "#dc2626";
@@ -1695,19 +1984,15 @@
       res.style.color = "#4b5563";
       const order = await lookupOrder(num);
       if (order) {
+        lastTrackedOrder = order;
+        lastTrackedNumber = num;
         const statusLabel = order.status === "processing" ? tget("statusProcessing") : (order.status || tget("statusProcessing"));
         res.textContent = tget("detailStatus") + ": " + statusLabel + " · " + (order.reference || num);
         res.style.color = "#16a34a";
-        const place = [order.city, order.canton || order.region, order.country].filter(Boolean).join(", ");
-        details.innerHTML =
-          "<p><strong>" + tget("detailNumber") + ":</strong> " + (order.reference || num) + "</p>" +
-          "<p><strong>" + tget("detailStatus") + ":</strong> " + statusLabel + "</p>" +
-          "<p><strong>" + tget("detailDate") + ":</strong> " + (order.createdAt ? new Date(order.createdAt).toLocaleString(currentLang === "de" ? "de-CH" : currentLang) : "-") + "</p>" +
-          "<p><strong>" + tget("detailType") + ":</strong> " + (order.type === "herzensprojekt" ? tget("herzensTitle") : tget("requestTitle")) + "</p>" +
-          "<p><strong>" + tget("detailDesc") + ":</strong> " + (order.description || "-") + "</p>" +
-          "<p><strong>" + tget("detailPlace") + ":</strong> " + (place || "-") + "</p>";
-        details.classList.add("open");
+        renderTrackTimeline(order, num);
       } else if (showEmptyError || num.length >= 5) {
+        lastTrackedOrder = null;
+        lastTrackedNumber = "";
         res.textContent = tget("trackMissing");
         res.style.color = "#dc2626";
       } else {
@@ -1823,29 +2108,63 @@
       return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
 
+    function normalizeMatchText(value) {
+      return String(value || "")
+        .toLowerCase()
+        .replace(/[أإآٱ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/ـ/g, "")
+        .replace(/ß/g, "ss");
+    }
+
     function keywordHits(query, keyword) {
-      const raw = String(query || "");
-      const key = String(keyword || "").toLowerCase();
+      const raw = normalizeMatchText(query);
+      const key = normalizeMatchText(keyword);
       if (!key) return false;
       if (key.length <= 3) {
         try {
           const re = new RegExp("(^|[^\\p{L}\\p{N}])" + escapeRegExp(key) + "([^\\p{L}\\p{N}]|$)", "iu");
           return re.test(raw);
         } catch (err) {
-          return raw.toLowerCase().indexOf(key) !== -1;
+          return raw.indexOf(key) !== -1;
         }
       }
-      return raw.toLowerCase().indexOf(key) !== -1;
+      return raw.indexOf(key) !== -1;
     }
 
-    function matchAiSector(query) {
+    function sectorKeywordList(code) {
+      return (AI_SECTOR_KEYWORDS[code] || []).concat(AI_SECTOR_KEYWORDS_V3[code] || []);
+    }
+
+    const AI_SERVICE_BONUS = {
+      F: ["klempner","sanitär","sanitaer","elektriker","maler","handwerk","plumber","electrician","سباك","كهربائي","مقاول","دهان","تكييف"],
+      H: ["zügeln","zuegeln","umzug","moving","نقل عفش","شحن"],
+      K: ["webdesign","website","software","موقع","تطبيق"],
+      L: ["treuhand","steuerberater","accountant","محاسب","تأمين","krankenkasse"],
+      M: ["immobilien","makler","real estate"],
+      N: ["anwalt","lawyer","محامي","übersetzer","ترجمة","marketing","تسويق"],
+      O: ["putzen","reinigung","cleaning","تنظيف","nettoyage","pulizia"],
+      Q: ["lehrer","teacher","مدرس","nachhilfe"],
+      R: ["arzt","doctor","دكتور","طبيب","zahnarzt"],
+      T: ["coiffeur","garage","حلاق"]
+    };
+
+    function matchAiSectorByKeywords(query) {
       let bestCode = "ROVGO";
       let bestScore = 0;
       Object.keys(AI_SECTOR_KEYWORDS).forEach(function(code) {
         let score = 0;
-        (AI_SECTOR_KEYWORDS[code] || []).forEach(function(keyword) {
+        sectorKeywordList(code).forEach(function(keyword) {
           if (keywordHits(query, keyword)) score += Math.max(String(keyword).length, 2);
         });
+        (AI_SERVICE_BONUS[code] || []).forEach(function(keyword) {
+          if (keywordHits(query, keyword)) score += 18;
+        });
+        const title = sectorTitleFor(code);
+        if (title && keywordHits(query, title)) score += Math.max(title.length, 4);
         if (score > bestScore) {
           bestScore = score;
           bestCode = code;
@@ -1854,12 +2173,21 @@
       return bestCode;
     }
 
+    function matchAiSector(query) {
+      const cleaned = String(query || "").trim();
+      const compact = normalizeMatchText(cleaned).replace(/[^a-z0-9\u00c0-\u024f\u0600-\u06ff]+/g, "");
+      if (cleaned.length <= 40 && SECTOR_PARAM_ALIASES[compact]) return SECTOR_PARAM_ALIASES[compact];
+      if (/^[a-v]$/i.test(cleaned)) return cleaned.toUpperCase();
+      return matchAiSectorByKeywords(query);
+    }
+
     function sectorTitleFor(code) {
-      return code === "ROVGO" ? tget("catOther") : tget("cat_" + code);
+      if (!code || code === "ROVGO") return tget("catOther");
+      return tget("cat_" + code) || tget("catOther");
     }
 
     function sectorTipFor(code) {
-      return code === "ROVGO" ? tget("aiTipOther") : tget("aiTip" + code);
+      return (!code || code === "ROVGO") ? tget("aiTipOther") : (tget("aiTip" + code) || tget("aiTipOther"));
     }
 
     function jumpToRequestForm() {
@@ -1869,54 +2197,237 @@
       if (desc) desc.focus({ preventScroll: true });
     }
 
-    function prefillRequestFromAi(sectorTitle, userQuery) {
+    function setSelectedSector(code) {
+      const select = document.getElementById("sectorSelect");
+      if (!select) return;
+      const value = code && (code === "ROVGO" || /^[A-V]$/.test(code)) ? code : "";
+      select.value = value;
+    }
+
+    function prefillRequestFromAi(sectorCode, userQuery) {
       const desc = document.getElementById("descInput");
       if (!desc) return;
-      desc.value = "[ROVGO AI Match: " + sectorTitle + "]\n" + userQuery;
+      setSelectedSector(sectorCode);
+      desc.value = String(userQuery || "").slice(0, 2000);
       desc.classList.add("ai-highlight");
       setTimeout(function() { desc.classList.remove("ai-highlight"); }, 2200);
+    }
+
+    function clipSummary(text) {
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      if (clean.length <= 180) return clean;
+      return clean.slice(0, 177) + "…";
+    }
+
+    function buildAnalysisSummary(sectorTitle, userQuery, tip) {
+      const lead = tget("aiSummaryLead").replace("{sector}", sectorTitle);
+      const excerpt = clipSummary(userQuery);
+      return lead + " " + excerpt + " " + tip;
+    }
+
+    let chatHistory = [];
+
+    function appendUserBubble(text) {
+      const userRow = document.createElement("div");
+      userRow.className = "ai-msg-row user";
+      const bubble = document.createElement("span");
+      bubble.className = "ai-user-bubble";
+      bubble.textContent = text;
+      userRow.appendChild(bubble);
+      chatMessages.appendChild(userRow);
     }
 
     function appendAiReply(userQuery) {
       const code = matchAiSector(userQuery);
       const sectorTitle = sectorTitleFor(code);
       const tip = sectorTipFor(code);
+      const row = document.createElement("div");
+      row.className = "ai-msg-row agent";
       const card = document.createElement("div");
-      card.className = "ai-msg-row agent";
-      card.innerHTML =
-        '<div class="ai-reply-card" data-ai-sector="' + escapeHtml(code) + '">' +
-          "<h4>" + escapeHtml(tget("aiMatchLabel")) + ": " + escapeHtml(sectorTitle) + "</h4>" +
-          "<p><strong>" + escapeHtml(tget("aiTipLabel")) + ":</strong> " + escapeHtml(tip) + "</p>" +
-          '<div class="ai-qualify">' + escapeHtml(tget("aiQualify")) + "</div>" +
-          '<button type="button" class="ai-form-btn">' + escapeHtml(tget("aiGoForm")) + "</button>" +
-        "</div>";
-      chatMessages.appendChild(card);
-      const btn = card.querySelector(".ai-form-btn");
-      if (btn) btn.addEventListener("click", jumpToRequestForm);
-      prefillRequestFromAi(sectorTitle, userQuery);
+      card.className = "ai-analysis-card";
+      card.setAttribute("data-ai-sector", code);
+      const heading = document.createElement("h4");
+      heading.textContent = tget("aiAnalysisTitle");
+      const sectorLine = document.createElement("p");
+      sectorLine.className = "ai-sector-line";
+      sectorLine.textContent = tget("aiMatchLabel") + ": " + sectorTitle;
+      const summaryLabel = document.createElement("p");
+      summaryLabel.className = "ai-summary-label";
+      summaryLabel.textContent = tget("aiSummaryLabel");
+      const summary = document.createElement("p");
+      summary.textContent = buildAnalysisSummary(sectorTitle, userQuery, tip);
+      const badge = document.createElement("div");
+      badge.className = "ai-qualify";
+      badge.textContent = tget("commissionLine");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ai-form-btn";
+      btn.textContent = tget("aiFillForm");
+      btn.addEventListener("click", function() {
+        prefillRequestFromAi(code, userQuery);
+        jumpToRequestForm();
+      });
+      card.appendChild(heading);
+      card.appendChild(sectorLine);
+      card.appendChild(summaryLabel);
+      card.appendChild(summary);
+      card.appendChild(badge);
+      card.appendChild(btn);
+      row.appendChild(card);
+      chatMessages.appendChild(row);
       chatMessages.scrollTop = chatMessages.scrollHeight;
-      setTimeout(jumpToRequestForm, 900);
+    }
+
+    function renderChatHistory() {
+      if (!chatMessages) return;
+      chatMessages.replaceChildren();
+      if (!chatHistory.length) {
+        chatMessages.classList.add("is-empty");
+        if (chatBox) {
+          chatBox.classList.add("is-empty");
+          chatBox.classList.remove("has-messages");
+        }
+        return;
+      }
+      revealChatMessages();
+      chatHistory.forEach(function(item) {
+        appendUserBubble(item);
+        appendAiReply(item);
+      });
+    }
+
+    function refreshDynamicUi() {
+      renderChatHistory();
+      if (lastTrackedOrder && lastTrackedNumber) {
+        const res = document.getElementById("trackResult");
+        const statusLabel = lastTrackedOrder.status === "processing" ? tget("statusProcessing") : (lastTrackedOrder.status || tget("statusProcessing"));
+        if (res) {
+          res.textContent = tget("detailStatus") + ": " + statusLabel + " · " + (lastTrackedOrder.reference || lastTrackedNumber);
+          res.style.color = "#16a34a";
+        }
+        renderTrackTimeline(lastTrackedOrder, lastTrackedNumber);
+      }
     }
 
     document.getElementById("chatSend").addEventListener("click", function() {
       const text = chatInput.value.trim();
       if (!text) return;
       revealChatMessages();
-      const userRow = document.createElement("div");
-      userRow.className = "ai-msg-row user";
-      userRow.innerHTML = '<span class="ai-user-bubble">' + escapeHtml(text) + "</span>";
-      chatMessages.appendChild(userRow);
+      chatHistory.push(text);
+      appendUserBubble(text);
       chatInput.value = "";
       appendAiReply(text);
       chatMessages.scrollTop = chatMessages.scrollHeight;
     });
     chatInput.addEventListener("keypress", function(e) { if (e.key === "Enter") document.getElementById("chatSend").click(); });
 
+    function sanitizeQueryValue(value, maxLen) {
+      return String(value || "")
+        .replace(/[\u0000-\u001F\u007F]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, maxLen);
+    }
+
+    function resolveSectorParam(raw) {
+      const cleaned = sanitizeQueryValue(raw, 80);
+      if (!cleaned) return "";
+      const compact = normalizeMatchText(cleaned).replace(/[^a-z0-9\u00c0-\u024f\u0600-\u06ff]+/g, "");
+      if (SECTOR_PARAM_ALIASES[compact]) return SECTOR_PARAM_ALIASES[compact];
+      if (/^[a-v]$/i.test(cleaned)) return cleaned.toUpperCase();
+      if (/^rovgo$/i.test(cleaned) || /sonstiges|individuell|other|custom/i.test(cleaned)) return "ROVGO";
+      const langs = Object.keys(translations);
+      for (let i = 0; i < langs.length; i += 1) {
+        const pack = translations[langs[i]] || {};
+        for (let code = 65; code <= 86; code += 1) {
+          const letter = String.fromCharCode(code);
+          const title = pack["cat_" + letter];
+          if (title && normalizeMatchText(title) === normalizeMatchText(cleaned)) return letter;
+        }
+        if (pack.catOther && normalizeMatchText(pack.catOther) === normalizeMatchText(cleaned)) return "ROVGO";
+      }
+      const matched = matchAiSectorByKeywords(cleaned);
+      return matched || "";
+    }
+
+    function resolveCountryParam(raw) {
+      const cleaned = sanitizeQueryValue(raw, 80);
+      if (!cleaned) return "";
+      let iso = cleaned.toUpperCase();
+      if (iso === "UK") iso = "GB";
+      if (/^[A-Z]{2}$/.test(iso) && countryByIso(iso)) return iso;
+      const needle = normalizeMatchText(cleaned);
+      const found = (window.ROVGO_COUNTRIES || []).find(function(country) {
+        return normalizeMatchText(country.iso) === needle
+          || normalizeMatchText(country.de) === needle
+          || normalizeMatchText(country.en) === needle;
+      });
+      return found ? found.iso : "";
+    }
+
+    function applyCountrySelection(iso) {
+      if (!iso) return;
+      const countryCombo = document.getElementById("countryCombo");
+      const countrySelect = document.getElementById("countrySelect");
+      if (countryCombo) setComboValue(countryCombo, iso, false);
+      if (countrySelect) countrySelect.value = iso;
+      syncDialFromCountry();
+      setActivePricingCountry(iso);
+    }
+
+    function applyUrlQueryParams() {
+      let params;
+      try {
+        params = new URLSearchParams(window.location.search);
+      } catch (err) {
+        return;
+      }
+      const sectorRaw = sanitizeQueryValue(params.get("sector"), 80);
+      const queryRaw = sanitizeQueryValue(params.get("q"), 2000);
+      const countryRaw = sanitizeQueryValue(params.get("country"), 80);
+      const trackRaw = digitsOnly(params.get("track") || "").slice(0, 12);
+      let shouldScrollForm = false;
+
+      if (countryRaw) {
+        const iso = resolveCountryParam(countryRaw);
+        if (iso) applyCountrySelection(iso);
+      }
+      if (sectorRaw) {
+        const code = resolveSectorParam(sectorRaw);
+        if (code) {
+          setSelectedSector(code);
+          shouldScrollForm = true;
+        }
+      }
+      if (queryRaw) {
+        const desc = document.getElementById("descInput");
+        if (desc) desc.value = queryRaw;
+        if (!sectorRaw) {
+          const guessed = matchAiSector(queryRaw);
+          if (guessed) setSelectedSector(guessed);
+        }
+        shouldScrollForm = true;
+      }
+      if (trackRaw) {
+        const track = document.getElementById("trackInput");
+        if (track) track.value = trackRaw;
+        runTrackLookup(true);
+        const section = document.getElementById("trackSection");
+        if (section && !shouldScrollForm) section.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      if (shouldScrollForm) {
+        setTimeout(jumpToRequestForm, 80);
+      }
+    }
+
     applyLang("de");
     populateLegalInfo(document);
     updateGeoPricing();
-    const cantonReady = document.getElementById("cantonInput");
-    if (cantonReady) cantonReady.focus({ preventScroll: true });
+    applyUrlQueryParams();
+    if (!window.location.search) {
+      const cantonReady = document.getElementById("cantonInput");
+      if (cantonReady) cantonReady.focus({ preventScroll: true });
+    }
   </script>
 </body>
 </html>
