@@ -1,0 +1,544 @@
+/**
+ * ROVGO v4.0 Final Polish & Accessibility Layer
+ * Scoped so existing v3.0 layouts, header chrome, chips, and modals stay intact.
+ */
+(function () {
+  "use strict";
+
+  var SPEECH_LOCALES = {
+    de: "de-CH",
+    en: "en-US",
+    fr: "fr-CH",
+    it: "it-CH",
+    es: "es-ES",
+    ar: "ar-SA",
+    pt: "pt-PT",
+    tr: "tr-TR",
+    nl: "nl-NL",
+    pl: "pl-PL",
+    ru: "ru-RU",
+    uk: "uk-UA",
+    zh: "zh-CN",
+    ja: "ja-JP",
+    ko: "ko-KR",
+    hi: "hi-IN",
+    sv: "sv-SE",
+    el: "el-GR",
+    sq: "sq-AL",
+    id: "id-ID"
+  };
+
+  var I18N = {
+    de: {
+      savingsTitle: "0 % Provision – Ihre Ersparnis",
+      savingsLead: "Vergleichen Sie die übliche Portalprovision mit ROVGO.",
+      savingsLabel: "Auftragswert (CHF)",
+      savingsOther: "Andere Portale (15%):",
+      savingsRovgo: "ROVGO. (0% Provision):",
+      savingsSaved: "gespart",
+      printReceipt: "Beleg drucken / als PDF speichern",
+      micStart: "Spracheingabe starten",
+      micStop: "Spracheingabe stoppen",
+      micUnsupported: "Spracheingabe wird in diesem Browser nicht unterstützt"
+    },
+    en: {
+      savingsTitle: "0% commission – your savings",
+      savingsLead: "Compare a typical portal commission with ROVGO.",
+      savingsLabel: "Order value (CHF)",
+      savingsOther: "Other portals (15%):",
+      savingsRovgo: "ROVGO. (0% commission):",
+      savingsSaved: "saved",
+      printReceipt: "Print receipt / Save PDF",
+      micStart: "Start voice input",
+      micStop: "Stop voice input",
+      micUnsupported: "Voice input is not supported in this browser"
+    },
+    fr: {
+      savingsTitle: "0 % de commission – vos économies",
+      savingsLead: "Comparez la commission habituelle des portails avec ROVGO.",
+      savingsLabel: "Valeur de la commande (CHF)",
+      savingsOther: "Autres portails (15 %) :",
+      savingsRovgo: "ROVGO. (0 % de commission) :",
+      savingsSaved: "économisés",
+      printReceipt: "Imprimer le reçu / Enregistrer en PDF",
+      micStart: "Démarrer la saisie vocale",
+      micStop: "Arrêter la saisie vocale",
+      micUnsupported: "La saisie vocale n'est pas prise en charge par ce navigateur"
+    },
+    it: {
+      savingsTitle: "0 % di commissione – il tuo risparmio",
+      savingsLead: "Confronta la commissione tipica dei portali con ROVGO.",
+      savingsLabel: "Valore dell'incarico (CHF)",
+      savingsOther: "Altri portali (15%):",
+      savingsRovgo: "ROVGO. (0% di commissione):",
+      savingsSaved: "risparmiati",
+      printReceipt: "Stampa ricevuta / Salva PDF",
+      micStart: "Avvia input vocale",
+      micStop: "Interrompi input vocale",
+      micUnsupported: "L'input vocale non è supportato in questo browser"
+    },
+    ar: {
+      savingsTitle: "عمولة 0٪ – توفيرك",
+      savingsLead: "قارن عمولة البوابات المعتادة مع ROVGO.",
+      savingsLabel: "قيمة الطلب (CHF)",
+      savingsOther: "البوابات الأخرى (15٪):",
+      savingsRovgo: "ROVGO. (عمولة 0٪):",
+      savingsSaved: "تم التوفير",
+      printReceipt: "طباعة الإيصال / حفظ PDF",
+      micStart: "بدء الإدخال الصوتي",
+      micStop: "إيقاف الإدخال الصوتي",
+      micUnsupported: "الإدخال الصوتي غير مدعوم في هذا المتصفح"
+    },
+    es: {
+      savingsTitle: "0 % de comisión – tu ahorro",
+      savingsLead: "Compara la comisión habitual de otros portales con ROVGO.",
+      savingsLabel: "Valor del pedido (CHF)",
+      savingsOther: "Otros portales (15%):",
+      savingsRovgo: "ROVGO. (0% de comisión):",
+      savingsSaved: "ahorrados",
+      printReceipt: "Imprimir recibo / Guardar PDF",
+      micStart: "Iniciar entrada de voz",
+      micStop: "Detener entrada de voz",
+      micUnsupported: "La entrada de voz no es compatible con este navegador"
+    }
+  };
+
+  var AR_LABELS = [
+    { match: ["Anfrage senden", "إرسال الطلب"], value: "إرسال طلب" },
+    { match: ["Für Privatpersonen & Unternehmen weltweit"], value: "للأفراد والشركات حول العالم" },
+    { match: ["Strasse / الشارع", "Strasse/الشارع"], value: "الشارع" },
+    { match: ["Nr. / رقم", "Nr./رقم"], value: "رقم المبنى" },
+    { match: ["Privatperson / فرد", "Privatperson/فرد"], value: "فرد" }
+  ];
+
+  var MIC_SVG =
+    '<svg class="rovgo-mic-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="9" y="3" width="6" height="11" rx="3"></rect>' +
+      '<path d="M5 11a7 7 0 0 0 14 0"></path>' +
+      '<path d="M12 18v3"></path>' +
+      '<path d="M8 21h8"></path>' +
+    "</svg>";
+
+  var speechSessions = [];
+  var applyingPolish = false;
+
+  function currentLang() {
+    return (document.documentElement.lang || "de").slice(0, 2).toLowerCase();
+  }
+
+  function isArabic() {
+    return currentLang() === "ar" || document.documentElement.dir === "rtl" || document.body.dir === "rtl";
+  }
+
+  function t(key) {
+    var pack = I18N[currentLang()] || I18N.en;
+    return pack[key] || I18N.en[key] || I18N.de[key] || key;
+  }
+
+  function formatChf(amount) {
+    var n = Math.round(Number(amount) || 0);
+    var sign = n < 0 ? "-" : "";
+    var digits = String(Math.abs(n));
+    return sign + digits.replace(/\B(?=(\d{3})+(?!\d))/g, "'");
+  }
+
+  function injectStyles() {
+    if (document.getElementById("rovgo-v4-style")) return;
+    var style = document.createElement("style");
+    style.id = "rovgo-v4-style";
+    style.textContent = [
+      "#requestForm input:not([type='checkbox']):not([type='radio']):not([type='hidden']),",
+      "#requestForm select,",
+      "#requestForm textarea,",
+      "#requestForm button[type='submit'],",
+      "#mainForm input:not([type='checkbox']):not([type='radio']):not([type='hidden']),",
+      "#mainForm select,",
+      "#mainForm textarea,",
+      "#mainForm button[type='submit'],",
+      "#mainForm .combo-toggle,",
+      "#herzensForm input:not([type='checkbox']):not([type='radio']):not([type='hidden']),",
+      "#herzensForm textarea,",
+      "#herzensForm button[type='submit'],",
+      "#herzensForm .combo-toggle,",
+      "#reviewForm textarea,",
+      "#reviewForm button[type='submit'],",
+      "#trackInput,",
+      "#trackBtn,",
+      "#chatInput,",
+      "#chatSend,",
+      "#rovgo-val-input,",
+      ".main-search > button,",
+      ".ai-banner > button {",
+      "  min-height: 52px !important;",
+      "  font-size: 16.5px !important;",
+      "  border-radius: 12px !important;",
+      "}",
+      "#chatSend, #trackBtn { padding-inline: 18px !important; }",
+      ".rovgo-mic-wrap { position: relative; display: block; width: 100%; min-width: 0; }",
+      "#aiChatSection .rovgo-mic-wrap { flex: 1 1 auto; }",
+      "#descInput.rovgo-has-mic, #chatInput.rovgo-has-mic, textarea.rovgo-has-mic, input.rovgo-has-mic {",
+      "  padding-inline-end: 54px !important;",
+      "}",
+      ".rovgo-mic-trigger {",
+      "  position: absolute;",
+      "  inset-inline-end: 8px;",
+      "  top: 50%;",
+      "  transform: translateY(-50%);",
+      "  width: 38px;",
+      "  height: 38px;",
+      "  min-height: 38px !important;",
+      "  min-width: 38px;",
+      "  padding: 0 !important;",
+      "  border-radius: 50% !important;",
+      "  border: 1.5px solid #E05A50;",
+      "  background: #FFFFFF;",
+      "  color: #E05A50;",
+      "  display: inline-flex;",
+      "  align-items: center;",
+      "  justify-content: center;",
+      "  cursor: pointer;",
+      "  z-index: 2;",
+      "  box-shadow: none;",
+      "  font-size: 0 !important;",
+      "  line-height: 0;",
+      "}",
+      ".rovgo-mic-wrap.is-textarea .rovgo-mic-trigger { top: 10px; transform: none; }",
+      ".rovgo-mic-trigger:hover, .rovgo-mic-trigger.is-listening { background: #fff5f4; }",
+      ".rovgo-mic-trigger.is-listening { box-shadow: 0 0 0 3px rgba(224,90,80,0.18); }",
+      ".rovgo-mic-trigger:focus-visible { outline: 2px solid rgba(224,90,80,0.45); outline-offset: 2px; }",
+      "[dir='rtl'] .rovgo-mic-trigger { inset-inline-end: 8px; }",
+      "#rovgo-savings-card {",
+      "  max-width: 800px;",
+      "  margin: 28px auto;",
+      "  background: #FFFFFF;",
+      "  border: 1px solid #E05A50;",
+      "  border-radius: 16px;",
+      "  padding: 24px 22px;",
+      "  box-sizing: border-box;",
+      "}",
+      "#rovgo-savings-card .rovgo-savings-brand { margin-bottom: 10px; }",
+      "#rovgo-savings-card h2 { color: #E05A50; font-size: 22px; margin: 0 0 8px; }",
+      "#rovgo-savings-card p { color: #4b5563; font-size: 14.5px; margin: 0 0 16px; }",
+      "#rovgo-savings-card label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 14px; }",
+      "#rovgo-savings-card .rovgo-savings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }",
+      "#rovgo-savings-card .rovgo-savings-tile {",
+      "  background: #fff;",
+      "  border: 1px solid #e6ebf0;",
+      "  border-radius: 12px;",
+      "  padding: 14px 14px 12px;",
+      "}",
+      "#rovgo-savings-card .rovgo-savings-tile strong { display: block; font-size: 13px; color: #646c73; margin-bottom: 6px; }",
+      "#rovgo-savings-card .rovgo-savings-tile span { display: block; font-size: 20px; font-weight: 800; }",
+      "#rovgo-savings-card .rovgo-savings-other span { color: #9a3412; }",
+      "#rovgo-savings-card .rovgo-savings-rovgo { border-color: #E05A50; background: #fffafa; }",
+      "#rovgo-savings-card .rovgo-savings-rovgo span { color: #E05A50; }",
+      "#rovgo-savings-card .rovgo-inline, #rovgo-savings-card .rovgo-brand { direction: ltr; unicode-bidi: isolate; }",
+      "#rovgo-print-receipt {",
+      "  display: block;",
+      "  width: 100%;",
+      "  margin-top: 14px;",
+      "  min-height: 52px;",
+      "  font-size: 16.5px;",
+      "  border-radius: 12px;",
+      "  border: 1px solid #E05A50;",
+      "  background: #FFFFFF;",
+      "  color: #E05A50;",
+      "  font-weight: 700;",
+      "  cursor: pointer;",
+      "}",
+      "#rovgo-print-receipt:hover { background: #fff8f7; }",
+      "@media (max-width: 640px) {",
+      "  #rovgo-savings-card { margin: 20px 12px; padding: 20px 16px; }",
+      "  #rovgo-savings-card .rovgo-savings-grid { grid-template-columns: 1fr; }",
+      "}",
+      "@media print {",
+      "  header, footer, .mobile-sticky, .hero, .ai-banner, .section-wrap, .grid-4,",
+      "  #aiChatSection, #partner, #herzensForm, #reviewForm, .modal-overlay,",
+      "  #rovgo-savings-card, #rovgo-print-receipt, .adsbygoogle, iframe {",
+      "    display: none !important;",
+      "  }",
+      "  body { background: #fff !important; padding: 0 !important; }",
+      "  #trackSection {",
+      "    display: block !important;",
+      "    max-width: 100% !important;",
+      "    margin: 0 !important;",
+      "    border: 1px solid #E05A50 !important;",
+      "    box-shadow: none !important;",
+      "  }",
+      "  #trackInput, #trackBtn { display: none !important; }",
+      "}"
+    ].join("\n");
+    document.head.appendChild(style);
+  }
+
+  function findFaqAnchor() {
+    return document.getElementById("faqSection")
+      || (document.querySelector("[data-i18n='faqTitle']") && document.querySelector("[data-i18n='faqTitle']").closest(".section-wrap, .form-box, section"));
+  }
+
+  function ensureSavingsCard() {
+    var card = document.getElementById("rovgo-savings-card");
+    var faq = findFaqAnchor();
+    if (!faq || !faq.parentNode) return card;
+    if (!card) {
+      card = document.createElement("section");
+      card.id = "rovgo-savings-card";
+      card.setAttribute("aria-labelledby", "rovgo-savings-title");
+      card.innerHTML =
+        '<div class="rovgo-savings-brand"><span class="rovgo-brand">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span></div>' +
+        '<h2 id="rovgo-savings-title"></h2>' +
+        '<p id="rovgo-savings-lead"></p>' +
+        '<label for="rovgo-val-input" id="rovgo-savings-label"></label>' +
+        '<input type="number" id="rovgo-val-input" min="0" step="50" value="4000" inputmode="decimal">' +
+        '<div class="rovgo-savings-grid">' +
+          '<div class="rovgo-savings-tile rovgo-savings-other"><strong id="rovgo-savings-other-label"></strong><span id="rovgo-savings-other-value"></span></div>' +
+          '<div class="rovgo-savings-tile rovgo-savings-rovgo"><strong id="rovgo-savings-rovgo-label"></strong><span id="rovgo-savings-rovgo-value"></span></div>' +
+        "</div>";
+      faq.parentNode.insertBefore(card, faq);
+      var input = card.querySelector("#rovgo-val-input");
+      input.addEventListener("input", updateSavingsValues);
+      input.addEventListener("change", updateSavingsValues);
+    } else if (card.nextElementSibling !== faq) {
+      faq.parentNode.insertBefore(card, faq);
+    }
+    localizeSavingsCard();
+    updateSavingsValues();
+    return card;
+  }
+
+  function localizeSavingsCard() {
+    var title = document.getElementById("rovgo-savings-title");
+    if (!title) return;
+    title.textContent = t("savingsTitle");
+    document.getElementById("rovgo-savings-lead").textContent = t("savingsLead");
+    document.getElementById("rovgo-savings-label").textContent = t("savingsLabel");
+    document.getElementById("rovgo-savings-other-label").textContent = t("savingsOther");
+    var rovgoLabel = document.getElementById("rovgo-savings-rovgo-label");
+    rovgoLabel.innerHTML = "";
+    var brand = document.createElement("span");
+    brand.className = "rovgo-inline";
+    brand.textContent = "ROVGO.";
+    rovgoLabel.appendChild(brand);
+    rovgoLabel.appendChild(document.createTextNode(" " + t("savingsRovgo").replace(/^ROVGO\.\s*/, "")));
+  }
+
+  function updateSavingsValues() {
+    var input = document.getElementById("rovgo-val-input");
+    if (!input) return;
+    var amount = parseFloat(String(input.value).replace(/'/g, "").replace(",", "."));
+    if (!isFinite(amount) || amount < 0) amount = 0;
+    var commission = amount * 0.15;
+    var other = document.getElementById("rovgo-savings-other-value");
+    var rovgo = document.getElementById("rovgo-savings-rovgo-value");
+    if (other) other.textContent = "- " + formatChf(commission) + " CHF";
+    if (rovgo) rovgo.textContent = "+ " + formatChf(commission) + " CHF " + t("savingsSaved");
+  }
+
+  function ensurePrintButton() {
+    var section = document.getElementById("trackSection");
+    if (!section) return;
+    var btn = document.getElementById("rovgo-print-receipt");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "rovgo-print-receipt";
+      btn.addEventListener("click", function () {
+        try { window.print(); } catch (err) {}
+      });
+      section.appendChild(btn);
+    }
+    btn.textContent = t("printReceipt");
+  }
+
+  function wrapWithMic(field) {
+    if (!field || field.dataset.rovgoMic === "1") return;
+    var parent = field.parentNode;
+    if (!parent) return;
+    var wrap = document.createElement("div");
+    wrap.className = "rovgo-mic-wrap" + (field.tagName === "TEXTAREA" ? " is-textarea" : "");
+    parent.insertBefore(wrap, field);
+    wrap.appendChild(field);
+    field.classList.add("rovgo-has-mic");
+    field.dataset.rovgoMic = "1";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "rovgo-mic-trigger";
+    btn.innerHTML = MIC_SVG;
+    wrap.appendChild(btn);
+    bindSpeech(field, btn);
+  }
+
+  function speechSupported() {
+    return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  }
+
+  function bindSpeech(field, btn) {
+    var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var rec = null;
+    var listening = false;
+
+    function setListening(on) {
+      listening = !!on;
+      btn.classList.toggle("is-listening", listening);
+      btn.setAttribute("aria-pressed", listening ? "true" : "false");
+      btn.setAttribute("aria-label", listening ? t("micStop") : t("micStart"));
+      btn.title = btn.getAttribute("aria-label");
+    }
+
+    setListening(false);
+
+    if (!Rec) {
+      btn.setAttribute("aria-label", t("micUnsupported"));
+      btn.title = t("micUnsupported");
+      btn.addEventListener("click", function (e) {
+        e.preventDefault();
+      });
+      speechSessions.push({ refresh: function () { setListening(false); } });
+      return;
+    }
+
+    rec = new Rec();
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.continuous = false;
+
+    rec.onresult = function (event) {
+      try {
+        var transcript = event.results && event.results[0] && event.results[0][0] && event.results[0][0].transcript;
+        if (!transcript) return;
+        var next = String(transcript).trim();
+        if (!next) return;
+        field.value = field.value ? (field.value.replace(/\s+$/, "") + " " + next) : next;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      } catch (err) {}
+    };
+    rec.onend = function () { setListening(false); };
+    rec.onerror = function () { setListening(false); };
+
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      rec.lang = SPEECH_LOCALES[currentLang()] || "de-CH";
+      try {
+        if (listening) {
+          rec.stop();
+          setListening(false);
+        } else {
+          rec.start();
+          setListening(true);
+        }
+      } catch (err) {
+        try { rec.stop(); } catch (stopErr) {}
+        setListening(false);
+      }
+    });
+
+    speechSessions.push({
+      refresh: function () {
+        rec.lang = SPEECH_LOCALES[currentLang()] || "de-CH";
+        setListening(listening);
+      },
+      stop: function () {
+        try { rec.stop(); } catch (err) {}
+        setListening(false);
+      }
+    });
+  }
+
+  function ensureVoiceInputs() {
+    wrapWithMic(document.getElementById("descInput"));
+    wrapWithMic(document.getElementById("chatInput"));
+    var extras = document.querySelectorAll("#aiChatSection input[type='text'], #aiChatSection textarea");
+    extras.forEach(function (el) {
+      if (el.id !== "chatInput") wrapWithMic(el);
+    });
+  }
+
+  function replaceExactText(root, from, to) {
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && node.nodeValue.indexOf(from) !== -1) {
+        node.nodeValue = node.nodeValue.split(from).join(to);
+      }
+    }
+  }
+
+  function polishCopy() {
+    replaceExactText(document.body, "ProvisionErster", "Provision • Erster");
+    if (!isArabic()) return;
+    AR_LABELS.forEach(function (item) {
+      item.match.forEach(function (from) {
+        document.querySelectorAll("h1,h2,h3,p,label,button,option,span,strong,a,div").forEach(function (el) {
+          if (el.children.length === 0 && el.textContent && el.textContent.trim() === from) {
+            el.textContent = item.value;
+          }
+        });
+        replaceExactText(document.body, from, item.value);
+      });
+    });
+    var sendBtn = document.querySelector("#mainForm button[type='submit'], #requestForm button[type='submit']");
+    if (sendBtn && /Anfrage senden|إرسال الطلب/.test(sendBtn.textContent || "")) {
+      sendBtn.textContent = "إرسال طلب";
+    }
+    var street = document.querySelector("[data-i18n='street']");
+    if (street) street.textContent = "الشارع";
+    var number = document.querySelector("[data-i18n='number']");
+    if (number) number.textContent = "رقم المبنى";
+    var priv = document.querySelector("option[data-i18n='private'], option[value='private']");
+    if (priv) priv.textContent = "فرد";
+  }
+
+  function refreshLocalizedUi() {
+    if (applyingPolish) return;
+    applyingPolish = true;
+    try {
+      polishCopy();
+      localizeSavingsCard();
+      updateSavingsValues();
+      ensurePrintButton();
+      speechSessions.forEach(function (session) {
+        if (session.refresh) session.refresh();
+      });
+    } finally {
+      applyingPolish = false;
+    }
+  }
+
+  function observeLanguage() {
+    var observer = new MutationObserver(function () {
+      refreshLocalizedUi();
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["lang", "dir"] });
+    if (document.body) observer.observe(document.body, { attributes: true, attributeFilter: ["lang", "dir"] });
+  }
+
+  function registerServiceWorker() {
+    if (!("serviceWorker" in navigator)) return;
+    try {
+      navigator.serviceWorker.register("/sw.js").catch(function () {});
+    } catch (err) {}
+  }
+
+  function boot() {
+    injectStyles();
+    var faqWrap = document.querySelector("[data-i18n='faqTitle']");
+    if (faqWrap) {
+      var section = faqWrap.closest(".section-wrap") || faqWrap.closest(".form-box");
+      if (section && !section.id) section.id = "faqSection";
+    }
+    ensureSavingsCard();
+    ensurePrintButton();
+    ensureVoiceInputs();
+    refreshLocalizedUi();
+    observeLanguage();
+    registerServiceWorker();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();

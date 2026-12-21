@@ -1,0 +1,31 @@
+{
+  "name": "ROVGO – Global AI Service Marketplace",
+  "short_name": "ROVGO",
+  "description": "Jede Branche. Jeder Beruf. Jedes Projekt. 0 % Provision – Erster Abschluss 100 % gratis.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#E05A50",
+  "lang": "de",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

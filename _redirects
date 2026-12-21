@@ -4,6 +4,12 @@
 /llms-full.txt /llms-full.txt 200
 /.well-known/ai-plugin.json /.well-known/ai-plugin.json 200
 /.well-known/* /.well-known/:splat 200
+/manifest.json /manifest.json 200
+/rovgo-v4-final.js /rovgo-v4-final.js 200
+/icon-192.png /icon-192.png 200
+/icon-512.png /icon-512.png 200
+/icon.svg /icon.svg 200
+/sw.js /sw.js 200
 
 http://rovgo.ch/* https://rovgo.ch/:splat 301
 http://www.rovgo.ch/* https://rovgo.ch/:splat 301
