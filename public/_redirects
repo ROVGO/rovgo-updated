@@ -11,6 +11,7 @@
 /icon.svg /icon.svg 200
 /sw.js /sw.js 200
 /rovgo-v5-engine.js /rovgo-v5-engine.js 200
+/rovgo-v6-hypergrowth.js /rovgo-v6-hypergrowth.js 200
 
 http://rovgo.ch/* https://rovgo.ch/:splat 301
 http://www.rovgo.ch/* https://rovgo.ch/:splat 301

@@ -15,6 +15,7 @@
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <script src="/rovgo-v4-final.js" defer></script>
   <script src="/rovgo-v5-engine.js" defer></script>
+  <script src="/rovgo-v6-hypergrowth.js" defer></script>
   <meta property="og:title" content="ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z." />
   <meta property="og:description" content="Schweizer & globaler Marktplatz für Menschen & KI. 0% Provision, erster Abschluss gratis, nDSG-konform. 3427 Utzenstorf, Bern." />
   <meta property="og:url" content="https://rovgo.ch/" />
@@ -660,6 +661,7 @@
         <div class="inline-field"><label data-i18n="number">Nr.</label><input type="text" name="number"></div>
       </div>
       <input type="hidden" name="rovgo_lead_priority" id="rovgoLeadPriority" value="">
+      <input type="hidden" name="referred_by" id="rovgoReferredBy" value="">
       <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off">
       <button type="submit" class="btn-submit" data-i18n="sendRequest">Anfrage senden</button>
       <p class="privacy-note" data-i18n="privacy">Deine Daten werden gemäß nDSG vertraulich behandelt und nicht an Dritte weitergegeben.</p>
@@ -1820,7 +1822,8 @@
         village: (form.querySelector('[name="village"]') || {}).value || "",
         street: (form.querySelector('[name="street"]') || {}).value || "",
         number: (form.querySelector('[name="number"]') || {}).value || "",
-        leadPriority: (form.querySelector('[name="rovgo_lead_priority"]') || {}).value || ""
+        leadPriority: (form.querySelector('[name="rovgo_lead_priority"]') || {}).value || "",
+        referredBy: (form.querySelector('[name="referred_by"]') || {}).value || ""
       };
     }
 
@@ -1916,6 +1919,17 @@
         "Beschreibung: " + order.description,
         "Lead-Priorität: " + (order.leadPriority || "-")
       ];
+      let storedReferral = "";
+      try {
+        storedReferral = String(localStorage.getItem("rovgo_referred_by") || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
+      } catch (err) {}
+      const referredBy = String(
+        order.referredBy
+        || ((document.querySelector('#mainForm input[name="referred_by"]') || {}).value || "")
+        || (storedReferral ? ("VIP_REF_" + storedReferral) : "")
+        || ""
+      ).trim();
+      if (referredBy) lines.push("Empfohlen von: " + referredBy);
       const formData = new FormData();
       formData.append("access_key", ROVGO_CONFIG.web3formsAccessKey);
       formData.append("subject", "ROVGO Anfrage " + order.reference);
@@ -1932,6 +1946,7 @@
       formData.append("sector", order.sectorTitle || order.sector || "");
       formData.append("description", order.description || "");
       formData.append("rovgo_lead_priority", order.leadPriority || ((document.querySelector('#mainForm input[name="rovgo_lead_priority"]') || {}).value || ""));
+      if (referredBy) formData.append("referred_by", referredBy);
       formData.append("message", lines.join("\n"));
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
@@ -1982,6 +1997,9 @@
         populateCountryAndDial();
         syncDialFromCountry();
         syncCompanyFields();
+        if (typeof window.captureReferralCode === "function") {
+          try { window.captureReferralCode(); } catch (err) {}
+        }
         return true;
       } finally {
         if (submitBtn) submitBtn.disabled = false;
