@@ -1,7 +1,55 @@
 // Keep these statements in lockstep with /schema.sql.
-// Auto-migration uses env.DB.batch() so the owner never has to run SQL by hand.
+// Live rovgo-db already has `requests` and `providers` without the newer columns.
+// Auto-migration therefore runs CREATE TABLE, then ALTER TABLE, then CREATE INDEX.
 
-export const SCHEMA_STATEMENTS = [
+export const CREATE_TABLE_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS providers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  phone TEXT,
+  category TEXT NOT NULL,
+  city TEXT NOT NULL,
+  country TEXT DEFAULT 'CH',
+  is_founding_member INTEGER DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  slug TEXT,
+  contact_name TEXT,
+  sector TEXT,
+  postal_code TEXT,
+  canton TEXT,
+  tier TEXT DEFAULT 'free',
+  status TEXT DEFAULT 'active',
+  subscription_status TEXT DEFAULT 'free',
+  stripe_customer_id TEXT,
+  referral_code TEXT,
+  referred_by TEXT,
+  free_months_earned INTEGER DEFAULT 0,
+  source_platform TEXT DEFAULT 'rovgo',
+  ecosystem_user_id TEXT,
+  updated_at TEXT
+)`,
+  `CREATE TABLE IF NOT EXISTS requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  customer_name TEXT NOT NULL,
+  customer_email TEXT NOT NULL,
+  customer_phone TEXT,
+  category TEXT NOT NULL DEFAULT 'general',
+  city TEXT NOT NULL DEFAULT 'Switzerland',
+  description TEXT NOT NULL DEFAULT '',
+  status TEXT DEFAULT 'open',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  tracking_id TEXT,
+  form_type TEXT DEFAULT 'anfrage',
+  sector TEXT,
+  postal_code TEXT,
+  country TEXT DEFAULT 'CH',
+  language TEXT DEFAULT 'de',
+  lang TEXT DEFAULT 'de',
+  source TEXT DEFAULT 'web',
+  source_platform TEXT DEFAULT 'rovgo',
+  ecosystem_user_id TEXT
+)`,
   `CREATE TABLE IF NOT EXISTS partners (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   slug TEXT NOT NULL UNIQUE,
@@ -20,25 +68,11 @@ export const SCHEMA_STATEMENTS = [
   referred_by TEXT,
   free_months_earned INTEGER NOT NULL DEFAULT 0,
   stripe_customer_id TEXT,
+  source_platform TEXT DEFAULT 'rovgo',
+  ecosystem_user_id TEXT,
+  subscription_status TEXT DEFAULT 'free',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-)`,
-  `CREATE TABLE IF NOT EXISTS requests (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  tracking_id TEXT NOT NULL UNIQUE,
-  form_type TEXT NOT NULL DEFAULT 'anfrage',
-  sector TEXT,
-  postal_code TEXT,
-  city TEXT,
-  country TEXT DEFAULT 'CH',
-  customer_name TEXT NOT NULL,
-  customer_email TEXT NOT NULL,
-  customer_phone TEXT,
-  language TEXT NOT NULL DEFAULT 'de',
-  description TEXT,
-  source TEXT NOT NULL DEFAULT 'web',
-  status TEXT NOT NULL DEFAULT 'received',
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 )`,
   `CREATE TABLE IF NOT EXISTS matches (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -61,8 +95,23 @@ export const SCHEMA_STATEMENTS = [
   currency TEXT NOT NULL DEFAULT 'CHF',
   tier TEXT,
   status TEXT NOT NULL DEFAULT 'pending',
+  source_platform TEXT DEFAULT 'rovgo',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (partner_id) REFERENCES partners(id)
+)`,
+  `CREATE TABLE IF NOT EXISTS subscriptions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  partner_id INTEGER,
+  provider_id INTEGER,
+  email TEXT,
+  stripe_customer_id TEXT,
+  stripe_session_id TEXT,
+  tier TEXT,
+  status TEXT NOT NULL DEFAULT 'active',
+  amount_chf REAL,
+  source_platform TEXT NOT NULL DEFAULT 'rovgo',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT
 )`,
   `CREATE TABLE IF NOT EXISTS referrals (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -78,7 +127,52 @@ export const SCHEMA_STATEMENTS = [
   key TEXT PRIMARY KEY,
   count INTEGER NOT NULL,
   window_start INTEGER NOT NULL
-)`,
+)`
+];
+
+export const ALTER_STATEMENTS = [
+  `ALTER TABLE requests ADD COLUMN tracking_id TEXT`,
+  `ALTER TABLE requests ADD COLUMN form_type TEXT DEFAULT 'anfrage'`,
+  `ALTER TABLE requests ADD COLUMN sector TEXT`,
+  `ALTER TABLE requests ADD COLUMN postal_code TEXT`,
+  `ALTER TABLE requests ADD COLUMN country TEXT DEFAULT 'CH'`,
+  `ALTER TABLE requests ADD COLUMN language TEXT DEFAULT 'de'`,
+  `ALTER TABLE requests ADD COLUMN lang TEXT DEFAULT 'de'`,
+  `ALTER TABLE requests ADD COLUMN source TEXT DEFAULT 'web'`,
+  `ALTER TABLE requests ADD COLUMN source_platform TEXT DEFAULT 'rovgo'`,
+  `ALTER TABLE requests ADD COLUMN ecosystem_user_id TEXT`,
+  `ALTER TABLE providers ADD COLUMN slug TEXT`,
+  `ALTER TABLE providers ADD COLUMN contact_name TEXT`,
+  `ALTER TABLE providers ADD COLUMN sector TEXT`,
+  `ALTER TABLE providers ADD COLUMN postal_code TEXT`,
+  `ALTER TABLE providers ADD COLUMN canton TEXT`,
+  `ALTER TABLE providers ADD COLUMN tier TEXT DEFAULT 'free'`,
+  `ALTER TABLE providers ADD COLUMN status TEXT DEFAULT 'active'`,
+  `ALTER TABLE providers ADD COLUMN subscription_status TEXT DEFAULT 'free'`,
+  `ALTER TABLE providers ADD COLUMN stripe_customer_id TEXT`,
+  `ALTER TABLE providers ADD COLUMN referral_code TEXT`,
+  `ALTER TABLE providers ADD COLUMN referred_by TEXT`,
+  `ALTER TABLE providers ADD COLUMN free_months_earned INTEGER DEFAULT 0`,
+  `ALTER TABLE providers ADD COLUMN source_platform TEXT DEFAULT 'rovgo'`,
+  `ALTER TABLE providers ADD COLUMN ecosystem_user_id TEXT`,
+  `ALTER TABLE providers ADD COLUMN updated_at TEXT`,
+  `ALTER TABLE partners ADD COLUMN source_platform TEXT DEFAULT 'rovgo'`,
+  `ALTER TABLE partners ADD COLUMN ecosystem_user_id TEXT`,
+  `ALTER TABLE partners ADD COLUMN subscription_status TEXT DEFAULT 'free'`,
+  `ALTER TABLE payments ADD COLUMN source_platform TEXT DEFAULT 'rovgo'`
+];
+
+export const BACKFILL_STATEMENTS = [
+  `UPDATE requests SET sector = category WHERE (sector IS NULL OR sector = '') AND category IS NOT NULL AND category != ''`,
+  `UPDATE requests SET lang = language WHERE (lang IS NULL OR lang = '') AND language IS NOT NULL AND language != ''`,
+  `UPDATE requests SET source_platform = 'rovgo' WHERE source_platform IS NULL OR source_platform = ''`,
+  `UPDATE providers SET sector = category WHERE (sector IS NULL OR sector = '') AND category IS NOT NULL AND category != ''`,
+  `UPDATE providers SET status = 'active' WHERE status IS NULL OR status = ''`,
+  `UPDATE providers SET source_platform = 'rovgo' WHERE source_platform IS NULL OR source_platform = ''`,
+  `UPDATE providers SET subscription_status = COALESCE(NULLIF(subscription_status, ''), NULLIF(tier, ''), 'free') WHERE subscription_status IS NULL OR subscription_status = ''`
+];
+
+export const INDEX_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_partners_sector ON partners(sector)`,
   `CREATE INDEX IF NOT EXISTS idx_partners_postal_code ON partners(postal_code)`,
   `CREATE INDEX IF NOT EXISTS idx_partners_status ON partners(status)`,
@@ -92,6 +186,15 @@ export const SCHEMA_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_requests_status ON requests(status)`,
   `CREATE INDEX IF NOT EXISTS idx_requests_customer_email ON requests(customer_email)`,
   `CREATE INDEX IF NOT EXISTS idx_requests_created_at ON requests(created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_requests_category ON requests(category)`,
+  `CREATE INDEX IF NOT EXISTS idx_providers_email ON providers(email)`,
+  `CREATE INDEX IF NOT EXISTS idx_providers_category ON providers(category)`,
+  `CREATE INDEX IF NOT EXISTS idx_providers_city ON providers(city)`,
+  `CREATE INDEX IF NOT EXISTS idx_providers_country ON providers(country)`,
+  `CREATE INDEX IF NOT EXISTS idx_providers_sector ON providers(sector)`,
+  `CREATE INDEX IF NOT EXISTS idx_providers_postal_code ON providers(postal_code)`,
+  `CREATE INDEX IF NOT EXISTS idx_providers_status ON providers(status)`,
+  `CREATE INDEX IF NOT EXISTS idx_providers_ecosystem_user_id ON providers(ecosystem_user_id)`,
   `CREATE INDEX IF NOT EXISTS idx_matches_request_id ON matches(request_id)`,
   `CREATE INDEX IF NOT EXISTS idx_matches_partner_id ON matches(partner_id)`,
   `CREATE INDEX IF NOT EXISTS idx_matches_status ON matches(status)`,
@@ -99,10 +202,19 @@ export const SCHEMA_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_payments_partner_id ON payments(partner_id)`,
   `CREATE INDEX IF NOT EXISTS idx_payments_stripe_session_id ON payments(stripe_session_id)`,
   `CREATE INDEX IF NOT EXISTS idx_payments_status ON payments(status)`,
+  `CREATE INDEX IF NOT EXISTS idx_subscriptions_email ON subscriptions(email)`,
+  `CREATE INDEX IF NOT EXISTS idx_subscriptions_partner_id ON subscriptions(partner_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status)`,
   `CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_partner_id)`,
   `CREATE INDEX IF NOT EXISTS idx_referrals_referred ON referrals(referred_partner_id)`,
   `CREATE INDEX IF NOT EXISTS idx_referrals_status ON referrals(status)`,
   `CREATE INDEX IF NOT EXISTS idx_rate_limits_window_start ON rate_limits(window_start)`
+];
+
+export const SCHEMA_STATEMENTS = [
+  ...CREATE_TABLE_STATEMENTS,
+  ...ALTER_STATEMENTS,
+  ...INDEX_STATEMENTS
 ];
 
 export const SQLITE_SEQUENCE_SEED = `INSERT INTO sqlite_sequence (name, seq)
@@ -118,10 +230,12 @@ AND NOT EXISTS (
 )`;
 
 export const REQUIRED_TABLES = [
+  'providers',
   'partners',
   'requests',
   'matches',
   'payments',
+  'subscriptions',
   'referrals',
   'rate_limits'
 ];

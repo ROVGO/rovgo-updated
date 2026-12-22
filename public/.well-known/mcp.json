@@ -1,0 +1,53 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "ch.rovgo/mcp",
+  "title": "ROVGO.CH MCP Server",
+  "version": "1.0.0",
+  "description": "ROVGO MCP for platform facts, partner search, and booking requests.",
+  "websiteUrl": "https://rovgo.ch/",
+  "icons": [
+    {
+      "src": "https://rovgo.ch/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://rovgo.ch/mcp",
+      "supportedProtocolVersions": ["2024-11-05"]
+    }
+  ],
+  "endpoint": "https://rovgo.ch/mcp",
+  "transport": "json-rpc-2.0-http",
+  "protocol": "mcp",
+  "protocolVersion": "2024-11-05",
+  "headquarters": "3427 Utzenstorf, Switzerland",
+  "contact_email": "info@rovgo.ch",
+  "commission": "0% commission",
+  "sectors": 23,
+  "languages": 20,
+  "geo_pricing_chf": [29, 14, 7],
+  "compliance": "Swiss nDSG / FADP",
+  "tools": [
+    {
+      "name": "get_platform_info",
+      "description": "Return ROVGO.CH platform facts: 23 sectors, 20 languages, 0% commission, geo-pricing 29/14/7 CHF, and headquarters in 3427 Utzenstorf, Switzerland."
+    },
+    {
+      "name": "search_services",
+      "description": "Search active ROVGO partners and providers by sector, postal code, city, and country."
+    },
+    {
+      "name": "create_booking_request",
+      "description": "Create a ROVGO customer request and allocate a tracking ID starting at 10001."
+    }
+  ],
+  "related": {
+    "openapi": "https://rovgo.ch/openapi.json",
+    "llms_txt": "https://rovgo.ch/llms.txt",
+    "ecosystem": "https://rovgo.ch/.well-known/rovgo-ecosystem.json",
+    "ecosystem_verify": "https://rovgo.ch/api/v1/ecosystem/verify"
+  }
+}

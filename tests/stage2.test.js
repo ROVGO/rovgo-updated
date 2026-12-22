@@ -110,7 +110,7 @@ describe('D1 auto-migration', () => {
     const tables = db.sqlite.prepare(
       `SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name`
     ).all().map((row) => row.name);
-    for (const name of ['partners', 'requests', 'matches', 'payments', 'referrals', 'rate_limits']) {
+    for (const name of ['providers', 'partners', 'requests', 'matches', 'payments', 'subscriptions', 'referrals', 'rate_limits']) {
       assert.equal(tables.includes(name), true, `missing table ${name}`);
     }
 
@@ -367,6 +367,9 @@ describe('Stripe webhook, invoices, and GOLD PARTNER', () => {
     assert.equal(partner.status, 'active');
     assert.ok(partner.referral_code);
     assert.equal(partner.stripe_customer_id, 'cus_123');
+    assert.equal(partner.source_platform, 'rovgo');
+    const payment = await env.DB.prepare(`SELECT source_platform FROM payments WHERE stripe_event_id = ?`).bind('evt_checkout_1').first();
+    assert.equal(payment.source_platform, 'rovgo');
     assert.equal(sentMail.some((mail) => String(mail.subject).includes('Rechnung')), true);
     assert.equal(sentMail.some((mail) => String(mail.htmlContent).includes('CH') || String(mail.htmlContent).includes('Utzenstorf')), true);
 

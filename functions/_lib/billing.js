@@ -112,8 +112,20 @@ function referralCodeCandidate() {
 function looksLikeReferralCode(value) {
   const code = asTrimmedString(value);
   if (!code || /^\d+$/.test(code)) return '';
+  if (code.toLowerCase() === 'rovgo') return '';
   if (!/^[A-Za-z0-9_-]{4,64}$/.test(code)) return '';
   return code;
+}
+
+function sourcePlatformFrom(object, metadata) {
+  const raw = asTrimmedString(
+    (metadata && (metadata.source_platform || metadata.sourcePlatform)) ||
+    (object && object.client_reference_id) ||
+    ''
+  ).toLowerCase();
+  if (!raw || raw === 'rovgo') return 'rovgo';
+  if (/^[a-z0-9_-]{2,40}$/.test(raw)) return raw;
+  return 'rovgo';
 }
 
 function paymentMethodFromSession(session) {
@@ -148,8 +160,8 @@ async function insertPayment(env, record) {
   return safeRun(
     env,
     `INSERT INTO payments (
-      stripe_event_id, stripe_session_id, partner_id, amount_chf, currency, tier, status
-    ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      stripe_event_id, stripe_session_id, partner_id, amount_chf, currency, tier, status, source_platform
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       record.stripe_event_id,
       record.stripe_session_id || '',
@@ -157,7 +169,8 @@ async function insertPayment(env, record) {
       record.amount_chf == null ? null : record.amount_chf,
       record.currency || 'CHF',
       record.tier || '',
-      record.status || 'pending'
+      record.status || 'pending',
+      record.source_platform || 'rovgo'
     ]
   );
 }
@@ -189,12 +202,169 @@ async function findPartnerByEmail(env, email) {
   );
 }
 
+async function findProviderByEmail(env, email) {
+  return safeFirst(
+    env,
+    `SELECT * FROM providers WHERE LOWER(email) = LOWER(?) LIMIT 1`,
+    [email]
+  );
+}
+
+async function upsertProviderRow(env, input, partner) {
+  const email = sanitizeLimited(input.email, 254, '').toLowerCase();
+  if (!email) return { ok: false };
+  const category = sanitizeLimited(input.sector || input.category, 80, 'general') || 'general';
+  const city = sanitizeLimited(input.city, 80, '') || sanitizeLimited(input.postal_code, 16, '') || 'Switzerland';
+  const existing = await safeFirst(env, `SELECT * FROM providers WHERE LOWER(email) = LOWER(?) LIMIT 1`, [email]);
+  const sourcePlatform = sanitizeLimited(input.source_platform, 40, 'rovgo') || 'rovgo';
+  const tier = sanitizeLimited(input.tier, 40, 'free') || 'free';
+
+  if (existing.ok && existing.row) {
+    await safeRun(
+      env,
+      `UPDATE providers
+       SET company_name = COALESCE(NULLIF(?, ''), company_name),
+           phone = COALESCE(NULLIF(?, ''), phone),
+           category = COALESCE(NULLIF(?, ''), category),
+           city = COALESCE(NULLIF(?, ''), city),
+           country = COALESCE(NULLIF(?, ''), country),
+           sector = COALESCE(NULLIF(?, ''), sector),
+           postal_code = COALESCE(NULLIF(?, ''), postal_code),
+           slug = COALESCE(NULLIF(?, ''), slug),
+           contact_name = COALESCE(NULLIF(?, ''), contact_name),
+           tier = ?,
+           status = 'active',
+           subscription_status = ?,
+           stripe_customer_id = COALESCE(NULLIF(?, ''), stripe_customer_id),
+           referral_code = COALESCE(NULLIF(?, ''), referral_code),
+           referred_by = COALESCE(NULLIF(referred_by, ''), NULLIF(?, '')),
+           source_platform = COALESCE(NULLIF(?, ''), source_platform, 'rovgo'),
+           updated_at = datetime('now')
+       WHERE id = ?`,
+      [
+        sanitizeLimited(input.company_name || input.name, 160, ''),
+        sanitizeLimited(input.phone, 32, ''),
+        category,
+        city,
+        sanitizeLimited(input.country, 8, '').toUpperCase(),
+        category,
+        sanitizeLimited(input.postal_code, 16, ''),
+        partner && partner.slug ? partner.slug : '',
+        sanitizeLimited(input.name, 120, ''),
+        tier,
+        tier,
+        sanitizeLimited(input.stripe_customer_id, 80, ''),
+        partner && partner.referral_code ? partner.referral_code : '',
+        looksLikeReferralCode(input.referred_by),
+        sourcePlatform,
+        existing.row.id
+      ]
+    );
+    const refreshed = await safeFirst(env, `SELECT * FROM providers WHERE id = ? LIMIT 1`, [existing.row.id]);
+    return { ok: true, provider: refreshed.row };
+  }
+
+  const inserted = await safeRun(
+    env,
+    `INSERT INTO providers (
+      company_name, email, phone, category, city, country, is_founding_member,
+      slug, contact_name, sector, postal_code, canton, tier, status, subscription_status,
+      stripe_customer_id, referral_code, referred_by, source_platform
+    ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)`,
+    [
+      sanitizeLimited(input.company_name || input.name, 160, '') || email.split('@')[0],
+      email,
+      sanitizeLimited(input.phone, 32, ''),
+      category,
+      city,
+      sanitizeLimited(input.country, 8, 'CH').toUpperCase() || 'CH',
+      partner && partner.slug ? partner.slug : slugify(input.company_name || email),
+      sanitizeLimited(input.name, 120, ''),
+      category,
+      sanitizeLimited(input.postal_code, 16, ''),
+      sanitizeLimited(input.canton, 8, ''),
+      tier,
+      tier,
+      sanitizeLimited(input.stripe_customer_id, 80, ''),
+      partner && partner.referral_code ? partner.referral_code : '',
+      looksLikeReferralCode(input.referred_by),
+      sourcePlatform
+    ]
+  );
+  if (!inserted.ok) return { ok: false };
+  const created = await safeFirst(env, `SELECT * FROM providers WHERE LOWER(email) = LOWER(?) LIMIT 1`, [email]);
+  return { ok: true, provider: created.row };
+}
+
+async function upsertSubscription(env, record) {
+  const email = sanitizeLimited(record.email, 254, '').toLowerCase();
+  const existing = email
+    ? await safeFirst(
+      env,
+      `SELECT id FROM subscriptions WHERE LOWER(email) = LOWER(?) AND source_platform = ? ORDER BY id DESC LIMIT 1`,
+      [email, record.source_platform || 'rovgo']
+    )
+    : { ok: true, row: null };
+
+  if (existing.ok && existing.row) {
+    return safeRun(
+      env,
+      `UPDATE subscriptions
+       SET partner_id = COALESCE(?, partner_id),
+           provider_id = COALESCE(?, provider_id),
+           stripe_customer_id = COALESCE(NULLIF(?, ''), stripe_customer_id),
+           stripe_session_id = COALESCE(NULLIF(?, ''), stripe_session_id),
+           tier = ?,
+           status = ?,
+           amount_chf = ?,
+           source_platform = ?,
+           updated_at = datetime('now')
+       WHERE id = ?`,
+      [
+        record.partner_id || null,
+        record.provider_id || null,
+        record.stripe_customer_id || '',
+        record.stripe_session_id || '',
+        record.tier || '',
+        record.status || 'active',
+        record.amount_chf == null ? null : record.amount_chf,
+        record.source_platform || 'rovgo',
+        existing.row.id
+      ]
+    );
+  }
+
+  return safeRun(
+    env,
+    `INSERT INTO subscriptions (
+      partner_id, provider_id, email, stripe_customer_id, stripe_session_id, tier, status, amount_chf, source_platform
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      record.partner_id || null,
+      record.provider_id || null,
+      email,
+      record.stripe_customer_id || '',
+      record.stripe_session_id || '',
+      record.tier || '',
+      record.status || 'active',
+      record.amount_chf == null ? null : record.amount_chf,
+      record.source_platform || 'rovgo'
+    ]
+  );
+}
+
 async function findPartnerByReferralCode(env, code) {
   const referral = looksLikeReferralCode(code);
   if (!referral) return { ok: true, row: null };
-  return safeFirst(
+  const partner = await safeFirst(
     env,
     `SELECT * FROM partners WHERE referral_code = ? OR slug = ? LIMIT 1`,
+    [referral, referral]
+  );
+  if (partner.ok && partner.row) return partner;
+  return safeFirst(
+    env,
+    `SELECT * FROM providers WHERE referral_code = ? OR slug = ? LIMIT 1`,
     [referral, referral]
   );
 }
@@ -205,7 +375,7 @@ export async function upsertActivePartner(env, input) {
     return { ok: false, error: 'customer email missing' };
   }
 
-  const existing = await findPartnerByEmail(env, email);
+  let existing = await findPartnerByEmail(env, email);
   const referredBy = looksLikeReferralCode(input.referred_by);
   const sectorResolved = resolveSector(input.sector);
   const sector = sectorResolved ? sectorResolved.key : sanitizeLimited(input.sector, 80, 'ROVGO') || 'ROVGO';
@@ -213,6 +383,40 @@ export async function upsertActivePartner(env, input) {
   const contact = sanitizeLimited(input.name, 120, '');
   const tierInfo = tierFromAmount(input.amount_chf);
   const nowTier = input.tier || tierInfo.tier;
+
+  if (!(existing.ok && existing.row)) {
+    const provider = await findProviderByEmail(env, email);
+    if (provider.ok && provider.row) {
+      const slug = await uniqueSlug(env, provider.row.slug || provider.row.company_name || company);
+      const referralCode = provider.row.referral_code || await uniqueReferralCode(env);
+      await safeRun(
+        env,
+        `INSERT INTO partners (
+          slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country,
+          tier, status, referral_code, referred_by, stripe_customer_id, source_platform, subscription_status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)`,
+        [
+          slug,
+          provider.row.company_name || company,
+          provider.row.contact_name || contact,
+          email,
+          provider.row.phone || sanitizeLimited(input.phone, 32, ''),
+          provider.row.sector || provider.row.category || sector,
+          provider.row.postal_code || sanitizeLimited(input.postal_code, 16, ''),
+          provider.row.city || sanitizeLimited(input.city, 80, '') || 'Switzerland',
+          provider.row.canton || '',
+          provider.row.country || 'CH',
+          nowTier,
+          referralCode,
+          referredBy,
+          sanitizeLimited(input.stripe_customer_id, 80, ''),
+          sanitizeLimited(input.source_platform, 40, 'rovgo') || 'rovgo',
+          nowTier
+        ]
+      );
+      existing = await findPartnerByEmail(env, email);
+    }
+  }
 
   if (existing.ok && existing.row) {
     const referralCode = existing.row.referral_code || await uniqueReferralCode(env);
@@ -231,6 +435,8 @@ export async function upsertActivePartner(env, input) {
            referral_code = ?,
            referred_by = COALESCE(NULLIF(referred_by, ''), NULLIF(?, '')),
            stripe_customer_id = COALESCE(NULLIF(?, ''), stripe_customer_id),
+           source_platform = COALESCE(NULLIF(?, ''), source_platform, 'rovgo'),
+           subscription_status = ?,
            updated_at = datetime('now')
        WHERE id = ?`,
       [
@@ -245,11 +451,15 @@ export async function upsertActivePartner(env, input) {
         referralCode,
         referredBy,
         sanitizeLimited(input.stripe_customer_id, 80, ''),
+        sanitizeLimited(input.source_platform, 40, 'rovgo') || 'rovgo',
+        nowTier,
         existing.row.id
       ]
     );
     const refreshed = await safeFirst(env, `SELECT * FROM partners WHERE id = ? LIMIT 1`, [existing.row.id]);
-    return { ok: true, partner: refreshed.row, created: false };
+    const partner = refreshed.row;
+    await upsertProviderRow(env, { ...input, email, tier: nowTier }, partner);
+    return { ok: true, partner, created: false };
   }
 
   const slug = await uniqueSlug(env, company);
@@ -258,8 +468,8 @@ export async function upsertActivePartner(env, input) {
     env,
     `INSERT INTO partners (
       slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country,
-      tier, status, referral_code, referred_by, stripe_customer_id
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)`,
+      tier, status, referral_code, referred_by, stripe_customer_id, source_platform, subscription_status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)`,
     [
       slug,
       company,
@@ -274,11 +484,20 @@ export async function upsertActivePartner(env, input) {
       nowTier,
       referralCode,
       referredBy,
-      sanitizeLimited(input.stripe_customer_id, 80, '')
+      sanitizeLimited(input.stripe_customer_id, 80, ''),
+      sanitizeLimited(input.source_platform, 40, 'rovgo') || 'rovgo',
+      nowTier
     ]
   );
-  if (!inserted.ok) return { ok: false, error: 'partner insert failed' };
-  const created = await findPartnerByEmail(env, email);
+  if (!inserted.ok) {
+    const providerOnly = await upsertProviderRow(env, { ...input, email, tier: nowTier }, null);
+    if (providerOnly.ok && providerOnly.provider) {
+      return { ok: true, partner: providerOnly.provider, created: true };
+    }
+    return { ok: false, error: 'partner insert failed' };
+  }
+  const created = await safeFirst(env, `SELECT * FROM partners WHERE LOWER(email) = LOWER(?) LIMIT 1`, [email]);
+  await upsertProviderRow(env, { ...input, email, tier: nowTier }, created.row);
   return { ok: true, partner: created.row, created: true };
 }
 
@@ -434,7 +653,8 @@ function extractCheckoutDetails(object) {
     session_id: sanitizeLimited(object.id, 120, ''),
     amount_chf: amount,
     currency: asTrimmedString(object.currency).toUpperCase() || 'CHF',
-    payment_method: paymentMethodFromSession(object)
+    payment_method: paymentMethodFromSession(object),
+    source_platform: sourcePlatformFrom(object, metadata)
   };
 }
 
@@ -457,7 +677,8 @@ function extractInvoiceDetails(object) {
     session_id: sanitizeLimited(object.subscription || object.id, 120, ''),
     amount_chf: amount,
     currency: asTrimmedString(object.currency).toUpperCase() || 'CHF',
-    payment_method: 'Stripe'
+    payment_method: 'Stripe',
+    source_platform: sourcePlatformFrom(object, metadata)
   };
 }
 
@@ -483,7 +704,8 @@ async function handlePaidEvent(env, event, details) {
     amount_chf: tierInfo.amount,
     currency: details.currency || 'CHF',
     tier: tierInfo.tier,
-    status: 'paid'
+    status: 'paid',
+    source_platform: details.source_platform || 'rovgo'
   });
   if (!inserted.ok) {
     const raced = await findPaymentByEvent(env, event.id);
@@ -517,6 +739,24 @@ async function handlePaidEvent(env, event, details) {
     } catch {
       // Referral reward can retry on a later paid event if needed.
     }
+    try {
+      const provider = details.email
+        ? await safeFirst(env, `SELECT id FROM providers WHERE LOWER(email) = LOWER(?) LIMIT 1`, [details.email])
+        : { row: null };
+      await upsertSubscription(env, {
+        partner_id: partner.id,
+        provider_id: provider.row ? provider.row.id : null,
+        email: details.email || partner.email,
+        stripe_customer_id: details.stripe_customer_id,
+        stripe_session_id: details.session_id,
+        tier: tierInfo.tier,
+        status: 'active',
+        amount_chf: tierInfo.amount,
+        source_platform: details.source_platform || 'rovgo'
+      });
+    } catch {
+      // Subscription bookkeeping must never undo partner activation.
+    }
   }
 
   return {
@@ -542,7 +782,8 @@ async function handleExpiredCheckout(env, event, session) {
     amount_chf: tierInfo.amount,
     currency: details.currency || 'CHF',
     tier: tierInfo.tier,
-    status: 'expired'
+    status: 'expired',
+    source_platform: details.source_platform || 'rovgo'
   });
 
   if (details.email) {

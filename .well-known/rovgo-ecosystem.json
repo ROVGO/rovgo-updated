@@ -26,6 +26,8 @@
     "deal_match_api": "https://rovgo.ch/api/v1/deals/match",
     "pillars_status_api": "https://rovgo.ch/api/v1/pillars/status",
     "mcp": "https://rovgo.ch/mcp",
+    "mcp_discovery": "https://rovgo.ch/.well-known/mcp.json",
+    "ecosystem_verify_api": "https://rovgo.ch/api/v1/ecosystem/verify",
     "ai_request_api": "https://rovgo.ch/api/v1/ai-request",
     "send_email_api": "https://rovgo.ch/api/send-email",
     "geo_match_api": "https://rovgo.ch/api/v1/match",

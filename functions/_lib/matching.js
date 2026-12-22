@@ -6,8 +6,10 @@ import {
 import { constantTimeEqual, randomToken } from './crypto.js';
 import {
   ensureSchemaForEnv,
+  findPartnerRecord,
   hasDb,
   insertRequest,
+  listDirectoryPartners,
   safeAll,
   safeFirst,
   safeRun
@@ -103,18 +105,34 @@ export async function findNearestActivePartners(env, request, limit = MATCH_LIMI
       .filter(Boolean)
   );
   const aliasList = Array.from(aliases);
-  const placeholders = aliasList.map(() => 'LOWER(?)').join(', ');
-  const listed = await safeAll(
-    env,
-    `SELECT id, slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country, tier, status
-     FROM partners
-     WHERE status = 'active'
-       AND LOWER(sector) IN (${placeholders})
-     LIMIT 500`,
-    aliasList
-  );
+  const listed = await listDirectoryPartners(env, { limit: 500 });
   if (!listed.ok) return [];
-  return rankPartnersByProximity(listed.rows, request, limit);
+  const matched = listed.rows.filter((row) => {
+    const sector = asTrimmedString(row.sector || row.category).toLowerCase();
+    return aliasList.includes(sector);
+  });
+  const resolved = [];
+  for (const row of matched) {
+    if (row.source_table === 'partners' && row.id) {
+      resolved.push(row);
+      continue;
+    }
+    const email = asTrimmedString(row.email).toLowerCase();
+    if (email) {
+      const linked = await safeFirst(
+        env,
+        `SELECT id, slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country, tier, status
+         FROM partners WHERE LOWER(email) = LOWER(?) LIMIT 1`,
+        [email]
+      );
+      if (linked.ok && linked.row) {
+        resolved.push({ ...row, ...linked.row, source_table: 'partners' });
+        continue;
+      }
+    }
+    resolved.push(row);
+  }
+  return rankPartnersByProximity(resolved, request, limit);
 }
 
 async function existingMatch(env, requestId, partnerId) {
@@ -441,7 +459,7 @@ export async function acceptMatchToken(env, token) {
   }
 
   const requestLookup = await safeFirst(env, `SELECT * FROM requests WHERE id = ? LIMIT 1`, [match.request_id]);
-  const partnerLookup = await safeFirst(env, `SELECT * FROM partners WHERE id = ? LIMIT 1`, [match.partner_id]);
+  const partnerLookup = await findPartnerRecord(env, match.partner_id);
   if (!requestLookup.row || !partnerLookup.row) {
     return {
       status: 404,

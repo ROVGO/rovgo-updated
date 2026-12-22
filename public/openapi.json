@@ -143,6 +143,60 @@
         }
       }
     },
+    "/.well-known/mcp.json": {
+      "get": {
+        "operationId": "mcpDiscoveryManifest",
+        "summary": "MCP discovery manifest",
+        "description": "Official MCP discovery document for https://rovgo.ch/mcp, including get_platform_info, search_services, and create_booking_request.",
+        "responses": {
+          "200": {
+            "description": "MCP server card and tool listing"
+          }
+        }
+      }
+    },
+    "/api/v1/ecosystem/verify": {
+      "get": {
+        "operationId": "ecosystemVerifyDocs",
+        "summary": "Ecosystem verification endpoint discovery",
+        "responses": {
+          "200": {
+            "description": "Accepted fields email or ecosystem_user_id and supported platforms"
+          }
+        }
+      },
+      "post": {
+        "operationId": "ecosystemVerify",
+        "summary": "Verify a ROVGO account for the ecosystem",
+        "description": "Looks up providers, partners, requests, and subscriptions by email or ecosystem_user_id. Returns non-PII status fields. When ECOSYSTEM_API_KEY is configured, Authorization Bearer is required.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "ecosystem_user_id": { "type": "string" },
+                  "requesting_platform": { "type": "string", "example": "rovgo" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verification result with db_ready, verified, account_type, subscription_status, and tier"
+          },
+          "400": {
+            "description": "Missing email and ecosystem_user_id"
+          },
+          "401": {
+            "description": "ECOSYSTEM_API_KEY is configured and the Bearer token is missing or invalid"
+          }
+        }
+      }
+    },
     "/mcp": {
       "get": {
         "operationId": "mcpDiscovery",
