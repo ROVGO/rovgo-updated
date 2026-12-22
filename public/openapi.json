@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ROVGO AI & Human Brokerage API",
-    "version": "8.0.0",
-    "description": "Real-time deal discovery and brokerage gateway headquartered in 3427 Utzenstorf, Bern, Switzerland."
+    "version": "8.1.0",
+    "description": "Real-time deal discovery and brokerage gateway headquartered in 3427 Utzenstorf, Bern, Switzerland. Includes MCP, AI agent request intake, transactional email, and the partners sitemap."
   },
   "servers": [
     {
@@ -22,7 +22,11 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["sector", "language", "query"],
+                "required": [
+                  "sector",
+                  "language",
+                  "query"
+                ],
                 "properties": {
                   "sector": {
                     "type": "string",
@@ -98,7 +102,11 @@
                       "items": {
                         "type": "string"
                       },
-                      "example": ["TWINT", "Stripe", "Swiss QR-Bill"]
+                      "example": [
+                        "TWINT",
+                        "Stripe",
+                        "Swiss QR-Bill"
+                      ]
                     },
                     "matched_sector": {
                       "type": "string"
@@ -131,6 +139,153 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "get": {
+        "operationId": "mcpDiscovery",
+        "summary": "MCP server discovery metadata",
+        "responses": {
+          "200": {
+            "description": "MCP capability document"
+          }
+        }
+      },
+      "post": {
+        "operationId": "mcpJsonRpc",
+        "summary": "MCP JSON-RPC 2.0 endpoint",
+        "description": "Supports initialize, notifications/initialized, ping, tools/list, and tools/call for get_platform_info, search_services, and create_booking_request.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 response"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/ai-request": {
+      "get": {
+        "operationId": "aiRequestDocs",
+        "summary": "AI agent request endpoint documentation",
+        "responses": {
+          "200": {
+            "description": "Accepted schema and 23 sectors"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAiAgentRequest",
+        "summary": "Create a customer request from an AI agent",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "sector",
+                  "customer_name",
+                  "customer_email",
+                  "description"
+                ],
+                "properties": {
+                  "sector": {
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  },
+                  "customer_name": {
+                    "type": "string"
+                  },
+                  "customer_email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "customer_phone": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string"
+                  },
+                  "agent_name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tracking ID and confirmation"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/send-email": {
+      "post": {
+        "operationId": "sendTransactionalEmail",
+        "summary": "Submit anfrage, herzensprojekt, or partner_anmeldung and dispatch Brevo mail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tracking ID issued"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/sitemap-partners.xml": {
+      "get": {
+        "operationId": "partnersSitemap",
+        "summary": "XML sitemap of active ROVGO partners",
+        "responses": {
+          "200": {
+            "description": "application/xml urlset"
           }
         }
       }

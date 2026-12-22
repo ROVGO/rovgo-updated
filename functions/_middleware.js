@@ -1,5 +1,37 @@
+import { enforceRateLimit } from './_lib/rate-limit.js';
+
 const DISCOVERY_LINK =
-  '<https://rovgo.ch/.well-known/ai-plugin.json>; rel="ai-plugin", <https://rovgo.ch/llms.txt>; rel="llms-txt", <https://rovgo.ch/openapi.json>; rel="service-desc"';
+  '<https://rovgo.ch/.well-known/ai-plugin.json>; rel="ai-plugin", <https://rovgo.ch/llms.txt>; rel="llms-txt", <https://rovgo.ch/openapi.json>; rel="service-desc", <https://rovgo.ch/mcp>; rel="mcp"';
+
+// Permissive enough for AdSense, Stripe checkout links, Web3Forms, QR images,
+// IndexNow, inline scripts/styles, and the existing ROVGO frontend.
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self' https: data: blob:",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https:",
+  "style-src 'self' 'unsafe-inline' https:",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data: https:",
+  "connect-src 'self' https:",
+  "frame-src 'self' https:",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://api.web3forms.com https://buy.stripe.com",
+  "frame-ancestors 'self'",
+  'upgrade-insecure-requests'
+].join('; ');
+
+const PERMISSIONS_POLICY = [
+  'accelerometer=()',
+  'camera=()',
+  'geolocation=()',
+  'gyroscope=()',
+  'magnetometer=()',
+  'microphone=()',
+  'payment=(self)',
+  'usb=()'
+].join(', ');
 
 function sanitizeCookieValue(value) {
   if (value == null) return '';
@@ -7,6 +39,9 @@ function sanitizeCookieValue(value) {
 }
 
 export async function onRequest(context) {
+  const limited = await enforceRateLimit(context);
+  if (limited) return limited;
+
   const response = await context.next();
   const newHeaders = new Headers(response.headers);
 
@@ -14,6 +49,8 @@ export async function onRequest(context) {
   newHeaders.set('X-Content-Type-Options', 'nosniff');
   newHeaders.set('X-Frame-Options', 'SAMEORIGIN');
   newHeaders.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  newHeaders.set('Permissions-Policy', PERMISSIONS_POLICY);
+  newHeaders.set('Content-Security-Policy', CONTENT_SECURITY_POLICY);
 
   const url = new URL(context.request.url);
   const track = sanitizeCookieValue(url.searchParams.get('track'));

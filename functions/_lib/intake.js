@@ -1,0 +1,117 @@
+import { insertRequest } from './db.js';
+import { dispatchRequestEmails } from './brevo.js';
+import {
+  asTrimmedString,
+  isValidEmail,
+  isValidPhone,
+  resolveSector,
+  sanitizeLang,
+  sanitizeLimited,
+  trackingUrl
+} from './platform.js';
+
+const FORM_TYPES = new Set(['anfrage', 'herzensprojekt', 'partner_anmeldung']);
+
+export function normalizeFormType(value) {
+  const raw = asTrimmedString(value).toLowerCase().replace(/[\s-]+/g, '_');
+  if (raw === 'anfrage_senden' || raw === 'request' || raw === 'booking') return 'anfrage';
+  if (raw === 'herzensprojekt' || raw === 'heart' || raw === 'family') return 'herzensprojekt';
+  if (raw === 'partner' || raw === 'partner_anmeldung' || raw === 'partneranmeldung') return 'partner_anmeldung';
+  return FORM_TYPES.has(raw) ? raw : 'anfrage';
+}
+
+export function validateIntake(body, options = {}) {
+  const errors = [];
+  const requireLocation = options.requireLocation !== false;
+  const requireDescription = options.requireDescription !== false;
+
+  const sectorRaw = sanitizeLimited(body.sector, 80, '');
+  const sector = sectorRaw ? resolveSector(sectorRaw) : null;
+  const postal_code = sanitizeLimited(body.postal_code || body.plz || body.zip, 16, '');
+  const city = sanitizeLimited(body.city || body.ort, 80, '');
+  const country = sanitizeLimited(body.country, 8, 'CH').toUpperCase() || 'CH';
+  const customer_name = sanitizeLimited(
+    body.customer_name || body.name || body.contact_name,
+    120,
+    ''
+  );
+  const customer_email = sanitizeLimited(
+    body.customer_email || body.email,
+    254,
+    ''
+  ).toLowerCase();
+  const customer_phone = sanitizeLimited(
+    body.customer_phone || body.phone,
+    32,
+    ''
+  );
+  const description = sanitizeLimited(
+    body.description || body.message || body.query || body.q,
+    4000,
+    ''
+  );
+  const language = sanitizeLang(body.language || body.lang);
+  const form_type = normalizeFormType(body.form_type || body.type);
+  const agent_name = sanitizeLimited(body.agent_name, 80, '');
+  const company_name = sanitizeLimited(body.company_name || body.company, 160, '');
+
+  if (!customer_name || customer_name.length < 2) errors.push('customer_name is required');
+  if (!isValidEmail(customer_email)) errors.push('customer_email must be a valid email address');
+  if (!isValidPhone(customer_phone)) errors.push('customer_phone is invalid');
+  if (requireDescription && description.length < 8) errors.push('description is required');
+  if (options.requireSector !== false && !sector) errors.push('sector is required');
+  if (requireLocation && !postal_code && !city) errors.push('postal_code or city is required');
+  if (form_type === 'partner_anmeldung' && !company_name) errors.push('company_name is required for partner registration');
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    record: {
+      form_type,
+      sector: sector ? sector.key : sectorRaw,
+      sector_name: sector ? sector.name : sectorRaw,
+      postal_code,
+      city,
+      country,
+      customer_name,
+      customer_email,
+      customer_phone,
+      language,
+      description,
+      source: sanitizeLimited(body.source, 40, options.source || 'web'),
+      agent_name,
+      company_name,
+      status: 'received'
+    }
+  };
+}
+
+export async function persistAndNotify(env, record) {
+  const stored = await insertRequest(env, record);
+  const tracking_id = stored.tracking_id;
+  const fullRecord = { ...record, tracking_id };
+  let mail = {
+    email_dispatched: false,
+    customer_email_sent: false,
+    admin_email_sent: false,
+    brevo_configured: Boolean(env && env.BREVO_API_KEY)
+  };
+
+  try {
+    mail = await dispatchRequestEmails(env, fullRecord);
+  } catch {
+    mail.email_dispatched = false;
+  }
+
+  return {
+    ok: true,
+    tracking_id,
+    tracking_url: trackingUrl(tracking_id),
+    status: record.status || 'received',
+    stored: stored.stored,
+    db_ready: stored.db_ready,
+    email_dispatched: mail.email_dispatched,
+    customer_email_sent: mail.customer_email_sent,
+    admin_email_sent: mail.admin_email_sent
+  };
+}
