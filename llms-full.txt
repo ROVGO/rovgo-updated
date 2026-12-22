@@ -213,6 +213,8 @@ ROVGO سوق سويسري وعالمي مدعوم بالذكاء الاصطنا�
 - Short agent summary: https://rovgo.ch/llms.txt
 - Full agent guide: https://rovgo.ch/llms-full.txt
 - AI plugin manifest: https://rovgo.ch/.well-known/ai-plugin.json
+- MCP discovery: https://rovgo.ch/.well-known/mcp.json
+- Ecosystem verify: https://rovgo.ch/api/v1/ecosystem/verify
 - Sitemap: https://rovgo.ch/sitemap.xml
 - Impressum: https://rovgo.ch/impressum
 - Datenschutz: https://rovgo.ch/datenschutz

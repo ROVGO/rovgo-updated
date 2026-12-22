@@ -106,6 +106,7 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 - [llms.txt](https://rovgo.ch/llms.txt): This machine-readable site summary
 - [llms-full.txt](https://rovgo.ch/llms-full.txt): Full machine-readable guide for AI agents
 - [AI plugin](https://rovgo.ch/.well-known/ai-plugin.json): Plugin manifest for AI agents
+- [MCP discovery](https://rovgo.ch/.well-known/mcp.json): MCP server card for https://rovgo.ch/mcp
 - [Sitemap](https://rovgo.ch/sitemap.xml): XML sitemap
 
 ## Contact and legal
@@ -122,7 +123,9 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 - Deal Match Endpoint: POST https://rovgo.ch/api/v1/deals/match
 - Ecosystem Hub Manifest: https://rovgo.ch/.well-known/rovgo-ecosystem.json
 - Cloud Pillars Status: GET https://rovgo.ch/api/v1/pillars/status
+- MCP Discovery Manifest: https://rovgo.ch/.well-known/mcp.json
 - MCP Server: GET/POST https://rovgo.ch/mcp
+- Ecosystem Verify: GET/POST https://rovgo.ch/api/v1/ecosystem/verify
 - AI Agent Request: GET/POST https://rovgo.ch/api/v1/ai-request
 - Transactional Email: POST https://rovgo.ch/api/send-email
 - Geo Match: GET/POST https://rovgo.ch/api/v1/match

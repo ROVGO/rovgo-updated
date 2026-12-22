@@ -132,6 +132,8 @@ export function platformInfo() {
     endpoints: {
       home: SITE_ORIGIN + '/',
       mcp: SITE_ORIGIN + '/mcp',
+      mcp_discovery: SITE_ORIGIN + '/.well-known/mcp.json',
+      ecosystem_verify: SITE_ORIGIN + '/api/v1/ecosystem/verify',
       ai_request: SITE_ORIGIN + '/api/v1/ai-request',
       send_email: SITE_ORIGIN + '/api/send-email',
       deal_match: SITE_ORIGIN + '/api/v1/deals/match',

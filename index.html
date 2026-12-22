@@ -94,6 +94,53 @@
           "target": "https://rovgo.ch/?q={search_term_string}",
           "query-input": "required name=search_term_string"
         }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://rovgo.ch/#service",
+        "name": "ROVGO Marketplace",
+        "serviceType": "Swiss and global service marketplace",
+        "provider": { "@id": "https://rovgo.ch/#organization" },
+        "areaServed": "Worldwide",
+        "description": "ROVGO verbindet Kunden und Anbieter in 23 Sektoren und 20 Sprachen. 0% Provision, erster Abschluss gratis, danach faires Partner-Pro-Abo zu 29 / 14 / 7 CHF. Datenbearbeitung nach Schweizer nDSG.",
+        "offers": {
+          "@type": "AggregateOffer",
+          "priceCurrency": "CHF",
+          "lowPrice": "7",
+          "highPrice": "29",
+          "offerCount": "3"
+        },
+        "termsOfService": "https://rovgo.ch/agb.html"
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://rovgo.ch/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Wie funktioniert ROVGO?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Anfrage stellen, Angebote vergleichen und fair abschliessen. ROVGO arbeitet mit 0% Provision."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Was kostet ROVGO?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Der erste Abschluss ist für beide Seiten gratis. Danach gilt ein faires Partner-Pro-Abo von 29 / 14 / 7 CHF pro Monat je nach Land, ohne Provision."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Ist ROVGO nDSG-konform?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ja. ROVGO bearbeitet Daten nach dem Schweizer nDSG / FADP mit Sitz in 3427 Utzenstorf, Bern."
+            }
+          }
+        ]
       }
     ]
   }
@@ -1264,11 +1311,25 @@
       return tget("geoPriceMonth").replace("{price}", String(price));
     }
 
+    function withRovgoCheckoutRef(url) {
+      const href = String(url || "").trim();
+      if (!/^https:\/\//.test(href)) return href;
+      try {
+        const parsed = new URL(href);
+        if (!parsed.searchParams.get("client_reference_id")) {
+          parsed.searchParams.set("client_reference_id", "rovgo");
+        }
+        return parsed.toString();
+      } catch (err) {
+        return href;
+      }
+    }
+
     function getStripeCheckoutUrl(tier) {
       const links = ROVGO_CONFIG.stripeLinks || {};
       const specific = String((tier && links[tier.key]) || "").trim();
-      if (specific) return specific;
-      return String(ROVGO_CONFIG.stripePaymentLink || "").trim();
+      if (specific) return withRovgoCheckoutRef(specific);
+      return withRovgoCheckoutRef(String(ROVGO_CONFIG.stripePaymentLink || "").trim());
     }
 
     function geoMailto(price) {

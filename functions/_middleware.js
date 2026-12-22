@@ -1,7 +1,7 @@
 import { enforceRateLimit } from './_lib/rate-limit.js';
 
 const DISCOVERY_LINK =
-  '<https://rovgo.ch/.well-known/ai-plugin.json>; rel="ai-plugin", <https://rovgo.ch/llms.txt>; rel="llms-txt", <https://rovgo.ch/openapi.json>; rel="service-desc", <https://rovgo.ch/mcp>; rel="mcp"';
+  '<https://rovgo.ch/.well-known/ai-plugin.json>; rel="ai-plugin", <https://rovgo.ch/.well-known/mcp.json>; rel="mcp", <https://rovgo.ch/llms.txt>; rel="llms-txt", <https://rovgo.ch/openapi.json>; rel="service-desc", <https://rovgo.ch/mcp>; rel="mcp"';
 
 // Permissive enough for AdSense, Stripe checkout links, Web3Forms, QR images,
 // IndexNow, inline scripts/styles, and the existing ROVGO frontend.

@@ -1,8 +1,59 @@
 -- ROVGO.CH Cloudflare D1 schema (binding: DB)
 -- Idempotent: safe to apply more than once.
+-- Live rovgo-db already contains `requests` and `providers`. CREATE TABLE IF NOT EXISTS
+-- leaves those tables in place; application ensureSchema() then ADD COLUMNs and indexes.
 -- Apply with: wrangler d1 execute <DATABASE_NAME> --file=./schema.sql
 
 PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS providers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  phone TEXT,
+  category TEXT NOT NULL,
+  city TEXT NOT NULL,
+  country TEXT DEFAULT 'CH',
+  is_founding_member INTEGER DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  slug TEXT,
+  contact_name TEXT,
+  sector TEXT,
+  postal_code TEXT,
+  canton TEXT,
+  tier TEXT DEFAULT 'free',
+  status TEXT DEFAULT 'active',
+  subscription_status TEXT DEFAULT 'free',
+  stripe_customer_id TEXT,
+  referral_code TEXT,
+  referred_by TEXT,
+  free_months_earned INTEGER DEFAULT 0,
+  source_platform TEXT DEFAULT 'rovgo',
+  ecosystem_user_id TEXT,
+  updated_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  customer_name TEXT NOT NULL,
+  customer_email TEXT NOT NULL,
+  customer_phone TEXT,
+  category TEXT NOT NULL DEFAULT 'general',
+  city TEXT NOT NULL DEFAULT 'Switzerland',
+  description TEXT NOT NULL DEFAULT '',
+  status TEXT DEFAULT 'open',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  tracking_id TEXT,
+  form_type TEXT DEFAULT 'anfrage',
+  sector TEXT,
+  postal_code TEXT,
+  country TEXT DEFAULT 'CH',
+  language TEXT DEFAULT 'de',
+  lang TEXT DEFAULT 'de',
+  source TEXT DEFAULT 'web',
+  source_platform TEXT DEFAULT 'rovgo',
+  ecosystem_user_id TEXT
+);
 
 CREATE TABLE IF NOT EXISTS partners (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -22,26 +73,11 @@ CREATE TABLE IF NOT EXISTS partners (
   referred_by TEXT,
   free_months_earned INTEGER NOT NULL DEFAULT 0,
   stripe_customer_id TEXT,
+  source_platform TEXT DEFAULT 'rovgo',
+  ecosystem_user_id TEXT,
+  subscription_status TEXT DEFAULT 'free',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-
-CREATE TABLE IF NOT EXISTS requests (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  tracking_id TEXT NOT NULL UNIQUE,
-  form_type TEXT NOT NULL DEFAULT 'anfrage',
-  sector TEXT,
-  postal_code TEXT,
-  city TEXT,
-  country TEXT DEFAULT 'CH',
-  customer_name TEXT NOT NULL,
-  customer_email TEXT NOT NULL,
-  customer_phone TEXT,
-  language TEXT NOT NULL DEFAULT 'de',
-  description TEXT,
-  source TEXT NOT NULL DEFAULT 'web',
-  status TEXT NOT NULL DEFAULT 'received',
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS matches (
@@ -66,8 +102,24 @@ CREATE TABLE IF NOT EXISTS payments (
   currency TEXT NOT NULL DEFAULT 'CHF',
   tier TEXT,
   status TEXT NOT NULL DEFAULT 'pending',
+  source_platform TEXT DEFAULT 'rovgo',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (partner_id) REFERENCES partners(id)
+);
+
+CREATE TABLE IF NOT EXISTS subscriptions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  partner_id INTEGER,
+  provider_id INTEGER,
+  email TEXT,
+  stripe_customer_id TEXT,
+  stripe_session_id TEXT,
+  tier TEXT,
+  status TEXT NOT NULL DEFAULT 'active',
+  amount_chf REAL,
+  source_platform TEXT NOT NULL DEFAULT 'rovgo',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS referrals (
@@ -101,6 +153,16 @@ CREATE INDEX IF NOT EXISTS idx_requests_postal_code ON requests(postal_code);
 CREATE INDEX IF NOT EXISTS idx_requests_status ON requests(status);
 CREATE INDEX IF NOT EXISTS idx_requests_customer_email ON requests(customer_email);
 CREATE INDEX IF NOT EXISTS idx_requests_created_at ON requests(created_at);
+CREATE INDEX IF NOT EXISTS idx_requests_category ON requests(category);
+
+CREATE INDEX IF NOT EXISTS idx_providers_email ON providers(email);
+CREATE INDEX IF NOT EXISTS idx_providers_category ON providers(category);
+CREATE INDEX IF NOT EXISTS idx_providers_city ON providers(city);
+CREATE INDEX IF NOT EXISTS idx_providers_country ON providers(country);
+CREATE INDEX IF NOT EXISTS idx_providers_sector ON providers(sector);
+CREATE INDEX IF NOT EXISTS idx_providers_postal_code ON providers(postal_code);
+CREATE INDEX IF NOT EXISTS idx_providers_status ON providers(status);
+CREATE INDEX IF NOT EXISTS idx_providers_ecosystem_user_id ON providers(ecosystem_user_id);
 
 CREATE INDEX IF NOT EXISTS idx_matches_request_id ON matches(request_id);
 CREATE INDEX IF NOT EXISTS idx_matches_partner_id ON matches(partner_id);
@@ -110,6 +172,10 @@ CREATE INDEX IF NOT EXISTS idx_matches_token_hash ON matches(token_hash);
 CREATE INDEX IF NOT EXISTS idx_payments_partner_id ON payments(partner_id);
 CREATE INDEX IF NOT EXISTS idx_payments_stripe_session_id ON payments(stripe_session_id);
 CREATE INDEX IF NOT EXISTS idx_payments_status ON payments(status);
+
+CREATE INDEX IF NOT EXISTS idx_subscriptions_email ON subscriptions(email);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_partner_id ON subscriptions(partner_id);
+CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status);
 
 CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_partner_id);
 CREATE INDEX IF NOT EXISTS idx_referrals_referred ON referrals(referred_partner_id);
