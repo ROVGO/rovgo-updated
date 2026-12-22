@@ -51,6 +51,7 @@ export async function onRequest(context) {
   newHeaders.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   newHeaders.set('Permissions-Policy', PERMISSIONS_POLICY);
   newHeaders.set('Content-Security-Policy', CONTENT_SECURITY_POLICY);
+  newHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
 
   const url = new URL(context.request.url);
   const track = sanitizeCookieValue(url.searchParams.get('track'));
