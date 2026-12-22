@@ -1,5 +1,5 @@
 import { persistAndNotify, validateIntake } from './_lib/intake.js';
-import { searchActivePartners } from './_lib/db.js';
+import { ensureSchemaForEnv, searchActivePartners } from './_lib/db.js';
 import {
   jsonResponse,
   optionsResponse,
@@ -83,7 +83,7 @@ function toolText(payload) {
   };
 }
 
-async function callTool(name, args, env) {
+async function callTool(name, args, env, runtime = {}) {
   const input = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
 
   if (name === 'get_platform_info') {
@@ -91,6 +91,7 @@ async function callTool(name, args, env) {
   }
 
   if (name === 'search_services') {
+    await ensureSchemaForEnv(env);
     const sector = resolveSector(input.sector);
     const result = await searchActivePartners(env, {
       sector: sanitizeLimited(input.sector, 80, ''),
@@ -129,7 +130,8 @@ async function callTool(name, args, env) {
         ...toolText({ ok: false, errors: validation.errors })
       };
     }
-    const created = await persistAndNotify(env, validation.record);
+    await ensureSchemaForEnv(env);
+    const created = await persistAndNotify(env, validation.record, runtime);
     return toolText({
       ok: true,
       tracking_id: created.tracking_id,
@@ -144,7 +146,7 @@ async function callTool(name, args, env) {
   return null;
 }
 
-async function handleRpc(message, env) {
+async function handleRpc(message, env, runtime = {}) {
   if (!message || typeof message !== 'object' || Array.isArray(message)) {
     return rpcError(null, -32600, 'Invalid Request');
   }
@@ -182,7 +184,7 @@ async function handleRpc(message, env) {
     const name = params && params.name;
     const args = params && (params.arguments || params.args) || {};
     if (!name) return rpcError(id, -32602, 'Invalid params: tool name is required');
-    const result = await callTool(String(name), args, env);
+    const result = await callTool(String(name), args, env, runtime);
     if (!result) return rpcError(id, -32601, `Unknown tool: ${name}`);
     return rpcResult(id, result);
   }
@@ -221,10 +223,14 @@ export async function onRequestPost(context) {
     return jsonResponse(rpcError(null, -32700, 'Parse error'), 400);
   }
 
+  const runtime = {
+    waitUntil: typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : undefined
+  };
+
   if (Array.isArray(body)) {
     const replies = [];
     for (const item of body) {
-      const reply = await handleRpc(item, context.env);
+      const reply = await handleRpc(item, context.env, runtime);
       if (reply) replies.push(reply);
     }
     if (!replies.length) {
@@ -233,7 +239,7 @@ export async function onRequestPost(context) {
     return jsonResponse(replies);
   }
 
-  const reply = await handleRpc(body, context.env);
+  const reply = await handleRpc(body, context.env, runtime);
   if (!reply) {
     return new Response(null, { status: 202, headers: { 'Access-Control-Allow-Origin': '*' } });
   }

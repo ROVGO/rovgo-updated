@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ROVGO AI & Human Brokerage API",
-    "version": "8.1.0",
-    "description": "Real-time deal discovery and brokerage gateway headquartered in 3427 Utzenstorf, Bern, Switzerland. Includes MCP, AI agent request intake, transactional email, and the partners sitemap."
+    "version": "8.2.0",
+    "description": "Real-time deal discovery and brokerage gateway headquartered in 3427 Utzenstorf, Bern, Switzerland. Includes MCP, AI agent request intake, transactional email, geo-matching, Stripe/TWINT webhooks, and the partners sitemap."
   },
   "servers": [
     {
@@ -286,6 +286,117 @@
         "responses": {
           "200": {
             "description": "application/xml urlset"
+          }
+        }
+      }
+    },
+    "/api/v1/match": {
+      "get": {
+        "operationId": "geoMatchDocsOrAccept",
+        "summary": "Geo-match documentation or one-click partner accept",
+        "description": "Without query parameters, returns endpoint documentation. With action=accept and a signed token, verifies the HMAC-SHA256 accept link and returns a confirmation page.",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["accept"] }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documentation JSON or HTML confirmation after a valid accept token"
+          },
+          "401": {
+            "description": "Invalid accept token"
+          },
+          "410": {
+            "description": "Expired accept token"
+          },
+          "503": {
+            "description": "MATCH_TOKEN_SECRET or D1 is not configured"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createGeoMatch",
+        "summary": "Match a request to the 5 nearest active partners",
+        "description": "Accepts an existing tracking_id or a new request payload, ranks active partners in the same sector by Swiss postal-code proximity, stores HMAC-signed matches, and emails partners a one-click accept link.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tracking_id": { "type": "string" },
+                  "request_id": { "type": "integer" },
+                  "sector": { "type": "string" },
+                  "postal_code": { "type": "string", "example": "3427" },
+                  "city": { "type": "string", "example": "Utzenstorf" },
+                  "customer_name": { "type": "string" },
+                  "customer_email": { "type": "string", "format": "email" },
+                  "description": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matched partners and notification status"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "MATCH_TOKEN_SECRET or D1 is not configured"
+          }
+        }
+      }
+    },
+    "/api/webhooks/stripe": {
+      "post": {
+        "operationId": "stripeWebhook",
+        "summary": "Stripe and TWINT payment webhook",
+        "description": "Verifies the Stripe-Signature header, enforces event idempotency, activates partners after checkout.session.completed or invoice.paid, sends a Swiss invoice, applies GOLD PARTNER rewards, and sends a recovery email after checkout.session.expired.",
+        "parameters": [
+          {
+            "name": "Stripe-Signature",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Event processed or duplicate ignored"
+          },
+          "400": {
+            "description": "Invalid payload or signature header"
+          },
+          "401": {
+            "description": "Invalid or expired Stripe signature"
+          },
+          "503": {
+            "description": "STRIPE_WEBHOOK_SECRET or D1 is not configured"
           }
         }
       }

@@ -1,4 +1,5 @@
 import { persistAndNotify, validateIntake } from '../_lib/intake.js';
+import { ensureSchemaForEnv } from '../_lib/db.js';
 import {
   jsonResponse,
   optionsResponse,
@@ -47,7 +48,10 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, errors: validation.errors }, 400);
   }
 
-  const created = await persistAndNotify(context.env, validation.record);
+  await ensureSchemaForEnv(context.env);
+  const created = await persistAndNotify(context.env, validation.record, {
+    waitUntil: typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : undefined
+  });
   return jsonResponse({
     ok: true,
     tracking_id: created.tracking_id,

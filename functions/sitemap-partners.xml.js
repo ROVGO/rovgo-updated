@@ -1,4 +1,4 @@
-import { listActivePartnersForSitemap } from './_lib/db.js';
+import { ensureSchemaForEnv, listActivePartnersForSitemap } from './_lib/db.js';
 
 function xmlEscape(value) {
   return String(value == null ? '' : value)
@@ -29,6 +29,7 @@ function sitemapXml(entries) {
 }
 
 async function buildSitemap(env) {
+  await ensureSchemaForEnv(env);
   const listed = await listActivePartnersForSitemap(env);
   const entries = [];
 

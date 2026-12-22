@@ -28,6 +28,8 @@
     "mcp": "https://rovgo.ch/mcp",
     "ai_request_api": "https://rovgo.ch/api/v1/ai-request",
     "send_email_api": "https://rovgo.ch/api/send-email",
+    "geo_match_api": "https://rovgo.ch/api/v1/match",
+    "stripe_webhook": "https://rovgo.ch/api/webhooks/stripe",
     "sitemap_partners": "https://rovgo.ch/sitemap-partners.xml"
   },
   "sister_platforms": [],

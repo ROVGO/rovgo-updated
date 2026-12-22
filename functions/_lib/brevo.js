@@ -401,7 +401,7 @@ export function buildAdminEmail(record) {
   return { subject, text, html };
 }
 
-async function sendBrevoEmail(env, payload) {
+export async function sendBrevoEmail(env, payload) {
   const apiKey = env && env.BREVO_API_KEY ? String(env.BREVO_API_KEY).trim() : '';
   if (!apiKey) {
     return { ok: false, skipped: true, reason: 'BREVO_API_KEY missing' };
@@ -475,5 +475,357 @@ export async function dispatchRequestEmails(env, record) {
     customer_email_sent: Boolean(customer.ok),
     admin_email_sent: Boolean(admin.ok),
     brevo_configured: !(customer.skipped && customer.reason === 'BREVO_API_KEY missing')
+  };
+}
+
+function swissFooterHtml() {
+  return `<p>${escapeHtml(COPY.de.privacy)}</p>
+  <p>${escapeHtml(COPY.de.signoff)}<br>${escapeHtml(COPY.de.team)}</p>`;
+}
+
+function wrapHtml(lang, inner) {
+  return `<!DOCTYPE html>
+<html lang="${escapeHtml(lang || 'de')}">
+<body style="font-family:Arial,Helvetica,sans-serif;line-height:1.5;color:#1a1a1a;">
+  ${inner}
+</body>
+</html>`;
+}
+
+export function buildPartnerMatchEmail({ partner, request, acceptUrl, summary }) {
+  const name = asTrimmedString(partner.contact_name || partner.company_name) || 'Partner';
+  const trackingId = request.tracking_id;
+  const place = [request.postal_code, request.city].filter(Boolean).join(' ') || request.country || 'CH';
+  const subject = `ROVGO.CH · Neue Anfrage in Ihrer Nähe · ${trackingId}`;
+  const text = [
+    `Guten Tag ${name},`,
+    '',
+    'auf ROVGO.CH ist eine neue Anfrage in Ihrem Sektor eingegangen.',
+    `Auftragsnummer: ${trackingId}`,
+    `Sektor: ${request.sector || '-'}`,
+    `Ort: ${place}`,
+    summary ? `Zusammenfassung: ${summary}` : '',
+    '',
+    'Auftrag mit einem Klick annehmen (Link 48 Stunden gültig):',
+    acceptUrl,
+    '',
+    'Kundendaten werden erst nach der Annahme angezeigt.',
+    COPY.de.privacy,
+    '',
+    COPY.de.signoff,
+    COPY.de.team
+  ].filter((line, index, arr) => !(line === '' && arr[index - 1] === '')).join('\n');
+
+  const html = wrapHtml('de', `
+  <p>Guten Tag ${escapeHtml(name)},</p>
+  <p>auf ROVGO.CH ist eine neue Anfrage in Ihrem Sektor eingegangen.</p>
+  <p><strong>Auftragsnummer:</strong> ${escapeHtml(trackingId)}<br>
+     <strong>Sektor:</strong> ${escapeHtml(request.sector || '-')}<br>
+     <strong>Ort:</strong> ${escapeHtml(place)}</p>
+  ${summary ? `<p>${textToHtml(summary)}</p>` : ''}
+  <p><a href="${escapeHtml(acceptUrl)}" style="display:inline-block;background:#D52B1E;color:#fff;padding:10px 16px;text-decoration:none;border-radius:4px;">Auftrag annehmen</a></p>
+  <p>Kundendaten werden erst nach der Annahme angezeigt. Der Link ist 48 Stunden gültig.</p>
+  ${swissFooterHtml()}
+  `);
+
+  return { subject, text, html };
+}
+
+export async function sendPartnerMatchEmail(env, { partner, request, acceptUrl, summary }) {
+  if (!isValidEmail(partner.email)) {
+    return { ok: false, skipped: true, reason: 'invalid partner email' };
+  }
+  const email = buildPartnerMatchEmail({ partner, request, acceptUrl, summary });
+  return sendBrevoEmail(env, {
+    sender: SENDER,
+    to: [{ email: partner.email, name: partner.company_name || partner.contact_name || undefined }],
+    replyTo: { email: CONTACT_EMAIL, name: 'ROVGO.CH' },
+    subject: email.subject,
+    htmlContent: email.html,
+    textContent: email.text
+  });
+}
+
+export function buildMatchAcceptedCustomerEmail({ request, partner }) {
+  const lang = sanitizeLang(request.language);
+  const copy = copyFor(lang);
+  const name = asTrimmedString(request.customer_name);
+  const greeting = name ? `${copy.hello} ${name},` : `${copy.hello},`;
+  const partnerName = partner.company_name || partner.contact_name || 'ROVGO Partner';
+  const subject = `ROVGO.CH · Auftrag ${request.tracking_id} angenommen`;
+  const text = [
+    greeting,
+    '',
+    `Ihr Auftrag ${request.tracking_id} wurde von ${partnerName} angenommen.`,
+    partner.email ? `Kontakt: ${partner.email}` : '',
+    partner.phone ? `Telefon: ${partner.phone}` : '',
+    `${copy.trackLink}: ${trackingUrl(request.tracking_id)}`,
+    '',
+    copy.privacy,
+    `${copy.questions} ${CONTACT_EMAIL}.`,
+    '',
+    copy.signoff,
+    copy.team
+  ].filter(Boolean).join('\n');
+  const html = wrapHtml(lang, `
+  <p>${escapeHtml(greeting)}</p>
+  <p>Ihr Auftrag <strong>${escapeHtml(request.tracking_id)}</strong> wurde von <strong>${escapeHtml(partnerName)}</strong> angenommen.</p>
+  ${partner.email ? `<p>Kontakt: <a href="mailto:${escapeHtml(partner.email)}">${escapeHtml(partner.email)}</a></p>` : ''}
+  ${partner.phone ? `<p>Telefon: ${escapeHtml(partner.phone)}</p>` : ''}
+  <p><a href="${escapeHtml(trackingUrl(request.tracking_id))}">${escapeHtml(copy.trackLink)}</a></p>
+  <p>${escapeHtml(copy.privacy)}</p>
+  <p>${escapeHtml(copy.signoff)}<br>${escapeHtml(copy.team)}</p>
+  `);
+  return { subject, text, html };
+}
+
+export async function sendMatchAcceptedNotifications(env, { request, partner }) {
+  const customerEmail = buildMatchAcceptedCustomerEmail({ request, partner });
+  const customer = isValidEmail(request.customer_email)
+    ? await sendBrevoEmail(env, {
+      sender: SENDER,
+      to: [{ email: request.customer_email, name: request.customer_name || undefined }],
+      replyTo: isValidEmail(partner.email)
+        ? { email: partner.email, name: partner.company_name || undefined }
+        : { email: CONTACT_EMAIL, name: 'ROVGO.CH' },
+      subject: customerEmail.subject,
+      htmlContent: customerEmail.html,
+      textContent: customerEmail.text
+    })
+    : { ok: false, skipped: true };
+
+  const adminRows = [
+    ['Auftragsnummer', request.tracking_id],
+    ['Partner', partner.company_name || '-'],
+    ['Partner E-Mail', partner.email || '-'],
+    ['Kunde', request.customer_name || '-'],
+    ['Kunden-E-Mail', request.customer_email || '-'],
+    ['Sektor', request.sector || '-'],
+    ['Ort', [request.postal_code, request.city].filter(Boolean).join(' ') || '-']
+  ];
+  const adminText = adminRows.map(([label, value]) => `${label}: ${value}`).join('\n');
+  const adminHtml = wrapHtml('de', `
+  <p>Ein ROVGO-Partner hat einen Auftrag angenommen.</p>
+  <table>${adminRows.map(([label, value]) => (
+    `<tr><td style="padding:4px 8px;font-weight:700;">${escapeHtml(label)}</td><td style="padding:4px 8px;">${escapeHtml(value)}</td></tr>`
+  )).join('')}</table>
+  `);
+  const admin = await sendBrevoEmail(env, {
+    sender: SENDER,
+    to: [{ email: CONTACT_EMAIL, name: 'ROVGO.CH' }],
+    subject: `ROVGO.CH · Auftrag ${request.tracking_id} angenommen`,
+    htmlContent: adminHtml,
+    textContent: adminText
+  });
+
+  return {
+    customer_email_sent: Boolean(customer.ok),
+    admin_email_sent: Boolean(admin.ok)
+  };
+}
+
+export function buildSwissInvoiceEmail({ partner, invoice }) {
+  const name = asTrimmedString(partner.contact_name || partner.company_name) || 'Partner';
+  const referralLink = partner.referral_code
+    ? `${SITE_ORIGIN}/?ref=${encodeURIComponent(partner.referral_code)}`
+    : SITE_ORIGIN;
+  const subject = `ROVGO.CH · Rechnung ${invoice.invoice_number}`;
+  const text = [
+    `Guten Tag ${name},`,
+    '',
+    'vielen Dank für Ihre Zahlung. Ihr ROVGO-Partnerkonto ist aktiv.',
+    `Rechnung: ${invoice.invoice_number}`,
+    `Datum: ${invoice.date}`,
+    `Leistung: Partner-Pro ${invoice.tier_label}`,
+    `Betrag: ${invoice.amount_chf} ${invoice.currency}`,
+    `Zahlungsart: ${invoice.payment_method}`,
+    '0% Provision, lebenslang.',
+    '',
+    'ROVGO, 3427 Utzenstorf, Kanton Bern, Switzerland',
+    `GOLD PARTNER PROGRAM: ${referralLink}`,
+    'Für jeweils 3 aktivierte Empfehlungen erhalten Sie 3 Monate gratis.',
+    '',
+    COPY.de.privacy,
+    '',
+    COPY.de.signoff,
+    COPY.de.team
+  ].join('\n');
+  const html = wrapHtml('de', `
+  <p>Guten Tag ${escapeHtml(name)},</p>
+  <p>vielen Dank für Ihre Zahlung. Ihr ROVGO-Partnerkonto ist aktiv.</p>
+  <table>
+    <tr><td style="padding:4px 8px;font-weight:700;">Rechnung</td><td style="padding:4px 8px;">${escapeHtml(invoice.invoice_number)}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:700;">Datum</td><td style="padding:4px 8px;">${escapeHtml(invoice.date)}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:700;">Leistung</td><td style="padding:4px 8px;">Partner-Pro ${escapeHtml(invoice.tier_label)}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:700;">Betrag</td><td style="padding:4px 8px;">${escapeHtml(invoice.amount_chf)} ${escapeHtml(invoice.currency)}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:700;">Zahlungsart</td><td style="padding:4px 8px;">${escapeHtml(invoice.payment_method)}</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:700;">Provision</td><td style="padding:4px 8px;">0% lebenslang</td></tr>
+  </table>
+  <p>ROVGO, 3427 Utzenstorf, Kanton Bern, Switzerland<br>${escapeHtml(CONTACT_EMAIL)}</p>
+  <p><strong>GOLD PARTNER PROGRAM:</strong> <a href="${escapeHtml(referralLink)}">${escapeHtml(referralLink)}</a><br>
+  Für jeweils 3 aktivierte Empfehlungen erhalten Sie 3 Monate gratis.</p>
+  ${swissFooterHtml()}
+  `);
+  return { subject, text, html };
+}
+
+export async function sendSwissInvoiceEmail(env, { partner, invoice }) {
+  if (!isValidEmail(partner.email)) {
+    return { ok: false, skipped: true, reason: 'invalid partner email' };
+  }
+  const email = buildSwissInvoiceEmail({ partner, invoice });
+  const partnerSend = await sendBrevoEmail(env, {
+    sender: SENDER,
+    to: [{ email: partner.email, name: partner.company_name || partner.contact_name || undefined }],
+    replyTo: { email: CONTACT_EMAIL, name: 'ROVGO.CH' },
+    subject: email.subject,
+    htmlContent: email.html,
+    textContent: email.text
+  });
+  const adminSend = await sendBrevoEmail(env, {
+    sender: SENDER,
+    to: [{ email: CONTACT_EMAIL, name: 'ROVGO.CH' }],
+    subject: `ROVGO.CH · Zahlung ${invoice.invoice_number} · ${partner.email}`,
+    htmlContent: email.html,
+    textContent: email.text
+  });
+  return {
+    partner_email_sent: Boolean(partnerSend.ok),
+    admin_email_sent: Boolean(adminSend.ok)
+  };
+}
+
+export function buildCheckoutReminderEmail({ name, amountChf, paymentLink, iban, creditor }) {
+  const greetingName = asTrimmedString(name) || 'Partner';
+  const subject = 'ROVGO.CH · Partner-Pro Zahlung noch offen';
+  const text = [
+    `Guten Tag ${greetingName},`,
+    '',
+    'Ihre Partner-Pro Zahlung bei ROVGO.CH wurde noch nicht abgeschlossen.',
+    `Sie können die Zahlung mit Stripe / TWINT hier fortsetzen (${amountChf} CHF):`,
+    paymentLink,
+    '',
+    'Alternativ per Swiss QR-Rechnung:',
+    creditor,
+    `IBAN: ${iban}`,
+    `Betrag: ${amountChf} CHF`,
+    '',
+    'Der erste Abschluss bleibt 100% gratis. Danach gilt 0% Provision.',
+    '',
+    COPY.de.signoff,
+    COPY.de.team
+  ].join('\n');
+  const html = wrapHtml('de', `
+  <p>Guten Tag ${escapeHtml(greetingName)},</p>
+  <p>Ihre Partner-Pro Zahlung bei ROVGO.CH wurde noch nicht abgeschlossen.</p>
+  <p><a href="${escapeHtml(paymentLink)}">Zahlung mit Stripe / TWINT fortsetzen (${escapeHtml(amountChf)} CHF)</a></p>
+  <p>Alternativ per Swiss QR-Rechnung:<br>
+     ${escapeHtml(creditor)}<br>
+     IBAN: ${escapeHtml(iban)}<br>
+     Betrag: ${escapeHtml(amountChf)} CHF</p>
+  <p>Der erste Abschluss bleibt 100% gratis. Danach gilt 0% Provision.</p>
+  ${swissFooterHtml()}
+  `);
+  return { subject, text, html };
+}
+
+export async function sendCheckoutReminderEmail(env, payload) {
+  if (!isValidEmail(payload.email)) {
+    return { ok: false, skipped: true, reason: 'invalid email' };
+  }
+  const email = buildCheckoutReminderEmail(payload);
+  return sendBrevoEmail(env, {
+    sender: SENDER,
+    to: [{ email: payload.email, name: payload.name || undefined }],
+    replyTo: { email: CONTACT_EMAIL, name: 'ROVGO.CH' },
+    subject: email.subject,
+    htmlContent: email.html,
+    textContent: email.text
+  });
+}
+
+export function buildPartnerProReminderEmail({ partner, paymentLink, amountChf }) {
+  const name = asTrimmedString(partner.contact_name || partner.company_name) || 'Partner';
+  const subject = 'ROVGO.CH · Erster Abschluss gratis — Partner-Pro freischalten';
+  const text = [
+    `Guten Tag ${name},`,
+    '',
+    'Sie haben Ihren ersten ROVGO-Abschluss erfolgreich abgeschlossen. Dieser erste Abschluss ist 100% gratis.',
+    `Wenn Sie weitere Anfragen erhalten möchten, können Sie Partner-Pro für ${amountChf} CHF pro Monat aktivieren.`,
+    'Es gilt weiterhin 0% Provision.',
+    paymentLink,
+    '',
+    COPY.de.signoff,
+    COPY.de.team
+  ].join('\n');
+  const html = wrapHtml('de', `
+  <p>Guten Tag ${escapeHtml(name)},</p>
+  <p>Sie haben Ihren ersten ROVGO-Abschluss erfolgreich abgeschlossen. Dieser erste Abschluss ist 100% gratis.</p>
+  <p>Wenn Sie weitere Anfragen erhalten möchten, können Sie Partner-Pro für ${escapeHtml(amountChf)} CHF pro Monat aktivieren. Es gilt weiterhin 0% Provision.</p>
+  <p><a href="${escapeHtml(paymentLink)}">Partner-Pro aktivieren</a></p>
+  ${swissFooterHtml()}
+  `);
+  return { subject, text, html };
+}
+
+export async function sendPartnerProReminderEmail(env, payload) {
+  if (!isValidEmail(payload.partner && payload.partner.email)) {
+    return { ok: false, skipped: true, reason: 'invalid partner email' };
+  }
+  const email = buildPartnerProReminderEmail(payload);
+  return sendBrevoEmail(env, {
+    sender: SENDER,
+    to: [{ email: payload.partner.email, name: payload.partner.company_name || undefined }],
+    replyTo: { email: CONTACT_EMAIL, name: 'ROVGO.CH' },
+    subject: email.subject,
+    htmlContent: email.html,
+    textContent: email.text
+  });
+}
+
+export function buildGoldPartnerEmail({ partner, freeMonthsEarned }) {
+  const name = asTrimmedString(partner.contact_name || partner.company_name) || 'Partner';
+  const subject = 'ROVGO.CH · GOLD PARTNER PROGRAM · 3 Monate gratis';
+  const text = [
+    `Guten Tag ${name},`,
+    '',
+    'herzlichen Glückwunsch: 3 von Ihnen empfohlene Partner sind jetzt aktiv.',
+    'Wir haben Ihnen 3 Monate Partner-Pro gutgeschrieben.',
+    `Bisher gutgeschriebene Gratismonate: ${freeMonthsEarned}`,
+    '',
+    COPY.de.signoff,
+    COPY.de.team
+  ].join('\n');
+  const html = wrapHtml('de', `
+  <p>Guten Tag ${escapeHtml(name)},</p>
+  <p>herzlichen Glückwunsch: 3 von Ihnen empfohlene Partner sind jetzt aktiv.</p>
+  <p>Wir haben Ihnen 3 Monate Partner-Pro gutgeschrieben. Bisher gutgeschriebene Gratismonate: ${escapeHtml(freeMonthsEarned)}.</p>
+  ${swissFooterHtml()}
+  `);
+  return { subject, text, html };
+}
+
+export async function sendGoldPartnerRewardEmail(env, { partner, freeMonthsEarned }) {
+  const email = buildGoldPartnerEmail({ partner, freeMonthsEarned });
+  const partnerSend = isValidEmail(partner.email)
+    ? await sendBrevoEmail(env, {
+      sender: SENDER,
+      to: [{ email: partner.email, name: partner.company_name || undefined }],
+      replyTo: { email: CONTACT_EMAIL, name: 'ROVGO.CH' },
+      subject: email.subject,
+      htmlContent: email.html,
+      textContent: email.text
+    })
+    : { ok: false, skipped: true };
+  const adminSend = await sendBrevoEmail(env, {
+    sender: SENDER,
+    to: [{ email: CONTACT_EMAIL, name: 'ROVGO.CH' }],
+    subject: `ROVGO.CH · GOLD PARTNER Belohnung · ${partner.email || partner.company_name}`,
+    htmlContent: email.html,
+    textContent: email.text
+  });
+  return {
+    partner_email_sent: Boolean(partnerSend.ok),
+    admin_email_sent: Boolean(adminSend.ok)
   };
 }
