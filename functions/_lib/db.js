@@ -4,13 +4,87 @@ import {
   BACKFILL_STATEMENTS,
   CREATE_TABLE_STATEMENTS,
   INDEX_STATEMENTS,
+  REQUIRED_TABLES,
+  SCHEMA_VERSION,
   SQLITE_SEQUENCE_SEED
 } from './schema.js';
 
 const schemaCache = new WeakMap();
+const SCHEMA_VERSION_SELECT = `SELECT value FROM schema_meta WHERE key = 'schema_version' LIMIT 1`;
+const SCHEMA_VERSION_UPSERT = `INSERT OR REPLACE INTO schema_meta (key, value, updated_at) VALUES ('schema_version', ?, CURRENT_TIMESTAMP)`;
 
 async function runStatement(db, sql) {
   await db.prepare(sql).run();
+}
+
+async function readSchemaVersion(db) {
+  try {
+    return await db.prepare(SCHEMA_VERSION_SELECT).first();
+  } catch {
+    return null;
+  }
+}
+
+function parseAddColumn(sql) {
+  const match = String(sql).match(/ALTER TABLE\s+(\w+)\s+ADD COLUMN\s+(\w+)/i);
+  if (!match) return null;
+  return { table: match[1], column: match[2] };
+}
+
+async function existingColumns(db, table) {
+  try {
+    const result = await db.prepare(`PRAGMA table_info(${table})`).all();
+    const rows = (result && result.results) || [];
+    return new Set(rows.map((row) => String(row.name)));
+  } catch {
+    return null;
+  }
+}
+
+async function addMissingColumns(db) {
+  const columnsByTable = new Map();
+  for (const sql of ALTER_STATEMENTS) {
+    const parsed = parseAddColumn(sql);
+    if (!parsed) {
+      try {
+        await runStatement(db, sql);
+      } catch {
+        // Duplicate column, missing optional table, or already-applied migration.
+      }
+      continue;
+    }
+
+    if (!columnsByTable.has(parsed.table)) {
+      columnsByTable.set(parsed.table, await existingColumns(db, parsed.table));
+    }
+    const columns = columnsByTable.get(parsed.table);
+    if (columns && columns.has(parsed.column)) continue;
+
+    try {
+      await runStatement(db, sql);
+      if (columns) columns.add(parsed.column);
+    } catch {
+      // Duplicate column, missing optional table, or already-applied migration.
+    }
+  }
+}
+
+async function requiredTablesExist(db) {
+  for (const name of REQUIRED_TABLES) {
+    try {
+      const row = await db.prepare(
+        `SELECT name FROM sqlite_master WHERE type = 'table' AND name = ? LIMIT 1`
+      ).bind(name).first();
+      if (!row) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
+async function writeSchemaVersion(db) {
+  await db.prepare(SCHEMA_VERSION_UPSERT).bind(SCHEMA_VERSION).run();
 }
 
 async function runEachIgnoringErrors(db, statements) {
@@ -177,8 +251,13 @@ export async function ensureSchema(db) {
 
   const pending = (async () => {
     try {
+      const row = await readSchemaVersion(db);
+      if (row && String(row.value) === SCHEMA_VERSION) {
+        return { ok: true, cached: false, fast_path: true };
+      }
+
       await createTables(db);
-      await runEachIgnoringErrors(db, ALTER_STATEMENTS);
+      await addMissingColumns(db);
       await runEachIgnoringErrors(db, BACKFILL_STATEMENTS);
       await runEachIgnoringErrors(db, INDEX_STATEMENTS);
       try {
@@ -188,6 +267,9 @@ export async function ensureSchema(db) {
         // Tracking IDs still start at 10001 through allocateTrackingId().
       }
       await syncProvidersIntoPartners(db);
+      if (await requiredTablesExist(db)) {
+        await writeSchemaVersion(db);
+      }
       return { ok: true, initialized: true };
     } catch (error) {
       schemaCache.delete(db);

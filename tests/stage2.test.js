@@ -17,10 +17,56 @@ import {
 import { acceptMatchToken, runGeoMatch } from '../functions/_lib/matching.js';
 import { hmacSha256Hex } from '../functions/_lib/crypto.js';
 import { enforceRateLimit, MAX_REQUESTS } from '../functions/_lib/rate-limit.js';
-import { SCHEMA_STATEMENTS, SQLITE_SEQUENCE_SEED } from '../functions/_lib/schema.js';
+import { SCHEMA_STATEMENTS, SCHEMA_VERSION, SQLITE_SEQUENCE_SEED } from '../functions/_lib/schema.js';
+import { onRequest as middleware } from '../functions/_middleware.js';
 import { onRequestPost as matchPost } from '../functions/api/v1/match.js';
 import { onRequestPost as stripePost } from '../functions/api/webhooks/stripe.js';
 import { createEnv, createMemoryD1 } from './d1-mock.js';
+
+const SCHEMA_VERSION_SELECT = `SELECT value FROM schema_meta WHERE key = 'schema_version' LIMIT 1`;
+
+const LIVE_REQUESTS_DDL = `CREATE TABLE requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  customer_name TEXT NOT NULL,
+  customer_email TEXT NOT NULL,
+  customer_phone TEXT,
+  category TEXT NOT NULL,
+  city TEXT NOT NULL,
+  description TEXT NOT NULL,
+  status TEXT DEFAULT 'open',
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+)`;
+
+const LIVE_PROVIDERS_DDL = `CREATE TABLE providers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  phone TEXT,
+  category TEXT NOT NULL,
+  city TEXT NOT NULL,
+  country TEXT DEFAULT 'CH',
+  is_founding_member INTEGER DEFAULT 1,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+)`;
+
+function createLiveRovgoDb() {
+  const db = createMemoryD1();
+  db.sqlite.exec(LIVE_REQUESTS_DDL);
+  db.sqlite.exec(LIVE_PROVIDERS_DDL);
+  db.sqlite.prepare(
+    `INSERT INTO requests (customer_name, customer_email, customer_phone, category, city, description, status)
+     VALUES ('Live Customer', 'live-customer@example.com', '', 'IT', 'Utzenstorf', 'Existing live request', 'open')`
+  ).run();
+  db.sqlite.prepare(
+    `INSERT INTO providers (company_name, email, phone, category, city, country, is_founding_member)
+     VALUES ('Utzenstorf IT GmbH', 'provider@example.com', '', 'IT', 'Utzenstorf', 'CH', 1)`
+  ).run();
+  return db;
+}
+
+function schemaQueries(db) {
+  return (db.queries || []).map((sql) => String(sql).replace(/\s+/g, ' ').trim());
+}
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sentMail = [];
@@ -110,7 +156,7 @@ describe('D1 auto-migration', () => {
     const tables = db.sqlite.prepare(
       `SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name`
     ).all().map((row) => row.name);
-    for (const name of ['providers', 'partners', 'requests', 'matches', 'payments', 'subscriptions', 'referrals', 'rate_limits']) {
+    for (const name of ['schema_meta', 'providers', 'partners', 'requests', 'matches', 'payments', 'subscriptions', 'referrals', 'rate_limits']) {
       assert.equal(tables.includes(name), true, `missing table ${name}`);
     }
 
@@ -140,6 +186,122 @@ describe('D1 auto-migration', () => {
     }
     assert.match(schemaSql, /INSERT INTO sqlite_sequence/);
     assert.match(SQLITE_SEQUENCE_SEED, /INSERT INTO sqlite_sequence/);
+    assert.match(schemaSql, /CREATE TABLE IF NOT EXISTS schema_meta/);
+    assert.equal(schemaSql.includes("schema_version"), false);
+    assert.equal(SCHEMA_VERSION, '2');
+  });
+});
+
+describe('schema_meta cold-start fast path', () => {
+  it('migrates a fresh DB once and stores schema_version = 2 in schema_meta', async () => {
+    const db = createMemoryD1();
+    const first = await ensureSchema(db);
+    assert.equal(first.ok, true);
+    assert.equal(first.initialized, true);
+
+    const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
+    assert.equal(String(version.value), '2');
+    resetSchemaCache(db);
+  });
+
+  it('uses only the schema_meta SELECT on a subsequent cold start and runs zero ALTER TABLE statements', async () => {
+    const db = createMemoryD1();
+    await ensureSchema(db);
+    resetSchemaCache(db);
+    db.queries.length = 0;
+
+    const cold = await ensureSchema(db);
+    assert.equal(cold.ok, true);
+    assert.equal(cold.cached, false);
+    assert.equal(cold.fast_path, true);
+
+    const queries = schemaQueries(db);
+    assert.deepEqual(queries, [SCHEMA_VERSION_SELECT]);
+    assert.equal(queries.some((sql) => /ALTER TABLE/i.test(sql)), false);
+    assert.equal(queries.some((sql) => /CREATE TABLE/i.test(sql)), false);
+    assert.equal(queries.some((sql) => /CREATE INDEX/i.test(sql)), false);
+    resetSchemaCache(db);
+  });
+
+  it('migrates pre-existing rovgo-db requests and providers tables without losing data', async () => {
+    const db = createLiveRovgoDb();
+    const migrated = await ensureSchema(db);
+    assert.equal(migrated.ok, true);
+
+    const request = db.sqlite.prepare(
+      `SELECT customer_email, category, city, description FROM requests WHERE id = 1`
+    ).get();
+    assert.equal(request.customer_email, 'live-customer@example.com');
+    assert.equal(request.category, 'IT');
+    assert.equal(request.city, 'Utzenstorf');
+    assert.equal(request.description, 'Existing live request');
+
+    const provider = db.sqlite.prepare(
+      `SELECT email, category, city, country FROM providers WHERE id = 1`
+    ).get();
+    assert.equal(provider.email, 'provider@example.com');
+    assert.equal(provider.category, 'IT');
+    assert.equal(provider.city, 'Utzenstorf');
+    assert.equal(provider.country, 'CH');
+
+    const requestCols = db.sqlite.prepare(`PRAGMA table_info(requests)`).all().map((row) => row.name);
+    for (const column of ['id', 'customer_name', 'customer_email', 'category', 'city', 'tracking_id', 'sector', 'source_platform']) {
+      assert.equal(requestCols.includes(column), true, `requests missing ${column}`);
+    }
+    const providerCols = db.sqlite.prepare(`PRAGMA table_info(providers)`).all().map((row) => row.name);
+    for (const column of ['id', 'company_name', 'email', 'category', 'city', 'sector', 'status', 'source_platform']) {
+      assert.equal(providerCols.includes(column), true, `providers missing ${column}`);
+    }
+
+    const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
+    assert.equal(String(version.value), '2');
+    resetSchemaCache(db);
+  });
+
+  it('re-runs migration when schema_version is older and then stores schema_version = 2', async () => {
+    const db = createMemoryD1();
+    await ensureSchema(db);
+    resetSchemaCache(db);
+    db.sqlite.prepare(`UPDATE schema_meta SET value = '1' WHERE key = 'schema_version'`).run();
+    db.queries.length = 0;
+
+    const remigrated = await ensureSchema(db);
+    assert.equal(remigrated.ok, true);
+    assert.notEqual(remigrated.fast_path, true);
+
+    const queries = schemaQueries(db);
+    assert.equal(queries[0], SCHEMA_VERSION_SELECT);
+    assert.equal(queries.some((sql) => /CREATE TABLE IF NOT EXISTS schema_meta/i.test(sql)), true);
+
+    const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
+    assert.equal(String(version.value), '2');
+    resetSchemaCache(db);
+  });
+});
+
+describe('security headers', () => {
+  it('returns HSTS alongside the existing security headers', async () => {
+    const response = await middleware({
+      env: {},
+      request: new Request('https://rovgo.ch/'),
+      next: async () => new Response('ok', {
+        status: 200,
+        headers: { 'Access-Control-Allow-Origin': '*' }
+      })
+    });
+
+    assert.equal(response.status, 200);
+    assert.equal(
+      response.headers.get('Strict-Transport-Security'),
+      'max-age=31536000; includeSubDomains; preload'
+    );
+    assert.equal(response.headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.equal(response.headers.get('X-Frame-Options'), 'SAMEORIGIN');
+    assert.equal(response.headers.get('Referrer-Policy'), 'strict-origin-when-cross-origin');
+    assert.ok(response.headers.get('Permissions-Policy'));
+    assert.match(response.headers.get('Content-Security-Policy'), /default-src 'self'/);
+    assert.match(response.headers.get('Link'), /rel="ai-plugin"/);
+    assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*');
   });
 });
 

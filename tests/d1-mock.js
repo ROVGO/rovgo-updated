@@ -8,8 +8,10 @@ function normalizeRow(row) {
 export function createMemoryD1() {
   const sqlite = new DatabaseSync(':memory:');
   sqlite.exec('PRAGMA foreign_keys = ON');
+  const queries = [];
 
   function prepare(sql) {
+    queries.push(String(sql));
     const statement = {
       sql,
       params: [],
@@ -41,6 +43,7 @@ export function createMemoryD1() {
 
   return {
     sqlite,
+    queries,
     prepare,
     async batch(statements) {
       const results = [];

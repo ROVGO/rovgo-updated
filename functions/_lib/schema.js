@@ -1,8 +1,19 @@
 // Keep these statements in lockstep with /schema.sql.
 // Live rovgo-db already has `requests` and `providers` without the newer columns.
 // Auto-migration therefore runs CREATE TABLE, then ALTER TABLE, then CREATE INDEX.
+// schema_meta.schema_version is written only after a successful migration so
+// older live databases never skip needed column additions.
+
+export const SCHEMA_VERSION = '2';
+
+export const SCHEMA_META_DDL = `CREATE TABLE IF NOT EXISTS schema_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+)`;
 
 export const CREATE_TABLE_STATEMENTS = [
+  SCHEMA_META_DDL,
   `CREATE TABLE IF NOT EXISTS providers (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   company_name TEXT NOT NULL,
@@ -230,6 +241,7 @@ AND NOT EXISTS (
 )`;
 
 export const REQUIRED_TABLES = [
+  'schema_meta',
   'providers',
   'partners',
   'requests',
