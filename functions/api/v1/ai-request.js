@@ -1,4 +1,5 @@
 import { persistAndNotify, validateIntake } from '../../_lib/intake.js';
+import { ensureSchemaForEnv } from '../../_lib/db.js';
 import {
   SECTORS,
   jsonResponse,
@@ -55,12 +56,13 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, errors: validation.errors }, 400);
   }
 
+  await ensureSchemaForEnv(context.env);
   const created = await persistAndNotify(context.env, {
     ...validation.record,
     source: validation.record.agent_name
       ? `ai-agent:${validation.record.agent_name}`
       : 'ai-agent'
-  });
+  }, { waitUntil: typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : undefined });
 
   return jsonResponse({
     ok: true,

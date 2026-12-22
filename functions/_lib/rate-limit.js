@@ -1,4 +1,4 @@
-import { safeFirst, safeRun } from './db.js';
+import { ensureSchemaForEnv, safeFirst, safeRun } from './db.js';
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS = 5;
@@ -64,7 +64,10 @@ async function d1Hit(env, key, now) {
 export function isRateLimitedPath(pathname, method) {
   if (String(method || '').toUpperCase() !== 'POST') return false;
   const path = String(pathname || '').replace(/\/+$/, '') || '/';
-  return path === '/api/send-email' || path === '/api/v1/ai-request' || path === '/mcp';
+  return path === '/api/send-email'
+    || path === '/api/v1/ai-request'
+    || path === '/mcp'
+    || path === '/api/v1/match';
 }
 
 export async function enforceRateLimit(context) {
@@ -79,6 +82,7 @@ export async function enforceRateLimit(context) {
 
   let result = null;
   try {
+    await ensureSchemaForEnv(context.env);
     result = await d1Hit(context.env, key, now);
   } catch {
     result = null;

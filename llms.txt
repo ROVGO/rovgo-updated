@@ -125,4 +125,6 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 - MCP Server: GET/POST https://rovgo.ch/mcp
 - AI Agent Request: GET/POST https://rovgo.ch/api/v1/ai-request
 - Transactional Email: POST https://rovgo.ch/api/send-email
+- Geo Match: GET/POST https://rovgo.ch/api/v1/match
+- Stripe / TWINT Webhook: POST https://rovgo.ch/api/webhooks/stripe
 - Partners Sitemap: GET https://rovgo.ch/sitemap-partners.xml

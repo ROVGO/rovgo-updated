@@ -86,7 +86,7 @@ export function validateIntake(body, options = {}) {
   };
 }
 
-export async function persistAndNotify(env, record) {
+export async function persistAndNotify(env, record, runtime = {}) {
   const stored = await insertRequest(env, record);
   const tracking_id = stored.tracking_id;
   const fullRecord = { ...record, tracking_id };
@@ -101,6 +101,20 @@ export async function persistAndNotify(env, record) {
     mail = await dispatchRequestEmails(env, fullRecord);
   } catch {
     mail.email_dispatched = false;
+  }
+
+  const matchTask = (async () => {
+    try {
+      const matching = await import('./matching.js');
+      await matching.maybeAutoMatch(env, fullRecord);
+    } catch {
+      // Geo-matching must never fail request intake.
+    }
+  })();
+  if (runtime && typeof runtime.waitUntil === 'function') {
+    runtime.waitUntil(matchTask);
+  } else {
+    await matchTask;
   }
 
   return {

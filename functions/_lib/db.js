@@ -1,4 +1,55 @@
 import { TRACKING_START, asTrimmedString } from './platform.js';
+import { SCHEMA_STATEMENTS, SQLITE_SEQUENCE_SEED } from './schema.js';
+
+const schemaCache = new WeakMap();
+
+export async function ensureSchema(db) {
+  if (!db || typeof db.prepare !== 'function') {
+    return { ok: false, skipped: true, reason: 'db unavailable' };
+  }
+
+  const cached = schemaCache.get(db);
+  if (cached) return cached;
+
+  const pending = (async () => {
+    try {
+      if (typeof db.batch === 'function') {
+        const statements = SCHEMA_STATEMENTS.map((sql) => db.prepare(sql));
+        await db.batch(statements);
+      } else {
+        for (const sql of SCHEMA_STATEMENTS) {
+          await db.prepare(sql).run();
+        }
+      }
+      try {
+        await db.prepare(SQLITE_SEQUENCE_SEED).run();
+      } catch {
+        // sqlite_sequence appears after the first AUTOINCREMENT table exists.
+        // Tracking IDs still start at 10001 through allocateTrackingId().
+      }
+      return { ok: true, initialized: true };
+    } catch (error) {
+      schemaCache.delete(db);
+      throw error;
+    }
+  })();
+
+  schemaCache.set(db, pending);
+  return pending;
+}
+
+export async function ensureSchemaForEnv(env) {
+  if (!hasDb(env)) return { ok: false, skipped: true, reason: 'db unavailable' };
+  try {
+    return await ensureSchema(env.DB);
+  } catch (error) {
+    return { ok: false, skipped: false, error };
+  }
+}
+
+export function resetSchemaCache(db) {
+  if (db) schemaCache.delete(db);
+}
 
 function dbMissingTable(error) {
   const message = String(error && error.message ? error.message : error || '').toLowerCase();
@@ -17,6 +68,7 @@ export function hasDb(env) {
 export async function safeFirst(env, sql, params = []) {
   if (!hasDb(env)) return { ok: false, missing: true, row: null };
   try {
+    await ensureSchema(env.DB);
     const stmt = env.DB.prepare(sql);
     const bound = params.length ? stmt.bind(...params) : stmt;
     const row = await bound.first();
@@ -29,6 +81,7 @@ export async function safeFirst(env, sql, params = []) {
 export async function safeAll(env, sql, params = []) {
   if (!hasDb(env)) return { ok: false, missing: true, rows: [] };
   try {
+    await ensureSchema(env.DB);
     const stmt = env.DB.prepare(sql);
     const bound = params.length ? stmt.bind(...params) : stmt;
     const result = await bound.all();
@@ -41,6 +94,7 @@ export async function safeAll(env, sql, params = []) {
 export async function safeRun(env, sql, params = []) {
   if (!hasDb(env)) return { ok: false, missing: true };
   try {
+    await ensureSchema(env.DB);
     const stmt = env.DB.prepare(sql);
     const bound = params.length ? stmt.bind(...params) : stmt;
     const result = await bound.run();

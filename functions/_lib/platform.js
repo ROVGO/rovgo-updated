@@ -56,6 +56,17 @@ export const GEO_PRICING = {
   ]
 };
 
+export const STRIPE_PAYMENT_LINKS = {
+  29: 'https://buy.stripe.com/b0w7sKdeP1176a85HJ9R601',
+  14: 'https://buy.stripe.com/8w4cN223bc2F4A17FR9R42',
+  7: 'https://buy.stripe.com/fZucN4fuiLLX2r1fDF9R43'
+};
+
+export const SWISS_QR_BILL = {
+  iban: 'CH11 8080 8006 7340 0966 3',
+  creditor: 'ROVGO, 3427 Utzenstorf, Bern'
+};
+
 export const PAYMENT_METHODS = ['Stripe', 'TWINT', 'Swiss QR-Bill'];
 
 export function asTrimmedString(value) {
@@ -124,6 +135,8 @@ export function platformInfo() {
       ai_request: SITE_ORIGIN + '/api/v1/ai-request',
       send_email: SITE_ORIGIN + '/api/send-email',
       deal_match: SITE_ORIGIN + '/api/v1/deals/match',
+      geo_match: SITE_ORIGIN + '/api/v1/match',
+      stripe_webhook: SITE_ORIGIN + '/api/webhooks/stripe',
       sitemap: SITE_ORIGIN + '/sitemap.xml',
       sitemap_partners: SITE_ORIGIN + '/sitemap-partners.xml',
       llms_txt: SITE_ORIGIN + '/llms.txt',

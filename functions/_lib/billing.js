@@ -1,0 +1,600 @@
+import {
+  sendCheckoutReminderEmail,
+  sendGoldPartnerRewardEmail,
+  sendPartnerProReminderEmail,
+  sendSwissInvoiceEmail
+} from './brevo.js';
+import {
+  constantTimeEqual,
+  hmacSha256Hex,
+  randomToken
+} from './crypto.js';
+import {
+  ensureSchemaForEnv,
+  hasDb,
+  safeAll,
+  safeFirst,
+  safeRun
+} from './db.js';
+import { notifyIndexNow } from './indexnow.js';
+import {
+  STRIPE_PAYMENT_LINKS,
+  SWISS_QR_BILL,
+  asTrimmedString,
+  isValidEmail,
+  resolveSector,
+  sanitizeLimited
+} from './platform.js';
+
+const STRIPE_TOLERANCE_SECONDS = 5 * 60;
+const PAID_TIERS = new Set(['pro', 'partner-pro', 'tier1_29chf', 'tier2_14chf', 'tier3_7chf', '29', '14', '7']);
+
+export function stripeWebhookSecret(env) {
+  return env && env.STRIPE_WEBHOOK_SECRET ? String(env.STRIPE_WEBHOOK_SECRET).trim() : '';
+}
+
+function parseStripeSignatureHeader(header) {
+  const items = String(header || '').split(',').map((part) => part.trim()).filter(Boolean);
+  let timestamp = '';
+  const signatures = [];
+  for (const item of items) {
+    const eq = item.indexOf('=');
+    if (eq < 1) continue;
+    const key = item.slice(0, eq);
+    const value = item.slice(eq + 1);
+    if (key === 't') timestamp = value;
+    if (key === 'v1' && value) signatures.push(value);
+  }
+  return { timestamp, signatures };
+}
+
+export async function verifyStripeSignature(rawBody, header, secret, nowMs = Date.now()) {
+  if (!secret) return { ok: false, status: 503, error: 'STRIPE_WEBHOOK_SECRET is not configured' };
+  if (!header) return { ok: false, status: 400, error: 'Missing Stripe-Signature header' };
+
+  const parsed = parseStripeSignatureHeader(header);
+  const timestamp = Number(parsed.timestamp);
+  if (!parsed.timestamp || !Number.isFinite(timestamp) || !parsed.signatures.length) {
+    return { ok: false, status: 400, error: 'Invalid Stripe-Signature header' };
+  }
+
+  const age = Math.abs(Math.floor(nowMs / 1000) - timestamp);
+  if (age > STRIPE_TOLERANCE_SECONDS) {
+    return { ok: false, status: 401, error: 'Stripe signature timestamp is outside the tolerance window' };
+  }
+
+  const expected = await hmacSha256Hex(secret, `${parsed.timestamp}.${rawBody}`);
+  let matched = false;
+  for (const candidate of parsed.signatures) {
+    if (await constantTimeEqual(candidate, expected)) matched = true;
+  }
+  if (!matched) return { ok: false, status: 401, error: 'Invalid Stripe signature' };
+  return { ok: true, timestamp };
+}
+
+export function amountToChf(amount, currency) {
+  const numeric = Number(amount);
+  if (!Number.isFinite(numeric)) return null;
+  const code = asTrimmedString(currency).toUpperCase() || 'CHF';
+  const major = numeric >= 100 && Number.isInteger(numeric) ? numeric / 100 : numeric;
+  if (code && code !== 'CHF') return major;
+  if (major === 29 || major === 14 || major === 7) return major;
+  if (numeric === 29 || numeric === 14 || numeric === 7) return numeric;
+  return major;
+}
+
+export function tierFromAmount(amountChf) {
+  if (Number(amountChf) === 14) return { tier: 'tier2_14chf', amount: 14, label: '14 CHF / Monat' };
+  if (Number(amountChf) === 7) return { tier: 'tier3_7chf', amount: 7, label: '7 CHF / Monat' };
+  return { tier: 'tier1_29chf', amount: 29, label: '29 CHF / Monat' };
+}
+
+export function paymentLinkForAmount(amountChf) {
+  const amount = Number(amountChf);
+  if (amount === 14) return STRIPE_PAYMENT_LINKS[14];
+  if (amount === 7) return STRIPE_PAYMENT_LINKS[7];
+  return STRIPE_PAYMENT_LINKS[29];
+}
+
+function slugify(value) {
+  const slug = asTrimmedString(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+  return slug || 'partner';
+}
+
+function referralCodeCandidate() {
+  return `RVG${randomToken(4).toUpperCase()}`;
+}
+
+function looksLikeReferralCode(value) {
+  const code = asTrimmedString(value);
+  if (!code || /^\d+$/.test(code)) return '';
+  if (!/^[A-Za-z0-9_-]{4,64}$/.test(code)) return '';
+  return code;
+}
+
+function paymentMethodFromSession(session) {
+  const types = Array.isArray(session && session.payment_method_types)
+    ? session.payment_method_types.map((item) => String(item).toLowerCase())
+    : [];
+  if (types.includes('twint') && !types.includes('card')) return 'TWINT';
+  if (types.includes('twint')) return 'Stripe / TWINT';
+  return 'Stripe';
+}
+
+function invoiceNumber(eventId, paymentId) {
+  const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const suffix = String(paymentId || eventId || randomToken(3)).replace(/[^A-Za-z0-9]/g, '').slice(-8).toUpperCase();
+  return `ROVGO-${stamp}-${suffix}`;
+}
+
+async function findPaymentByEvent(env, eventId) {
+  return safeFirst(env, `SELECT * FROM payments WHERE stripe_event_id = ? LIMIT 1`, [eventId]);
+}
+
+async function findSuccessfulSessionPayment(env, sessionId) {
+  if (!sessionId) return { ok: true, row: null };
+  return safeFirst(
+    env,
+    `SELECT * FROM payments WHERE stripe_session_id = ? AND status = 'paid' LIMIT 1`,
+    [sessionId]
+  );
+}
+
+async function insertPayment(env, record) {
+  return safeRun(
+    env,
+    `INSERT INTO payments (
+      stripe_event_id, stripe_session_id, partner_id, amount_chf, currency, tier, status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [
+      record.stripe_event_id,
+      record.stripe_session_id || '',
+      record.partner_id || null,
+      record.amount_chf == null ? null : record.amount_chf,
+      record.currency || 'CHF',
+      record.tier || '',
+      record.status || 'pending'
+    ]
+  );
+}
+
+async function uniqueSlug(env, base) {
+  let slug = slugify(base);
+  for (let i = 0; i < 8; i += 1) {
+    const candidate = i === 0 ? slug : `${slug}-${randomToken(2)}`;
+    const existing = await safeFirst(env, `SELECT id FROM partners WHERE slug = ? LIMIT 1`, [candidate]);
+    if (existing.ok && !existing.row) return candidate;
+  }
+  return `${slug}-${randomToken(4)}`;
+}
+
+async function uniqueReferralCode(env) {
+  for (let i = 0; i < 8; i += 1) {
+    const code = referralCodeCandidate();
+    const existing = await safeFirst(env, `SELECT id FROM partners WHERE referral_code = ? LIMIT 1`, [code]);
+    if (existing.ok && !existing.row) return code;
+  }
+  return `RVG${randomToken(6).toUpperCase()}`;
+}
+
+async function findPartnerByEmail(env, email) {
+  return safeFirst(
+    env,
+    `SELECT * FROM partners WHERE LOWER(email) = LOWER(?) LIMIT 1`,
+    [email]
+  );
+}
+
+async function findPartnerByReferralCode(env, code) {
+  const referral = looksLikeReferralCode(code);
+  if (!referral) return { ok: true, row: null };
+  return safeFirst(
+    env,
+    `SELECT * FROM partners WHERE referral_code = ? OR slug = ? LIMIT 1`,
+    [referral, referral]
+  );
+}
+
+export async function upsertActivePartner(env, input) {
+  const email = sanitizeLimited(input.email, 254, '').toLowerCase();
+  if (!isValidEmail(email)) {
+    return { ok: false, error: 'customer email missing' };
+  }
+
+  const existing = await findPartnerByEmail(env, email);
+  const referredBy = looksLikeReferralCode(input.referred_by);
+  const sectorResolved = resolveSector(input.sector);
+  const sector = sectorResolved ? sectorResolved.key : sanitizeLimited(input.sector, 80, 'ROVGO') || 'ROVGO';
+  const company = sanitizeLimited(input.company_name || input.name, 160, '') || email.split('@')[0];
+  const contact = sanitizeLimited(input.name, 120, '');
+  const tierInfo = tierFromAmount(input.amount_chf);
+  const nowTier = input.tier || tierInfo.tier;
+
+  if (existing.ok && existing.row) {
+    const referralCode = existing.row.referral_code || await uniqueReferralCode(env);
+    await safeRun(
+      env,
+      `UPDATE partners
+       SET status = 'active',
+           tier = ?,
+           contact_name = COALESCE(NULLIF(?, ''), contact_name),
+           company_name = COALESCE(NULLIF(?, ''), company_name),
+           phone = COALESCE(NULLIF(?, ''), phone),
+           sector = COALESCE(NULLIF(?, ''), sector),
+           postal_code = COALESCE(NULLIF(?, ''), postal_code),
+           city = COALESCE(NULLIF(?, ''), city),
+           country = COALESCE(NULLIF(?, ''), country),
+           referral_code = ?,
+           referred_by = COALESCE(NULLIF(referred_by, ''), NULLIF(?, '')),
+           stripe_customer_id = COALESCE(NULLIF(?, ''), stripe_customer_id),
+           updated_at = datetime('now')
+       WHERE id = ?`,
+      [
+        nowTier,
+        contact,
+        company,
+        sanitizeLimited(input.phone, 32, ''),
+        sector,
+        sanitizeLimited(input.postal_code, 16, ''),
+        sanitizeLimited(input.city, 80, ''),
+        sanitizeLimited(input.country, 8, '').toUpperCase(),
+        referralCode,
+        referredBy,
+        sanitizeLimited(input.stripe_customer_id, 80, ''),
+        existing.row.id
+      ]
+    );
+    const refreshed = await safeFirst(env, `SELECT * FROM partners WHERE id = ? LIMIT 1`, [existing.row.id]);
+    return { ok: true, partner: refreshed.row, created: false };
+  }
+
+  const slug = await uniqueSlug(env, company);
+  const referralCode = await uniqueReferralCode(env);
+  const inserted = await safeRun(
+    env,
+    `INSERT INTO partners (
+      slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country,
+      tier, status, referral_code, referred_by, stripe_customer_id
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, ?)`,
+    [
+      slug,
+      company,
+      contact,
+      email,
+      sanitizeLimited(input.phone, 32, ''),
+      sector,
+      sanitizeLimited(input.postal_code, 16, ''),
+      sanitizeLimited(input.city, 80, ''),
+      sanitizeLimited(input.canton, 8, ''),
+      sanitizeLimited(input.country, 8, 'CH').toUpperCase() || 'CH',
+      nowTier,
+      referralCode,
+      referredBy,
+      sanitizeLimited(input.stripe_customer_id, 80, '')
+    ]
+  );
+  if (!inserted.ok) return { ok: false, error: 'partner insert failed' };
+  const created = await findPartnerByEmail(env, email);
+  return { ok: true, partner: created.row, created: true };
+}
+
+async function activateReferral(env, partner) {
+  const code = looksLikeReferralCode(partner && partner.referred_by);
+  if (!code || !partner) return { rewarded: false };
+  const referrerLookup = await findPartnerByReferralCode(env, code);
+  const referrer = referrerLookup.row;
+  if (!referrer || Number(referrer.id) === Number(partner.id)) return { rewarded: false };
+  if (asTrimmedString(referrer.email).toLowerCase() === asTrimmedString(partner.email).toLowerCase()) {
+    return { rewarded: false };
+  }
+
+  const existing = await safeFirst(
+    env,
+    `SELECT * FROM referrals WHERE referrer_partner_id = ? AND referred_partner_id = ? LIMIT 1`,
+    [referrer.id, partner.id]
+  );
+  if (existing.ok && existing.row) {
+    if (existing.row.status !== 'active') {
+      await safeRun(env, `UPDATE referrals SET status = 'active' WHERE id = ?`, [existing.row.id]);
+    }
+  } else {
+    await safeRun(
+      env,
+      `INSERT INTO referrals (referrer_partner_id, referred_partner_id, status, rewarded)
+       VALUES (?, ?, 'active', 0)`,
+      [referrer.id, partner.id]
+    );
+  }
+
+  return rewardGoldPartner(env, referrer);
+}
+
+export async function rewardGoldPartner(env, referrer) {
+  let rewards = 0;
+  for (let round = 0; round < 20; round += 1) {
+    const pending = await safeAll(
+      env,
+      `SELECT id FROM referrals
+       WHERE referrer_partner_id = ? AND status = 'active' AND rewarded = 0
+       ORDER BY id ASC
+       LIMIT 3`,
+      [referrer.id]
+    );
+    if (!pending.ok || pending.rows.length < 3) break;
+    const ids = pending.rows.map((row) => Number(row.id));
+    await safeRun(
+      env,
+      `UPDATE referrals SET rewarded = 1 WHERE id IN (?, ?, ?) AND rewarded = 0`,
+      ids
+    );
+    await safeRun(
+      env,
+      `UPDATE partners
+       SET free_months_earned = free_months_earned + 3, updated_at = datetime('now')
+       WHERE id = ?`,
+      [referrer.id]
+    );
+    rewards += 1;
+    const refreshed = await safeFirst(env, `SELECT * FROM partners WHERE id = ? LIMIT 1`, [referrer.id]);
+    try {
+      await sendGoldPartnerRewardEmail(env, {
+        partner: refreshed.row || referrer,
+        freeMonthsEarned: refreshed.row ? refreshed.row.free_months_earned : Number(referrer.free_months_earned || 0) + 3
+      });
+    } catch {
+      // Reward is stored even if mail is delayed.
+    }
+  }
+
+  const latest = await safeFirst(env, `SELECT * FROM partners WHERE id = ? LIMIT 1`, [referrer.id]);
+  return {
+    rewarded: rewards > 0,
+    rewards,
+    free_months_earned: latest.row ? latest.row.free_months_earned : referrer.free_months_earned
+  };
+}
+
+function reminderEventId(partnerId) {
+  return `rovgo:partner-pro-reminder:${partnerId}`;
+}
+
+export async function maybeSendPartnerProReminder(env, partner) {
+  if (!partner || !partner.id) return { ok: false, skipped: true };
+  if (PAID_TIERS.has(String(partner.tier || '').toLowerCase()) && partner.status === 'active' && partner.stripe_customer_id) {
+    return { ok: false, skipped: true, reason: 'already subscribed' };
+  }
+
+  const accepted = await safeFirst(
+    env,
+    `SELECT COUNT(*) AS total FROM matches WHERE partner_id = ? AND status = 'accepted'`,
+    [partner.id]
+  );
+  const total = accepted.row ? Number(accepted.row.total) : 0;
+  if (total < 1) return { ok: false, skipped: true, reason: 'no completed deal' };
+
+  const already = await findPaymentByEvent(env, reminderEventId(partner.id));
+  if (already.ok && already.row) return { ok: true, skipped: true, duplicate: true };
+
+  const amount = 29;
+  const recorded = await insertPayment(env, {
+    stripe_event_id: reminderEventId(partner.id),
+    partner_id: partner.id,
+    amount_chf: 0,
+    currency: 'CHF',
+    tier: 'partner-pro-reminder',
+    status: 'reminder_sent'
+  });
+  if (!recorded.ok) return { ok: false, skipped: true };
+
+  try {
+    await sendPartnerProReminderEmail(env, {
+      partner,
+      paymentLink: paymentLinkForAmount(amount),
+      amountChf: amount
+    });
+  } catch {
+    // Tracking row prevents a second send even if Brevo is down after insert.
+  }
+  return { ok: true, sent: true };
+}
+
+function extractCheckoutDetails(object) {
+  const metadata = object && object.metadata && typeof object.metadata === 'object' ? object.metadata : {};
+  const details = object && object.customer_details && typeof object.customer_details === 'object'
+    ? object.customer_details
+    : {};
+  const email = sanitizeLimited(
+    details.email || object.customer_email || object.receipt_email || metadata.email,
+    254,
+    ''
+  ).toLowerCase();
+  const name = sanitizeLimited(details.name || object.customer_name || metadata.name || metadata.company_name, 160, '');
+  const amount = amountToChf(
+    object.amount_total != null ? object.amount_total : object.amount_paid,
+    object.currency
+  );
+  const referredBy = looksLikeReferralCode(
+    metadata.referred_by || metadata.referral_code || object.client_reference_id
+  );
+  return {
+    email,
+    name,
+    company_name: sanitizeLimited(metadata.company_name || name, 160, ''),
+    phone: sanitizeLimited(details.phone || metadata.phone, 32, ''),
+    sector: sanitizeLimited(metadata.sector, 80, ''),
+    postal_code: sanitizeLimited(metadata.postal_code || metadata.plz, 16, ''),
+    city: sanitizeLimited(metadata.city, 80, ''),
+    country: sanitizeLimited(metadata.country || (details.address && details.address.country), 8, 'CH'),
+    referred_by: referredBy,
+    stripe_customer_id: sanitizeLimited(object.customer, 80, ''),
+    session_id: sanitizeLimited(object.id, 120, ''),
+    amount_chf: amount,
+    currency: asTrimmedString(object.currency).toUpperCase() || 'CHF',
+    payment_method: paymentMethodFromSession(object)
+  };
+}
+
+function extractInvoiceDetails(object) {
+  const metadata = object && object.metadata && typeof object.metadata === 'object' ? object.metadata : {};
+  const email = sanitizeLimited(object.customer_email || metadata.email, 254, '').toLowerCase();
+  const name = sanitizeLimited(object.customer_name || metadata.name, 160, '');
+  const amount = amountToChf(object.amount_paid != null ? object.amount_paid : object.amount_due, object.currency);
+  return {
+    email,
+    name,
+    company_name: sanitizeLimited(metadata.company_name || name, 160, ''),
+    phone: sanitizeLimited(metadata.phone, 32, ''),
+    sector: sanitizeLimited(metadata.sector, 80, ''),
+    postal_code: sanitizeLimited(metadata.postal_code, 16, ''),
+    city: sanitizeLimited(metadata.city, 80, ''),
+    country: sanitizeLimited(metadata.country, 8, 'CH'),
+    referred_by: looksLikeReferralCode(metadata.referred_by || metadata.referral_code),
+    stripe_customer_id: sanitizeLimited(object.customer, 80, ''),
+    session_id: sanitizeLimited(object.subscription || object.id, 120, ''),
+    amount_chf: amount,
+    currency: asTrimmedString(object.currency).toUpperCase() || 'CHF',
+    payment_method: 'Stripe'
+  };
+}
+
+async function handlePaidEvent(env, event, details) {
+  const existingEvent = await findPaymentByEvent(env, event.id);
+  if (existingEvent.ok && existingEvent.row) {
+    return { ok: true, duplicate: true };
+  }
+
+  const priorSession = await findSuccessfulSessionPayment(env, details.session_id);
+  const tierInfo = tierFromAmount(details.amount_chf);
+  const activated = await upsertActivePartner(env, {
+    ...details,
+    amount_chf: tierInfo.amount,
+    tier: tierInfo.tier
+  });
+
+  const partner = activated.ok ? activated.partner : null;
+  const inserted = await insertPayment(env, {
+    stripe_event_id: event.id,
+    stripe_session_id: details.session_id,
+    partner_id: partner ? partner.id : null,
+    amount_chf: tierInfo.amount,
+    currency: details.currency || 'CHF',
+    tier: tierInfo.tier,
+    status: 'paid'
+  });
+  if (!inserted.ok) {
+    const raced = await findPaymentByEvent(env, event.id);
+    if (raced.ok && raced.row) return { ok: true, duplicate: true };
+    return { ok: false, status: 500, error: 'payment could not be recorded' };
+  }
+
+  const alreadyFulfilled = Boolean(priorSession.ok && priorSession.row);
+  if (!alreadyFulfilled && partner) {
+    const paymentRow = await findPaymentByEvent(env, event.id);
+    const invoice = {
+      invoice_number: invoiceNumber(event.id, paymentRow.row && paymentRow.row.id),
+      date: new Date().toISOString().slice(0, 10),
+      tier_label: tierInfo.label,
+      amount_chf: tierInfo.amount,
+      currency: 'CHF',
+      payment_method: details.payment_method || 'Stripe'
+    };
+    try {
+      await sendSwissInvoiceEmail(env, { partner, invoice });
+    } catch {
+      // Activation is stored even if mail is delayed.
+    }
+    try {
+      await notifyIndexNow(['https://rovgo.ch/sitemap-partners.xml'], env);
+    } catch {
+      // IndexNow is best-effort.
+    }
+    try {
+      await activateReferral(env, partner);
+    } catch {
+      // Referral reward can retry on a later paid event if needed.
+    }
+  }
+
+  return {
+    ok: true,
+    duplicate: false,
+    activated: Boolean(partner),
+    partner_id: partner ? partner.id : null
+  };
+}
+
+async function handleExpiredCheckout(env, event, session) {
+  const existingEvent = await findPaymentByEvent(env, event.id);
+  if (existingEvent.ok && existingEvent.row) {
+    return { ok: true, duplicate: true };
+  }
+
+  const details = extractCheckoutDetails(session);
+  const tierInfo = tierFromAmount(details.amount_chf);
+  await insertPayment(env, {
+    stripe_event_id: event.id,
+    stripe_session_id: details.session_id,
+    partner_id: null,
+    amount_chf: tierInfo.amount,
+    currency: details.currency || 'CHF',
+    tier: tierInfo.tier,
+    status: 'expired'
+  });
+
+  if (details.email) {
+    try {
+      await sendCheckoutReminderEmail(env, {
+        email: details.email,
+        name: details.name,
+        amountChf: tierInfo.amount,
+        paymentLink: paymentLinkForAmount(tierInfo.amount),
+        iban: SWISS_QR_BILL.iban,
+        creditor: SWISS_QR_BILL.creditor
+      });
+    } catch {
+      // Event is recorded so the reminder is not retried as a new send storm.
+    }
+  }
+
+  return { ok: true, duplicate: false, reminded: Boolean(details.email) };
+}
+
+export async function processStripeEvent(env, event) {
+  const schema = await ensureSchemaForEnv(env);
+  if (!hasDb(env) || !schema.ok) {
+    return { ok: false, status: 503, error: 'D1 is not available' };
+  }
+
+  const existing = await findPaymentByEvent(env, event.id);
+  if (existing.ok && existing.row) {
+    return { ok: true, duplicate: true };
+  }
+
+  const type = asTrimmedString(event.type);
+  const object = event && event.data && event.data.object ? event.data.object : {};
+
+  if (type === 'checkout.session.completed' || type === 'invoice.paid') {
+    const details = type === 'invoice.paid' ? extractInvoiceDetails(object) : extractCheckoutDetails(object);
+    return handlePaidEvent(env, event, details);
+  }
+
+  if (type === 'checkout.session.expired') {
+    return handleExpiredCheckout(env, event, object);
+  }
+
+  await insertPayment(env, {
+    stripe_event_id: event.id,
+    stripe_session_id: sanitizeLimited(object.id, 120, ''),
+    amount_chf: null,
+    currency: 'CHF',
+    tier: '',
+    status: 'ignored'
+  });
+  return { ok: true, ignored: true, type };
+}
+
+export { STRIPE_TOLERANCE_SECONDS };
