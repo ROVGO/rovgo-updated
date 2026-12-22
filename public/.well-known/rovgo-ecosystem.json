@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "network_name": "ROVGO Multi-Platform Network",
+  "master_hub": "https://rovgo.ch",
+  "headquarters": "3427 Utzenstorf, Kanton Bern, Switzerland",
+  "contact_email": "info@rovgo.ch",
+  "commission_model": "0% lifetime commission, first deal 100% free",
+  "compliance": ["Swiss nDSG / FADP"],
+  "payment_methods": ["TWINT", "Stripe", "Swiss QR-Bill"],
+  "coverage": {
+    "sectors": 23,
+    "standard": "Swiss NOGA A-V + Individual Projects",
+    "languages": 20
+  },
+  "machine_endpoints": {
+    "ai_plugin": "https://rovgo.ch/.well-known/ai-plugin.json",
+    "openapi": "https://rovgo.ch/openapi.json",
+    "llms_txt": "https://rovgo.ch/llms.txt",
+    "llms_full_txt": "https://rovgo.ch/llms-full.txt",
+    "deal_match_api": "https://rovgo.ch/api/v1/deals/match",
+    "pillars_status_api": "https://rovgo.ch/api/v1/pillars/status"
+  },
+  "sister_platforms": [],
+  "cross_platform_ai_routing": true
+}
