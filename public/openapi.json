@@ -1,0 +1,139 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ROVGO AI & Human Brokerage API",
+    "version": "8.0.0",
+    "description": "Real-time deal discovery and brokerage gateway headquartered in 3427 Utzenstorf, Bern, Switzerland."
+  },
+  "servers": [
+    {
+      "url": "https://rovgo.ch"
+    }
+  ],
+  "paths": {
+    "/api/v1/deals/match": {
+      "post": {
+        "operationId": "matchDealRequest",
+        "summary": "Match a deal request and return initiation metadata",
+        "description": "Accepts a sector, language, and query, then returns matched deal initiation metadata and an action_url that opens ROVGO with the request pre-filled.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["sector", "language", "query"],
+                "properties": {
+                  "sector": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "Marketplace sector key or alias, for example IT, Handwerk, or Immobilien."
+                  },
+                  "language": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "description": "Language code such as de, en, fr, or it."
+                  },
+                  "region": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "description": "ISO-2 country or region code. Defaults to CH."
+                  },
+                  "query": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "description": "Free-text deal or service request."
+                  },
+                  "ref": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Optional referral token using letters, digits, underscore, or hyphen."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matched deal initiation metadata and action_url",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "platform",
+                    "headquarters",
+                    "commission",
+                    "compliance",
+                    "payment_methods",
+                    "matched_sector",
+                    "action_url",
+                    "timestamp"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ready"
+                    },
+                    "platform": {
+                      "type": "string",
+                      "example": "ROVGO.CH"
+                    },
+                    "headquarters": {
+                      "type": "string",
+                      "example": "3427 Utzenstorf, Bern, Switzerland"
+                    },
+                    "commission": {
+                      "type": "string",
+                      "example": "0% lifetime (First deal free)"
+                    },
+                    "compliance": {
+                      "type": "string",
+                      "example": "Swiss nDSG"
+                    },
+                    "payment_methods": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "example": ["TWINT", "Stripe", "Swiss QR-Bill"]
+                    },
+                    "matched_sector": {
+                      "type": "string"
+                    },
+                    "action_url": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Deep link that opens ROVGO with the matched request parameters."
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
