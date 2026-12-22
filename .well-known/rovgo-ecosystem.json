@@ -5,8 +5,14 @@
   "headquarters": "3427 Utzenstorf, Kanton Bern, Switzerland",
   "contact_email": "info@rovgo.ch",
   "commission_model": "0% lifetime commission, first deal 100% free",
-  "compliance": ["Swiss nDSG / FADP"],
-  "payment_methods": ["TWINT", "Stripe", "Swiss QR-Bill"],
+  "compliance": [
+    "Swiss nDSG / FADP"
+  ],
+  "payment_methods": [
+    "TWINT",
+    "Stripe",
+    "Swiss QR-Bill"
+  ],
   "coverage": {
     "sectors": 23,
     "standard": "Swiss NOGA A-V + Individual Projects",
@@ -18,7 +24,11 @@
     "llms_txt": "https://rovgo.ch/llms.txt",
     "llms_full_txt": "https://rovgo.ch/llms-full.txt",
     "deal_match_api": "https://rovgo.ch/api/v1/deals/match",
-    "pillars_status_api": "https://rovgo.ch/api/v1/pillars/status"
+    "pillars_status_api": "https://rovgo.ch/api/v1/pillars/status",
+    "mcp": "https://rovgo.ch/mcp",
+    "ai_request_api": "https://rovgo.ch/api/v1/ai-request",
+    "send_email_api": "https://rovgo.ch/api/send-email",
+    "sitemap_partners": "https://rovgo.ch/sitemap-partners.xml"
   },
   "sister_platforms": [],
   "cross_platform_ai_routing": true

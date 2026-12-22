@@ -122,3 +122,7 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 - Deal Match Endpoint: POST https://rovgo.ch/api/v1/deals/match
 - Ecosystem Hub Manifest: https://rovgo.ch/.well-known/rovgo-ecosystem.json
 - Cloud Pillars Status: GET https://rovgo.ch/api/v1/pillars/status
+- MCP Server: GET/POST https://rovgo.ch/mcp
+- AI Agent Request: GET/POST https://rovgo.ch/api/v1/ai-request
+- Transactional Email: POST https://rovgo.ch/api/send-email
+- Partners Sitemap: GET https://rovgo.ch/sitemap-partners.xml

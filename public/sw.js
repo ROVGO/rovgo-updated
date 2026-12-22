@@ -1,5 +1,5 @@
 /* ROVGO PWA shell — cache static assets, never intercept form posts. */
-const CACHE = "rovgo-v7-static-live-billing";
+const CACHE = "rovgo-v8-stage1-i18n-d1";
 const PRECACHE = ["/", "/index.html", "/manifest.json", "/icon-192.png", "/icon-512.png", "/icon.svg", "/favicon.svg", "/rovgo-v4-final.js", "/rovgo-v5-engine.js", "/rovgo-v6-hypergrowth.js", "/rovgo-v7-enterprise.js", "/i18n.js", "/countries.js"];
 
 self.addEventListener("install", function(event) {
