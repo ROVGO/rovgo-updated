@@ -7,6 +7,10 @@
   "auth": {
     "type": "none"
   },
+  "api": {
+    "type": "openapi",
+    "url": "https://rovgo.ch/openapi.json"
+  },
   "logo_url": "https://rovgo.ch/favicon.svg",
   "contact_email": "info@rovgo.ch",
   "legal_info_url": "https://rovgo.ch/impressum"
