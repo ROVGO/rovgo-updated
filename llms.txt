@@ -101,9 +101,9 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 
 - [Home](https://rovgo.ch/): Marketplace homepage, request form, AI assistant, and order tracking
 - [Partner werden](https://rovgo.ch/partner-werden): Official registration path for service providers
-- [Impressum](https://rovgo.ch/impressum.html): Legal notice for ROVGO, 3427 Utzenstorf, Bern, Switzerland
-- [Datenschutz (nDSG)](https://rovgo.ch/datenschutz.html): Privacy information under the Swiss nDSG / FADP
-- [AGB](https://rovgo.ch/agb.html): Terms covering the 0% commission and first-deal-free model
+- [Impressum](https://rovgo.ch/impressum): Legal notice for ROVGO, 3427 Utzenstorf, Bern, Switzerland
+- [Datenschutz (nDSG)](https://rovgo.ch/datenschutz): Privacy information under the Swiss nDSG / FADP
+- [AGB](https://rovgo.ch/agb): Terms covering the 0% commission and first-deal-free model
 - [llms.txt](https://rovgo.ch/llms.txt): This machine-readable site summary
 - [llms-full.txt](https://rovgo.ch/llms-full.txt): Full machine-readable guide for AI agents
 - [AI plugin](https://rovgo.ch/.well-known/ai-plugin.json): Plugin manifest for AI agents
@@ -116,7 +116,6 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 - Email: info@rovgo.ch
 - Address: ROVGO, 3427 Utzenstorf, Kanton Bern, Schweiz
 - UID / Commercial Register: In Eintragung – Utzenstorf, Bern
-- Legal pages are drafts ready for final Swiss legal counsel review
 
 ## Machine Endpoints
 
@@ -140,4 +139,6 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 - Current partner pricing: GET https://rovgo.ch/api/v1/pricing
 - MCP tool `create_instant_request`: create a request and return `order_tracking_id` starting at 10001
 - MCP tool `get_instant_estimate`: return a non-binding Swiss market scope and estimate range with the 0% Provision guarantee
+- MCP tool `get_request_status`: look up a ROVGO request with `tracking_number` and the matching `customer_email`. Returns a minimal non-PII status payload. Any mismatch returns the same generic verification error.
 - Local sitemap: GET https://rovgo.ch/sitemap-local.xml
+- Platform stats JSON: GET https://rovgo.ch/.well-known/rovgo-stats.json (public platform stats: sectors, languages, local SEO pages, local sitemap pages, active partners, completed jobs)
