@@ -15,6 +15,7 @@ import {
   safeRun
 } from './db.js';
 import { anonymizeDescription, enrichRequestRegion, isActivatedCompany, rankPartnersByProximity, sameServiceRegion } from './geo.js';
+import { attachReviewStats } from './reviews.js';
 import { validateIntake } from './intake.js';
 import {
   MATCH_TOKEN_TTL_SECONDS,
@@ -136,7 +137,8 @@ export async function findNearestActivePartners(env, request, limit = MATCH_LIMI
     }
     if (isActivatedCompany(row) && sameServiceRegion(row, regionRequest)) resolved.push(row);
   }
-  return rankPartnersByProximity(resolved, regionRequest, limit);
+  const withRatings = await attachReviewStats(env, resolved);
+  return rankPartnersByProximity(withRatings, regionRequest, limit);
 }
 
 async function existingMatch(env, requestId, partnerId) {

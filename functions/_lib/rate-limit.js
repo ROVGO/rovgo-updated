@@ -71,7 +71,10 @@ export function isRateLimitedPath(pathname, method) {
     || path === '/api/v1/providers/register'
     || path === '/api/v1/quick-request'
     || path === '/api/v1/requests'
-    || path === '/api/v1/treuhaender/register';
+    || path === '/api/v1/treuhaender/register'
+    || path === '/api/v1/partner/auth/request-link'
+    || path === '/api/v1/partner/auth/verify'
+    || path === '/api/v1/reviews';
 }
 
 export async function enforceRateLimit(context) {

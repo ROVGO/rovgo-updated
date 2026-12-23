@@ -629,9 +629,26 @@ export async function searchActivePartners(env, filters) {
   }
 
   const merged = mergeDirectoryRows(providerRows, partnerRows).slice(0, limit);
+  let ranked = merged;
+  try {
+    const { attachReviewStats } = await import('./reviews.js');
+    ranked = await attachReviewStats(env, merged);
+    if (asTrimmedString(filters.postal_code) || asTrimmedString(filters.city)) {
+      const { rankPartnersByProximity } = await import('./geo.js');
+      ranked = rankPartnersByProximity(ranked, filters, limit);
+    } else {
+      ranked = ranked.slice().sort((left, right) => {
+        const ratingDiff = (Number(right.verified_rating) || 0) - (Number(left.verified_rating) || 0);
+        if (ratingDiff) return ratingDiff;
+        return (Number(right.review_count) || 0) - (Number(left.review_count) || 0);
+      });
+    }
+  } catch {
+    ranked = merged;
+  }
   return {
     db_ready: true,
-    partners: merged,
+    partners: ranked,
     guidance: merged.length
       ? 'Active ROVGO partners matching the query.'
       : 'No active partners matched yet. Submit a request at https://rovgo.ch/ or POST /api/v1/ai-request so ROVGO can follow up.'

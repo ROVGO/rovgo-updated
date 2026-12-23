@@ -18,6 +18,7 @@
 /sitemap-core.xml /sitemap-core.xml 200
 /sitemap-local.xml /sitemap-local.xml 200
 /cacfd2a5091778bde712875d6f581230.txt /cacfd2a5091778bde712875d6f581230.txt 200
+/BingSiteAuth.xml /BingSiteAuth.xml 200
 
 http://rovgo.ch/* https://rovgo.ch/:splat 301
 http://www.rovgo.ch/* https://rovgo.ch/:splat 301

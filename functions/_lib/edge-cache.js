@@ -46,13 +46,15 @@ export function isUncacheablePath(pathname) {
     || path.startsWith('/api/')
     || path.startsWith('/api')
     || path.startsWith('/admin')
+    || path.startsWith('/partner/portal')
     || path.includes('/webhook');
 }
 
 export function hasPersonalQuery(url) {
   return url.searchParams.has('track')
     || url.searchParams.has('ref')
-    || url.searchParams.has('lead_id');
+    || url.searchParams.has('lead_id')
+    || url.searchParams.has('partner');
 }
 
 export function deploymentCacheId(env) {

@@ -96,7 +96,10 @@ CREATE TABLE IF NOT EXISTS partners (
   locked_price REAL,
   locked_currency TEXT DEFAULT 'CHF',
   partner_role TEXT DEFAULT 'provider',
-  treuhaender_reward_granted INTEGER DEFAULT 0
+  treuhaender_reward_granted INTEGER DEFAULT 0,
+  iban TEXT,
+  street TEXT,
+  address TEXT
 );
 
 CREATE TABLE IF NOT EXISTS matches (
@@ -236,6 +239,45 @@ CREATE TABLE IF NOT EXISTS treuhaender_rewards (
   FOREIGN KEY (partner_id) REFERENCES partners(id)
 );
 
+CREATE TABLE IF NOT EXISTS partner_magic_links (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  partner_id INTEGER NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TEXT NOT NULL,
+  used_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (partner_id) REFERENCES partners(id)
+);
+
+CREATE TABLE IF NOT EXISTS work_certificates (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  verification_code TEXT NOT NULL UNIQUE,
+  order_tracking_id TEXT NOT NULL,
+  partner_id INTEGER NOT NULL,
+  partner_slug TEXT,
+  partner_email TEXT,
+  company_name TEXT,
+  customer_name TEXT,
+  service_description TEXT,
+  completion_date TEXT,
+  warranty_months INTEGER NOT NULL DEFAULT 24,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (partner_id) REFERENCES partners(id)
+);
+
+CREATE TABLE IF NOT EXISTS verified_reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_tracking_id TEXT NOT NULL,
+  partner_email TEXT,
+  partner_slug TEXT NOT NULL,
+  rating INTEGER NOT NULL,
+  comment TEXT,
+  reviewer_display_name TEXT,
+  verified INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(order_tracking_id, partner_slug)
+);
+
 CREATE INDEX IF NOT EXISTS idx_partners_sector ON partners(sector);
 CREATE INDEX IF NOT EXISTS idx_partners_postal_code ON partners(postal_code);
 CREATE INDEX IF NOT EXISTS idx_partners_status ON partners(status);
@@ -291,6 +333,12 @@ CREATE INDEX IF NOT EXISTS idx_outreach_unsubscribe_lead ON outreach_unsubscribe
 CREATE INDEX IF NOT EXISTS idx_request_dedup_created_at ON request_dedup(created_at);
 CREATE INDEX IF NOT EXISTS idx_partners_partner_role ON partners(partner_role);
 CREATE INDEX IF NOT EXISTS idx_providers_partner_role ON providers(partner_role);
+CREATE INDEX IF NOT EXISTS idx_partner_magic_links_partner ON partner_magic_links(partner_id);
+CREATE INDEX IF NOT EXISTS idx_partner_magic_links_hash ON partner_magic_links(token_hash);
+CREATE INDEX IF NOT EXISTS idx_work_certificates_code ON work_certificates(verification_code);
+CREATE INDEX IF NOT EXISTS idx_work_certificates_order ON work_certificates(order_tracking_id);
+CREATE INDEX IF NOT EXISTS idx_verified_reviews_slug ON verified_reviews(partner_slug);
+CREATE INDEX IF NOT EXISTS idx_verified_reviews_order ON verified_reviews(order_tracking_id);
 
 INSERT OR IGNORE INTO pricing_config (tier, price_chf, currency) VALUES
   ('tier1', 29, 'CHF'),
