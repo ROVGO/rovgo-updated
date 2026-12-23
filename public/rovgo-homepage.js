@@ -12,9 +12,9 @@
       stripePaymentLink: "", // Optional legacy fallback if a single live Stripe link is used
       // Three live Stripe Payment Links. Empty slots fall back to stripePaymentLink, then mailto.
       stripeLinks: {
-        tier1_29chf: "https://buy.stripe.com/b0w7sKdeP1176a85HJ9R601", // Tier 1 (29 CHF/Monat): CH, LI, US, NO, DE, AT, FR, UK, etc.
-        tier2_14chf: "https://buy.stripe.com/8w4cN223bc2F4A17FR9R42", // Tier 2 (14 CHF/Monat): IT, ES, PT, PL, TR, SA, BR, MX, KR, etc.
-        tier3_7chf: "https://buy.stripe.com/fZucN4fuiLLX2r1fDF9R43"   // Tier 3 (7 CHF/Monat): EG, MA, IN, PK, ID, UA, NG, etc.
+        tier1_29chf: "https://buy.stripe.com/00w7sKdmP117eaB5HJ9R601", // Tier 1 (29 CHF/Monat): CH, LI, US, NO, DE, AT, FR, UK, etc.
+        tier2_14chf: "https://buy.stripe.com/9B6eVc2IbcJP4A17PR9R602", // Tier 2 (14 CHF/Monat): IT, ES, PT, PL, TR, SA, BR, MX, KR, etc.
+        tier3_7chf: "https://buy.stripe.com/fZucN4fuX1172rT4DF9R603"   // Tier 3 (7 CHF/Monat): EG, MA, IN, PK, ID, UA, NG, etc.
       },
       adminEmail: "info@rovgo.ch",
       orderStart: 10001,

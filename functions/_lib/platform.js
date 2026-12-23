@@ -57,9 +57,9 @@ export const GEO_PRICING = {
 };
 
 export const STRIPE_PAYMENT_LINKS = {
-  29: 'https://buy.stripe.com/b0w7sKdeP1176a85HJ9R601',
-  14: 'https://buy.stripe.com/8w4cN223bc2F4A17FR9R42',
-  7: 'https://buy.stripe.com/fZucN4fuiLLX2r1fDF9R43'
+  29: 'https://buy.stripe.com/00w7sKdmP117eaB5HJ9R601',
+  14: 'https://buy.stripe.com/9B6eVc2IbcJP4A17PR9R602',
+  7: 'https://buy.stripe.com/fZucN4fuX1172rT4DF9R603'
 };
 
 export const SWISS_QR_BILL = {

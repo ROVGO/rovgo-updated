@@ -614,7 +614,7 @@ describe('homepage global bindings', () => {
         returnByValue: true
       }, sessionId);
       const value = evaluated.result && evaluated.result.result && evaluated.result.result.value;
-      assert.equal(value.config, 'https://buy.stripe.com/b0w7sKdeP1176a85HJ9R601');
+      assert.equal(value.config, 'https://buy.stripe.com/00w7sKdmP117eaB5HJ9R601');
       assert.equal(value.resolveSectorParam, 'function');
       assert.equal(value.setSelectedSector, 'function');
       assert.equal(value.resolveCountryParam, 'function');
