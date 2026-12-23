@@ -146,8 +146,8 @@ export async function notifyActivatedPartnerIndexNow(partner, env) {
   return notifyIndexNow(urls, env);
 }
 
-export async function notifyIndexNow(urls, env) {
-  const payload = buildIndexNowPayload(urls, env, DEFAULT_URL_LIMIT);
+export async function notifyIndexNow(urls, env, limit = DEFAULT_URL_LIMIT) {
+  const payload = buildIndexNowPayload(urls, env, limit);
   if (!payload.urlList.length) {
     return { ok: false, skipped: true, reason: 'no valid rovgo.ch urls' };
   }

@@ -2283,9 +2283,13 @@
       const sectorRaw = sanitizeQueryValue(params.get("sector"), 80);
       const queryRaw = sanitizeQueryValue(params.get("q"), 2000);
       const countryRaw = sanitizeQueryValue(params.get("country"), 80);
+      const cityRaw = sanitizeQueryValue(params.get("city"), 80);
+      const langRaw = sanitizeQueryValue(params.get("lang"), 8).toLowerCase();
       const trackRaw = digitsOnly(params.get("track") || "").slice(0, 12);
       const partnerRaw = sanitizeQueryValue(params.get("partner"), 80);
       let shouldScrollForm = false;
+
+      if (langRaw && translations[langRaw]) applyLang(langRaw);
 
       if (partnerRaw) {
         let note = document.getElementById("rovgoPartnerNote");
@@ -2314,11 +2318,19 @@
       if (queryRaw) {
         const desc = document.getElementById("descInput");
         if (desc) desc.value = queryRaw;
+        const quick = document.getElementById("quickRequestText");
+        if (quick) quick.value = queryRaw;
         if (!sectorRaw) {
           const guessed = matchAiSector(queryRaw);
           if (guessed) setSelectedSector(guessed);
         }
         shouldScrollForm = true;
+      }
+      if (cityRaw) {
+        const cityInputs = document.querySelectorAll('input[name="village"], input[name="city"]');
+        cityInputs.forEach(function(input) {
+          if (!String(input.value || "").trim()) input.value = cityRaw;
+        });
       }
       if (trackRaw) {
         const track = document.getElementById("trackInput");

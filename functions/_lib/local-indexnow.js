@@ -29,7 +29,7 @@ export async function maybeNotifyLocalIndexNow(env, request) {
     return { ok: true, skipped: true, reason: 'already_notified' };
   }
 
-  const result = await notifyIndexNow(featuredLocalUrls(), env);
+  const result = await notifyIndexNow(featuredLocalUrls(), env, 10000);
   if (result.ok) {
     await safeRun(
       env,

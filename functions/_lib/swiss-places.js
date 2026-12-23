@@ -26,6 +26,7 @@ export const SWISS_CITIES = [
   { slug: 'schwyz', name: 'Schwyz', postal_code: '6430', canton: 'SZ', aliases: [] },
   { slug: 'sion', name: 'Sion', postal_code: '1950', canton: 'VS', aliases: ['sitten'] },
   { slug: 'bellinzona', name: 'Bellinzona', postal_code: '6500', canton: 'TI', aliases: [] },
+  { slug: 'locarno', name: 'Locarno', postal_code: '6600', canton: 'TI', aliases: [] },
   { slug: 'liestal', name: 'Liestal', postal_code: '4410', canton: 'BL', aliases: [] },
   { slug: 'uster', name: 'Uster', postal_code: '8610', canton: 'ZH', aliases: [] },
   { slug: 'langenthal', name: 'Langenthal', postal_code: '4900', canton: 'BE', aliases: [] },
