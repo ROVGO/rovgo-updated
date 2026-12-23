@@ -17,6 +17,8 @@ import {
 import { anonymizeDescription, enrichRequestRegion, isActivatedCompany, rankPartnersByProximity, sameServiceRegion } from './geo.js';
 import { attachReviewStats } from './reviews.js';
 import { validateIntake } from './intake.js';
+import { scheduleInstantAlerts } from './instant-alerts.js';
+import { isPartnerSuspendedOrBanned } from './bans.js';
 import {
   MATCH_TOKEN_TTL_SECONDS,
   hashMatchToken,
@@ -116,26 +118,27 @@ export async function findNearestActivePartners(env, request, limit = MATCH_LIMI
   const regionRequest = enrichRequestRegion(request);
   for (const row of matched) {
     if (row.source_table === 'partners' && row.id) {
-      if (isActivatedCompany(row) && sameServiceRegion(row, regionRequest)) resolved.push(row);
+      if (isActivatedCompany(row) && !isPartnerSuspendedOrBanned(row) && sameServiceRegion(row, regionRequest)) resolved.push(row);
       continue;
     }
     const email = asTrimmedString(row.email).toLowerCase();
     if (email) {
       const linked = await safeFirst(
         env,
-        `SELECT id, slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country, tier, status
+        `SELECT id, slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country, tier, status,
+                telegram_chat_id, whatsapp_webhook_url, instant_alerts_enabled, banned, suspended_until, strikes_count
          FROM partners WHERE LOWER(email) = LOWER(?) LIMIT 1`,
         [email]
       );
       if (linked.ok && linked.row) {
         const partnerRow = { ...row, ...linked.row, source_table: 'partners' };
-        if (isActivatedCompany(partnerRow) && sameServiceRegion(partnerRow, regionRequest)) {
+        if (isActivatedCompany(partnerRow) && !isPartnerSuspendedOrBanned(partnerRow) && sameServiceRegion(partnerRow, regionRequest)) {
           resolved.push(partnerRow);
         }
         continue;
       }
     }
-    if (isActivatedCompany(row) && sameServiceRegion(row, regionRequest)) resolved.push(row);
+    if (isActivatedCompany(row) && !isPartnerSuspendedOrBanned(row) && sameServiceRegion(row, regionRequest)) resolved.push(row);
   }
   const withRatings = await attachReviewStats(env, resolved);
   return rankPartnersByProximity(withRatings, regionRequest, limit);
@@ -259,6 +262,11 @@ export async function runGeoMatch(env, request, options = {}) {
       } catch {
         notified = false;
       }
+      scheduleInstantAlerts(env, {
+        partner,
+        request,
+        acceptUrl: created.accept_url
+      }, options);
     }
 
     results.push({
@@ -295,7 +303,7 @@ export async function runGeoMatch(env, request, options = {}) {
   };
 }
 
-export async function maybeAutoMatch(env, record) {
+export async function maybeAutoMatch(env, record, runtime = {}) {
   if (!hasDb(env) || !requireMatchTokenSecret(env).ok) {
     return { ok: false, skipped: true };
   }
@@ -309,7 +317,7 @@ export async function maybeAutoMatch(env, record) {
       [record.tracking_id]
     );
     if (!loaded.ok || !loaded.row) return { ok: false, skipped: true };
-    return await runGeoMatch(env, loaded.row, { notify: true });
+    return await runGeoMatch(env, loaded.row, { notify: true, waitUntil: runtime && runtime.waitUntil });
   } catch {
     return { ok: false, skipped: true };
   }

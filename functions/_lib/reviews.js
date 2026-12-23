@@ -29,6 +29,13 @@ export async function partnerReviewStats(env, partnerSlug) {
   if (!slug) {
     return { average_rating: null, review_count: 0, badge: null, reviews: [] };
   }
+  const totals = await safeFirst(
+    env,
+    `SELECT COUNT(*) AS review_count, AVG(rating) AS average_rating
+     FROM verified_reviews
+     WHERE partner_slug = ? AND verified = 1`,
+    [slug]
+  );
   const listed = await safeAll(
     env,
     `SELECT rating, comment, reviewer_display_name, order_tracking_id, created_at, verified
@@ -39,9 +46,12 @@ export async function partnerReviewStats(env, partnerSlug) {
     [slug]
   );
   const reviews = listed.ok ? listed.rows : [];
-  const count = reviews.length;
-  const average = count
-    ? Math.round((reviews.reduce((sum, row) => sum + Number(row.rating || 0), 0) / count) * 10) / 10
+  const count = totals.ok && totals.row ? Number(totals.row.review_count || 0) : reviews.length;
+  const rawAverage = totals.ok && totals.row && totals.row.average_rating != null
+    ? Number(totals.row.average_rating)
+    : null;
+  const average = count && Number.isFinite(rawAverage)
+    ? Math.round(rawAverage * 10) / 10
     : null;
   return {
     average_rating: average,

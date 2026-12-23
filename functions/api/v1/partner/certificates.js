@@ -1,4 +1,5 @@
 import { createWorkCertificate, loadCertificateByCode, renderCertificateHtml } from '../../../_lib/certificates.js';
+import { ensureSchemaForEnv } from '../../../_lib/db.js';
 import { authenticatePartnerRequest } from '../../../_lib/partner-auth.js';
 import { readJsonBody } from '../../../_lib/platform.js';
 import { privateHtml, privateJson, privateOptions } from '../../../_lib/private-response.js';
@@ -18,6 +19,7 @@ export async function onRequestPost(context) {
 }
 
 export async function onRequestGet(context) {
+  await ensureSchemaForEnv(context.env);
   const url = new URL(context.request.url);
   const code = url.searchParams.get('code');
   if (code) {

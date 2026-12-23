@@ -8,9 +8,11 @@ import {
 } from './crypto.js';
 import { ensureSchemaForEnv, hasDb, safeFirst, safeRun } from './db.js';
 import { sendBrevoEmail, escapeHtml } from './brevo.js';
-import { assertPartnerIban } from './iban.js';
+import { assertPartnerIban, normalizeIban } from './iban.js';
 import { CONTACT_EMAIL, SITE_ORIGIN, asTrimmedString, isValidEmail } from './platform.js';
 import { readCookie } from './private-response.js';
+import { validateHttpsWebhookUrl, validateTelegramChatId } from './ssrf.js';
+import { ROVGO_SUBSCRIPTION_IBAN } from './swiss-qr-bill.js';
 
 export const PARTNER_SESSION_COOKIE = 'rovgo_partner_session';
 export const MAGIC_LINK_TTL_SECONDS = 15 * 60;
@@ -147,7 +149,13 @@ export function partnerSummary(row) {
     iban: row.iban || '',
     street: row.street || '',
     address: row.address || '',
-    status: row.status || ''
+    status: row.status || '',
+    telegram_chat_id: row.telegram_chat_id || '',
+    whatsapp_webhook_url: row.whatsapp_webhook_url || '',
+    instant_alerts_enabled: Number(row.instant_alerts_enabled) === 1,
+    strikes_count: Number(row.strikes_count || 0),
+    suspended_until: row.suspended_until || '',
+    banned: Number(row.banned) === 1
   };
 }
 
@@ -285,6 +293,9 @@ export async function authenticatePartnerRequest(env, request) {
   if (asTrimmedString(partner.email).toLowerCase() !== verified.payload.email) {
     return { ok: false, status: 401, error: 'Authentication required' };
   }
+  if (Number(partner.banned) === 1) {
+    return { ok: false, status: 403, error: 'Account is not available' };
+  }
   return { ok: true, partner, session: verified.payload };
 }
 
@@ -330,12 +341,32 @@ export async function updatePartnerProfile(env, partner, body) {
     if (ibanRaw) {
       const check = assertPartnerIban(ibanRaw);
       if (!check.ok) return { ok: false, status: 400, error: check.error };
+      if (normalizeIban(check.iban) === ROVGO_SUBSCRIPTION_IBAN) {
+        return { ok: false, status: 400, error: 'QR-Rechnung must use the partner IBAN' };
+      }
       fields.push('iban = ?');
       params.push(check.iban);
     } else {
       fields.push('iban = ?');
       params.push('');
     }
+  }
+  if (body.telegram_chat_id !== undefined) {
+    const chat = validateTelegramChatId(body.telegram_chat_id);
+    if (!chat.ok) return { ok: false, status: 400, error: chat.error };
+    fields.push('telegram_chat_id = ?');
+    params.push(chat.chatId);
+  }
+  if (body.whatsapp_webhook_url !== undefined) {
+    const hook = validateHttpsWebhookUrl(body.whatsapp_webhook_url);
+    if (!hook.ok) return { ok: false, status: 400, error: hook.error };
+    fields.push('whatsapp_webhook_url = ?');
+    params.push(hook.url);
+  }
+  if (body.instant_alerts_enabled !== undefined) {
+    const enabled = body.instant_alerts_enabled === true || body.instant_alerts_enabled === 1 || body.instant_alerts_enabled === '1';
+    fields.push('instant_alerts_enabled = ?');
+    params.push(enabled ? 1 : 0);
   }
 
   if (!fields.length) {

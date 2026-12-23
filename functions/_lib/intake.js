@@ -1,5 +1,6 @@
 import { insertRequest } from './db.js';
 import { dispatchRequestEmails } from './brevo.js';
+import { isIdentityBanned } from './bans.js';
 import { validateSpamPhone } from './spam-shield.js';
 import {
   asTrimmedString,
@@ -90,6 +91,16 @@ export function validateIntake(body, options = {}) {
 }
 
 export async function persistAndNotify(env, record, runtime = {}) {
+  if (await isIdentityBanned(env, { email: record.customer_email, phone: record.customer_phone })) {
+    return {
+      ok: false,
+      status: 403,
+      error: 'Request cannot be processed',
+      tracking_id: '',
+      stored: false,
+      email_dispatched: false
+    };
+  }
   const stored = await insertRequest(env, record);
   const tracking_id = stored.tracking_id;
   const fullRecord = { ...record, tracking_id };
@@ -109,7 +120,7 @@ export async function persistAndNotify(env, record, runtime = {}) {
   const matchTask = (async () => {
     try {
       const matching = await import('./matching.js');
-      await matching.maybeAutoMatch(env, fullRecord);
+      await matching.maybeAutoMatch(env, fullRecord, runtime);
     } catch {
       // Geo-matching must never fail request intake.
     }

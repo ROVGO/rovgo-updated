@@ -178,6 +178,12 @@ async function callTool(name, args, env, runtime = {}) {
       };
     }
     const created = await persistAndNotify(env, validation.record, runtime);
+    if (created.ok === false) {
+      return {
+        isError: true,
+        ...toolText({ ok: false, error: created.error || 'Request cannot be processed' })
+      };
+    }
     return toolText({
       ok: true,
       tracking_id: created.tracking_id,

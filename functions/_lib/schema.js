@@ -4,7 +4,7 @@
 // schema_meta.schema_version is written only after a successful migration so
 // older live databases never skip needed column additions.
 
-export const SCHEMA_VERSION = '7';
+export const SCHEMA_VERSION = '9';
 
 export const SCHEMA_META_DDL = `CREATE TABLE IF NOT EXISTS schema_meta (
   key TEXT PRIMARY KEY,
@@ -44,7 +44,13 @@ export const CREATE_TABLE_STATEMENTS = [
   locked_price REAL,
   locked_currency TEXT DEFAULT 'CHF',
   partner_role TEXT DEFAULT 'provider',
-  treuhaender_reward_granted INTEGER DEFAULT 0
+  treuhaender_reward_granted INTEGER DEFAULT 0,
+  telegram_chat_id TEXT,
+  whatsapp_webhook_url TEXT,
+  instant_alerts_enabled INTEGER DEFAULT 0,
+  strikes_count INTEGER DEFAULT 0,
+  suspended_until TEXT,
+  banned INTEGER DEFAULT 0
 )`,
   `CREATE TABLE IF NOT EXISTS requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -99,7 +105,13 @@ export const CREATE_TABLE_STATEMENTS = [
   treuhaender_reward_granted INTEGER DEFAULT 0,
   iban TEXT,
   street TEXT,
-  address TEXT
+  address TEXT,
+  telegram_chat_id TEXT,
+  whatsapp_webhook_url TEXT,
+  instant_alerts_enabled INTEGER DEFAULT 0,
+  strikes_count INTEGER DEFAULT 0,
+  suspended_until TEXT,
+  banned INTEGER DEFAULT 0
 )`,
   `CREATE TABLE IF NOT EXISTS matches (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -182,7 +194,9 @@ export const CREATE_TABLE_STATEMENTS = [
   unsubscribed_at TEXT,
   unsubscribe_token_hash TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  updated_at TEXT
+  updated_at TEXT,
+  nudge_sent_at TEXT,
+  nudge_token_hash TEXT
 )`,
   `CREATE TABLE IF NOT EXISTS outreach_suppressions (
   email TEXT PRIMARY KEY,
@@ -260,6 +274,61 @@ export const CREATE_TABLE_STATEMENTS = [
   verified INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE(order_tracking_id, partner_slug)
+)`,
+  `CREATE TABLE IF NOT EXISTS appointments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_tracking_id TEXT NOT NULL,
+  partner_id INTEGER NOT NULL,
+  partner_email TEXT,
+  customer_name TEXT,
+  customer_email TEXT,
+  customer_phone TEXT,
+  customer_address TEXT,
+  proposed_slots_json TEXT NOT NULL,
+  confirmed_slot TEXT,
+  status TEXT NOT NULL DEFAULT 'proposed',
+  booking_token_hash TEXT NOT NULL UNIQUE,
+  reminder_24h_sent_at TEXT,
+  reminder_12h_sent_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (partner_id) REFERENCES partners(id)
+)`,
+  `CREATE TABLE IF NOT EXISTS retention_notices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  partner_id INTEGER NOT NULL,
+  notice_type TEXT NOT NULL,
+  period_key TEXT NOT NULL,
+  sent_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(partner_id, notice_type, period_key)
+)`,
+  `CREATE TABLE IF NOT EXISTS partner_weekly_digests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  partner_id INTEGER NOT NULL,
+  iso_week TEXT NOT NULL,
+  sent_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(partner_id, iso_week)
+)`,
+  `CREATE TABLE IF NOT EXISTS strike_reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_tracking_id TEXT NOT NULL,
+  target_type TEXT NOT NULL,
+  target_email_hash TEXT,
+  target_phone_hash TEXT,
+  target_label TEXT,
+  reporter_type TEXT,
+  reason TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  resulting_strike_level INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  reviewed_at TEXT
+)`,
+  `CREATE TABLE IF NOT EXISTS banned_identities (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  identity_hash TEXT NOT NULL UNIQUE,
+  identity_type TEXT NOT NULL,
+  reason TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 )`
 ];
 
@@ -310,7 +379,21 @@ export const ALTER_STATEMENTS = [
   `ALTER TABLE partners ADD COLUMN treuhaender_reward_granted INTEGER DEFAULT 0`,
   `ALTER TABLE partners ADD COLUMN iban TEXT`,
   `ALTER TABLE partners ADD COLUMN street TEXT`,
-  `ALTER TABLE partners ADD COLUMN address TEXT`
+  `ALTER TABLE partners ADD COLUMN address TEXT`,
+  `ALTER TABLE providers ADD COLUMN telegram_chat_id TEXT`,
+  `ALTER TABLE providers ADD COLUMN whatsapp_webhook_url TEXT`,
+  `ALTER TABLE providers ADD COLUMN instant_alerts_enabled INTEGER DEFAULT 0`,
+  `ALTER TABLE providers ADD COLUMN strikes_count INTEGER DEFAULT 0`,
+  `ALTER TABLE providers ADD COLUMN suspended_until TEXT`,
+  `ALTER TABLE providers ADD COLUMN banned INTEGER DEFAULT 0`,
+  `ALTER TABLE partners ADD COLUMN telegram_chat_id TEXT`,
+  `ALTER TABLE partners ADD COLUMN whatsapp_webhook_url TEXT`,
+  `ALTER TABLE partners ADD COLUMN instant_alerts_enabled INTEGER DEFAULT 0`,
+  `ALTER TABLE partners ADD COLUMN strikes_count INTEGER DEFAULT 0`,
+  `ALTER TABLE partners ADD COLUMN suspended_until TEXT`,
+  `ALTER TABLE partners ADD COLUMN banned INTEGER DEFAULT 0`,
+  `ALTER TABLE outreach_leads ADD COLUMN nudge_sent_at TEXT`,
+  `ALTER TABLE outreach_leads ADD COLUMN nudge_token_hash TEXT`
 ];
 
 export const BACKFILL_STATEMENTS = [
@@ -383,7 +466,18 @@ export const INDEX_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_work_certificates_code ON work_certificates(verification_code)`,
   `CREATE INDEX IF NOT EXISTS idx_work_certificates_order ON work_certificates(order_tracking_id)`,
   `CREATE INDEX IF NOT EXISTS idx_verified_reviews_slug ON verified_reviews(partner_slug)`,
-  `CREATE INDEX IF NOT EXISTS idx_verified_reviews_order ON verified_reviews(order_tracking_id)`
+  `CREATE INDEX IF NOT EXISTS idx_verified_reviews_order ON verified_reviews(order_tracking_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_appointments_tracking ON appointments(order_tracking_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_appointments_partner ON appointments(partner_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_appointments_status ON appointments(status)`,
+  `CREATE INDEX IF NOT EXISTS idx_appointments_token ON appointments(booking_token_hash)`,
+  `CREATE INDEX IF NOT EXISTS idx_retention_notices_partner ON retention_notices(partner_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_partner_weekly_digests_partner ON partner_weekly_digests(partner_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_strike_reports_status ON strike_reports(status)`,
+  `CREATE INDEX IF NOT EXISTS idx_strike_reports_order ON strike_reports(order_tracking_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_banned_identities_hash ON banned_identities(identity_hash)`,
+  `CREATE INDEX IF NOT EXISTS idx_partners_banned ON partners(banned)`,
+  `CREATE INDEX IF NOT EXISTS idx_outreach_leads_nudge ON outreach_leads(nudge_sent_at)`
 ];
 
 export const SCHEMA_STATEMENTS = [
@@ -424,5 +518,10 @@ export const REQUIRED_TABLES = [
   'treuhaender_rewards',
   'partner_magic_links',
   'work_certificates',
-  'verified_reviews'
+  'verified_reviews',
+  'appointments',
+  'retention_notices',
+  'partner_weekly_digests',
+  'strike_reports',
+  'banned_identities'
 ];

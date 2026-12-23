@@ -71,6 +71,8 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
         <button type="button" data-tab="invoice">QR-Rechnung</button>
         <button type="button" data-tab="flyer">QR Flyer</button>
         <button type="button" data-tab="certificate">Leistungsnachweis</button>
+        <button type="button" data-tab="appointments">Termine</button>
+        <button type="button" data-tab="alerts">Sofort-Alarme</button>
       </div>
 
       <section class="card" id="tab-profile">
@@ -144,6 +146,48 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
           <p class="error hidden" id="certError"></p>
         </form>
       </section>
+
+      <section class="card hidden" id="tab-appointments">
+        <form id="appointmentForm">
+          <label for="apptOrder">Auftragsnummer</label>
+          <input id="apptOrder" required />
+          <label for="apptAddress">Adresse / Hinweise</label>
+          <input id="apptAddress" />
+          <label for="apptSlot0">Termin 1</label>
+          <input id="apptSlot0" type="datetime-local" required />
+          <label for="apptSlot1">Termin 2</label>
+          <input id="apptSlot1" type="datetime-local" required />
+          <label for="apptSlot2">Termin 3</label>
+          <input id="apptSlot2" type="datetime-local" required />
+          <p><button type="submit">3 Termine vorschlagen</button></p>
+          <p class="ok hidden" id="apptOk"></p>
+          <p class="error hidden" id="apptError"></p>
+        </form>
+        <div id="appointmentsList"></div>
+      </section>
+
+      <section class="card hidden" id="tab-alerts">
+        <form id="alertsForm">
+          <label for="telegramChat">Telegram Chat-ID</label>
+          <input id="telegramChat" />
+          <label for="whatsappHook">WhatsApp Webhook URL (https)</label>
+          <input id="whatsappHook" />
+          <label><input id="alertsEnabled" type="checkbox" /> Sofort-Alarme aktivieren</label>
+          <p><button type="submit">Alarme speichern</button></p>
+          <p class="ok hidden" id="alertsOk"></p>
+          <p class="error hidden" id="alertsError"></p>
+        </form>
+        <form id="translateForm">
+          <label for="translateText">Text übersetzen</label>
+          <textarea id="translateText"></textarea>
+          <div class="row">
+            <div><label for="translateSource">Quelle</label><input id="translateSource" value="de" /></div>
+            <div><label for="translateTarget">Ziel</label><input id="translateTarget" value="fr" /></div>
+          </div>
+          <p><button type="submit">Übersetzen</button></p>
+          <p id="translateResult" class="muted"></p>
+        </form>
+      </section>
     </section>
   </main>
   <script>
@@ -190,6 +234,33 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
       document.getElementById("city").value = partner.city || "";
       document.getElementById("postal").value = partner.postal_code || "";
       document.getElementById("welcomeLine").textContent = partner.company_name || partner.email || "";
+      document.getElementById("telegramChat").value = partner.telegram_chat_id || "";
+      document.getElementById("whatsappHook").value = partner.whatsapp_webhook_url || "";
+      document.getElementById("alertsEnabled").checked = Boolean(partner.instant_alerts_enabled);
+    }
+    function toIso(value) {
+      if (!value) return "";
+      const parsed = new Date(value);
+      return Number.isNaN(parsed.getTime()) ? "" : parsed.toISOString();
+    }
+    function renderAppointments(rows) {
+      const list = document.getElementById("appointmentsList");
+      list.replaceChildren();
+      (rows || []).forEach((row) => {
+        const item = document.createElement("article");
+        item.className = "review";
+        const title = document.createElement("strong");
+        title.textContent = (row.order_tracking_id || "") + " · " + (row.status || "");
+        const detail = document.createElement("p");
+        detail.textContent = (row.confirmed_slot || (row.proposed_slots || []).join(" · ") || "");
+        item.appendChild(title);
+        item.appendChild(detail);
+        list.appendChild(item);
+      });
+    }
+    async function loadAppointments() {
+      const { response, body } = await api("/api/v1/partner/appointments");
+      if (response.ok) renderAppointments(body.appointments || []);
     }
     function renderReviews(stats) {
       const summary = document.getElementById("reviewSummary");
@@ -219,6 +290,7 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
       app.classList.remove("hidden");
       fillProfile(body.partner || {});
       renderReviews(body.reviews || {});
+      loadAppointments();
       return true;
     }
     async function consumeToken() {
@@ -277,7 +349,7 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
     document.querySelectorAll("#tabs button").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#tabs button").forEach((other) => other.classList.toggle("active", other === btn));
-        ["profile", "invoice", "flyer", "certificate"].forEach((name) => {
+        ["profile", "invoice", "flyer", "certificate", "appointments", "alerts"].forEach((name) => {
           document.getElementById("tab-" + name).classList.toggle("hidden", name !== btn.getAttribute("data-tab"));
         });
       });
@@ -338,6 +410,62 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
       const code = body.certificate && body.certificate.verification_code;
       show(document.getElementById("certOk"), code ? ("Code: " + code) : "Erstellt", "ok");
       if (code) window.open("/api/v1/certificates?code=" + encodeURIComponent(code), "_blank");
+    });
+    document.getElementById("appointmentForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const { response, body } = await api("/api/v1/partner/appointments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          order_tracking_id: document.getElementById("apptOrder").value,
+          customer_address: document.getElementById("apptAddress").value,
+          slots: [
+            toIso(document.getElementById("apptSlot0").value),
+            toIso(document.getElementById("apptSlot1").value),
+            toIso(document.getElementById("apptSlot2").value)
+          ]
+        })
+      });
+      if (!response.ok) {
+        show(document.getElementById("apptError"), (body && body.error) || "Fehler", "error");
+        return;
+      }
+      show(document.getElementById("apptOk"), "Terminvorschläge gesendet", "ok");
+      loadAppointments();
+    });
+    document.getElementById("alertsForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const { response, body } = await api("/api/v1/partner/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          telegram_chat_id: document.getElementById("telegramChat").value,
+          whatsapp_webhook_url: document.getElementById("whatsappHook").value,
+          instant_alerts_enabled: document.getElementById("alertsEnabled").checked
+        })
+      });
+      if (!response.ok) {
+        show(document.getElementById("alertsError"), (body && body.error) || "Fehler", "error");
+        return;
+      }
+      fillProfile(body.partner || {});
+      show(document.getElementById("alertsOk"), "Gespeichert", "ok");
+    });
+    document.getElementById("translateForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const { response, body } = await api("/api/v1/partner/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: document.getElementById("translateText").value,
+          source_lang: document.getElementById("translateSource").value,
+          target_lang: document.getElementById("translateTarget").value
+        })
+      });
+      const node = document.getElementById("translateResult");
+      node.textContent = response.ok
+        ? (body.translatedText || body.originalText || "")
+        : ((body && body.error) || "Fehler");
     });
     applyLang("de");
     consumeToken().then(loadMe);

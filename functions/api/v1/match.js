@@ -62,7 +62,10 @@ export async function onRequestPost(context) {
     );
   }
 
-  const matched = await runGeoMatch(context.env, loaded.request, { notify: true });
+  const matched = await runGeoMatch(context.env, loaded.request, {
+    notify: true,
+    waitUntil: typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : undefined
+  });
   if (!matched.ok) {
     return jsonResponse({ ok: false, error: matched.error }, matched.status || 500);
   }

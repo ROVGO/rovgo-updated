@@ -64,6 +64,10 @@ export async function onRequestPost(context) {
       : 'ai-agent'
   }, { waitUntil: typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : undefined });
 
+  if (created.ok === false) {
+    return jsonResponse({ ok: false, error: created.error || 'Request cannot be processed' }, created.status || 403);
+  }
+
   return jsonResponse({
     ok: true,
     tracking_id: created.tracking_id,
