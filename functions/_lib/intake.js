@@ -1,9 +1,9 @@
 import { insertRequest } from './db.js';
 import { dispatchRequestEmails } from './brevo.js';
+import { validateSpamPhone } from './spam-shield.js';
 import {
   asTrimmedString,
   isValidEmail,
-  isValidPhone,
   resolveSector,
   sanitizeLang,
   sanitizeLimited,
@@ -57,7 +57,10 @@ export function validateIntake(body, options = {}) {
 
   if (!customer_name || customer_name.length < 2) errors.push('customer_name is required');
   if (!isValidEmail(customer_email)) errors.push('customer_email must be a valid email address');
-  if (!isValidPhone(customer_phone)) errors.push('customer_phone is invalid');
+  if (customer_phone) {
+    const phoneCheck = validateSpamPhone(customer_phone);
+    if (!phoneCheck.ok) errors.push('customer_phone is invalid');
+  }
   if (requireDescription && description.length < 8) errors.push('description is required');
   if (options.requireSector !== false && !sector) errors.push('sector is required');
   if (requireLocation && !postal_code && !city) errors.push('postal_code or city is required');

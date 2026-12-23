@@ -187,8 +187,10 @@ describe('quick request classification and saving', () => {
       waitUntil() {}
     });
     const secondBody = await second.json();
-    assert.equal(secondBody.duplicate, true);
-    assert.equal(secondBody.tracking_id, firstBody.tracking_id);
+    assert.equal(second.status, 429);
+    assert.equal(secondBody.ok, false);
+    assert.ok(Number(second.headers.get('Retry-After')) >= 1);
+    assert.ok(firstBody.tracking_id);
   });
 });
 

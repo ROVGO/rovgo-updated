@@ -1,0 +1,180 @@
+import { ADMIN_NO_STORE_HEADERS } from '../_lib/admin-auth.js';
+
+const DASHBOARD_HTML = `<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>ROVGO Admin</title>
+  <style>
+    :root { --red: #E05A50; --text: #111111; --muted: #646c73; --bg: #f6f6f4; --border: #dfe3e8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); }
+    main { max-width: 980px; margin: 0 auto; padding: 28px 20px 48px; }
+    h1 { margin: 0 0 8px; color: #111111; }
+    .brand { color: var(--red); font-weight: 900; letter-spacing: 0.3px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-top: 18px; }
+    label { display: block; font-weight: 700; margin-bottom: 8px; }
+    input { width: 100%; min-height: 44px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 15px; }
+    button { background: var(--red); color: #fff; border: 0; border-radius: 8px; min-height: 44px; padding: 0 16px; font-weight: 800; cursor: pointer; }
+    button.secondary { background: #fff; color: var(--red); border: 1px solid var(--red); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .metric { background: #fff7f6; border: 1px solid rgba(224,90,80,0.2); border-radius: 12px; padding: 14px; }
+    .metric strong { display: block; color: var(--red); font-size: 24px; }
+    .muted { color: var(--muted); }
+    .error { color: #9a3412; margin-top: 10px; }
+    .hidden { display: none; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">ROVGO</div>
+    <h1>Live Analytics</h1>
+    <p class="muted">Geschützter Owner-Bereich. Der Admin-Schlüssel bleibt nur im Speicher dieser Sitzung.</p>
+
+    <section class="card" id="loginCard">
+      <form id="loginForm">
+        <label for="adminKey">Admin-Schlüssel</label>
+        <input id="adminKey" name="adminKey" type="password" autocomplete="current-password" required />
+        <div class="actions">
+          <button type="submit">Anmelden</button>
+        </div>
+        <p class="error hidden" id="loginError"></p>
+      </form>
+    </section>
+
+    <section class="card hidden" id="dashCard">
+      <div class="grid" id="metrics"></div>
+      <div class="actions">
+        <button type="button" id="refreshBtn">Aktualisieren</button>
+        <button type="button" class="secondary" id="exportBtn">Export D1 Backup (JSON)</button>
+        <button type="button" class="secondary" id="logoutBtn">Abmelden</button>
+      </div>
+      <p class="error hidden" id="dashError"></p>
+    </section>
+  </main>
+  <script>
+    const KEY_NAME = "rovgo_admin_session";
+    const loginCard = document.getElementById("loginCard");
+    const dashCard = document.getElementById("dashCard");
+    const loginError = document.getElementById("loginError");
+    const dashError = document.getElementById("dashError");
+
+    function readKey() {
+      try { return sessionStorage.getItem(KEY_NAME) || ""; } catch { return ""; }
+    }
+    function writeKey(value) {
+      try { sessionStorage.setItem(KEY_NAME, value); } catch {}
+    }
+    function clearKey() {
+      try { sessionStorage.removeItem(KEY_NAME); } catch {}
+    }
+    function showError(node, message) {
+      node.textContent = message || "";
+      node.classList.toggle("hidden", !message);
+    }
+    function metric(label, value) {
+      const article = document.createElement("article");
+      article.className = "metric";
+      const strong = document.createElement("strong");
+      strong.textContent = value == null ? "0" : String(value);
+      const span = document.createElement("span");
+      span.className = "muted";
+      span.textContent = label;
+      article.appendChild(strong);
+      article.appendChild(span);
+      return article;
+    }
+    async function loadAnalytics(key) {
+      const response = await fetch("/api/v1/admin/analytics", {
+        headers: { Authorization: "Bearer " + key }
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(data.error || "Anmeldung fehlgeschlagen");
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    }
+    function render(data) {
+      const root = document.getElementById("metrics");
+      root.replaceChildren(
+        metric("Anfragen heute", data.requests && data.requests.today),
+        metric("Anfragen total", data.requests && data.requests.total),
+        metric("Aktive Firmen", data.companies && data.companies.active),
+        metric("Pending Firmen", data.companies && data.companies.pending),
+        metric("Treuhänder", data.companies && data.companies.treuhaender),
+        metric("Outreach Leads", data.outreach && data.outreach.leads),
+        metric("Outreach gesendet", data.outreach && data.outreach.deliveries_sent),
+        metric("Geschätzter Monatsumsatz CHF", data.revenue && data.revenue.estimated_monthly_chf)
+      );
+    }
+    async function enter(key) {
+      const data = await loadAnalytics(key);
+      writeKey(key);
+      loginCard.classList.add("hidden");
+      dashCard.classList.remove("hidden");
+      render(data);
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      showError(loginError, "");
+      const key = document.getElementById("adminKey").value.trim();
+      try {
+        await enter(key);
+      } catch (error) {
+        showError(loginError, error.status === 503 ? "Admin-Zugang ist nicht konfiguriert." : "Schlüssel ungültig.");
+      }
+    });
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      showError(dashError, "");
+      try { render(await loadAnalytics(readKey())); }
+      catch { showError(dashError, "Aktualisierung fehlgeschlagen."); }
+    });
+    document.getElementById("exportBtn").addEventListener("click", async () => {
+      showError(dashError, "");
+      try {
+        const response = await fetch("/api/v1/admin/db/export", {
+          headers: { Authorization: "Bearer " + readKey() }
+        });
+        if (!response.ok) throw new Error("export failed");
+        const blob = await response.blob();
+        const stamp = new Date().toISOString().slice(0, 10);
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "rovgo-db-backup-" + stamp + ".json";
+        link.click();
+        URL.revokeObjectURL(link.href);
+      } catch {
+        showError(dashError, "Export fehlgeschlagen.");
+      }
+    });
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      clearKey();
+      dashCard.classList.add("hidden");
+      loginCard.classList.remove("hidden");
+      document.getElementById("adminKey").value = "";
+    });
+
+    const existing = readKey();
+    if (existing) {
+      enter(existing).catch(() => clearKey());
+    }
+  </script>
+</body>
+</html>`;
+
+export async function onRequestGet() {
+  return new Response(DASHBOARD_HTML, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      ...ADMIN_NO_STORE_HEADERS
+    }
+  });
+}

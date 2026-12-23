@@ -4,6 +4,8 @@ import {
   hasDb,
   safeFirst
 } from '../../../_lib/db.js';
+import { maybeMintSsoToken } from '../../../_lib/sso-jwt.js';
+import { isFreePeriodActive, treuhaenderNeedsStandardRenewal } from '../../../_lib/treuhaender.js';
 import {
   asTrimmedString,
   isValidEmail,
@@ -89,7 +91,11 @@ function publicAccount(row, extras = {}) {
     referral_code: asTrimmedString(row.referral_code) || null,
     gold_partner: Number(row.gold_partner || extras.gold_partner || 0) === 1,
     free_months_earned: Number(row.free_months_earned || extras.free_months_earned || 0) || 0,
-    subscription_free_until: asTrimmedString(row.subscription_free_until || row.free_until || extras.subscription_free_until) || null
+    subscription_free_until: asTrimmedString(row.subscription_free_until || row.free_until || extras.subscription_free_until) || null,
+    locked_price: row.locked_price == null || row.locked_price === '' ? null : Number(row.locked_price),
+    locked_currency: asTrimmedString(row.locked_currency) || 'CHF',
+    partner_role: asTrimmedString(row.partner_role) || extras.account_type || 'provider',
+    status: status || 'active'
   };
 }
 
@@ -246,5 +252,36 @@ export async function onRequestPost(context) {
 
   payload.requesting_platform = requestingPlatform;
   payload.supported_platforms = SUPPORTED_PLATFORMS;
+
+  const subscriberActive = Boolean(
+    payload.verified
+    && payload.active
+    && (payload.account_type === 'provider' || payload.account_type === 'partner')
+    && !treuhaenderNeedsStandardRenewal({
+      partner_role: payload.partner_role,
+      subscription_status: payload.subscription_status,
+      subscription_free_until: payload.subscription_free_until,
+      stripe_customer_id: found.row && found.row.stripe_customer_id,
+      treuhaender_reward_granted: found.row && found.row.treuhaender_reward_granted,
+      tier: payload.tier
+    })
+    && (
+      ['active', 'paid', 'pro', 'partner-pro', 'tier1_29chf', 'tier2_14chf', 'tier3_7chf', 'trial_90d'].includes(String(payload.subscription_status || '').toLowerCase())
+      || payload.gold_partner
+      || isFreePeriodActive(payload.subscription_free_until)
+    )
+  );
+  if (subscriberActive && auth.privileged) {
+    const minted = await maybeMintSsoToken(context.env, {
+      ...payload,
+      email: found.row ? (found.row.email || found.row.customer_email || email) : email
+    });
+    if (minted) {
+      payload.sso_token = minted.sso_token;
+      payload.token_type = minted.token_type;
+      payload.expires_in = minted.expires_in;
+    }
+  }
+
   return jsonResponse(payload);
 }

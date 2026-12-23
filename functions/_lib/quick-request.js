@@ -1,10 +1,10 @@
 import { classifyRequestText } from './classify.js';
 import { persistAndNotify } from './intake.js';
 import { safeFirst } from './db.js';
+import { applySpamShield, validateSpamPhone } from './spam-shield.js';
 import {
   asTrimmedString,
   isValidEmail,
-  isValidPhone,
   sanitizeLang,
   sanitizeLimited
 } from './platform.js';
@@ -44,7 +44,10 @@ export function validateQuickRequest(body = {}) {
   if (description.length < 4) errors.push('description is required');
   if (!email && !phone) errors.push('phone or email is required');
   if (email && !isValidEmail(email)) errors.push('customer_email must be a valid email address');
-  if (phone && !isValidPhone(phone)) errors.push('customer_phone is invalid');
+  if (phone) {
+    const phoneCheck = validateSpamPhone(phone);
+    if (!phoneCheck.ok) errors.push('customer_phone is invalid');
+  }
   if (!consentGiven(body)) errors.push('privacy consent is required');
 
   const classified = classifyRequestText(description, {
@@ -122,6 +125,20 @@ export async function submitQuickRequest(env, body, runtime = {}) {
   }
   if (!validation.ok) {
     return { ok: false, status: 400, body: { ok: false, errors: validation.errors } };
+  }
+
+  const shielded = await applySpamShield(env, runtime.request, validation.record);
+  if (!shielded.ok) {
+    return {
+      ok: false,
+      status: shielded.status,
+      retry_after: shielded.retry_after,
+      body: {
+        ok: false,
+        errors: shielded.errors,
+        retry_after: shielded.retry_after
+      }
+    };
   }
 
   const duplicate = await findDuplicateQuickRequest(env, validation.record);

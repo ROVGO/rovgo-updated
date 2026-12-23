@@ -6,6 +6,7 @@ import {
   putEdgeCache,
   shouldStoreEdgeCache
 } from './_lib/edge-cache.js';
+import { injectLegalOwner, isLegalOwnerPath } from './_lib/legal-owner.js';
 
 const DISCOVERY_LINK =
   '<https://rovgo.ch/.well-known/ai-plugin.json>; rel="ai-plugin", <https://rovgo.ch/.well-known/mcp.json>; rel="mcp", <https://rovgo.ch/llms.txt>; rel="llms-txt", <https://rovgo.ch/openapi.json>; rel="service-desc", <https://rovgo.ch/mcp>; rel="mcp"';
@@ -43,6 +44,30 @@ const PERMISSIONS_POLICY = [
 function sanitizeCookieValue(value) {
   if (value == null) return '';
   return String(value).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+}
+
+async function maybeInjectLegalOwner(context, response) {
+  let url;
+  try {
+    url = new URL(context.request.url);
+  } catch {
+    return response;
+  }
+  if (!isLegalOwnerPath(url.pathname) || !response || response.status !== 200) return response;
+  const contentType = String(response.headers.get('Content-Type') || '');
+  if (contentType && !contentType.includes('text/html') && !contentType.includes('text/plain')) {
+    return response;
+  }
+  const html = await response.text();
+  const injected = injectLegalOwner(html, context.env || {});
+  const headers = new Headers(response.headers);
+  headers.delete('content-length');
+  headers.delete('etag');
+  return new Response(injected, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
 }
 
 function decorateResponse(context, response) {
@@ -84,7 +109,8 @@ function decorateResponse(context, response) {
 
 async function buildDecoratedResponse(context) {
   const response = await context.next();
-  return decorateResponse(context, response);
+  const withOwner = await maybeInjectLegalOwner(context, response);
+  return decorateResponse(context, withOwner);
 }
 
 function schedule(context, promise) {

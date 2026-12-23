@@ -45,6 +45,7 @@ export function isUncacheablePath(pathname) {
   return path === '/mcp'
     || path.startsWith('/api/')
     || path.startsWith('/api')
+    || path.startsWith('/admin')
     || path.includes('/webhook');
 }
 
