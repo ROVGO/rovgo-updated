@@ -10,7 +10,7 @@ function schedule(context, promise) {
 }
 
 export async function onRequestGet(context) {
-  schedule(context, maybeNotifyLocalIndexNow(context.env).catch(() => ({ ok: false })));
+  schedule(context, maybeNotifyLocalIndexNow(context.env, context.request).catch(() => ({ ok: false })));
   return new Response(localSitemapXml(), {
     status: 200,
     headers: {

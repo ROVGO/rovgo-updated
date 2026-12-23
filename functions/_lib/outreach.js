@@ -15,6 +15,7 @@ import {
   isValidEmail,
   resolveSector
 } from './platform.js';
+import { enrichRequestRegion, isActivatedCompany, sameServiceRegion } from './geo.js';
 
 const REGISTERED_REGION_THRESHOLD = 5;
 const OUTREACH_LIMIT = 8;
@@ -40,32 +41,17 @@ function sectorAliases(sectorValue) {
   return aliases;
 }
 
-function sameRegion(row, request) {
-  const postal = asTrimmedString(request.postal_code);
-  const city = asTrimmedString(request.city).toLowerCase();
-  const canton = asTrimmedString(request.canton).toLowerCase();
-  const rowPostal = asTrimmedString(row.postal_code);
-  const rowCity = asTrimmedString(row.city).toLowerCase();
-  const rowCanton = asTrimmedString(row.canton).toLowerCase();
-  if (postal && rowPostal && postal === rowPostal) return true;
-  if (city && city !== 'switzerland' && rowCity && rowCity === city) return true;
-  if (canton && rowCanton && rowCanton === canton) return true;
-  return false;
-}
-
 export async function countRegisteredCompaniesInRegion(env, request) {
   const listed = await listDirectoryPartners(env, { limit: 500 });
   if (!listed.ok) return 0;
   const aliases = sectorAliases(request.sector);
+  const regionRequest = enrichRequestRegion(request);
   const emails = new Set();
   for (const row of listed.rows) {
-    const status = asTrimmedString(row.status).toLowerCase();
-    if (status && status !== 'active') continue;
+    if (!isActivatedCompany(row)) continue;
     const sector = asTrimmedString(row.sector || row.category).toLowerCase();
     if (aliases.size && sector && !aliases.has(sector)) continue;
-    if (!sameRegion(row, request) && (request.city || request.postal_code || request.canton)) {
-      continue;
-    }
+    if (!sameServiceRegion(row, regionRequest)) continue;
     const email = asTrimmedString(row.email).toLowerCase();
     emails.add(email || `${row.source_table}:${row.id}`);
   }
@@ -118,7 +104,8 @@ function unsubscribeUrl(token) {
 
 export function buildOutreachEmail({ lead, request, registerUrl, unsubscribeHref }) {
   const company = asTrimmedString(lead.company_name) || 'Unternehmen';
-  const service = asTrimmedString(request.sector) || 'Dienstleistung';
+  const resolved = resolveSector(request.sector);
+  const service = asTrimmedString(resolved && resolved.name) || asTrimmedString(request.sector) || 'Dienstleistung';
   const city = asTrimmedString(request.city) || 'Schweiz';
   const subject = `ROVGO.CH · ${service} in ${city} · erster Abschluss gratis`;
   const text = [
@@ -156,17 +143,21 @@ async function mintLeadToken() {
   return randomToken(24);
 }
 
-async function ensureUnsubscribeToken(env, lead) {
-  if (lead.unsubscribe_token_hash) {
-    return null;
-  }
+async function mintUnsubscribeToken(env, lead) {
   const token = await mintLeadToken();
   const hash = await sha256Hex(token);
   await safeRun(
     env,
-    `UPDATE outreach_leads SET unsubscribe_token_hash = ?, updated_at = datetime('now') WHERE id = ?`,
+    `INSERT INTO outreach_unsubscribe_tokens (token_hash, outreach_lead_id) VALUES (?, ?)`,
     [hash, lead.id]
   );
+  if (!lead.unsubscribe_token_hash) {
+    await safeRun(
+      env,
+      `UPDATE outreach_leads SET unsubscribe_token_hash = ?, updated_at = datetime('now') WHERE id = ?`,
+      [hash, lead.id]
+    );
+  }
   return token;
 }
 
@@ -271,15 +262,7 @@ export async function routeOutreachForRequest(env, request) {
       continue;
     }
 
-    let unsubscribeToken = await ensureUnsubscribeToken(env, lead);
-    if (!unsubscribeToken) {
-      unsubscribeToken = await mintLeadToken();
-      await safeRun(
-        env,
-        `UPDATE outreach_leads SET unsubscribe_token_hash = ?, updated_at = datetime('now') WHERE id = ?`,
-        [await sha256Hex(unsubscribeToken), lead.id]
-      );
-    }
+    const unsubscribeToken = await mintUnsubscribeToken(env, lead);
 
     const registerUrl = outreachRegisterUrl(leadToken);
     const unsubscribeHref = unsubscribeUrl(unsubscribeToken);
@@ -395,51 +378,28 @@ export async function claimLeadAfterRegistration(env, { token, email, partnerId 
   };
 }
 
-export async function claimedLeadDetails(env, { token, email }) {
-  await ensureSchemaForEnv(env);
-  const found = await findDeliveryByLeadToken(env, token);
-  if (!found.ok || !found.row) {
-    return { ok: false, status: 404, error: 'lead not found' };
-  }
-  if (found.row.status !== 'claimed') {
-    return publicLeadPreview(env, token);
-  }
-  const leadEmail = asTrimmedString(found.row.lead_email).toLowerCase();
-  if (!email || asTrimmedString(email).toLowerCase() !== leadEmail) {
-    return { ok: false, status: 403, error: 'customer details are released only to the invited company' };
-  }
-  const request = await safeFirst(env, `SELECT * FROM requests WHERE id = ? LIMIT 1`, [found.row.request_id]);
-  if (!request.ok || !request.row) {
-    return { ok: false, status: 404, error: 'request not found' };
-  }
-  return {
-    ok: true,
-    status: 200,
-    preview: {
-      service: request.row.sector || '',
-      city: request.row.city || '',
-      customer_details_available: true
-    },
-    request: {
-      tracking_id: request.row.tracking_id,
-      sector: request.row.sector,
-      city: request.row.city,
-      customer_name: request.row.customer_name,
-      customer_email: request.row.customer_email,
-      customer_phone: request.row.customer_phone,
-      description: request.row.description
-    }
-  };
-}
-
 export async function unsubscribeByToken(env, token) {
   await ensureSchemaForEnv(env);
   const hash = await sha256Hex(asTrimmedString(token));
-  const lead = await safeFirst(
+  const stored = await safeFirst(
     env,
-    `SELECT * FROM outreach_leads WHERE unsubscribe_token_hash = ? LIMIT 1`,
+    `SELECT outreach_lead_id FROM outreach_unsubscribe_tokens WHERE token_hash = ? LIMIT 1`,
     [hash]
   );
+  let lead = { ok: false, row: null };
+  if (stored.ok && stored.row) {
+    lead = await safeFirst(
+      env,
+      `SELECT * FROM outreach_leads WHERE id = ? LIMIT 1`,
+      [stored.row.outreach_lead_id]
+    );
+  } else {
+    lead = await safeFirst(
+      env,
+      `SELECT * FROM outreach_leads WHERE unsubscribe_token_hash = ? LIMIT 1`,
+      [hash]
+    );
+  }
   if (!lead.ok || !lead.row) {
     return { ok: false, status: 404, error: 'unsubscribe token not found' };
   }

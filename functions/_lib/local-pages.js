@@ -205,12 +205,14 @@ export function renderLocalLandingPage(match) {
     .quick input { flex:1 1 180px; min-height:44px; border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:15px; }
     .quick button, .btn { background:var(--red); color:#fff; border:0; border-radius:8px; min-height:44px; padding:0 18px; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
     .hp { position:absolute; left:-9999px; }
+    .brand { display:inline-flex; align-items:baseline; gap:3px; font-weight:900; color:var(--red); text-decoration:none; font-size:26px; letter-spacing:0.4px; }
+    .rovgo-square { display:inline-block; width:7px; height:7px; background:var(--red); border-radius:1.5px; }
     @media (max-width: 640px) { .quick-row { flex-direction: column; } }
   </style>
 </head>
 <body>
   <header>
-    <a class="brand" href="/">ROVGO</a>
+    <a class="brand" href="/">ROVGO<span class="rovgo-square" aria-hidden="true"></span></a>
     <a href="/partner-werden">Partner werden</a>
   </header>
   <main>

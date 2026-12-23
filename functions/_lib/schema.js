@@ -4,7 +4,7 @@
 // schema_meta.schema_version is written only after a successful migration so
 // older live databases never skip needed column additions.
 
-export const SCHEMA_VERSION = '4';
+export const SCHEMA_VERSION = '5';
 
 export const SCHEMA_META_DDL = `CREATE TABLE IF NOT EXISTS schema_meta (
   key TEXT PRIMARY KEY,
@@ -189,6 +189,11 @@ export const CREATE_TABLE_STATEMENTS = [
   claimed_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE(request_id, outreach_lead_id)
+)`,
+  `CREATE TABLE IF NOT EXISTS outreach_unsubscribe_tokens (
+  token_hash TEXT PRIMARY KEY,
+  outreach_lead_id INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 )`
 ];
 
@@ -284,7 +289,8 @@ export const INDEX_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_outreach_leads_canton ON outreach_leads(canton)`,
   `CREATE INDEX IF NOT EXISTS idx_outreach_deliveries_request ON outreach_deliveries(request_id)`,
   `CREATE INDEX IF NOT EXISTS idx_outreach_deliveries_lead ON outreach_deliveries(outreach_lead_id)`,
-  `CREATE INDEX IF NOT EXISTS idx_requests_canton ON requests(canton)`
+  `CREATE INDEX IF NOT EXISTS idx_requests_canton ON requests(canton)`,
+  `CREATE INDEX IF NOT EXISTS idx_outreach_unsubscribe_lead ON outreach_unsubscribe_tokens(outreach_lead_id)`
 ];
 
 export const SCHEMA_STATEMENTS = [
@@ -318,5 +324,6 @@ export const REQUIRED_TABLES = [
   'rate_limits',
   'outreach_leads',
   'outreach_suppressions',
-  'outreach_deliveries'
+  'outreach_deliveries',
+  'outreach_unsubscribe_tokens'
 ];

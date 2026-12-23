@@ -4,7 +4,20 @@ import { featuredLocalUrls } from './local-pages.js';
 
 const META_KEY = 'indexnow_local_urls';
 
-export async function maybeNotifyLocalIndexNow(env) {
+function isProductionHost(request) {
+  if (!request || !request.url) return false;
+  try {
+    const host = new URL(request.url).hostname.toLowerCase();
+    return host === 'rovgo.ch' || host === 'www.rovgo.ch';
+  } catch {
+    return false;
+  }
+}
+
+export async function maybeNotifyLocalIndexNow(env, request) {
+  if (!isProductionHost(request)) {
+    return { ok: true, skipped: true, reason: 'non_production_host' };
+  }
   if (!hasDb(env)) return { ok: false, skipped: true, reason: 'db unavailable' };
   await ensureSchemaForEnv(env);
   const existing = await safeFirst(

@@ -11,6 +11,7 @@ import {
   isEdgeCacheableRequest
 } from '../functions/_lib/edge-cache.js';
 import { persistAndNotify } from '../functions/_lib/intake.js';
+import { runGeoMatch } from '../functions/_lib/matching.js';
 import {
   parseLocalLandingSlug,
   renderLocalLandingPage
@@ -110,6 +111,13 @@ describe('quick request classification and saving', () => {
     const fallback = classifyRequestText('Bitte um Hilfe bei einem individuellen Projekt');
     assert.equal(fallback.sector, 'ROVGO');
     assert.equal(fallback.fallback, true);
+
+    assert.equal(classifyRequestText('Need cleaning in Bern').sector, 'O');
+    assert.equal(classifyRequestText('Besoin de nettoyage à Bern').sector, 'O');
+    assert.equal(classifyRequestText('Cerco pulizia a Berna').sector, 'O');
+    assert.equal(classifyRequestText('أحتاج تنظيف في Bern').sector, 'O');
+    assert.equal(classifyRequestText('Déménagement à Lausanne').sector, 'H');
+    assert.equal(classifyRequestText('Plumber in Zurich').sector, 'F');
   });
 
   it('saves a classified quick request and still stores uncertain requests', async () => {
@@ -338,6 +346,7 @@ describe('dual routing, outreach privacy, unsubscribe, and lead access', () => {
     assert.equal(preview.status, 200);
     assert.equal(previewBody.preview.customer_details_available, false);
     assert.equal(JSON.stringify(previewBody).includes('nora@example.com'), false);
+    assert.equal(previewBody.request, undefined);
 
     const stranger = await registerProvider(env, {
       company_name: 'Other GmbH',
@@ -376,6 +385,53 @@ describe('dual routing, outreach privacy, unsubscribe, and lead access', () => {
 
     const publicAgain = await publicLeadPreview(env, leadId);
     assert.equal(publicAgain.preview.customer_details_available, false);
+
+    const leaked = await leadGet({
+      env,
+      request: new Request(`https://rovgo.ch/api/v1/outreach/lead?lead_id=${encodeURIComponent(leadId)}&email=${encodeURIComponent('invite@example.com')}`)
+    });
+    const leakedBody = await leaked.json();
+    assert.equal(leaked.status, 200);
+    assert.equal(leakedBody.preview.customer_details_available, false);
+    assert.equal(JSON.stringify(leakedBody).includes('nora@example.com'), false);
+    assert.equal(JSON.stringify(leakedBody).includes('Nora Beispiel'), false);
+    assert.equal(leakedBody.request, undefined);
+  });
+
+  it('keeps earlier unsubscribe links valid after a later outreach email', async () => {
+    const env = createEnv();
+    await ensureSchema(env.DB);
+    await seedLead(env.DB, {
+      company_name: 'Repeat Clean',
+      email: 'repeat@example.com',
+      lawful_basis: 'opt_in'
+    });
+    env.DB.sqlite.prepare(
+      `INSERT INTO requests (id, tracking_id, customer_name, customer_email, customer_phone, category, city, description, sector, postal_code, canton, status)
+       VALUES (11, '10011', 'Hidden', 'hidden@example.com', '', 'O', 'Bern', 'Reinigung', 'O', '3000', 'BE', 'received')`
+    ).run();
+    env.DB.sqlite.prepare(
+      `INSERT INTO requests (id, tracking_id, customer_name, customer_email, customer_phone, category, city, description, sector, postal_code, canton, status)
+       VALUES (12, '10012', 'Hidden', 'hidden@example.com', '', 'O', 'Bern', 'Reinigung 2', 'O', '3000', 'BE', 'received')`
+    ).run();
+
+    await routeOutreachForRequest(env, { id: 11, sector: 'O', postal_code: '3000', city: 'Bern', canton: 'BE' });
+    const firstMail = sentMail.find((item) => (item.to || []).some((entry) => entry.email === 'repeat@example.com'));
+    const firstToken = firstMail.textContent.match(/unsubscribe\?token=([^\s]+)/)[1];
+
+    await routeOutreachForRequest(env, { id: 12, sector: 'O', postal_code: '3000', city: 'Bern', canton: 'BE' });
+    const secondMail = [...sentMail].reverse().find((item) => (item.to || []).some((entry) => entry.email === 'repeat@example.com'));
+    const secondToken = secondMail.textContent.match(/unsubscribe\?token=([^\s]+)/)[1];
+    assert.notEqual(firstToken, secondToken);
+    assert.match(firstMail.textContent, /Sonstige wirtschaftliche Dienstleistungen in Bern/);
+    assert.equal(/\bO in Bern\b/.test(firstMail.textContent), false);
+
+    const firstUnsub = await unsubscribeByToken(env, firstToken);
+    assert.equal(firstUnsub.ok, true);
+    const lead = env.DB.sqlite.prepare(`SELECT unsubscribed FROM outreach_leads WHERE email = ?`).get('repeat@example.com');
+    assert.equal(Number(lead.unsubscribed), 1);
+    const secondUnsub = await unsubscribeByToken(env, secondToken);
+    assert.equal(secondUnsub.ok, true);
   });
 });
 
@@ -398,6 +454,7 @@ describe('local landing pages, sitemap, cache, and IndexNow', () => {
     assert.match(html, /0% Provision/);
     assert.match(html, /Sofort anfragen/);
     assert.match(html, /application\/ld\+json/);
+    assert.match(html, /ROVGO<span class="rovgo-square"/);
     assert.equal(html.includes('Jede Branche. Jeder Beruf.'), false);
 
     const missing = await landingGet({
@@ -462,12 +519,69 @@ describe('local landing pages, sitemap, cache, and IndexNow', () => {
     const env = createEnv();
     await ensureSchema(env.DB);
     indexNowCalls.length = 0;
-    const first = await maybeNotifyLocalIndexNow(env);
+    const preview = await maybeNotifyLocalIndexNow(env, new Request('https://2993f147.rovgo.pages.dev/reinigung-bern'));
+    assert.equal(preview.skipped, true);
+    assert.equal(preview.reason, 'non_production_host');
+    assert.equal(indexNowCalls.length, 0);
+
+    const first = await maybeNotifyLocalIndexNow(env, new Request('https://rovgo.ch/reinigung-bern'));
     assert.equal(first.ok, true);
     assert.equal(indexNowCalls.length, 1);
     assert.equal(indexNowCalls[0].urlList.includes('https://rovgo.ch/reinigung-bern'), true);
-    const second = await maybeNotifyLocalIndexNow(env);
+    const second = await maybeNotifyLocalIndexNow(env, new Request('https://rovgo.ch/sitemap-local.xml'));
     assert.equal(second.skipped, true);
     assert.equal(indexNowCalls.length, 1);
+  });
+});
+
+describe('review fixes for partner page and activated routing', () => {
+  it('renders claimed lead details as text on partner-werden', () => {
+    const html = readFileSync(join(ROOT, 'partner-werden.html'), 'utf8');
+    assert.match(html, /title\.textContent = "Erste Anfrage freigeschaltet"/);
+    assert.match(html, /tracking\.textContent/);
+    assert.match(html, /customer\.textContent/);
+    assert.match(html, /description\.textContent/);
+    assert.equal(html.includes('box.innerHTML = "<strong>Erste Anfrage freigeschaltet</strong>"'), false);
+    assert.equal(html, readFileSync(join(ROOT, 'public/partner-werden.html'), 'utf8'));
+  });
+
+  it('sends full customer details only to activated companies in the same region', async () => {
+    const env = createEnv();
+    await ensureSchema(env.DB);
+    env.DB.sqlite.prepare(
+      `INSERT INTO partners (slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country, tier, status)
+       VALUES ('local-clean', 'Bern Clean', 'Bern Clean', 'local@example.com', '', 'O', '3000', 'Bern', 'BE', 'CH', 'free', 'active')`
+    ).run();
+    env.DB.sqlite.prepare(
+      `INSERT INTO partners (slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country, tier, status)
+       VALUES ('pending-clean', 'Pending Clean', 'Pending Clean', 'pending@example.com', '', 'O', '3000', 'Bern', 'BE', 'CH', 'free', 'pending')`
+    ).run();
+    env.DB.sqlite.prepare(
+      `INSERT INTO partners (slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country, tier, status)
+       VALUES ('zurich-clean', 'Zurich Clean', 'Zurich Clean', 'zurich@example.com', '', 'O', '8000', 'Zürich', 'ZH', 'CH', 'free', 'active')`
+    ).run();
+    env.DB.sqlite.prepare(
+      `INSERT INTO providers (company_name, email, phone, category, city, country, is_founding_member, sector, postal_code, canton, status)
+       VALUES ('Legacy Clean', 'legacy@example.com', '', 'O', 'Bern', 'CH', 1, 'O', '3000', 'BE', NULL)`
+    ).run();
+    resetSchemaCache(env.DB);
+    env.DB.sqlite.prepare(`UPDATE schema_meta SET value = '4' WHERE key = 'schema_version'`).run();
+    await ensureSchema(env.DB);
+
+    const request = env.DB.sqlite.prepare(
+      `INSERT INTO requests (tracking_id, form_type, sector, postal_code, city, canton, country, customer_name, customer_email, customer_phone, language, description, source, status)
+       VALUES ('10021', 'anfrage', 'O', '3000', 'Bern', 'BE', 'CH', 'Lara Muster', 'lara@example.com', '+41 79 000 00 00', 'de', 'Reinigung in Bern', 'test', 'received')`
+    ).run();
+    const row = env.DB.sqlite.prepare(`SELECT * FROM requests WHERE tracking_id = '10021'`).get();
+    const matched = await runGeoMatch(env, row);
+    assert.equal(matched.ok, true);
+    const emails = sentMail.flatMap((mail) => (mail.to || []).map((item) => item.email));
+    assert.equal(emails.includes('local@example.com'), true);
+    assert.equal(emails.includes('legacy@example.com'), true);
+    assert.equal(emails.includes('pending@example.com'), false);
+    assert.equal(emails.includes('zurich@example.com'), false);
+    const localMail = sentMail.find((mail) => (mail.to || []).some((item) => item.email === 'local@example.com'));
+    assert.match(localMail.htmlContent, /lara@example.com/);
+    resetSchemaCache(env.DB);
   });
 });

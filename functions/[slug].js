@@ -19,7 +19,7 @@ export async function onRequestGet(context) {
   const slug = String(context.params && context.params.slug ? context.params.slug : url.pathname.replace(/^\//, ''));
   const match = parseLocalLandingSlug(slug);
   if (match) {
-    schedule(context, maybeNotifyLocalIndexNow(context.env).catch(() => ({ ok: false })));
+    schedule(context, maybeNotifyLocalIndexNow(context.env, context.request).catch(() => ({ ok: false })));
     return new Response(renderLocalLandingPage(match), {
       status: 200,
       headers: {

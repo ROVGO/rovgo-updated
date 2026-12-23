@@ -200,6 +200,12 @@ CREATE TABLE IF NOT EXISTS outreach_deliveries (
   UNIQUE(request_id, outreach_lead_id)
 );
 
+CREATE TABLE IF NOT EXISTS outreach_unsubscribe_tokens (
+  token_hash TEXT PRIMARY KEY,
+  outreach_lead_id INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_partners_sector ON partners(sector);
 CREATE INDEX IF NOT EXISTS idx_partners_postal_code ON partners(postal_code);
 CREATE INDEX IF NOT EXISTS idx_partners_status ON partners(status);
@@ -251,6 +257,7 @@ CREATE INDEX IF NOT EXISTS idx_outreach_leads_canton ON outreach_leads(canton);
 CREATE INDEX IF NOT EXISTS idx_outreach_deliveries_request ON outreach_deliveries(request_id);
 CREATE INDEX IF NOT EXISTS idx_outreach_deliveries_lead ON outreach_deliveries(outreach_lead_id);
 CREATE INDEX IF NOT EXISTS idx_requests_canton ON requests(canton);
+CREATE INDEX IF NOT EXISTS idx_outreach_unsubscribe_lead ON outreach_unsubscribe_tokens(outreach_lead_id);
 
 -- Tracking IDs start at 10001. sqlite_sequence is created on the first AUTOINCREMENT insert.
 -- Application code also assigns tracking_id = max(10000, current max) + 1.

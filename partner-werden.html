@@ -506,12 +506,23 @@
             const lead = data.lead_request;
             const box = document.createElement("div");
             box.className = "success-box";
-            box.innerHTML = "<strong>Erste Anfrage freigeschaltet</strong>"
-              + "<p>Auftragsnummer: " + String(lead.tracking_id || "") + "</p>"
-              + "<p>Kunde: " + String(lead.customer_name || "") + "<br>E-Mail: " + String(lead.customer_email || "")
-              + "<br>Telefon: " + String(lead.customer_phone || "-") + "</p>"
-              + "<p>" + String(lead.description || "") + "</p>"
-              + "<p>Der erste Abschluss ist 100% gratis.</p>";
+            const title = document.createElement("strong");
+            title.textContent = "Erste Anfrage freigeschaltet";
+            const tracking = document.createElement("p");
+            tracking.textContent = "Auftragsnummer: " + String(lead.tracking_id || "");
+            const customer = document.createElement("p");
+            customer.textContent = "Kunde: " + String(lead.customer_name || "")
+              + " · E-Mail: " + String(lead.customer_email || "")
+              + " · Telefon: " + String(lead.customer_phone || "-");
+            const description = document.createElement("p");
+            description.textContent = String(lead.description || "");
+            const free = document.createElement("p");
+            free.textContent = "Der erste Abschluss ist 100% gratis.";
+            box.appendChild(title);
+            box.appendChild(tracking);
+            box.appendChild(customer);
+            box.appendChild(description);
+            box.appendChild(free);
             document.getElementById("successWrap").appendChild(box);
           }
         } else {

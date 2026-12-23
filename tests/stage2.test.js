@@ -188,19 +188,19 @@ describe('D1 auto-migration', () => {
     assert.match(SQLITE_SEQUENCE_SEED, /INSERT INTO sqlite_sequence/);
     assert.match(schemaSql, /CREATE TABLE IF NOT EXISTS schema_meta/);
     assert.equal(schemaSql.includes("schema_version"), false);
-    assert.equal(SCHEMA_VERSION, '4');
+    assert.equal(SCHEMA_VERSION, '5');
   });
 });
 
 describe('schema_meta cold-start fast path', () => {
-  it('migrates a fresh DB once and stores schema_version = 4 in schema_meta', async () => {
+  it('migrates a fresh DB once and stores schema_version = 5 in schema_meta', async () => {
     const db = createMemoryD1();
     const first = await ensureSchema(db);
     assert.equal(first.ok, true);
     assert.equal(first.initialized, true);
 
     const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
-    assert.equal(String(version.value), '4');
+    assert.equal(String(version.value), '5');
     resetSchemaCache(db);
   });
 
@@ -254,11 +254,11 @@ describe('schema_meta cold-start fast path', () => {
     }
 
     const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
-    assert.equal(String(version.value), '4');
+    assert.equal(String(version.value), '5');
     resetSchemaCache(db);
   });
 
-  it('re-runs migration when schema_version is older and then stores schema_version = 4', async () => {
+  it('re-runs migration when schema_version is older and then stores schema_version = 5', async () => {
     const db = createMemoryD1();
     await ensureSchema(db);
     resetSchemaCache(db);
@@ -274,7 +274,7 @@ describe('schema_meta cold-start fast path', () => {
     assert.equal(queries.some((sql) => /CREATE TABLE IF NOT EXISTS schema_meta/i.test(sql)), true);
 
     const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
-    assert.equal(String(version.value), '4');
+    assert.equal(String(version.value), '5');
     resetSchemaCache(db);
   });
 });
@@ -398,9 +398,11 @@ describe('geo matching and one-click accept', () => {
 
     const matched = await runGeoMatch(env, request);
     assert.equal(matched.ok, true);
-    assert.equal(matched.matched, 3);
+    assert.equal(matched.matched, 2);
     assert.equal(matched.partners[0].company_name, 'Utzenstorf IT');
-    assert.equal(sentMail.length, 3);
+    assert.equal(matched.partners.some((partner) => partner.company_name === 'Zurich IT'), false);
+    assert.equal(sentMail.length, 2);
+    assert.equal(sentMail.some((mail) => (mail.to || []).some((item) => item.email === 'far@example.com')), false);
     assert.equal(sentMail[0].htmlContent.includes('hidden@example.com'), false);
     assert.match(sentMail[0].htmlContent, /api\/v1\/match\?action=accept&amp;token=/);
 
