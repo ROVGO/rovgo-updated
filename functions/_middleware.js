@@ -100,12 +100,12 @@ export async function onRequest(context) {
   if (limited) return limited;
 
   if (isEdgeCacheableRequest(context.request)) {
-    const cached = await matchEdgeCache(context.request);
+    const cached = await matchEdgeCache(context.request, context.env);
     if (cached && cached.response) {
       if (cached.revalidate) {
         schedule(context, buildDecoratedResponse(context).then((fresh) => {
           if (shouldStoreEdgeCache(context.request, fresh)) {
-            return putEdgeCache(context.request, fresh.clone());
+            return putEdgeCache(context.request, fresh.clone(), context.env);
           }
           return false;
         }).catch(() => false));
@@ -116,7 +116,7 @@ export async function onRequest(context) {
 
   const finalResponse = await buildDecoratedResponse(context);
   if (shouldStoreEdgeCache(context.request, finalResponse)) {
-    schedule(context, putEdgeCache(context.request, finalResponse.clone()));
+    schedule(context, putEdgeCache(context.request, finalResponse.clone(), context.env));
   }
   return finalResponse;
 }

@@ -41,8 +41,14 @@ export function isUncacheablePath(pathname) {
     || path.includes('/webhook');
 }
 
-function hasPersonalQuery(url) {
+export function hasPersonalQuery(url) {
   return url.searchParams.has('track') || url.searchParams.has('ref');
+}
+
+export function deploymentCacheId(env) {
+  const sha = env && (env.CF_PAGES_COMMIT_SHA || env.CF_PAGES_DEPLOYMENT_ID);
+  const value = sha == null ? '' : String(sha).trim();
+  return value || 'local';
 }
 
 export function isEdgeCacheableRequest(request) {
@@ -60,14 +66,20 @@ export function isEdgeCacheableRequest(request) {
 
   if (isUncacheablePath(url.pathname)) return false;
   if (!isStaticCachePath(url.pathname)) return false;
+  // ?ref= and ?track= responses set cookies, so they are personalized.
   if (hasPersonalQuery(url)) return false;
   return true;
 }
 
-export function cacheKeyFor(request) {
+export function cacheKeyFor(request, env) {
   const url = new URL(request.url);
   url.hash = '';
-  return new Request(url.toString(), { method: 'GET' });
+  // Workers Cache API is not purged on a new Pages deploy, so the deployment
+  // identity must be part of the key.
+  const keyUrl = new URL('https://rovgo.ch/__rovgo_edge_cache');
+  keyUrl.searchParams.set('deploy', deploymentCacheId(env));
+  keyUrl.searchParams.set('url', url.toString());
+  return new Request(keyUrl.toString(), { method: 'GET' });
 }
 
 function edgeCache() {
@@ -90,12 +102,12 @@ function cachedAtMs(response) {
   return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
-export async function matchEdgeCache(request) {
+export async function matchEdgeCache(request, env) {
   const cache = edgeCache();
   if (!cache || !isEdgeCacheableRequest(request)) return null;
 
   try {
-    const hit = await cache.match(cacheKeyFor(request));
+    const hit = await cache.match(cacheKeyFor(request, env));
     if (!hit) return null;
 
     const storedAt = cachedAtMs(hit);
@@ -128,7 +140,7 @@ export function shouldStoreEdgeCache(request, response) {
   return true;
 }
 
-export async function putEdgeCache(request, response) {
+export async function putEdgeCache(request, response, env) {
   const cache = edgeCache();
   if (!cache || !shouldStoreEdgeCache(request, response)) return false;
 
@@ -141,7 +153,7 @@ export async function putEdgeCache(request, response) {
       statusText: response.statusText,
       headers
     });
-    await cache.put(cacheKeyFor(request), stored);
+    await cache.put(cacheKeyFor(request, env), stored);
     return true;
   } catch {
     return false;
@@ -162,7 +174,11 @@ export function applyEdgeCacheHeaders(request, headers) {
     return headers;
   }
 
-  if (isUncacheablePath(url.pathname) || String(request.method || 'GET').toUpperCase() !== 'GET') {
+  if (
+    isUncacheablePath(url.pathname)
+    || hasPersonalQuery(url)
+    || String(request.method || 'GET').toUpperCase() !== 'GET'
+  ) {
     headers.set('Cache-Control', NO_STORE_CACHE_CONTROL);
   }
   return headers;

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { spawn } from 'node:child_process';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 
@@ -106,7 +108,7 @@ describe('edge cache headers', () => {
     for (const href of paths) {
       const pending = await collectWaitUntil();
       const response = await middleware({
-        env: {},
+        env: { CF_PAGES_COMMIT_SHA: 'deploy-aaa' },
         request: new Request(href),
         waitUntil: pending.waitUntil,
         next: async () => new Response('ok', {
@@ -141,12 +143,11 @@ describe('edge cache headers', () => {
     for (const href of blocked) {
       assert.equal(isEdgeCacheableRequest(new Request(href)), false, href);
       const response = await middleware({
-        env: {},
+        env: { CF_PAGES_COMMIT_SHA: 'deploy-aaa' },
         request: new Request(href),
         next: async () => new Response('dynamic', { status: 200 })
       });
-      const cacheControl = String(response.headers.get('Cache-Control') || '');
-      assert.equal(cacheControl.includes('s-maxage=3600'), false, href);
+      assert.equal(response.headers.get('Cache-Control'), 'no-store', href);
     }
 
     const api = await middleware({
@@ -161,7 +162,7 @@ describe('edge cache headers', () => {
     let originHits = 0;
     const pending = await collectWaitUntil();
     const first = await middleware({
-      env: {},
+      env: { CF_PAGES_COMMIT_SHA: 'deploy-aaa' },
       request: new Request('https://rovgo.ch/partner-werden'),
       waitUntil: pending.waitUntil,
       next: async () => {
@@ -174,7 +175,7 @@ describe('edge cache headers', () => {
     assert.equal(originHits, 1);
 
     const second = await middleware({
-      env: {},
+      env: { CF_PAGES_COMMIT_SHA: 'deploy-aaa' },
       request: new Request('https://rovgo.ch/partner-werden'),
       next: async () => {
         originHits += 1;
@@ -184,6 +185,17 @@ describe('edge cache headers', () => {
     assert.equal(await second.text(), 'partner-page');
     assert.equal(originHits, 1);
     assert.equal(second.headers.get('Cache-Control'), STATIC_CACHE_CONTROL);
+
+    const nextDeploy = await middleware({
+      env: { CF_PAGES_COMMIT_SHA: 'deploy-bbb' },
+      request: new Request('https://rovgo.ch/partner-werden'),
+      next: async () => {
+        originHits += 1;
+        return new Response('partner-page-v2', { status: 200 });
+      }
+    });
+    assert.equal(await nextDeploy.text(), 'partner-page-v2');
+    assert.equal(originHits, 2);
   });
 
   it('keeps Pages _headers aligned with root and public mirrors', () => {
@@ -195,6 +207,8 @@ describe('edge cache headers', () => {
     assert.match(headers, /\/sitemap-partners\.xml/);
     assert.match(headers, /\/api\/\*/);
     assert.match(headers, /Cache-Control: no-store/);
+    assert.match(headers, /\?ref=/);
+    assert.match(headers, /no-store/);
   });
 });
 
@@ -441,6 +455,178 @@ describe('idempotent GOLD PARTNER reward', () => {
     assert.equal(Number(rewards.total), 1);
     resetSchemaCache(env.DB);
   });
+
+  it('rewards the partner matched by email when a providers row shares an unrelated partners id', async () => {
+    const env = createEnv();
+    await ensureSchema(env.DB);
+    env.DB.sqlite.prepare(
+      `INSERT INTO partners (
+        id, slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country,
+        tier, status, referral_code, referred_by, subscription_status
+      ) VALUES (1, 'unrelated-partner', 'Unrelated GmbH', 'Unrelated', 'unrelated@example.com', '', 'K', '3000', 'Bern', 'BE', 'CH', 'free', 'active', 'RVGOTHER1', '', 'free')`
+    ).run();
+    env.DB.sqlite.prepare(
+      `INSERT INTO providers (
+        id, company_name, email, phone, category, city, country, slug, referral_code, status, subscription_status
+      ) VALUES (1, 'True Owner GmbH', 'true-owner@example.com', '', 'K', 'Utzenstorf', 'CH', 'true-owner', 'RVGOWNER1', 'active', 'free')`
+    ).run();
+    env.DB.sqlite.prepare(
+      `INSERT INTO partners (
+        id, slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country,
+        tier, status, referral_code, referred_by, subscription_status
+      ) VALUES (2, 'true-owner', 'True Owner GmbH', 'True Owner', 'true-owner@example.com', '', 'K', '3427', 'Utzenstorf', 'BE', 'CH', 'free', 'active', '', '', 'free')`
+    ).run();
+
+    for (let i = 1; i <= 3; i += 1) {
+      const paid = await processStripeEvent(env, {
+        id: `evt_owner_${i}`,
+        type: 'checkout.session.completed',
+        data: {
+          object: {
+            id: `cs_owner_${i}`,
+            customer: `cus_owner_${i}`,
+            amount_total: 2900,
+            currency: 'chf',
+            payment_method_types: ['card'],
+            customer_details: { email: `owner-ref-${i}@example.com`, name: `Owner Referral ${i}` },
+            metadata: { referred_by: 'RVGOWNER1', sector: 'IT' }
+          }
+        }
+      });
+      assert.equal(paid.ok, true);
+    }
+
+    const owner = env.DB.sqlite.prepare(
+      `SELECT gold_partner, free_months_earned FROM partners WHERE email = ?`
+    ).get('true-owner@example.com');
+    const unrelated = env.DB.sqlite.prepare(
+      `SELECT gold_partner, free_months_earned FROM partners WHERE email = ?`
+    ).get('unrelated@example.com');
+    assert.equal(Number(owner.gold_partner), 1);
+    assert.equal(Number(owner.free_months_earned), 3);
+    assert.equal(Number(unrelated.gold_partner || 0), 0);
+    assert.equal(Number(unrelated.free_months_earned || 0), 0);
+    resetSchemaCache(env.DB);
+  });
+});
+
+describe('homepage global bindings', () => {
+  it('keeps ROVGO_CONFIG and engine hooks as classic global bindings', () => {
+    const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
+    const homepage = readFileSync(join(ROOT, 'rovgo-homepage.js'), 'utf8');
+    assert.equal(homepage, readFileSync(join(ROOT, 'public/rovgo-homepage.js'), 'utf8'));
+    assert.equal(index.includes('bootRovgoHomepage'), false);
+    assert.match(index, /<script src="\/countries\.js" defer><\/script>\s*<script src="\/i18n\.js" defer><\/script>\s*<script src="\/rovgo-homepage\.js" defer><\/script>\s*<script src="\/rovgo-v4-final\.js" defer><\/script>/);
+    assert.match(homepage, /^\s*const ROVGO_CONFIG = \{/m);
+    for (const name of [
+      'resolveSectorParam',
+      'setSelectedSector',
+      'resolveCountryParam',
+      'applyCountrySelection',
+      'setComboValue',
+      'jumpToRequestForm'
+    ]) {
+      assert.match(homepage, new RegExp(`^\\s*function ${name}\\(`, 'm'));
+    }
+    assert.equal(/function bootRovgoHomepage/.test(homepage), false);
+  });
+
+  it('exposes ROVGO_CONFIG and engine hooks on the live homepage global scope', async () => {
+    const mime = {
+      '.html': 'text/html; charset=utf-8',
+      '.js': 'text/javascript; charset=utf-8',
+      '.css': 'text/css; charset=utf-8',
+      '.json': 'application/json; charset=utf-8',
+      '.svg': 'image/svg+xml',
+      '.png': 'image/png'
+    };
+    const server = createServer((req, res) => {
+      const url = new URL(req.url, 'http://127.0.0.1');
+      let filePath = join(ROOT, url.pathname === '/' ? 'index.html' : url.pathname.slice(1));
+      if (!filePath.startsWith(ROOT) || !existsSync(filePath) || !statSync(filePath).isFile()) {
+        res.writeHead(404);
+        res.end('missing');
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': mime[extname(filePath)] || 'application/octet-stream' });
+      res.end(readFileSync(filePath));
+    });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address();
+    const debugPort = 9229;
+    const chrome = spawn('google-chrome', [
+      '--headless=new',
+      '--disable-gpu',
+      '--no-sandbox',
+      `--remote-debugging-port=${debugPort}`,
+      'about:blank'
+    ], { stdio: 'ignore' });
+
+    try {
+      let version = null;
+      for (let i = 0; i < 40; i += 1) {
+        try {
+          version = await fetch(`http://127.0.0.1:${debugPort}/json/version`).then((res) => res.json());
+          break;
+        } catch {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+      }
+      assert.ok(version && version.webSocketDebuggerUrl, 'Chrome debugging endpoint unavailable');
+
+      const ws = new WebSocket(version.webSocketDebuggerUrl);
+      await new Promise((resolve, reject) => {
+        ws.addEventListener('open', resolve);
+        ws.addEventListener('error', reject);
+      });
+
+      let nextId = 0;
+      const pending = new Map();
+      ws.addEventListener('message', (event) => {
+        const message = JSON.parse(event.data);
+        if (message.id && pending.has(message.id)) {
+          pending.get(message.id)(message);
+          pending.delete(message.id);
+        }
+      });
+      const send = (method, params = {}, sessionId) => new Promise((resolve) => {
+        const id = ++nextId;
+        pending.set(id, resolve);
+        ws.send(JSON.stringify({ id, method, params, sessionId }));
+      });
+
+      const created = await send('Target.createTarget', { url: `http://127.0.0.1:${port}/` });
+      const attached = await send('Target.attachToTarget', { targetId: created.result.targetId, flatten: true });
+      const sessionId = attached.result.sessionId;
+      await send('Runtime.enable', {}, sessionId);
+      await send('Page.enable', {}, sessionId);
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const evaluated = await send('Runtime.evaluate', {
+        expression: `({
+          config: typeof ROVGO_CONFIG !== "undefined" && ROVGO_CONFIG && ROVGO_CONFIG.stripeLinks && ROVGO_CONFIG.stripeLinks.tier1_29chf,
+          resolveSectorParam: typeof window.resolveSectorParam,
+          setSelectedSector: typeof window.setSelectedSector,
+          resolveCountryParam: typeof window.resolveCountryParam,
+          applyCountrySelection: typeof window.applyCountrySelection,
+          setComboValue: typeof window.setComboValue,
+          jumpToRequestForm: typeof window.jumpToRequestForm
+        })`,
+        returnByValue: true
+      }, sessionId);
+      const value = evaluated.result && evaluated.result.result && evaluated.result.result.value;
+      assert.equal(value.config, 'https://buy.stripe.com/b0w7sKdeP1176a85HJ9R601');
+      assert.equal(value.resolveSectorParam, 'function');
+      assert.equal(value.setSelectedSector, 'function');
+      assert.equal(value.resolveCountryParam, 'function');
+      assert.equal(value.applyCountrySelection, 'function');
+      assert.equal(value.setComboValue, 'function');
+      assert.equal(value.jumpToRequestForm, 'function');
+      ws.close();
+    } finally {
+      chrome.kill('SIGKILL');
+      await new Promise((resolve) => server.close(resolve));
+    }
+  });
 });
 
 describe('AI discovery registration path', () => {
@@ -455,6 +641,10 @@ describe('AI discovery registration path', () => {
     assert.match(index, /"@type": "Service"/);
     assert.match(index, /"@type": "FAQPage"/);
     assert.match(index, /"url": "https:\/\/rovgo.ch\/"/);
+    assert.match(index, /"offerCount": "3"/);
+    assert.equal(index.includes('ROVGO provider registration'), false);
+    assert.match(index, /"@type": "RegisterAction"/);
+    assert.match(index, /"target": "https:\/\/rovgo.ch\/partner-werden"/);
     assert.equal(readFileSync(join(ROOT, 'llms.txt'), 'utf8'), readFileSync(join(ROOT, 'public/llms.txt'), 'utf8'));
     assert.equal(
       readFileSync(join(ROOT, '.well-known/mcp.json'), 'utf8'),

@@ -513,16 +513,41 @@ function addUtcDays(fromValue, days) {
 
 async function resolveReferrerPartner(env, referrer) {
   if (!referrer) return null;
-  if (referrer.referral_code || referrer.slug || referrer.free_months_earned != null || referrer.gold_partner != null) {
-    const byId = referrer.id
-      ? await safeFirst(env, `SELECT * FROM partners WHERE id = ? LIMIT 1`, [referrer.id])
-      : { ok: true, row: null };
-    if (byId.ok && byId.row) return byId.row;
-  }
+
   const email = asTrimmedString(referrer.email).toLowerCase();
-  if (!email) return referrer.id ? referrer : null;
-  const partner = await findPartnerByEmail(env, email);
-  return partner.ok && partner.row ? partner.row : null;
+  const referral = looksLikeReferralCode(referrer.referral_code);
+  const slug = asTrimmedString(referrer.slug);
+
+  // providers.id and partners.id are independent sequences. Never treat a
+  // providers row id as a partners id.
+  if (email) {
+    const byEmail = await findPartnerByEmail(env, email);
+    if (byEmail.ok && byEmail.row) return byEmail.row;
+  }
+
+  if (referral || slug) {
+    const byCode = await safeFirst(
+      env,
+      `SELECT * FROM partners WHERE referral_code = ? OR slug = ? LIMIT 1`,
+      [referral || slug, slug || referral]
+    );
+    if (byCode.ok && byCode.row) {
+      if (!email || asTrimmedString(byCode.row.email).toLowerCase() === email) {
+        return byCode.row;
+      }
+    }
+  }
+
+  if (referrer.id && email) {
+    const byIdAndEmail = await safeFirst(
+      env,
+      `SELECT * FROM partners WHERE id = ? AND LOWER(email) = LOWER(?) LIMIT 1`,
+      [referrer.id, email]
+    );
+    if (byIdAndEmail.ok && byIdAndEmail.row) return byIdAndEmail.row;
+  }
+
+  return null;
 }
 
 async function countActiveReferrals(env, referrerId) {
