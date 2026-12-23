@@ -429,5 +429,11 @@ describe('partner-werden page', () => {
     assert.equal(html.includes('public/partner-werden.html'), false);
     const forbidden = html.match(/\b(competitor|vergleich mit|compared with)\b/i);
     assert.equal(forbidden, null);
+
+    const redirects = readFileSync(join(ROOT, '_redirects'), 'utf8');
+    assert.equal(redirects, readFileSync(join(ROOT, 'public/_redirects'), 'utf8'));
+    assert.equal(/\/partner-werden(?:\.html)?\s+\/partner-werden\.html\s+200/.test(redirects), false);
+    assert.equal(/\/datenschutz\s+\/datenschutz\.html\s+200/.test(redirects), false);
+    assert.equal(/\/agb\s+\/agb\.html\s+200/.test(redirects), false);
   });
 });
