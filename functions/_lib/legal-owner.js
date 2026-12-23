@@ -1,7 +1,8 @@
 import { asTrimmedString } from './platform.js';
 
-export const LEGAL_OWNER_FALLBACK = 'ROVGO, 3427 Utzenstorf, Bern, Schweiz';
-export const LEGAL_OWNER_ADDRESS = '3427 Utzenstorf, Bern, Schweiz';
+export const LEGAL_OWNER_FALLBACK = 'Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz';
+export const LEGAL_OWNER_ADDRESS = 'Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz';
+export const LEGAL_OWNER_ROLE = 'Inhaberin ROVGO';
 
 export function escapeHtml(value) {
   return String(value == null ? '' : value)
@@ -17,10 +18,14 @@ export function configuredLegalOwnerName(env) {
   return asTrimmedString(raw).slice(0, 160);
 }
 
+function stripOwnerLabels(name) {
+  return asTrimmedString(String(name || '').replace(/^(?:Verantwortliche Person|Inhaberin|Inhaber)\s*:\s*/i, ''));
+}
+
 export function renderLegalOwnerLine(env) {
-  const name = configuredLegalOwnerName(env);
+  const name = stripOwnerLabels(configuredLegalOwnerName(env));
   if (!name) return LEGAL_OWNER_FALLBACK;
-  return `Inhaber: ${escapeHtml(name)}, ROVGO, ${LEGAL_OWNER_ADDRESS}`;
+  return `${escapeHtml(name)}, ${LEGAL_OWNER_ROLE}, ${LEGAL_OWNER_ADDRESS}`;
 }
 
 export function injectLegalOwner(html, env) {
