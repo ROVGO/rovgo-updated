@@ -220,7 +220,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Preisstufe wählen",
     "qrBillPrint": "Drucken / Als PDF speichern",
     "qrBillClose": "Schliessen",
-    "liveTrustPulse": "Swiss Quality (3427 Utzenstorf) • 23 Branchen • 20 Sprachen • 0% Provision"
+    "liveTrustPulse": "Swiss Quality (3427 Utzenstorf) • 23 Branchen • 20 Sprachen • 0% Provision",
+    "quickTitle": "Schnell anfragen",
+    "quickPlaceholder": "Was brauchen Sie? z. B. Reinigung in Bern",
+    "quickContact": "Telefon oder E-Mail",
+    "quickSubmit": "Sofort anfragen",
+    "quickError": "Bitte Anfrage und Telefon oder E-Mail angeben.",
+    "quickSending": "Anfrage wird gesendet…",
+    "quickDone": "Danke. Ihre Auftragsnummer:"
   },
   en: {
     "title": "Every sector. Every profession.<br>Every project. From A to Z.",
@@ -443,7 +450,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Choose price tier",
     "qrBillPrint": "Print / Save as PDF",
     "qrBillClose": "Close",
-    "liveTrustPulse": "Swiss Quality (3427 Utzenstorf) • 23 sectors • 20 languages • 0% commission"
+    "liveTrustPulse": "Swiss Quality (3427 Utzenstorf) • 23 sectors • 20 languages • 0% commission",
+    "quickTitle": "Quick request",
+    "quickPlaceholder": "What do you need? e.g. cleaning in Bern",
+    "quickContact": "Phone or email",
+    "quickSubmit": "Request now",
+    "quickError": "Please enter a request and a phone number or email.",
+    "quickSending": "Sending request…",
+    "quickDone": "Thank you. Your order number:"
   },
   fr: {
     "title": "Chaque secteur. Chaque métier.<br>Chaque projet. De A à Z.",
@@ -666,7 +680,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Choisir le palier de prix",
     "qrBillPrint": "Imprimer / Enregistrer en PDF",
     "qrBillClose": "Fermer",
-    "liveTrustPulse": "Qualité suisse (3427 Utzenstorf) • 23 secteurs • 20 langues • 0 % de commission"
+    "liveTrustPulse": "Qualité suisse (3427 Utzenstorf) • 23 secteurs • 20 langues • 0 % de commission",
+    "quickTitle": "Demande rapide",
+    "quickPlaceholder": "De quoi avez-vous besoin ? ex. nettoyage à Berne",
+    "quickContact": "Téléphone ou e-mail",
+    "quickSubmit": "Demander maintenant",
+    "quickError": "Veuillez indiquer une demande et un téléphone ou un e-mail.",
+    "quickSending": "Envoi de la demande…",
+    "quickDone": "Merci. Votre numéro de dossier :"
   },
   it: {
     "title": "Ogni settore. Ogni professione.<br>Ogni progetto. Dalla A alla Z.",
@@ -889,7 +910,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Scegli la fascia di prezzo",
     "qrBillPrint": "Stampa / Salva come PDF",
     "qrBillClose": "Chiudi",
-    "liveTrustPulse": "Qualità svizzera (3427 Utzenstorf) • 23 settori • 20 lingue • 0% di commissione"
+    "liveTrustPulse": "Qualità svizzera (3427 Utzenstorf) • 23 settori • 20 lingue • 0% di commissione",
+    "quickTitle": "Richiesta rapida",
+    "quickPlaceholder": "Di cosa hai bisogno? es. pulizia a Berna",
+    "quickContact": "Telefono o e-mail",
+    "quickSubmit": "Richiedi ora",
+    "quickError": "Inserisci una richiesta e un telefono o un’e-mail.",
+    "quickSending": "Invio della richiesta…",
+    "quickDone": "Grazie. Il tuo numero di pratica:"
   },
   es: {
     "title": "Cada sector. Cada profesión.<br>Cada proyecto. De la A a la Z.",
@@ -1112,7 +1140,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Elegir nivel de precio",
     "qrBillPrint": "Imprimir / Guardar como PDF",
     "qrBillClose": "Cerrar",
-    "liveTrustPulse": "Calidad suiza (3427 Utzenstorf) • 23 sectores • 20 idiomas • 0% de comisión"
+    "liveTrustPulse": "Calidad suiza (3427 Utzenstorf) • 23 sectores • 20 idiomas • 0% de comisión",
+    "quickTitle": "Solicitud rápida",
+    "quickPlaceholder": "¿Qué necesita? p. ej. limpieza en Berna",
+    "quickContact": "Teléfono o correo",
+    "quickSubmit": "Solicitar ahora",
+    "quickError": "Indique una solicitud y un teléfono o correo.",
+    "quickSending": "Enviando solicitud…",
+    "quickDone": "Gracias. Su número de pedido:"
   },
   ar: {
     "title": "كل قطاع. كل مهنة.<br>كل مشروع. من الألف للياء.",
@@ -1335,7 +1370,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "اختر فئة السعر",
     "qrBillPrint": "طباعة / حفظ كملف PDF",
     "qrBillClose": "إغلاق",
-    "liveTrustPulse": "جودة سويسرية (3427 Utzenstorf) • 23 قطاعاً • 20 لغة • 0% عمولة"
+    "liveTrustPulse": "جودة سويسرية (3427 Utzenstorf) • 23 قطاعاً • 20 لغة • 0% عمولة",
+    "quickTitle": "طلب سريع",
+    "quickPlaceholder": "ماذا تحتاج؟ مثلاً تنظيف في برن",
+    "quickContact": "الهاتف أو البريد الإلكتروني",
+    "quickSubmit": "اطلب الآن",
+    "quickError": "يرجى إدخال الطلب ورقم الهاتف أو البريد الإلكتروني.",
+    "quickSending": "جارٍ إرسال الطلب…",
+    "quickDone": "شكراً. رقم طلبكم:"
   },
   pt: {
     "title": "Cada setor. Cada profissão.<br>Cada projeto. De A a Z.",
@@ -1558,7 +1600,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Escolher o escalão de preço",
     "qrBillPrint": "Imprimir / Guardar como PDF",
     "qrBillClose": "Fechar",
-    "liveTrustPulse": "Qualidade suíça (3427 Utzenstorf) • 23 setores • 20 idiomas • 0% de comissão"
+    "liveTrustPulse": "Qualidade suíça (3427 Utzenstorf) • 23 setores • 20 idiomas • 0% de comissão",
+    "quickTitle": "Pedido rápido",
+    "quickPlaceholder": "Do que precisa? ex. limpeza em Berna",
+    "quickContact": "Telefone ou e-mail",
+    "quickSubmit": "Pedir agora",
+    "quickError": "Indique um pedido e um telefone ou e-mail.",
+    "quickSending": "A enviar o pedido…",
+    "quickDone": "Obrigado. O seu número de pedido:"
   },
   tr: {
     "title": "Her sektör. Her meslek.<br>Her proje. A’dan Z’ye.",
@@ -1781,7 +1830,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Fiyat kademesini seçin",
     "qrBillPrint": "Yazdır / PDF olarak kaydet",
     "qrBillClose": "Kapat",
-    "liveTrustPulse": "İsviçre kalitesi (3427 Utzenstorf) • 23 sektör • 20 dil • %0 komisyon"
+    "liveTrustPulse": "İsviçre kalitesi (3427 Utzenstorf) • 23 sektör • 20 dil • %0 komisyon",
+    "quickTitle": "Hızlı talep",
+    "quickPlaceholder": "Neye ihtiyacınız var? örn. Bern’de temizlik",
+    "quickContact": "Telefon veya e-posta",
+    "quickSubmit": "Hemen talep et",
+    "quickError": "Lütfen talep ve telefon veya e-posta girin.",
+    "quickSending": "Talep gönderiliyor…",
+    "quickDone": "Teşekkürler. Sipariş numaranız:"
   },
   nl: {
     "title": "Elke sector. Elk beroep.<br>Elk project. Van A tot Z.",
@@ -2004,7 +2060,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Prijsklasse kiezen",
     "qrBillPrint": "Afdrukken / Opslaan als PDF",
     "qrBillClose": "Sluiten",
-    "liveTrustPulse": "Zwitserse kwaliteit (3427 Utzenstorf) • 23 sectoren • 20 talen • 0% commissie"
+    "liveTrustPulse": "Zwitserse kwaliteit (3427 Utzenstorf) • 23 sectoren • 20 talen • 0% commissie",
+    "quickTitle": "Snelle aanvraag",
+    "quickPlaceholder": "Wat heeft u nodig? bijv. schoonmaak in Bern",
+    "quickContact": "Telefoon of e-mail",
+    "quickSubmit": "Nu aanvragen",
+    "quickError": "Vul een aanvraag en telefoon of e-mail in.",
+    "quickSending": "Aanvraag wordt verzonden…",
+    "quickDone": "Dank u. Uw opdrachtnummer:"
   },
   pl: {
     "title": "Każda branża. Każdy zawód.<br>Każdy projekt. Od A do Z.",
@@ -2227,7 +2290,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Wybierz poziom cenowy",
     "qrBillPrint": "Drukuj / Zapisz jako PDF",
     "qrBillClose": "Zamknij",
-    "liveTrustPulse": "Szwajcarska jakość (3427 Utzenstorf) • 23 sektory • 20 języków • 0% prowizji"
+    "liveTrustPulse": "Szwajcarska jakość (3427 Utzenstorf) • 23 sektory • 20 języków • 0% prowizji",
+    "quickTitle": "Szybkie zapytanie",
+    "quickPlaceholder": "Czego potrzebujesz? np. sprzątanie w Bernie",
+    "quickContact": "Telefon lub e-mail",
+    "quickSubmit": "Zapytaj teraz",
+    "quickError": "Podaj zapytanie oraz telefon lub e-mail.",
+    "quickSending": "Wysyłanie zapytania…",
+    "quickDone": "Dziękujemy. Numer zlecenia:"
   },
   ru: {
     "title": "Каждая отрасль. Каждая профессия.<br>Каждый проект. От А до Я.",
@@ -2450,7 +2520,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Выбрать ценовой уровень",
     "qrBillPrint": "Печать / Сохранить как PDF",
     "qrBillClose": "Закрыть",
-    "liveTrustPulse": "Швейцарское качество (3427 Utzenstorf) • 23 отрасли • 20 языков • 0% комиссии"
+    "liveTrustPulse": "Швейцарское качество (3427 Utzenstorf) • 23 отрасли • 20 языков • 0% комиссии",
+    "quickTitle": "Быстрый запрос",
+    "quickPlaceholder": "Что вам нужно? например, уборка в Берне",
+    "quickContact": "Телефон или эл. почта",
+    "quickSubmit": "Отправить сейчас",
+    "quickError": "Укажите запрос и телефон или эл. почту.",
+    "quickSending": "Отправка запроса…",
+    "quickDone": "Спасибо. Номер вашего заказа:"
   },
   uk: {
     "title": "Кожна галузь. Кожна професія.<br>Кожен проєкт. Від А до Я.",
@@ -2673,7 +2750,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Обрати ціновий рівень",
     "qrBillPrint": "Друк / Зберегти як PDF",
     "qrBillClose": "Закрити",
-    "liveTrustPulse": "Швейцарська якість (3427 Utzenstorf) • 23 галузі • 20 мов • 0% комісії"
+    "liveTrustPulse": "Швейцарська якість (3427 Utzenstorf) • 23 галузі • 20 мов • 0% комісії",
+    "quickTitle": "Швидкий запит",
+    "quickPlaceholder": "Що вам потрібно? наприклад, прибирання в Берні",
+    "quickContact": "Телефон або ел. пошта",
+    "quickSubmit": "Надіслати зараз",
+    "quickError": "Вкажіть запит і телефон або ел. пошту.",
+    "quickSending": "Надсилання запиту…",
+    "quickDone": "Дякуємо. Номер вашого замовлення:"
   },
   zh: {
     "title": "每个行业。每个职业。<br>每个项目。从 A 到 Z。",
@@ -2896,7 +2980,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "选择价格档位",
     "qrBillPrint": "打印 / 另存为 PDF",
     "qrBillClose": "关闭",
-    "liveTrustPulse": "瑞士品质 (3427 Utzenstorf) • 23 个行业 • 20 种语言 • 0% 佣金"
+    "liveTrustPulse": "瑞士品质 (3427 Utzenstorf) • 23 个行业 • 20 种语言 • 0% 佣金",
+    "quickTitle": "快速请求",
+    "quickPlaceholder": "您需要什么？例如伯尔尼清洁",
+    "quickContact": "电话或电子邮件",
+    "quickSubmit": "立即请求",
+    "quickError": "请填写请求以及电话或电子邮件。",
+    "quickSending": "正在发送请求…",
+    "quickDone": "谢谢。您的订单编号："
   },
   ja: {
     "title": "すべての業界。すべての職業。<br>すべての案件。AからZまで。",
@@ -3119,7 +3210,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "価格帯を選択",
     "qrBillPrint": "印刷 / PDFとして保存",
     "qrBillClose": "閉じる",
-    "liveTrustPulse": "スイス品質 (3427 Utzenstorf) • 23業種 • 20言語 • 手数料0%"
+    "liveTrustPulse": "スイス品質 (3427 Utzenstorf) • 23業種 • 20言語 • 手数料0%",
+    "quickTitle": "クイック依頼",
+    "quickPlaceholder": "何が必要ですか？例：ベルンの清掃",
+    "quickContact": "電話またはメール",
+    "quickSubmit": "今すぐ依頼",
+    "quickError": "依頼内容と電話またはメールを入力してください。",
+    "quickSending": "送信中…",
+    "quickDone": "ありがとうございます。受付番号："
   },
   ko: {
     "title": "모든 업종. 모든 직업.<br>모든 프로젝트. A부터 Z까지.",
@@ -3342,7 +3440,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "가격 등급 선택",
     "qrBillPrint": "인쇄 / PDF로 저장",
     "qrBillClose": "닫기",
-    "liveTrustPulse": "스위스 품질 (3427 Utzenstorf) • 23개 업종 • 20개 언어 • 수수료 0%"
+    "liveTrustPulse": "스위스 품질 (3427 Utzenstorf) • 23개 업종 • 20개 언어 • 수수료 0%",
+    "quickTitle": "빠른 요청",
+    "quickPlaceholder": "무엇이 필요하신가요? 예: 베른 청소",
+    "quickContact": "전화 또는 이메일",
+    "quickSubmit": "바로 요청",
+    "quickError": "요청과 전화 또는 이메일을 입력해 주세요.",
+    "quickSending": "요청을 보내는 중…",
+    "quickDone": "감사합니다. 주문 번호:"
   },
   hi: {
     "title": "हर क्षेत्र। हर पेशा।<br>हर परियोजना। A से Z तक।",
@@ -3565,7 +3670,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "मूल्य स्तर चुनें",
     "qrBillPrint": "प्रिंट / PDF के रूप में सहेजें",
     "qrBillClose": "बंद करें",
-    "liveTrustPulse": "स्विस गुणवत्ता (3427 Utzenstorf) • 23 क्षेत्र • 20 भाषाएँ • 0% कमीशन"
+    "liveTrustPulse": "स्विस गुणवत्ता (3427 Utzenstorf) • 23 क्षेत्र • 20 भाषाएँ • 0% कमीशन",
+    "quickTitle": "त्वरित अनुरोध",
+    "quickPlaceholder": "आपको क्या चाहिए? जैसे बर्न में सफाई",
+    "quickContact": "फ़ोन या ईमेल",
+    "quickSubmit": "अभी अनुरोध करें",
+    "quickError": "कृपया अनुरोध और फ़ोन या ईमेल दें।",
+    "quickSending": "अनुरोध भेजा जा रहा है…",
+    "quickDone": "धन्यवाद। आपका ऑर्डर नंबर:"
   },
   sv: {
     "title": "Varje bransch. Varje yrke.<br>Varje projekt. Från A till Z.",
@@ -3788,7 +3900,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Välj prisnivå",
     "qrBillPrint": "Skriv ut / Spara som PDF",
     "qrBillClose": "Stäng",
-    "liveTrustPulse": "Schweizisk kvalitet (3427 Utzenstorf) • 23 branscher • 20 språk • 0 % provision"
+    "liveTrustPulse": "Schweizisk kvalitet (3427 Utzenstorf) • 23 branscher • 20 språk • 0 % provision",
+    "quickTitle": "Snabb förfrågan",
+    "quickPlaceholder": "Vad behöver du? t.ex. städning i Bern",
+    "quickContact": "Telefon eller e-post",
+    "quickSubmit": "Fråga nu",
+    "quickError": "Ange en förfrågan och telefon eller e-post.",
+    "quickSending": "Skickar förfrågan…",
+    "quickDone": "Tack. Ditt ordernummer:"
   },
   el: {
     "title": "Κάθε κλάδος. Κάθε επάγγελμα.<br>Κάθε έργο. Από το Α έως το Ω.",
@@ -4011,7 +4130,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Επιλογή βαθμίδας τιμής",
     "qrBillPrint": "Εκτύπωση / Αποθήκευση ως PDF",
     "qrBillClose": "Κλείσιμο",
-    "liveTrustPulse": "Ελβετική ποιότητα (3427 Utzenstorf) • 23 κλάδοι • 20 γλώσσες • 0% προμήθεια"
+    "liveTrustPulse": "Ελβετική ποιότητα (3427 Utzenstorf) • 23 κλάδοι • 20 γλώσσες • 0% προμήθεια",
+    "quickTitle": "Γρήγορο αίτημα",
+    "quickPlaceholder": "Τι χρειάζεστε; π.χ. καθαρισμός στη Βέρνη",
+    "quickContact": "Τηλέφωνο ή email",
+    "quickSubmit": "Αίτημα τώρα",
+    "quickError": "Συμπληρώστε αίτημα και τηλέφωνο ή email.",
+    "quickSending": "Αποστολή αιτήματος…",
+    "quickDone": "Ευχαριστούμε. Ο αριθμός υπόθεσης:"
   },
   sq: {
     "title": "Çdo sektor. Çdo profesion.<br>Çdo projekt. Nga A në Z.",
@@ -4234,7 +4360,14 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Zgjidh nivelin e çmimit",
     "qrBillPrint": "Printo / Ruaj si PDF",
     "qrBillClose": "Mbyll",
-    "liveTrustPulse": "Cilësi zvicerane (3427 Utzenstorf) • 23 sektorë • 20 gjuhë • 0% komision"
+    "liveTrustPulse": "Cilësi zvicerane (3427 Utzenstorf) • 23 sektorë • 20 gjuhë • 0% komision",
+    "quickTitle": "Kërkesë e shpejtë",
+    "quickPlaceholder": "Çfarë ju duhet? p.sh. pastrim në Bern",
+    "quickContact": "Telefon ose email",
+    "quickSubmit": "Kërko tani",
+    "quickError": "Ju lutemi jepni kërkesën dhe telefonin ose emailin.",
+    "quickSending": "Kërkesa po dërgohet…",
+    "quickDone": "Faleminderit. Numri i porosisë:"
   },
   id: {
     "title": "Setiap sektor. Setiap profesi.<br>Setiap proyek. Dari A sampai Z.",
@@ -4457,6 +4590,13 @@ window.ROVGO_I18N = {
     "paymentTierLabel": "Pilih tingkat harga",
     "qrBillPrint": "Cetak / Simpan sebagai PDF",
     "qrBillClose": "Tutup",
-    "liveTrustPulse": "Kualitas Swiss (3427 Utzenstorf) • 23 sektor • 20 bahasa • 0% komisi"
+    "liveTrustPulse": "Kualitas Swiss (3427 Utzenstorf) • 23 sektor • 20 bahasa • 0% komisi",
+    "quickTitle": "Permintaan cepat",
+    "quickPlaceholder": "Apa yang Anda butuhkan? mis. kebersihan di Bern",
+    "quickContact": "Telepon atau email",
+    "quickSubmit": "Minta sekarang",
+    "quickError": "Harap isi permintaan dan telepon atau email.",
+    "quickSending": "Mengirim permintaan…",
+    "quickDone": "Terima kasih. Nomor pesanan Anda:"
   }
 };

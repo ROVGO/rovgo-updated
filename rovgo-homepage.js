@@ -23,7 +23,7 @@
       creditorName: "ROVGO, 3427 Utzenstorf, Bern",
       legalInfo: {
         companyName: "ROVGO",
-        ownerName: "[wird nachgetragen]",
+        ownerName: "ROVGO, 3427 Utzenstorf, Bern, Schweiz",
         uidNumber: "In Eintragung – Utzenstorf, Bern",
         address: "3427 Utzenstorf, Kanton Bern, Schweiz",
         email: "info@rovgo.ch"
@@ -183,7 +183,14 @@
         geoPriceMonth: "{price} CHF / Monat",
         geoTiersSummary: "Faire globale Stufen: 29 / 14 / 7 CHF je nach Land",
         paymentModalContact: "Bis dahin erreichen Sie uns unter",
-        paymentCtaLive: "Jetzt mit Stripe / TWINT bezahlen"
+        paymentCtaLive: "Jetzt mit Stripe / TWINT bezahlen",
+        quickTitle: "Schnell anfragen",
+        quickPlaceholder: "Was brauchen Sie? z. B. Reinigung in Bern",
+        quickContact: "Telefon oder E-Mail",
+        quickSubmit: "Sofort anfragen",
+        quickError: "Bitte Anfrage und Telefon oder E-Mail angeben.",
+        quickSending: "Anfrage wird gesendet…",
+        quickDone: "Danke. Ihre Auftragsnummer:"
       },
       en: {
         title: "Every sector. Every profession.<br>Every project. From A to Z.",
@@ -958,17 +965,17 @@
       impressum: {
         title: "Impressum",
         href: "/impressum.html",
-        html: '<p class="legal-note">Entwurf für die finale Prüfung durch Schweizer Rechtsberatung. Noch nicht als verbindliche Rechtsauskunft zu verstehen.</p><p><strong data-legal-company>ROVGO</strong><br><span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span></p><p>Domain: <a href="https://rovgo.ch/">rovgo.ch</a> / rovgo.com<br>E-Mail: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a></p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>[wird nachgetragen]</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>In Eintragung – Utzenstorf, Bern</span></p><h3>Angaben zum Anbieter</h3><p>ROVGO betreibt einen globalen KI-Marktplatz mit Sitz in 3427 Utzenstorf, Kanton Bern, Schweiz. Verantwortlich für den Inhalt dieser Website ist ROVGO, erreichbar unter info@rovgo.ch.</p><h3>Haftung</h3><p>ROVGO vermittelt Kontakte zwischen Kundinnen, Kunden und Anbietenden. Verträge über Dienstleistungen kommen direkt zwischen den Parteien zustande. Trotz sorgfältiger Prüfung übernimmt ROVGO keine Gewähr für die Richtigkeit, Vollständigkeit und Aktualität der bereitgestellten Inhalte.</p><h3>Urheberrecht</h3><p>Inhalte, Marken und Gestaltung von ROVGO sind geschützt. Die Nutzung ausserhalb der gesetzlichen Schranken bedarf der vorherigen Zustimmung.</p>'
+        html: '<p class="legal-note">Entwurf für die finale Prüfung durch Schweizer Rechtsberatung. Noch nicht als verbindliche Rechtsauskunft zu verstehen.</p><p><strong data-legal-company>ROVGO</strong><br><span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span></p><p>Domain: <a href="https://rovgo.ch/">rovgo.ch</a> / rovgo.com<br>E-Mail: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a></p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>ROVGO, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>In Eintragung – Utzenstorf, Bern</span></p><h3>Angaben zum Anbieter</h3><p>ROVGO betreibt einen globalen KI-Marktplatz mit Sitz in 3427 Utzenstorf, Kanton Bern, Schweiz. Verantwortlich für den Inhalt dieser Website ist ROVGO, erreichbar unter info@rovgo.ch.</p><h3>Haftung</h3><p>ROVGO vermittelt Kontakte zwischen Kundinnen, Kunden und Anbietenden. Verträge über Dienstleistungen kommen direkt zwischen den Parteien zustande. Trotz sorgfältiger Prüfung übernimmt ROVGO keine Gewähr für die Richtigkeit, Vollständigkeit und Aktualität der bereitgestellten Inhalte.</p><h3>Urheberrecht</h3><p>Inhalte, Marken und Gestaltung von ROVGO sind geschützt. Die Nutzung ausserhalb der gesetzlichen Schranken bedarf der vorherigen Zustimmung.</p>'
       },
       datenschutz: {
         title: "Datenschutz (nDSG)",
         href: "/datenschutz.html",
-        html: '<p class="legal-note">Entwurf zur nDSG-/DSGVO-nahen Information, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p><p>Verantwortlich: <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>[wird nachgetragen]</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>In Eintragung – Utzenstorf, Bern</span></p><h3>Bearbeitung von Personendaten</h3><p>Wir bearbeiten Personendaten nach dem Schweizer Bundesgesetz über den Datenschutz (nDSG / FADP). Dazu gehören Angaben aus Anfrage-, Herzensprojekt- und Kontaktformularen, insbesondere Name, E-Mail, Telefon, Ort und Beschreibung des Auftrags sowie die Auftragsnummer 10001 und folgende.</p><h3>Zwecke</h3><ul><li>Entgegennahme, Zuordnung und Nachverfolgung von Anfragen</li><li>Benachrichtigung von ROVGO unter info@rovgo.ch</li><li>Partner-Abos und Zahlungsabwicklung über Stripe / TWINT, sobald der Zahlungslink aktiv ist</li><li>Betrieb, Sicherheit und Missbrauchsprävention der Website</li></ul><h3>Empfänger und Auftragsbearbeiter</h3><p>Je nach Konfiguration können Cloudflare (Hosting), Firebase Realtime Database (Auftragsnummern und Tracking), Web3Forms (E-Mail-Zustellung) und Stripe (Zahlungen) eingesetzt werden. Eine Weitergabe zu Werbezwecken an Dritte findet nicht statt.</p><h3>Speicherdauer und Rechte</h3><p>Daten werden nur so lange gespeichert, wie es für den Auftrag, gesetzliche Pflichten oder die Nachverfolgung erforderlich ist. Betroffene Personen haben nach nDSG insbesondere Auskunfts-, Berichtigungs-, Löschungs- und Herausgaberechte. Anfragen richten Sie an info@rovgo.ch.</p><h3>Modell</h3><p>ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Das Herzensprojekt gewährt Familien 3 Monate kostenlos.</p>'
+        html: '<p class="legal-note">Entwurf zur nDSG-/DSGVO-nahen Information, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p><p>Verantwortlich: <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>ROVGO, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>In Eintragung – Utzenstorf, Bern</span></p><h3>Bearbeitung von Personendaten</h3><p>Wir bearbeiten Personendaten nach dem Schweizer Bundesgesetz über den Datenschutz (nDSG / FADP). Dazu gehören Angaben aus Anfrage-, Herzensprojekt- und Kontaktformularen, insbesondere Name, E-Mail, Telefon, Ort und Beschreibung des Auftrags sowie die Auftragsnummer 10001 und folgende.</p><h3>Zwecke</h3><ul><li>Entgegennahme, Zuordnung und Nachverfolgung von Anfragen</li><li>Benachrichtigung von ROVGO unter info@rovgo.ch</li><li>Partner-Abos und Zahlungsabwicklung über Stripe / TWINT, sobald der Zahlungslink aktiv ist</li><li>Betrieb, Sicherheit und Missbrauchsprävention der Website</li></ul><h3>Empfänger und Auftragsbearbeiter</h3><p>Je nach Konfiguration können Cloudflare (Hosting), Firebase Realtime Database (Auftragsnummern und Tracking), Web3Forms (E-Mail-Zustellung) und Stripe (Zahlungen) eingesetzt werden. Eine Weitergabe zu Werbezwecken an Dritte findet nicht statt.</p><h3>Speicherdauer und Rechte</h3><p>Daten werden nur so lange gespeichert, wie es für den Auftrag, gesetzliche Pflichten oder die Nachverfolgung erforderlich ist. Betroffene Personen haben nach nDSG insbesondere Auskunfts-, Berichtigungs-, Löschungs- und Herausgaberechte. Anfragen richten Sie an info@rovgo.ch.</p><h3>Modell</h3><p>ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Das Herzensprojekt gewährt Familien 3 Monate kostenlos.</p>'
       },
       agb: {
         title: "AGB",
         href: "/agb.html",
-        html: '<p class="legal-note">Entwurf der Allgemeinen Geschäftsbedingungen, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p><p>Diese AGB gelten für die Nutzung von <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, rovgo.ch / rovgo.com, Kontakt: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>[wird nachgetragen]</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>In Eintragung – Utzenstorf, Bern</span></p><h3>Leistungsmodell</h3><p>ROVGO ist ein Marktplatz für Menschen und KI. Es gilt 0% Provision. Der erste Abschluss ist für beide Seiten gratis. Danach können Anbietende ein faires Partner-Abo ohne Provision abschliessen. Das Herzensprojekt bietet Familien 3 Monate kostenlos.</p><h3>Rolle von ROVGO</h3><p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p><h3>Auftragsnummern</h3><p>Anfragen erhalten eine fortlaufende rein numerische Auftragsnummer, beginnend bei 10001.</p><h3>Pflichten der Nutzenden</h3><p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p><h3>Zahlungen</h3><p>Partner-Abos können über Stripe und in der Schweiz über TWINT bezahlt werden, sobald der Live-Zahlungslink hinterlegt ist. Das faire Partner-Pro-Abo beträgt je nach Land 29 / 14 / 7 CHF pro Monat, nach dem ersten Abschluss 100 % gratis und mit 0 % Provision. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p><h3>Haftung und Recht</h3><p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>'
+        html: '<p class="legal-note">Entwurf der Allgemeinen Geschäftsbedingungen, bereit für die finale Prüfung durch Schweizer Rechtsberatung.</p><p>Diese AGB gelten für die Nutzung von <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, rovgo.ch / rovgo.com, Kontakt: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>ROVGO, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>UID / Handelsregister:</strong> <span data-legal-uid>In Eintragung – Utzenstorf, Bern</span></p><h3>Leistungsmodell</h3><p>ROVGO ist ein Marktplatz für Menschen und KI. Es gilt 0% Provision. Der erste Abschluss ist für beide Seiten gratis. Danach können Anbietende ein faires Partner-Abo ohne Provision abschliessen. Das Herzensprojekt bietet Familien 3 Monate kostenlos.</p><h3>Rolle von ROVGO</h3><p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p><h3>Auftragsnummern</h3><p>Anfragen erhalten eine fortlaufende rein numerische Auftragsnummer, beginnend bei 10001.</p><h3>Pflichten der Nutzenden</h3><p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p><h3>Zahlungen</h3><p>Partner-Abos können über Stripe und in der Schweiz über TWINT bezahlt werden, sobald der Live-Zahlungslink hinterlegt ist. Das faire Partner-Pro-Abo beträgt je nach Land 29 / 14 / 7 CHF pro Monat, nach dem ersten Abschluss 100 % gratis und mit 0 % Provision. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p><h3>Haftung und Recht</h3><p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>'
       }
     };
 
@@ -1390,6 +1397,28 @@
       styleInlineRovgo(el);
     }
 
+    async function persistRequestToBackend(order) {
+      const payload = {
+        form_type: order.type === "herzensprojekt" ? "herzensprojekt" : "anfrage",
+        customer_name: order.name || "",
+        customer_email: order.email || "",
+        customer_phone: order.phone || "",
+        description: order.description || "",
+        sector: order.sector || "",
+        city: order.city || order.village || "",
+        canton: order.canton || "",
+        country: order.countryIso || "CH",
+        language: currentLang || "de",
+        source: "homepage"
+      };
+      if (!payload.customer_email || !payload.customer_name) return;
+      await fetch("/api/send-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    }
+
     async function submitTrackedForm(form, confirmEl, collector) {
       if (!validateForm(form)) return false;
       const submitBtn = form.querySelector('button[type="submit"]');
@@ -1416,6 +1445,9 @@
         } catch (err) {
           emailStatus = "failed";
         }
+        try {
+          await persistRequestToBackend(order);
+        } catch (err) {}
         showConfirm(confirmEl, reference, emailStatus);
         form.reset();
         populateCountryAndDial();
@@ -1504,6 +1536,71 @@
       if (e.target.honeypot && e.target.honeypot.value) return;
       submitTrackedForm(e.target, document.getElementById("herzensConfirm"), collectHerzensForm);
     });
+
+    const quickForm = document.getElementById("quickRequestForm");
+    if (quickForm) {
+      quickForm.addEventListener("submit", async function(e) {
+        e.preventDefault();
+        if (e.target.website && e.target.website.value) return;
+        const alertBox = document.getElementById("quickRequestAlert");
+        const confirmEl = document.getElementById("quickRequestConfirm");
+        const text = ((document.getElementById("quickRequestText") || {}).value || "").trim();
+        const contact = ((document.getElementById("quickRequestContact") || {}).value || "").trim();
+        if (alertBox) { alertBox.classList.remove("open"); alertBox.textContent = ""; }
+        if (!text || !contact) {
+          if (alertBox) {
+            alertBox.textContent = tget("quickError");
+            alertBox.classList.add("open");
+          }
+          return;
+        }
+        const submitBtn = quickForm.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.disabled = true;
+        if (confirmEl) {
+          confirmEl.style.display = "block";
+          confirmEl.textContent = tget("quickSending");
+        }
+        const payload = {
+          description: text,
+          contact: contact,
+          consent: true,
+          language: currentLang || "de",
+          source: "quick-request",
+          website: ""
+        };
+        if (contact.indexOf("@") !== -1) payload.customer_email = contact;
+        else payload.customer_phone = contact;
+        try {
+          const response = await fetch("/api/v1/quick-request", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          const data = await response.json().catch(function() { return {}; });
+          if (!response.ok) {
+            if (confirmEl) confirmEl.style.display = "none";
+            if (alertBox) {
+              alertBox.textContent = tget("quickError");
+              alertBox.classList.add("open");
+            }
+            return;
+          }
+          if (confirmEl) {
+            confirmEl.style.display = "block";
+            confirmEl.innerHTML = "<strong>" + tget("quickDone") + " " + escapeHtml(data.tracking_id || "") + "</strong>";
+          }
+          quickForm.reset();
+        } catch (err) {
+          if (confirmEl) confirmEl.style.display = "none";
+          if (alertBox) {
+            alertBox.textContent = tget("quickError");
+            alertBox.classList.add("open");
+          }
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+    }
 
     document.querySelectorAll("#stars span").forEach(function(s) {
       s.onclick = function() {
@@ -1737,7 +1834,7 @@
         if (info.companyName) el.textContent = info.companyName;
       });
       scope.querySelectorAll("[data-legal-owner]").forEach(function(el) {
-        if (info.ownerName) el.textContent = info.ownerName;
+        if (info.ownerName && info.ownerName !== "[wird nachgetragen]") el.textContent = info.ownerName;
       });
       scope.querySelectorAll("[data-legal-uid]").forEach(function(el) {
         el.textContent = tget("uidStatus") || info.uidNumber || "In Eintragung – Utzenstorf, Bern";

@@ -28,9 +28,16 @@ export function isSitemapPath(pathname) {
   return /^\/sitemap[^/]*\.xml$/i.test(normalizePath(pathname));
 }
 
+export function isLocalLandingPath(pathname) {
+  const path = normalizePath(pathname).toLowerCase();
+  return /^\/[a-z0-9]+(?:-[a-z0-9]+)+$/.test(path)
+    && !STATIC_PAGE_PATHS.has(path)
+    && path !== '/partner-werden';
+}
+
 export function isStaticCachePath(pathname) {
   const path = normalizePath(pathname);
-  return STATIC_PAGE_PATHS.has(path) || isSitemapPath(path);
+  return STATIC_PAGE_PATHS.has(path) || isSitemapPath(path) || isLocalLandingPath(path);
 }
 
 export function isUncacheablePath(pathname) {
@@ -42,7 +49,9 @@ export function isUncacheablePath(pathname) {
 }
 
 export function hasPersonalQuery(url) {
-  return url.searchParams.has('track') || url.searchParams.has('ref');
+  return url.searchParams.has('track')
+    || url.searchParams.has('ref')
+    || url.searchParams.has('lead_id');
 }
 
 export function deploymentCacheId(env) {

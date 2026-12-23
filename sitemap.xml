@@ -8,4 +8,8 @@
     <loc>https://rovgo.ch/sitemap-cities.xml</loc>
     <lastmod>2026-12-21</lastmod>
   </sitemap>
+  <sitemap>
+    <loc>https://rovgo.ch/sitemap-local.xml</loc>
+    <lastmod>2026-12-23</lastmod>
+  </sitemap>
 </sitemapindex>

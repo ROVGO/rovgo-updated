@@ -109,6 +109,7 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 - [AI plugin](https://rovgo.ch/.well-known/ai-plugin.json): Plugin manifest for AI agents
 - [MCP discovery](https://rovgo.ch/.well-known/mcp.json): MCP server card for https://rovgo.ch/mcp
 - [Sitemap](https://rovgo.ch/sitemap.xml): XML sitemap
+- Local pages: https://rovgo.ch/reinigung-bern · https://rovgo.ch/handwerker-solothurn · https://rovgo.ch/umzug-utzenstorf · https://rovgo.ch/sitemap-local.xml
 
 ## Contact and legal
 
@@ -134,3 +135,5 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 - Partners Sitemap: GET https://rovgo.ch/sitemap-partners.xml
 - Provider registration: https://rovgo.ch/partner-werden
 - Provider registration API: POST https://rovgo.ch/api/v1/providers/register
+- Quick request: POST https://rovgo.ch/api/v1/quick-request
+- Local sitemap: GET https://rovgo.ch/sitemap-local.xml

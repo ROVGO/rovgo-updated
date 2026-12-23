@@ -68,7 +68,8 @@ export function isRateLimitedPath(pathname, method) {
     || path === '/api/v1/ai-request'
     || path === '/mcp'
     || path === '/api/v1/match'
-    || path === '/api/v1/providers/register';
+    || path === '/api/v1/providers/register'
+    || path === '/api/v1/quick-request';
 }
 
 export async function enforceRateLimit(context) {

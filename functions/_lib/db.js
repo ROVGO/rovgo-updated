@@ -405,6 +405,7 @@ function requestInsertFields(record, trackingId) {
     source: record.source || 'web',
     source_platform: record.source_platform || 'rovgo',
     ecosystem_user_id: record.ecosystem_user_id || '',
+    canton: asTrimmedString(record.canton),
     status: record.status || 'received'
   };
 }
@@ -422,8 +423,8 @@ export async function insertRequest(env, record) {
     `INSERT INTO requests (
       tracking_id, form_type, sector, category, postal_code, city, country,
       customer_name, customer_email, customer_phone, language, lang, description,
-      source, source_platform, ecosystem_user_id, status
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      source, source_platform, ecosystem_user_id, canton, status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       fields.trackingId,
       fields.form_type,
@@ -441,6 +442,7 @@ export async function insertRequest(env, record) {
       fields.source,
       fields.source_platform,
       fields.ecosystem_user_id,
+      fields.canton,
       fields.status
     ]
   );

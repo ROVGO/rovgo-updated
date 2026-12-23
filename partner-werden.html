@@ -435,6 +435,22 @@
     if (incomingRef) document.getElementById("referred_by").value = incomingRef;
     applyLang(lang);
 
+    const incomingLead = (params.get("lead_id") || "").trim();
+    if (incomingLead) {
+      fetch("/api/v1/outreach/lead?lead_id=" + encodeURIComponent(incomingLead))
+        .then((response) => response.json())
+        .then((data) => {
+          if (!data || !data.ok || !data.preview) return;
+          const note = document.createElement("p");
+          note.className = "muted";
+          note.textContent = "Einladung: " + (data.preview.service || "Anfrage") + " in " + (data.preview.city || "Ihrer Region")
+            + ". Registrieren Sie sich mit derselben E-Mail, um die Kundendaten zu öffnen. Erster Abschluss 100% gratis.";
+          const form = document.getElementById("partnerForm");
+          if (form) form.insertBefore(note, form.firstChild);
+        })
+        .catch(() => {});
+    }
+
     document.getElementById("partnerForm").addEventListener("submit", async (event) => {
       event.preventDefault();
       const errorBox = document.getElementById("formError");
@@ -451,7 +467,8 @@
         referred_by: document.getElementById("referred_by").value.trim(),
         consent: document.getElementById("consent").checked,
         website: document.getElementById("website").value,
-        language: lang
+        language: lang,
+        lead_id: (params.get("lead_id") || "").trim()
       };
       if (!payload.company_name || !payload.email || !payload.phone || !payload.sector || (!payload.city && !payload.postal_code) || !payload.consent) {
         errorBox.textContent = I18N[lang].missing;
@@ -485,6 +502,18 @@
           document.getElementById("referralUrl").textContent = data.referral_url;
           document.getElementById("referralUrl").href = data.referral_url;
           if (data.payment_link) document.getElementById("stripeLink").href = data.payment_link;
+          if (data.lead_claimed && data.lead_request) {
+            const lead = data.lead_request;
+            const box = document.createElement("div");
+            box.className = "success-box";
+            box.innerHTML = "<strong>Erste Anfrage freigeschaltet</strong>"
+              + "<p>Auftragsnummer: " + String(lead.tracking_id || "") + "</p>"
+              + "<p>Kunde: " + String(lead.customer_name || "") + "<br>E-Mail: " + String(lead.customer_email || "")
+              + "<br>Telefon: " + String(lead.customer_phone || "-") + "</p>"
+              + "<p>" + String(lead.description || "") + "</p>"
+              + "<p>Der erste Abschluss ist 100% gratis.</p>";
+            document.getElementById("successWrap").appendChild(box);
+          }
         } else {
           document.getElementById("successLead").textContent = I18N[lang].duplicateLead;
           document.getElementById("referralBox").style.display = "none";
