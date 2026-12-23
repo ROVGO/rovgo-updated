@@ -1,15 +1,24 @@
 import { persistAndNotify, validateIntake } from './_lib/intake.js';
-import { ensureSchemaForEnv, searchActivePartners } from './_lib/db.js';
+import { ensureSchemaForEnv, hasDb, safeFirst, searchActivePartners } from './_lib/db.js';
 import { buildInstantEstimate } from './_lib/estimates.js';
 import { submitInstantRequest } from './_lib/instant-request.js';
 import { applySpamShield } from './_lib/spam-shield.js';
+import { constantTimeEqual } from './_lib/crypto.js';
 import {
+  asTrimmedString,
+  buildRepeatRequestUrl,
+  isValidEmail,
   jsonResponse,
   optionsResponse,
   platformInfo,
   resolveSector,
+  sanitizeLang,
   sanitizeLimited
 } from './_lib/platform.js';
+
+const REQUEST_STATUS_ERROR = 'Request not found or verification email does not match';
+const DUMMY_STATUS_EMAIL = 'missing-request@invalid.invalid';
+const APPOINTMENT_STATUSES = new Set(['proposed', 'confirmed', 'completed']);
 
 const PROTOCOL_VERSION = '2024-11-05';
 const SERVER_INFO = {
@@ -97,8 +106,134 @@ const TOOLS = [
       },
       additionalProperties: false
     }
+  },
+  {
+    name: 'get_request_status',
+    description: 'Look up a ROVGO request with tracking_number and the matching customer_email. Returns a minimal non-PII status payload. Any mismatch returns the same generic verification error.',
+    inputSchema: {
+      type: 'object',
+      required: ['tracking_number', 'customer_email'],
+      properties: {
+        tracking_number: {
+          type: 'string',
+          description: 'Tracking number such as 10001 or ROV-10001.'
+        },
+        customer_email: {
+          type: 'string',
+          description: 'Customer email used when the request was submitted.'
+        }
+      },
+      additionalProperties: false
+    }
   }
 ];
+
+function normalizeTrackingNumber(value) {
+  const raw = asTrimmedString(value).toUpperCase().replace(/\s+/g, '');
+  if (!raw) return '';
+  const stripped = raw.replace(/^ROVGO-/, '').replace(/^ROV-/, '');
+  if (/^[0-9]{4,12}$/.test(stripped)) return stripped;
+  return '';
+}
+
+function requestStageLabel(status) {
+  const value = asTrimmedString(status).toLowerCase();
+  if (value === 'received' || value === 'open') return 'received';
+  if (value === 'matching') return 'matching';
+  if (value === 'accepted') return 'accepted';
+  if (value === 'completed') return 'completed';
+  return value || 'received';
+}
+
+function appointmentStage(status) {
+  const value = asTrimmedString(status).toLowerCase();
+  return APPOINTMENT_STATUSES.has(value) ? value : 'none';
+}
+
+function statusToolError(message) {
+  return {
+    isError: true,
+    ...toolText({ ok: false, error: message })
+  };
+}
+
+async function lookupRequestStatus(input, env) {
+  const trackingNumber = normalizeTrackingNumber(input.tracking_number);
+  const customerEmail = asTrimmedString(input.customer_email).toLowerCase();
+  if (!trackingNumber || !isValidEmail(customerEmail)) {
+    return statusToolError('tracking_number and a valid customer_email are required');
+  }
+  if (!hasDb(env)) {
+    return statusToolError('Database is unavailable');
+  }
+
+  await ensureSchemaForEnv(env);
+  const found = await safeFirst(
+    env,
+    `SELECT id, tracking_id, customer_email, status, sector, category, city, created_at, lang, language
+     FROM requests
+     WHERE tracking_id = ? OR tracking_id = ?
+     LIMIT 1`,
+    [trackingNumber, `ROV-${trackingNumber}`]
+  );
+  if (!found.ok) {
+    return statusToolError('Database is unavailable');
+  }
+
+  const storedEmail = found.row
+    ? asTrimmedString(found.row.customer_email).toLowerCase()
+    : DUMMY_STATUS_EMAIL;
+  const emailMatches = await constantTimeEqual(customerEmail, storedEmail || DUMMY_STATUS_EMAIL);
+  if (!found.row || !emailMatches) {
+    return statusToolError(REQUEST_STATUS_ERROR);
+  }
+
+  const requestId = Number(found.row.id);
+  const trackingId = asTrimmedString(found.row.tracking_id) || trackingNumber;
+  const sector = asTrimmedString(found.row.sector || found.row.category);
+  const city = asTrimmedString(found.row.city);
+  const lang = sanitizeLang(found.row.lang || found.row.language);
+
+  const matchCount = await safeFirst(
+    env,
+    `SELECT COUNT(*) AS total FROM matches WHERE request_id = ?`,
+    [requestId]
+  );
+  const appointment = await safeFirst(
+    env,
+    `SELECT status FROM appointments
+     WHERE order_tracking_id = ? OR order_tracking_id = ?
+     ORDER BY id DESC
+     LIMIT 1`,
+    [trackingId, trackingNumber]
+  );
+  const certificate = await safeFirst(
+    env,
+    `SELECT verification_code FROM work_certificates
+     WHERE order_tracking_id = ? OR order_tracking_id = ?
+     ORDER BY id DESC
+     LIMIT 1`,
+    [trackingId, trackingNumber]
+  );
+
+  const payload = {
+    ok: true,
+    tracking_number: trackingId,
+    status: requestStageLabel(found.row.status),
+    sector,
+    created_at: found.row.created_at || '',
+    matched_partners_count: matchCount.ok && matchCount.row ? Number(matchCount.row.total) || 0 : 0,
+    appointment_status: appointment.ok && appointment.row
+      ? appointmentStage(appointment.row.status)
+      : 'none',
+    repeat_request_url: buildRepeatRequestUrl({ sector, city, lang })
+  };
+  if (city) payload.city = city;
+  if (certificate.ok && certificate.row && certificate.row.verification_code) {
+    payload.certificate_code = certificate.row.verification_code;
+  }
+  return toolText(payload);
+}
 
 function rpcResult(id, result) {
   return { jsonrpc: '2.0', id: id === undefined ? null : id, result };
@@ -225,6 +360,10 @@ async function callTool(name, args, env, runtime = {}) {
       };
     }
     return toolText(buildInstantEstimate(input));
+  }
+
+  if (name === 'get_request_status') {
+    return lookupRequestStatus(input, env);
   }
 
   return null;

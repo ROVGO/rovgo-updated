@@ -23,8 +23,9 @@ export async function onRequestGet(context) {
         service_description: loaded.certificate.service_description,
         completion_date: loaded.certificate.completion_date,
         warranty_months: loaded.certificate.warranty_months
-      }
+      },
+      repeat_request_url: loaded.repeat_request_url
     });
   }
-  return privateHtml(renderCertificateHtml(loaded.certificate));
+  return privateHtml(renderCertificateHtml(loaded.certificate, loaded.repeat));
 }

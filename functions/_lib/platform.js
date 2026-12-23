@@ -109,6 +109,45 @@ export function trackingUrl(trackingId) {
   return `${SITE_ORIGIN}/?track=${encodeURIComponent(String(trackingId))}`;
 }
 
+const REPEAT_CITY_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} .'\-]{0,79}$/u;
+
+export const REPEAT_REQUEST_CTA_LABELS = {
+  de: 'Ähnliches Projekt erneut anfragen',
+  fr: 'Demander un projet similaire',
+  it: 'Richiedi un progetto simile',
+  en: 'Request a similar project',
+  ar: 'اطلب خدمة مشابهة مرة أخرى'
+};
+
+export function sanitizeRepeatSector(value) {
+  const raw = asTrimmedString(value);
+  if (!raw) return '';
+  const found = SECTOR_LOOKUP.get(raw.toLowerCase());
+  return found ? found.key : '';
+}
+
+export function sanitizeRepeatCity(value) {
+  const city = sanitizeLimited(value, 80, '');
+  if (!city || !REPEAT_CITY_PATTERN.test(city)) return '';
+  return city;
+}
+
+export function buildRepeatRequestUrl({ sector, city, lang } = {}) {
+  const params = new URLSearchParams();
+  const safeSector = sanitizeRepeatSector(sector);
+  const safeCity = sanitizeRepeatCity(city);
+  const safeLang = sanitizeLang(lang);
+  if (safeSector) params.set('sector', safeSector);
+  if (safeCity) params.set('city', safeCity);
+  params.set('lang', safeLang);
+  return `${SITE_ORIGIN}/?${params.toString()}`;
+}
+
+export function repeatRequestCtaLabel(lang) {
+  const safeLang = sanitizeLang(lang);
+  return REPEAT_REQUEST_CTA_LABELS[safeLang] || REPEAT_REQUEST_CTA_LABELS.en;
+}
+
 export function platformInfo() {
   return {
     platform: 'ROVGO.CH',

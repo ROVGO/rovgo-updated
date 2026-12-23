@@ -1,7 +1,7 @@
 import { randomToken } from './crypto.js';
-import { safeFirst, safeRun } from './db.js';
-import { asTrimmedString, sanitizeLimited } from './platform.js';
-import { escapeHtml } from './private-response.js';
+import { loadRequestRepeatFields, safeFirst, safeRun } from './db.js';
+import { asTrimmedString, buildRepeatRequestUrl, sanitizeLang, sanitizeLimited } from './platform.js';
+import { escapeHtml, renderRepeatRequestCta } from './private-response.js';
 
 export function makeVerificationCode() {
   return `ROV-LN-${randomToken(6).toUpperCase()}`;
@@ -71,13 +71,20 @@ export async function loadCertificateByCode(env, code) {
     [verification]
   );
   if (!found.ok || !found.row) return { ok: false, status: 404, error: 'Certificate not found' };
-  return { ok: true, certificate: found.row };
+  const repeat = await loadRequestRepeatFields(env, found.row.order_tracking_id);
+  return {
+    ok: true,
+    certificate: found.row,
+    repeat_request_url: buildRepeatRequestUrl(repeat),
+    repeat
+  };
 }
 
-export function renderCertificateHtml(certificate) {
+export function renderCertificateHtml(certificate, repeat = {}) {
   const warranty = Number(certificate.warranty_months) || 24;
+  const lang = sanitizeLang(repeat.lang || certificate.lang || 'de');
   return `<!DOCTYPE html>
-<html lang="de">
+<html lang="${escapeHtml(lang)}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -111,6 +118,11 @@ export function renderCertificateHtml(certificate) {
     <p><strong>Garantie:</strong> ${escapeHtml(String(warranty))} Monate (Schweizer OR, Standard 24 Monate)</p>
     <p class="muted">Dieser Beleg kann mit dem Verifizierungscode auf rovgo.ch geprüft werden.</p>
     <p class="no-print"><button onclick="window.print()">Drucken / PDF</button></p>
+    ${renderRepeatRequestCta({
+      sector: repeat.sector || certificate.sector,
+      city: repeat.city || certificate.city,
+      lang
+    })}
   </main>
 </body>
 </html>`;

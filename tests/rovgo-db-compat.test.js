@@ -230,7 +230,8 @@ describe('ecosystem verify and discovery files', () => {
       'search_services',
       'create_booking_request',
       'create_instant_request',
-      'get_instant_estimate'
+      'get_instant_estimate',
+      'get_request_status'
     ]);
     assert.equal(readFileSync(join(ROOT, '.well-known/mcp.json'), 'utf8'), readFileSync(join(ROOT, 'public/.well-known/mcp.json'), 'utf8'));
     assert.equal(readFileSync(join(ROOT, 'llms.txt'), 'utf8'), readFileSync(join(ROOT, 'public/llms.txt'), 'utf8'));

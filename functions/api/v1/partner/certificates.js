@@ -25,7 +25,7 @@ export async function onRequestGet(context) {
   if (code) {
     const loaded = await loadCertificateByCode(context.env, code);
     if (!loaded.ok) return privateJson({ ok: false, error: loaded.error }, loaded.status || 404);
-    return privateHtml(renderCertificateHtml(loaded.certificate));
+    return privateHtml(renderCertificateHtml(loaded.certificate, loaded.repeat));
   }
   const auth = await authenticatePartnerRequest(context.env, context.request);
   if (!auth.ok) return privateJson({ ok: false, error: auth.error }, auth.status || 401);

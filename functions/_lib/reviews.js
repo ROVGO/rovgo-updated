@@ -1,5 +1,5 @@
 import { safeAll, safeFirst, safeRun } from './db.js';
-import { asTrimmedString, isValidEmail, sanitizeLimited } from './platform.js';
+import { asTrimmedString, buildRepeatRequestUrl, isValidEmail, sanitizeLimited } from './platform.js';
 import { hmacSha256Hex, constantTimeEqual } from './crypto.js';
 import { partnerSessionSecret } from './partner-auth.js';
 
@@ -165,7 +165,12 @@ export async function createVerifiedReview(env, body) {
       verified: 1,
       badge: 'Verifizierter Abschluss'
     },
-    stats
+    stats,
+    repeat_request_url: buildRepeatRequestUrl({
+      sector: request.row.sector || request.row.category,
+      city: request.row.city,
+      lang: request.row.lang || request.row.language
+    })
   };
 }
 
