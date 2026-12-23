@@ -109,7 +109,7 @@ function referralCodeCandidate() {
   return `RVG${randomToken(4).toUpperCase()}`;
 }
 
-function looksLikeReferralCode(value) {
+export function looksLikeReferralCode(value) {
   const code = asTrimmedString(value);
   if (!code || /^\d+$/.test(code)) return '';
   if (code.toLowerCase() === 'rovgo') return '';
@@ -185,11 +185,14 @@ async function uniqueSlug(env, base) {
   return `${slug}-${randomToken(4)}`;
 }
 
-async function uniqueReferralCode(env) {
+export async function uniqueReferralCode(env) {
   for (let i = 0; i < 8; i += 1) {
     const code = referralCodeCandidate();
-    const existing = await safeFirst(env, `SELECT id FROM partners WHERE referral_code = ? LIMIT 1`, [code]);
-    if (existing.ok && !existing.row) return code;
+    const partner = await safeFirst(env, `SELECT id FROM partners WHERE referral_code = ? LIMIT 1`, [code]);
+    if (!(partner.ok && !partner.row)) continue;
+    const provider = await safeFirst(env, `SELECT id FROM providers WHERE referral_code = ? LIMIT 1`, [code]);
+    if (provider.ok && !provider.row) return code;
+    if (!provider.ok) return code;
   }
   return `RVG${randomToken(6).toUpperCase()}`;
 }

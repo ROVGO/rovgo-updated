@@ -664,7 +664,11 @@ describe('live site preservation', () => {
     const sitemapCore = readFileSync(join(ROOT, 'sitemap-core.xml'), 'utf8');
     const sitemapCities = readFileSync(join(ROOT, 'sitemap-cities.xml'), 'utf8');
     const locCount = (sitemapCore.match(/<loc>/g) || []).length + (sitemapCities.match(/<loc>/g) || []).length;
-    assert.equal(locCount, 439);
+    assert.equal((sitemapCities.match(/<loc>/g) || []).length, 432);
+    assert.equal(sitemapCore.includes('https://rovgo.ch/partner-werden'), true);
+    assert.equal(locCount, 440);
+    assert.equal(readFileSync(join(ROOT, 'sitemap-core.xml'), 'utf8'), readFileSync(join(ROOT, 'public/sitemap-core.xml'), 'utf8'));
+    assert.equal(readFileSync(join(ROOT, 'partner-werden.html'), 'utf8'), readFileSync(join(ROOT, 'public/partner-werden.html'), 'utf8'));
 
     const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
     assert.match(index, /https:\/\/buy\.stripe\.com\/b0w7sKdeP1176a85HJ9R601/);
