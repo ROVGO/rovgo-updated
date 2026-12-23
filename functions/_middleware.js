@@ -1,4 +1,11 @@
 import { enforceRateLimit } from './_lib/rate-limit.js';
+import {
+  applyEdgeCacheHeaders,
+  isEdgeCacheableRequest,
+  matchEdgeCache,
+  putEdgeCache,
+  shouldStoreEdgeCache
+} from './_lib/edge-cache.js';
 
 const DISCOVERY_LINK =
   '<https://rovgo.ch/.well-known/ai-plugin.json>; rel="ai-plugin", <https://rovgo.ch/.well-known/mcp.json>; rel="mcp", <https://rovgo.ch/llms.txt>; rel="llms-txt", <https://rovgo.ch/openapi.json>; rel="service-desc", <https://rovgo.ch/mcp>; rel="mcp"';
@@ -38,11 +45,7 @@ function sanitizeCookieValue(value) {
   return String(value).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
 }
 
-export async function onRequest(context) {
-  const limited = await enforceRateLimit(context);
-  if (limited) return limited;
-
-  const response = await context.next();
+function decorateResponse(context, response) {
   const newHeaders = new Headers(response.headers);
 
   newHeaders.append('Link', DISCOVERY_LINK);
@@ -52,6 +55,7 @@ export async function onRequest(context) {
   newHeaders.set('Permissions-Policy', PERMISSIONS_POLICY);
   newHeaders.set('Content-Security-Policy', CONTENT_SECURITY_POLICY);
   newHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+  applyEdgeCacheHeaders(context.request, newHeaders);
 
   const url = new URL(context.request.url);
   const track = sanitizeCookieValue(url.searchParams.get('track'));
@@ -76,4 +80,43 @@ export async function onRequest(context) {
     statusText: response.statusText,
     headers: newHeaders
   });
+}
+
+async function buildDecoratedResponse(context) {
+  const response = await context.next();
+  return decorateResponse(context, response);
+}
+
+function schedule(context, promise) {
+  if (context && typeof context.waitUntil === 'function') {
+    context.waitUntil(promise);
+    return;
+  }
+  promise.catch(() => {});
+}
+
+export async function onRequest(context) {
+  const limited = await enforceRateLimit(context);
+  if (limited) return limited;
+
+  if (isEdgeCacheableRequest(context.request)) {
+    const cached = await matchEdgeCache(context.request);
+    if (cached && cached.response) {
+      if (cached.revalidate) {
+        schedule(context, buildDecoratedResponse(context).then((fresh) => {
+          if (shouldStoreEdgeCache(context.request, fresh)) {
+            return putEdgeCache(context.request, fresh.clone());
+          }
+          return false;
+        }).catch(() => false));
+      }
+      return cached.response;
+    }
+  }
+
+  const finalResponse = await buildDecoratedResponse(context);
+  if (shouldStoreEdgeCache(context.request, finalResponse)) {
+    schedule(context, putEdgeCache(context.request, finalResponse.clone()));
+  }
+  return finalResponse;
 }

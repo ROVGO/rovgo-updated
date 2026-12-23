@@ -16,7 +16,7 @@ import {
   safeFirst,
   safeRun
 } from './db.js';
-import { notifyIndexNow } from './indexnow.js';
+import { notifyActivatedPartnerIndexNow } from './indexnow.js';
 import {
   STRIPE_PAYMENT_LINKS,
   SWISS_QR_BILL,
@@ -504,11 +504,151 @@ export async function upsertActivePartner(env, input) {
   return { ok: true, partner: created.row, created: true };
 }
 
+function addUtcDays(fromValue, days) {
+  const now = Date.now();
+  const parsed = fromValue ? Date.parse(fromValue) : NaN;
+  const base = Number.isFinite(parsed) && parsed > now ? parsed : now;
+  return new Date(base + (Number(days) || 0) * 24 * 60 * 60 * 1000).toISOString();
+}
+
+async function resolveReferrerPartner(env, referrer) {
+  if (!referrer) return null;
+  if (referrer.referral_code || referrer.slug || referrer.free_months_earned != null || referrer.gold_partner != null) {
+    const byId = referrer.id
+      ? await safeFirst(env, `SELECT * FROM partners WHERE id = ? LIMIT 1`, [referrer.id])
+      : { ok: true, row: null };
+    if (byId.ok && byId.row) return byId.row;
+  }
+  const email = asTrimmedString(referrer.email).toLowerCase();
+  if (!email) return referrer.id ? referrer : null;
+  const partner = await findPartnerByEmail(env, email);
+  return partner.ok && partner.row ? partner.row : null;
+}
+
+async function countActiveReferrals(env, referrerId) {
+  const counted = await safeFirst(
+    env,
+    `SELECT COUNT(*) AS total FROM referrals WHERE referrer_partner_id = ? AND status = 'active'`,
+    [referrerId]
+  );
+  return counted.ok && counted.row ? Number(counted.row.total) || 0 : 0;
+}
+
+async function claimedRewardCount(env, referrerId) {
+  const counted = await safeFirst(
+    env,
+    `SELECT COUNT(*) AS total FROM gold_partner_rewards WHERE referrer_partner_id = ?`,
+    [referrerId]
+  );
+  return counted.ok && counted.row ? Number(counted.row.total) || 0 : 0;
+}
+
+async function markNextReferralsRewarded(env, referrerId) {
+  const pending = await safeAll(
+    env,
+    `SELECT id FROM referrals
+     WHERE referrer_partner_id = ? AND status = 'active' AND rewarded = 0
+     ORDER BY id ASC
+     LIMIT 3`,
+    [referrerId]
+  );
+  if (!pending.ok || pending.rows.length < 3) return false;
+  const ids = pending.rows.map((row) => Number(row.id));
+  await safeRun(
+    env,
+    `UPDATE referrals SET rewarded = 1 WHERE id IN (?, ?, ?) AND rewarded = 0`,
+    ids
+  );
+  return true;
+}
+
+async function markGoldPartnerFlag(env, partner) {
+  await safeRun(
+    env,
+    `UPDATE partners SET gold_partner = 1, updated_at = datetime('now') WHERE id = ?`,
+    [partner.id]
+  );
+  if (partner.email) {
+    await safeRun(
+      env,
+      `UPDATE providers SET gold_partner = 1, updated_at = datetime('now') WHERE LOWER(email) = LOWER(?)`,
+      [partner.email]
+    );
+  }
+}
+
+async function extendGoldPartnerSubscription(env, partner, days) {
+  const email = asTrimmedString(partner.email).toLowerCase();
+  const nextUntil = addUtcDays(partner.subscription_free_until, days);
+
+  await safeRun(
+    env,
+    `UPDATE partners
+     SET gold_partner = 1,
+         subscription_free_until = ?,
+         updated_at = datetime('now')
+     WHERE id = ?`,
+    [nextUntil, partner.id]
+  );
+
+  if (email) {
+    await safeRun(
+      env,
+      `UPDATE providers
+       SET gold_partner = 1,
+           subscription_free_until = ?,
+           updated_at = datetime('now')
+       WHERE LOWER(email) = LOWER(?)`,
+      [nextUntil, email]
+    );
+  }
+
+  const existing = email
+    ? await safeFirst(
+      env,
+      `SELECT * FROM subscriptions WHERE LOWER(email) = LOWER(?) ORDER BY id DESC LIMIT 1`,
+      [email]
+    )
+    : { ok: true, row: null };
+
+  if (existing.ok && existing.row) {
+    const subscriptionUntil = addUtcDays(existing.row.free_until || partner.subscription_free_until, days);
+    await safeRun(
+      env,
+      `UPDATE subscriptions
+       SET partner_id = COALESCE(partner_id, ?),
+           gold_partner = 1,
+           free_until = ?,
+           updated_at = datetime('now')
+       WHERE id = ?`,
+      [partner.id, subscriptionUntil, existing.row.id]
+    );
+    return subscriptionUntil;
+  }
+
+  const provider = email ? await findProviderByEmail(env, email) : { row: null };
+  await safeRun(
+    env,
+    `INSERT INTO subscriptions (
+      partner_id, provider_id, email, tier, status, amount_chf, source_platform, free_until, gold_partner
+    ) VALUES (?, ?, ?, ?, 'active', NULL, 'rovgo', ?, 1)`,
+    [
+      partner.id,
+      provider.row ? provider.row.id : null,
+      email,
+      partner.tier || partner.subscription_status || 'free',
+      nextUntil
+    ]
+  );
+  return nextUntil;
+}
+
 async function activateReferral(env, partner) {
   const code = looksLikeReferralCode(partner && partner.referred_by);
   if (!code || !partner) return { rewarded: false };
   const referrerLookup = await findPartnerByReferralCode(env, code);
-  const referrer = referrerLookup.row;
+  const referrerRow = referrerLookup.row;
+  const referrer = await resolveReferrerPartner(env, referrerRow);
   if (!referrer || Number(referrer.id) === Number(partner.id)) return { rewarded: false };
   if (asTrimmedString(referrer.email).toLowerCase() === asTrimmedString(partner.email).toLowerCase()) {
     return { rewarded: false };
@@ -535,40 +675,103 @@ async function activateReferral(env, partner) {
   return rewardGoldPartner(env, referrer);
 }
 
-export async function rewardGoldPartner(env, referrer) {
+async function claimRewardSlot(env, referrerId, rewardIndex) {
+  const inserted = await safeRun(
+    env,
+    `INSERT OR IGNORE INTO gold_partner_rewards (referrer_partner_id, reward_index, months, days)
+     VALUES (?, ?, 3, 90)`,
+    [referrerId, rewardIndex]
+  );
+  return Boolean(inserted.ok && inserted.result && Number(inserted.result.meta && inserted.result.meta.changes) === 1);
+}
+
+export async function rewardGoldPartner(env, referrerInput) {
+  const referrer = await resolveReferrerPartner(env, referrerInput);
+  if (!referrer || !referrer.id) {
+    return { rewarded: false, rewards: 0, free_months_earned: 0 };
+  }
+
   let rewards = 0;
   for (let round = 0; round < 20; round += 1) {
-    const pending = await safeAll(
-      env,
-      `SELECT id FROM referrals
-       WHERE referrer_partner_id = ? AND status = 'active' AND rewarded = 0
-       ORDER BY id ASC
-       LIMIT 3`,
-      [referrer.id]
-    );
-    if (!pending.ok || pending.rows.length < 3) break;
-    const ids = pending.rows.map((row) => Number(row.id));
-    await safeRun(
-      env,
-      `UPDATE referrals SET rewarded = 1 WHERE id IN (?, ?, ?) AND rewarded = 0`,
-      ids
-    );
-    await safeRun(
-      env,
-      `UPDATE partners
-       SET free_months_earned = free_months_earned + 3, updated_at = datetime('now')
-       WHERE id = ?`,
-      [referrer.id]
-    );
-    rewards += 1;
-    const refreshed = await safeFirst(env, `SELECT * FROM partners WHERE id = ? LIMIT 1`, [referrer.id]);
-    try {
-      await sendGoldPartnerRewardEmail(env, {
-        partner: refreshed.row || referrer,
-        freeMonthsEarned: refreshed.row ? refreshed.row.free_months_earned : Number(referrer.free_months_earned || 0) + 3
-      });
-    } catch {
-      // Reward is stored even if mail is delayed.
+    const latest = await safeFirst(env, `SELECT * FROM partners WHERE id = ? LIMIT 1`, [referrer.id]);
+    const partner = latest.row || referrer;
+    const activeCount = await countActiveReferrals(env, partner.id);
+    const due = Math.floor(activeCount / 3);
+    const claimed = await claimedRewardCount(env, partner.id);
+    const monthsAlready = Math.floor(Number(partner.free_months_earned || 0) / 3);
+
+    if (due <= 0 && monthsAlready <= 0) break;
+
+    // Complete a reward that previously added free months but missed the
+    // idempotent ledger, gold_partner flag, or 90 subscription days.
+    if (claimed < monthsAlready) {
+      const legacyIndex = claimed + 1;
+      const claimedLegacy = await claimRewardSlot(env, partner.id, legacyIndex);
+      if (!claimedLegacy) {
+        const afterClaim = await claimedRewardCount(env, partner.id);
+        if (afterClaim <= claimed) break;
+        continue;
+      }
+      const refreshedLegacy = await safeFirst(env, `SELECT * FROM partners WHERE id = ? LIMIT 1`, [partner.id]);
+      await extendGoldPartnerSubscription(env, refreshedLegacy.row || partner, 90);
+      await markNextReferralsRewarded(env, partner.id);
+      continue;
+    }
+
+    if (due <= claimed) {
+      if (claimed > 0 && Number(partner.gold_partner || 0) !== 1) {
+        await markGoldPartnerFlag(env, partner);
+      }
+      break;
+    }
+
+    const nextIndex = claimed + 1;
+    const claimedNow = await claimRewardSlot(env, partner.id, nextIndex);
+    if (!claimedNow) {
+      const afterClaim = await claimedRewardCount(env, partner.id);
+      if (afterClaim <= claimed) break;
+      continue;
+    }
+
+    const grantMonths = monthsAlready < nextIndex;
+    if (grantMonths) {
+      await safeRun(
+        env,
+        `UPDATE partners
+         SET free_months_earned = free_months_earned + 3,
+             gold_partner = 1,
+             updated_at = datetime('now')
+         WHERE id = ?`,
+        [partner.id]
+      );
+      if (partner.email) {
+        await safeRun(
+          env,
+          `UPDATE providers
+           SET free_months_earned = COALESCE(free_months_earned, 0) + 3,
+               gold_partner = 1,
+               updated_at = datetime('now')
+           WHERE LOWER(email) = LOWER(?)`,
+          [partner.email]
+        );
+      }
+    }
+
+    const refreshedForDays = await safeFirst(env, `SELECT * FROM partners WHERE id = ? LIMIT 1`, [partner.id]);
+    await extendGoldPartnerSubscription(env, refreshedForDays.row || partner, 90);
+    await markNextReferralsRewarded(env, partner.id);
+
+    if (grantMonths) {
+      rewards += 1;
+      const refreshed = await safeFirst(env, `SELECT * FROM partners WHERE id = ? LIMIT 1`, [partner.id]);
+      try {
+        await sendGoldPartnerRewardEmail(env, {
+          partner: refreshed.row || partner,
+          freeMonthsEarned: refreshed.row ? refreshed.row.free_months_earned : Number(partner.free_months_earned || 0) + 3
+        });
+      } catch {
+        // Reward is stored even if mail is delayed.
+      }
     }
   }
 
@@ -576,7 +779,9 @@ export async function rewardGoldPartner(env, referrer) {
   return {
     rewarded: rewards > 0,
     rewards,
-    free_months_earned: latest.row ? latest.row.free_months_earned : referrer.free_months_earned
+    gold_partner: latest.row ? Number(latest.row.gold_partner || 0) === 1 : false,
+    free_months_earned: latest.row ? latest.row.free_months_earned : referrer.free_months_earned,
+    subscription_free_until: latest.row ? latest.row.subscription_free_until : referrer.subscription_free_until
   };
 }
 
@@ -733,7 +938,7 @@ async function handlePaidEvent(env, event, details) {
       // Activation is stored even if mail is delayed.
     }
     try {
-      await notifyIndexNow(['https://rovgo.ch/sitemap-partners.xml'], env);
+      await notifyActivatedPartnerIndexNow(partner, env);
     } catch {
       // IndexNow is best-effort.
     }

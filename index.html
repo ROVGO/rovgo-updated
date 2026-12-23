@@ -78,6 +78,12 @@
             "description": "Fair Partner Pro subscription after the first deal 100% free, 0% commission. Geographic tier 3 for all other countries.",
             "price": "7",
             "priceCurrency": "CHF"
+          },
+          {
+            "@type": "Offer",
+            "name": "ROVGO provider registration",
+            "description": "Official registration path for service providers.",
+            "url": "https://rovgo.ch/partner-werden"
           }
         ]
       },
@@ -110,7 +116,13 @@
           "highPrice": "29",
           "offerCount": "3"
         },
-        "termsOfService": "https://rovgo.ch/agb.html"
+        "termsOfService": "https://rovgo.ch/agb.html",
+        "url": "https://rovgo.ch/",
+        "potentialAction": {
+          "@type": "RegisterAction",
+          "name": "Register as a ROVGO service provider",
+          "target": "https://rovgo.ch/partner-werden"
+        }
       },
       {
         "@type": "FAQPage",
@@ -138,6 +150,14 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Ja. ROVGO bearbeitet Daten nach dem Schweizer nDSG / FADP mit Sitz in 3427 Utzenstorf, Bern."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Wie können sich Anbieter bei ROVGO registrieren?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Dienstleister registrieren sich auf der offiziellen Seite https://rovgo.ch/partner-werden."
             }
           }
         ]
@@ -822,9 +842,10 @@
     </div>
   </div>
 
-  <script src="/countries.js"></script>
-  <script src="/i18n.js"></script>
+  <script src="/countries.js" defer></script>
+  <script src="/i18n.js" defer></script>
   <script>
+    function bootRovgoHomepage() {
     /*
      * ROVGO public configuration
      * Paste the live values below. Empty values fall back safely:
@@ -3055,6 +3076,12 @@
     if (!window.location.search) {
       const cantonReady = document.getElementById("cantonInput");
       if (cantonReady) cantonReady.focus({ preventScroll: true });
+    }
+    }
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootRovgoHomepage);
+    } else {
+      bootRovgoHomepage();
     }
   </script>
 </body>

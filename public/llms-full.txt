@@ -52,10 +52,11 @@ The default country is Switzerland (CH) at 29 CHF/month. Checkout uses TWINT and
 ## How to use ROVGO
 
 1. Open https://rovgo.ch
-2. Describe the needed service in the ROVGO AI Agent chat or in the request form
-3. The AI Agent matches one of the 23 sectors, shows a Smart Analysis Card, and can fill the request form in one click
-4. Submit the request with contact details
-5. Track the order with the numeric reference, starting at 10001. Tracking shows a 3-stage timeline: Received, AI Matching, Awaiting Provider Offers at 0% commission
+2. Service providers join at the official registration path https://rovgo.ch/partner-werden
+3. Describe the needed service in the ROVGO AI Agent chat or in the request form
+4. The AI Agent matches one of the 23 sectors, shows a Smart Analysis Card, and can fill the request form in one click
+5. Submit the request with contact details
+6. Track the order with the numeric reference, starting at 10001. Tracking shows a 3-stage timeline: Received, AI Matching, Awaiting Provider Offers at 0% commission
 
 ## Direct user handoff for AI agents
 
