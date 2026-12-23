@@ -38,7 +38,11 @@ CREATE TABLE IF NOT EXISTS providers (
   subscription_free_until TEXT,
   source_platform TEXT DEFAULT 'rovgo',
   ecosystem_user_id TEXT,
-  updated_at TEXT
+  updated_at TEXT,
+  locked_price REAL,
+  locked_currency TEXT DEFAULT 'CHF',
+  partner_role TEXT DEFAULT 'provider',
+  treuhaender_reward_granted INTEGER DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS requests (
@@ -88,7 +92,11 @@ CREATE TABLE IF NOT EXISTS partners (
   ecosystem_user_id TEXT,
   subscription_status TEXT DEFAULT 'free',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  locked_price REAL,
+  locked_currency TEXT DEFAULT 'CHF',
+  partner_role TEXT DEFAULT 'provider',
+  treuhaender_reward_granted INTEGER DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS matches (
@@ -206,6 +214,28 @@ CREATE TABLE IF NOT EXISTS outreach_unsubscribe_tokens (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS pricing_config (
+  tier TEXT PRIMARY KEY,
+  price_chf REAL NOT NULL,
+  currency TEXT NOT NULL DEFAULT 'CHF',
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS request_dedup (
+  dedup_key TEXT PRIMARY KEY,
+  ip_hash TEXT NOT NULL,
+  signature_hash TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS treuhaender_rewards (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  partner_id INTEGER NOT NULL UNIQUE,
+  days INTEGER NOT NULL DEFAULT 90,
+  granted_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (partner_id) REFERENCES partners(id)
+);
+
 CREATE INDEX IF NOT EXISTS idx_partners_sector ON partners(sector);
 CREATE INDEX IF NOT EXISTS idx_partners_postal_code ON partners(postal_code);
 CREATE INDEX IF NOT EXISTS idx_partners_status ON partners(status);
@@ -258,6 +288,14 @@ CREATE INDEX IF NOT EXISTS idx_outreach_deliveries_request ON outreach_deliverie
 CREATE INDEX IF NOT EXISTS idx_outreach_deliveries_lead ON outreach_deliveries(outreach_lead_id);
 CREATE INDEX IF NOT EXISTS idx_requests_canton ON requests(canton);
 CREATE INDEX IF NOT EXISTS idx_outreach_unsubscribe_lead ON outreach_unsubscribe_tokens(outreach_lead_id);
+CREATE INDEX IF NOT EXISTS idx_request_dedup_created_at ON request_dedup(created_at);
+CREATE INDEX IF NOT EXISTS idx_partners_partner_role ON partners(partner_role);
+CREATE INDEX IF NOT EXISTS idx_providers_partner_role ON providers(partner_role);
+
+INSERT OR IGNORE INTO pricing_config (tier, price_chf, currency) VALUES
+  ('tier1', 29, 'CHF'),
+  ('tier2', 14, 'CHF'),
+  ('tier3', 7, 'CHF');
 
 -- Tracking IDs start at 10001. sqlite_sequence is created on the first AUTOINCREMENT insert.
 -- Application code also assigns tracking_id = max(10000, current max) + 1.

@@ -5,6 +5,7 @@ import {
   safeFirst,
   safeRun
 } from './db.js';
+import { lockPriceForAccount } from './pricing.js';
 import {
   SITE_ORIGIN,
   STRIPE_PAYMENT_LINKS,
@@ -240,14 +241,15 @@ export async function registerProvider(env, body) {
 
   const slug = await uniqueSlug(env, record.company_name || record.email);
   const referralCode = await uniqueReferralCode(env);
+  const locked = await lockPriceForAccount(env, { country: record.country, email: '' });
 
   const providerInsert = await safeRun(
     env,
     `INSERT INTO providers (
       company_name, email, phone, category, city, country, is_founding_member,
       slug, contact_name, sector, postal_code, tier, status, subscription_status,
-      referral_code, referred_by, source_platform, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, 'free', 'pending', 'free', ?, ?, 'rovgo', datetime('now'))`,
+      referral_code, referred_by, source_platform, partner_role, locked_price, locked_currency, updated_at
+    ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, 'free', 'pending', 'free', ?, ?, 'rovgo', 'provider', ?, ?, datetime('now'))`,
     [
       record.company_name,
       record.email,
@@ -260,7 +262,9 @@ export async function registerProvider(env, body) {
       record.sector,
       record.postal_code,
       referralCode,
-      record.referred_by
+      record.referred_by,
+      locked.price_chf,
+      locked.currency
     ]
   );
 
@@ -276,8 +280,9 @@ export async function registerProvider(env, body) {
     env,
     `INSERT INTO partners (
       slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country,
-      tier, status, referral_code, referred_by, source_platform, subscription_status
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', ?, 'free', 'pending', ?, ?, 'rovgo', 'free')`,
+      tier, status, referral_code, referred_by, source_platform, subscription_status,
+      partner_role, locked_price, locked_currency
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', ?, 'free', 'pending', ?, ?, 'rovgo', 'free', 'provider', ?, ?)`,
     [
       slug,
       record.company_name,
@@ -289,7 +294,9 @@ export async function registerProvider(env, body) {
       record.city,
       record.country,
       referralCode,
-      record.referred_by
+      record.referred_by,
+      locked.price_chf,
+      locked.currency
     ]
   );
 

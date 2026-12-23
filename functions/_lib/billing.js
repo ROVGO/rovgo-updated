@@ -17,6 +17,7 @@ import {
   safeRun
 } from './db.js';
 import { notifyActivatedPartnerIndexNow } from './indexnow.js';
+import { lockPriceForAccount, readPricingConfig } from './pricing.js';
 import {
   STRIPE_PAYMENT_LINKS,
   SWISS_QR_BILL,
@@ -83,10 +84,23 @@ export function amountToChf(amount, currency) {
   return major;
 }
 
-export function tierFromAmount(amountChf) {
-  if (Number(amountChf) === 14) return { tier: 'tier2_14chf', amount: 14, label: '14 CHF / Monat' };
-  if (Number(amountChf) === 7) return { tier: 'tier3_7chf', amount: 7, label: '7 CHF / Monat' };
-  return { tier: 'tier1_29chf', amount: 29, label: '29 CHF / Monat' };
+export function tierFromAmount(amountChf, prices = { tier1: 29, tier2: 14, tier3: 7 }) {
+  const amount = Number(amountChf);
+  const tier2 = Number(prices.tier2) || 14;
+  const tier3 = Number(prices.tier3) || 7;
+  const tier1 = Number(prices.tier1) || 29;
+  if (amount === tier2 || amount === 14) {
+    return { tier: 'tier2_14chf', amount: tier2, label: `${tier2} CHF / Monat` };
+  }
+  if (amount === tier3 || amount === 7) {
+    return { tier: 'tier3_7chf', amount: tier3, label: `${tier3} CHF / Monat` };
+  }
+  return { tier: 'tier1_29chf', amount: tier1, label: `${tier1} CHF / Monat` };
+}
+
+export async function tierFromAmountForEnv(env, amountChf) {
+  const config = await readPricingConfig(env);
+  return tierFromAmount(amountChf, config.prices);
 }
 
 export function paymentLinkForAmount(amountChf) {
@@ -697,6 +711,15 @@ async function activateReferral(env, partner) {
     );
   }
 
+  if (asTrimmedString(referrer.partner_role) === 'treuhaender') {
+    try {
+      const treu = await import('./treuhaender.js');
+      return treu.rewardTreuhaenderIfEligible(env, referrer);
+    } catch {
+      return { rewarded: false };
+    }
+  }
+
   return rewardGoldPartner(env, referrer);
 }
 
@@ -922,7 +945,7 @@ async function handlePaidEvent(env, event, details) {
   }
 
   const priorSession = await findSuccessfulSessionPayment(env, details.session_id);
-  const tierInfo = tierFromAmount(details.amount_chf);
+  const tierInfo = await tierFromAmountForEnv(env, details.amount_chf);
   const activated = await upsertActivePartner(env, {
     ...details,
     amount_chf: tierInfo.amount,
@@ -973,6 +996,14 @@ async function handlePaidEvent(env, event, details) {
       // Referral reward can retry on a later paid event if needed.
     }
     try {
+      await lockPriceForAccount(env, {
+        country: details.country || partner.country || 'CH',
+        email: details.email || partner.email
+      });
+    } catch {
+      // Price lock must never undo partner activation.
+    }
+    try {
       const provider = details.email
         ? await safeFirst(env, `SELECT id FROM providers WHERE LOWER(email) = LOWER(?) LIMIT 1`, [details.email])
         : { row: null };
@@ -1007,7 +1038,7 @@ async function handleExpiredCheckout(env, event, session) {
   }
 
   const details = extractCheckoutDetails(session);
-  const tierInfo = tierFromAmount(details.amount_chf);
+  const tierInfo = await tierFromAmountForEnv(env, details.amount_chf);
   await insertPayment(env, {
     stripe_event_id: event.id,
     stripe_session_id: details.session_id,

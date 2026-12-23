@@ -97,6 +97,12 @@
     button.submit:disabled { opacity: 0.65; cursor: wait; }
     .calc-out { margin-top: 12px; background: #fff7f6; border: 1px solid rgba(224,90,80,0.25); border-radius: 12px; padding: 14px; }
     .calc-out strong { color: var(--red); font-size: 22px; }
+    .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin-top: 12px; }
+    .calc-grid span { color: var(--muted); font-size: 13px; }
+    .calc-grid strong { display: block; color: var(--text); font-size: 16px; }
+    input[type="range"] { width: 100%; min-height: 28px; padding: 0; }
+    .range-value { font-weight: 800; color: var(--red); }
+    .treu-card { margin-top: 18px; }
     .error { color: #9a3412; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 10px 12px; margin-top: 12px; display: none; }
     .success { display: none; }
     .success.show, .form-wrap.hide { display: block; }
@@ -108,7 +114,7 @@
     footer { color: var(--muted); font-size: 14px; }
     footer nav a { margin-right: 12px; }
     @media (max-width: 860px) {
-      .grid, .layout, .row { grid-template-columns: 1fr; }
+      .grid, .layout, .row, .calc-grid { grid-template-columns: 1fr; }
       .hero { padding: 28px 20px; }
     }
   </style>
@@ -139,13 +145,20 @@
 
     <section class="layout">
       <article class="card">
-        <h2 data-i18n="calcTitle">Wertrechner für Ihren Deal</h2>
-        <p class="muted" data-i18n="calcLead">Tragen Sie den Wert eines Auftrags ein. ROVGO zieht davon keine Provision ab.</p>
-        <label for="dealValue" data-i18n="calcLabel">Deal-Wert in CHF</label>
-        <input id="dealValue" type="number" min="0" step="1" value="2500" />
+        <h2 data-i18n="calcTitle">ROI-Rechner für Ihr Unternehmen</h2>
+        <p class="muted" data-i18n="calcLead">Stellen Sie den durchschnittlichen Deal-Wert und die Anzahl Abschlüsse pro Monat ein. ROVGO zieht 0% Provision ab.</p>
+        <label for="dealValue"><span data-i18n="calcLabel">Durchschnittlicher Deal-Wert in CHF:</span> <span class="range-value" id="dealValueLabel">1'500 CHF</span></label>
+        <input id="dealValue" type="range" min="200" max="10000" step="50" value="1500" />
+        <label for="dealsPerMonth"><span data-i18n="calcDeals">Abschlüsse pro Monat:</span> <span class="range-value" id="dealsPerMonthLabel">5</span></label>
+        <input id="dealsPerMonth" type="range" min="1" max="40" step="1" value="5" />
         <div class="calc-out">
-          <div class="muted" data-i18n="calcStay">Dieser Betrag bleibt bei Ihrem Unternehmen</div>
-          <strong id="dealStay">2'500 CHF</strong>
+          <div class="calc-grid">
+            <div><span data-i18n="calcVolume">Monatliches Deal-Volumen</span><strong id="dealVolume">7'500 CHF</strong></div>
+            <div><span data-i18n="calcCommission">ROVGO Provision</span><strong id="dealCommission" data-i18n="calcCommissionValue">0 CHF · 0% Provision</strong></div>
+            <div><span data-i18n="calcAbo">Festes Monatsabo</span><strong id="dealAbo">29 CHF</strong></div>
+            <div><span data-i18n="calcStay">Nettoerlös Ihres Unternehmens</span><strong id="dealStay">7'471 CHF</strong></div>
+            <div><span data-i18n="calcYear">Jahreserlös Ihres Unternehmens</span><strong id="dealYear">89'652 CHF</strong></div>
+          </div>
           <p class="muted" data-i18n="calcNote">ROVGO-Anteil am Deal: 0 CHF. Nach dem ersten gratis Abschluss gilt nur das feste Monatsabo.</p>
         </div>
         <p class="muted" style="margin-top:16px;" data-i18n="gold">GOLD PARTNER: Wenn 3 geworbene Unternehmen aktiv werden, erhalten Sie 3 Gratismonate.</p>
@@ -214,6 +227,57 @@
         </div>
       </article>
     </section>
+
+    <section class="card treu-card" id="treuhaenderSection">
+      <h2 data-i18n="treuTitle">Treuhänder-Programm für Schweizer Berater</h2>
+      <p class="muted" data-i18n="treuLead">Treuhänder und Wirtschaftsberater erhalten einen persönlichen TH-Empfehlungscode. Wenn 3 empfohlene Unternehmen aktiviert sind, gibt es einmalig 90 Gratistage. 0% Provision, keine Barvergütung.</p>
+      <form id="treuForm" novalidate>
+        <div class="row">
+          <div>
+            <label for="treu_company" data-i18n="company">Firmenname</label>
+            <input id="treu_company" maxlength="160" required />
+          </div>
+          <div>
+            <label for="treu_name" data-i18n="treuContact">Kontaktperson</label>
+            <input id="treu_name" maxlength="120" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="treu_email" data-i18n="email">E-Mail</label>
+            <input id="treu_email" type="email" maxlength="254" required />
+          </div>
+          <div>
+            <label for="treu_phone" data-i18n="phone">Telefon</label>
+            <input id="treu_phone" type="tel" maxlength="32" required />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="treu_city" data-i18n="city">Ort</label>
+            <input id="treu_city" maxlength="80" />
+          </div>
+          <div>
+            <label for="treu_postal" data-i18n="postal">PLZ</label>
+            <input id="treu_postal" maxlength="16" />
+          </div>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="treu_website">Website</label>
+          <input id="treu_website" tabindex="-1" autocomplete="off" />
+        </div>
+        <label class="consent">
+          <input id="treu_consent" type="checkbox" required />
+          <span data-i18n="consent">Ich habe die <a href="/datenschutz">Datenschutzerklärung (nDSG)</a> und die <a href="/agb">AGB</a> gelesen und stimme der Bearbeitung meiner Angaben zu.</span>
+        </label>
+        <div class="error" id="treuError"></div>
+        <button class="submit" type="submit" data-i18n="treuSubmit">Als Treuhänder registrieren</button>
+      </form>
+      <div class="success-box" id="treuSuccess" style="display:none;">
+        <div class="muted" data-i18n="treuCode">Ihr Treuhänder-Empfehlungscode</div>
+        <strong id="treuReferralCode"></strong>
+      </div>
+    </section>
   </main>
   <footer>
     <nav>
@@ -260,11 +324,22 @@
         stat2Title: "0%", stat2: "Provision, lebenslang",
         stat3Title: "Gratis", stat3: "Erster Abschluss 100% gratis",
         stat4Title: "29 CHF", stat4: "festes Abo pro Monat nach dem ersten Abschluss",
-        calcTitle: "Wertrechner für Ihren Deal",
-        calcLead: "Tragen Sie den Wert eines Auftrags ein. ROVGO zieht davon keine Provision ab.",
-        calcLabel: "Deal-Wert in CHF",
-        calcStay: "Dieser Betrag bleibt bei Ihrem Unternehmen",
+        calcTitle: "ROI-Rechner für Ihr Unternehmen",
+        calcLead: "Stellen Sie den durchschnittlichen Deal-Wert und die Anzahl Abschlüsse pro Monat ein. ROVGO zieht 0% Provision ab.",
+        calcLabel: "Durchschnittlicher Deal-Wert in CHF:",
+        calcDeals: "Abschlüsse pro Monat:",
+        calcVolume: "Monatliches Deal-Volumen",
+        calcCommission: "ROVGO Provision",
+        calcCommissionValue: "0 CHF · 0% Provision",
+        calcAbo: "Festes Monatsabo",
+        calcStay: "Nettoerlös Ihres Unternehmens",
+        calcYear: "Jahreserlös Ihres Unternehmens",
         calcNote: "ROVGO-Anteil am Deal: 0 CHF. Nach dem ersten gratis Abschluss gilt nur das feste Monatsabo.",
+        treuTitle: "Treuhänder-Programm für Schweizer Berater",
+        treuLead: "Treuhänder und Wirtschaftsberater erhalten einen persönlichen TH-Empfehlungscode. Wenn 3 empfohlene Unternehmen aktiviert sind, gibt es einmalig 90 Gratistage. 0% Provision, keine Barvergütung.",
+        treuContact: "Kontaktperson",
+        treuSubmit: "Als Treuhänder registrieren",
+        treuCode: "Ihr Treuhänder-Empfehlungscode",
         gold: "GOLD PARTNER: Wenn 3 geworbene Unternehmen aktiv werden, erhalten Sie 3 Gratismonate.",
         formTitle: "Direkt registrieren",
         formLead: "Firmenname, Kontakt und Einsatzort genügen. Die Registrierung speichert Ihr Unternehmen bei ROVGO und erzeugt Ihren persönlichen GOLD PARTNER Empfehlungscode.",
@@ -291,11 +366,22 @@
         stat2Title: "0%", stat2: "de commission, à vie",
         stat3Title: "Gratuit", stat3: "Première affaire 100% gratuite",
         stat4Title: "29 CHF", stat4: "abonnement fixe par mois après la première affaire",
-        calcTitle: "Calculateur de valeur",
-        calcLead: "Indiquez la valeur d'un mandat. ROVGO n'en prélève aucune commission.",
-        calcLabel: "Valeur de l'affaire en CHF",
-        calcStay: "Ce montant reste dans votre entreprise",
+        calcTitle: "Calculateur ROI pour votre entreprise",
+        calcLead: "Réglez la valeur moyenne d'une affaire et le nombre de mandats par mois. ROVGO prélève 0% de commission.",
+        calcLabel: "Valeur moyenne de l'affaire en CHF:",
+        calcDeals: "Affaires par mois:",
+        calcVolume: "Volume mensuel des affaires",
+        calcCommission: "Commission ROVGO",
+        calcCommissionValue: "0 CHF · 0% de commission",
+        calcAbo: "Abonnement mensuel fixe",
+        calcStay: "Revenu net de votre entreprise",
+        calcYear: "Revenu annuel de votre entreprise",
         calcNote: "Part de ROVGO sur l'affaire: 0 CHF. Après la première affaire gratuite, seul l'abonnement mensuel fixe s'applique.",
+        treuTitle: "Programme fiduciaires pour conseillers suisses",
+        treuLead: "Les fiduciaires et conseillers reçoivent un code TH- personnel. Lorsque 3 entreprises recommandées sont activées, 90 jours gratuits sont accordés une seule fois. 0% de commission, aucune rémunération en espèces.",
+        treuContact: "Personne de contact",
+        treuSubmit: "S'inscrire comme fiduciaire",
+        treuCode: "Votre code de recommandation fiduciaire",
         gold: "GOLD PARTNER: lorsque 3 entreprises recommandées deviennent actives, vous recevez 3 mois gratuits.",
         formTitle: "Inscription directe",
         formLead: "Le nom de l'entreprise, le contact et le lieu suffisent. L'inscription enregistre votre entreprise chez ROVGO et crée votre code de recommandation GOLD PARTNER.",
@@ -322,11 +408,22 @@
         stat2Title: "0%", stat2: "di commissione, a vita",
         stat3Title: "Gratis", stat3: "Primo affare 100% gratuito",
         stat4Title: "29 CHF", stat4: "abbonamento fisso al mese dopo il primo affare",
-        calcTitle: "Calcolatore del valore",
-        calcLead: "Inserite il valore di un incarico. ROVGO non trattiene alcuna commissione.",
-        calcLabel: "Valore dell'affare in CHF",
-        calcStay: "Questo importo resta alla vostra azienda",
+        calcTitle: "Calcolatore ROI per la vostra azienda",
+        calcLead: "Impostate il valore medio dell'affare e il numero di incarichi al mese. ROVGO trattiene lo 0% di commissione.",
+        calcLabel: "Valore medio dell'affare in CHF:",
+        calcDeals: "Affari al mese:",
+        calcVolume: "Volume mensile degli affari",
+        calcCommission: "Commissione ROVGO",
+        calcCommissionValue: "0 CHF · 0% di commissione",
+        calcAbo: "Abbonamento mensile fisso",
+        calcStay: "Ricavo netto della vostra azienda",
+        calcYear: "Ricavo annuale della vostra azienda",
         calcNote: "Quota ROVGO sull'affare: 0 CHF. Dopo il primo affare gratuito vale solo l'abbonamento mensile fisso.",
+        treuTitle: "Programma fiduciari per consulenti svizzeri",
+        treuLead: "Fiduciari e consulenti ricevono un codice TH- personale. Quando 3 aziende segnalate sono attivate, vengono concessi una sola volta 90 giorni gratuiti. 0% di commissione, nessun compenso in denaro.",
+        treuContact: "Persona di contatto",
+        treuSubmit: "Registrarsi come fiduciario",
+        treuCode: "Il vostro codice fiduciario",
         gold: "GOLD PARTNER: quando 3 aziende segnalate diventano attive, ricevete 3 mesi gratuiti.",
         formTitle: "Registrazione diretta",
         formLead: "Bastano nome azienda, contatto e luogo. La registrazione salva la vostra azienda su ROVGO e genera il codice GOLD PARTNER personale.",
@@ -353,11 +450,22 @@
         stat2Title: "0%", stat2: "commission, lifetime",
         stat3Title: "Free", stat3: "First deal 100% free",
         stat4Title: "29 CHF", stat4: "fixed subscription per month after the first deal",
-        calcTitle: "Deal value calculator",
-        calcLead: "Enter the value of a job. ROVGO takes no commission from it.",
-        calcLabel: "Deal value in CHF",
-        calcStay: "This amount stays with your company",
+        calcTitle: "ROI calculator for your business",
+        calcLead: "Set the average deal value and the number of deals per month. ROVGO takes 0% commission.",
+        calcLabel: "Average deal value in CHF:",
+        calcDeals: "Deals per month:",
+        calcVolume: "Monthly deal volume",
+        calcCommission: "ROVGO commission",
+        calcCommissionValue: "0 CHF · 0% commission",
+        calcAbo: "Fixed monthly subscription",
+        calcStay: "Net revenue kept by your business",
+        calcYear: "Annual revenue kept by your business",
         calcNote: "ROVGO share of the deal: 0 CHF. After the first free deal, only the fixed monthly subscription applies.",
+        treuTitle: "Fiduciary programme for Swiss advisors",
+        treuLead: "Accountants and business advisors receive a personal TH- referral code. When 3 referred companies are activated, 90 free days are granted once. 0% commission, no cash reward.",
+        treuContact: "Contact person",
+        treuSubmit: "Register as a fiduciary advisor",
+        treuCode: "Your fiduciary referral code",
         gold: "GOLD PARTNER: when 3 referred companies become active, you receive 3 free months.",
         formTitle: "Register directly",
         formLead: "Company name, contact details, and location are enough. Registration stores your company with ROVGO and creates your personal GOLD PARTNER referral code.",
@@ -392,7 +500,7 @@
 
     function formatChf(value) {
       const amount = Math.max(0, Number(value) || 0);
-      return amount.toLocaleString(lang === "de" ? "de-CH" : lang === "fr" ? "fr-CH" : lang === "it" ? "it-CH" : "en-CH") + " CHF";
+      return amount.toLocaleString("de-CH") + " CHF";
     }
 
     function applyLang(next) {
@@ -421,15 +529,76 @@
       window.history.replaceState({}, "", url.pathname + url.search);
     }
 
+    let monthlyAbo = 29;
+
     function updateCalc() {
-      const value = document.getElementById("dealValue").value;
-      document.getElementById("dealStay").textContent = formatChf(value);
+      const dealValue = Number(document.getElementById("dealValue").value) || 1500;
+      const deals = Number(document.getElementById("dealsPerMonth").value) || 5;
+      const volume = dealValue * deals;
+      const commission = 0;
+      const net = Math.max(0, volume - commission - monthlyAbo);
+      document.getElementById("dealValueLabel").textContent = formatChf(dealValue);
+      document.getElementById("dealsPerMonthLabel").textContent = String(deals);
+      document.getElementById("dealVolume").textContent = formatChf(volume);
+      document.getElementById("dealCommission").textContent = I18N[lang].calcCommissionValue || "0 CHF · 0% Provision";
+      document.getElementById("dealAbo").textContent = formatChf(monthlyAbo);
+      document.getElementById("dealStay").textContent = formatChf(net);
+      document.getElementById("dealYear").textContent = formatChf(net * 12);
     }
+
+    fetch("/api/v1/pricing").then((response) => response.json()).then((data) => {
+      const price = data && data.tiers && data.tiers.tier1 && Number(data.tiers.tier1.price_chf);
+      if (price) {
+        monthlyAbo = price;
+        updateCalc();
+      }
+    }).catch(() => {});
 
     document.querySelectorAll(".lang-bar button").forEach((button) => {
       button.addEventListener("click", () => applyLang(button.getAttribute("data-lang")));
     });
     document.getElementById("dealValue").addEventListener("input", updateCalc);
+    document.getElementById("dealsPerMonth").addEventListener("input", updateCalc);
+
+    document.getElementById("treuForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const errorBox = document.getElementById("treuError");
+      errorBox.style.display = "none";
+      const payload = {
+        company_name: document.getElementById("treu_company").value.trim(),
+        contact_name: document.getElementById("treu_name").value.trim(),
+        email: document.getElementById("treu_email").value.trim(),
+        phone: document.getElementById("treu_phone").value.trim(),
+        city: document.getElementById("treu_city").value.trim(),
+        postal_code: document.getElementById("treu_postal").value.trim(),
+        website: document.getElementById("treu_website").value,
+        consent: document.getElementById("treu_consent").checked,
+        language: lang
+      };
+      if (!payload.company_name || !payload.email || !payload.phone || (!payload.city && !payload.postal_code) || !payload.consent) {
+        errorBox.textContent = I18N[lang].missing;
+        errorBox.style.display = "block";
+        return;
+      }
+      try {
+        const response = await fetch("/api/v1/treuhaender/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.created) {
+          errorBox.textContent = data.message || I18N[lang].error;
+          errorBox.style.display = "block";
+          return;
+        }
+        document.getElementById("treuSuccess").style.display = "block";
+        document.getElementById("treuReferralCode").textContent = data.referral_code || "";
+      } catch {
+        errorBox.textContent = I18N[lang].error;
+        errorBox.style.display = "block";
+      }
+    });
 
     const incomingRef = (params.get("ref") || cookieValue("rovgo_ref") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
     if (incomingRef) document.getElementById("referred_by").value = incomingRef;

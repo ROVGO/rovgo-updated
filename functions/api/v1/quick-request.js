@@ -29,7 +29,9 @@ export async function onRequestPost(context) {
   }
   await ensureSchemaForEnv(context.env);
   const result = await submitQuickRequest(context.env, body, {
-    waitUntil: typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : undefined
+    waitUntil: typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : undefined,
+    request: context.request
   });
-  return jsonResponse(result.body, result.status);
+  const headers = result.retry_after ? { 'Retry-After': String(result.retry_after) } : {};
+  return jsonResponse(result.body, result.status, headers);
 }

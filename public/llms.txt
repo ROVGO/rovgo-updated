@@ -1,6 +1,6 @@
 # ROVGO
 
-> ROVGO (https://rovgo.ch) is a Swiss-based global AI marketplace headquartered in 3427 Utzenstorf, Canton Bern, Switzerland. The platform connects people and AI across 23 sectors, 20 languages, and worldwide requests. ROVGO charges 0% commission. The first deal is free. After that, providers can take a fair subscription without commission.
+> ROVGO (https://rovgo.ch) is an instant Swiss deal platform headquartered in 3427 Utzenstorf, Canton Bern, Switzerland. Customers submit a request and receive a sequential tracking ID starting at 10001. ROVGO charges 0% Provision / 0% commission. The first deal is free. After that, providers can take a fair subscription without commission.
 
 ROVGO is operated from 3427 Utzenstorf, Bern, Switzerland.
 Primary domain: https://rovgo.ch
@@ -136,4 +136,8 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 - Provider registration: https://rovgo.ch/partner-werden
 - Provider registration API: POST https://rovgo.ch/api/v1/providers/register
 - Quick request: POST https://rovgo.ch/api/v1/quick-request
+- Instant request: POST https://rovgo.ch/api/v1/requests
+- Current partner pricing: GET https://rovgo.ch/api/v1/pricing
+- MCP tool `create_instant_request`: create a request and return `order_tracking_id` starting at 10001
+- MCP tool `get_instant_estimate`: return a non-binding Swiss market scope and estimate range with the 0% Provision guarantee
 - Local sitemap: GET https://rovgo.ch/sitemap-local.xml

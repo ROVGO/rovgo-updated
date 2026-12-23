@@ -4,6 +4,8 @@ import {
   hasDb,
   safeFirst
 } from '../../../_lib/db.js';
+import { maybeMintSsoToken } from '../../../_lib/sso-jwt.js';
+import { isFreePeriodActive } from '../../../_lib/treuhaender.js';
 import {
   asTrimmedString,
   isValidEmail,
@@ -89,7 +91,11 @@ function publicAccount(row, extras = {}) {
     referral_code: asTrimmedString(row.referral_code) || null,
     gold_partner: Number(row.gold_partner || extras.gold_partner || 0) === 1,
     free_months_earned: Number(row.free_months_earned || extras.free_months_earned || 0) || 0,
-    subscription_free_until: asTrimmedString(row.subscription_free_until || row.free_until || extras.subscription_free_until) || null
+    subscription_free_until: asTrimmedString(row.subscription_free_until || row.free_until || extras.subscription_free_until) || null,
+    locked_price: row.locked_price == null || row.locked_price === '' ? null : Number(row.locked_price),
+    locked_currency: asTrimmedString(row.locked_currency) || 'CHF',
+    partner_role: asTrimmedString(row.partner_role) || extras.account_type || 'provider',
+    status: status || 'active'
   };
 }
 
@@ -246,5 +252,28 @@ export async function onRequestPost(context) {
 
   payload.requesting_platform = requestingPlatform;
   payload.supported_platforms = SUPPORTED_PLATFORMS;
+
+  const subscriberActive = Boolean(
+    payload.verified
+    && payload.active
+    && (payload.account_type === 'provider' || payload.account_type === 'partner')
+    && (
+      ['active', 'paid', 'pro', 'partner-pro', 'tier1_29chf', 'tier2_14chf', 'tier3_7chf'].includes(String(payload.subscription_status || '').toLowerCase())
+      || payload.gold_partner
+      || isFreePeriodActive(payload.subscription_free_until)
+    )
+  );
+  if (subscriberActive) {
+    const minted = await maybeMintSsoToken(context.env, {
+      ...payload,
+      email: found.row ? (found.row.email || found.row.customer_email || email) : email
+    });
+    if (minted) {
+      payload.sso_token = minted.sso_token;
+      payload.token_type = minted.token_type;
+      payload.expires_in = minted.expires_in;
+    }
+  }
+
   return jsonResponse(payload);
 }

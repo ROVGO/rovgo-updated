@@ -43,6 +43,14 @@
     {
       "name": "create_booking_request",
       "description": "Create a ROVGO customer request and allocate a tracking ID starting at 10001."
+    },
+    {
+      "name": "create_instant_request",
+      "description": "Create an instant ROVGO request and return order_tracking_id starting at 10001, resolved sector, city, and confirmation status."
+    },
+    {
+      "name": "get_instant_estimate",
+      "description": "Return a non-binding Swiss market estimate range, 0% Provision guarantee, and submission instructions."
     }
   ],
   "related": {

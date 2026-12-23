@@ -4,7 +4,7 @@
 // schema_meta.schema_version is written only after a successful migration so
 // older live databases never skip needed column additions.
 
-export const SCHEMA_VERSION = '5';
+export const SCHEMA_VERSION = '6';
 
 export const SCHEMA_META_DDL = `CREATE TABLE IF NOT EXISTS schema_meta (
   key TEXT PRIMARY KEY,
@@ -40,7 +40,11 @@ export const CREATE_TABLE_STATEMENTS = [
   subscription_free_until TEXT,
   source_platform TEXT DEFAULT 'rovgo',
   ecosystem_user_id TEXT,
-  updated_at TEXT
+  updated_at TEXT,
+  locked_price REAL,
+  locked_currency TEXT DEFAULT 'CHF',
+  partner_role TEXT DEFAULT 'provider',
+  treuhaender_reward_granted INTEGER DEFAULT 0
 )`,
   `CREATE TABLE IF NOT EXISTS requests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -88,7 +92,11 @@ export const CREATE_TABLE_STATEMENTS = [
   ecosystem_user_id TEXT,
   subscription_status TEXT DEFAULT 'free',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  locked_price REAL,
+  locked_currency TEXT DEFAULT 'CHF',
+  partner_role TEXT DEFAULT 'provider',
+  treuhaender_reward_granted INTEGER DEFAULT 0
 )`,
   `CREATE TABLE IF NOT EXISTS matches (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -194,6 +202,25 @@ export const CREATE_TABLE_STATEMENTS = [
   token_hash TEXT PRIMARY KEY,
   outreach_lead_id INTEGER NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`,
+  `CREATE TABLE IF NOT EXISTS pricing_config (
+  tier TEXT PRIMARY KEY,
+  price_chf REAL NOT NULL,
+  currency TEXT NOT NULL DEFAULT 'CHF',
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`,
+  `CREATE TABLE IF NOT EXISTS request_dedup (
+  dedup_key TEXT PRIMARY KEY,
+  ip_hash TEXT NOT NULL,
+  signature_hash TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+)`,
+  `CREATE TABLE IF NOT EXISTS treuhaender_rewards (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  partner_id INTEGER NOT NULL UNIQUE,
+  days INTEGER NOT NULL DEFAULT 90,
+  granted_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (partner_id) REFERENCES partners(id)
 )`
 ];
 
@@ -233,7 +260,15 @@ export const ALTER_STATEMENTS = [
   `ALTER TABLE payments ADD COLUMN source_platform TEXT DEFAULT 'rovgo'`,
   `ALTER TABLE subscriptions ADD COLUMN free_until TEXT`,
   `ALTER TABLE subscriptions ADD COLUMN gold_partner INTEGER DEFAULT 0`,
-  `ALTER TABLE requests ADD COLUMN canton TEXT`
+  `ALTER TABLE requests ADD COLUMN canton TEXT`,
+  `ALTER TABLE providers ADD COLUMN locked_price REAL`,
+  `ALTER TABLE providers ADD COLUMN locked_currency TEXT DEFAULT 'CHF'`,
+  `ALTER TABLE providers ADD COLUMN partner_role TEXT DEFAULT 'provider'`,
+  `ALTER TABLE providers ADD COLUMN treuhaender_reward_granted INTEGER DEFAULT 0`,
+  `ALTER TABLE partners ADD COLUMN locked_price REAL`,
+  `ALTER TABLE partners ADD COLUMN locked_currency TEXT DEFAULT 'CHF'`,
+  `ALTER TABLE partners ADD COLUMN partner_role TEXT DEFAULT 'provider'`,
+  `ALTER TABLE partners ADD COLUMN treuhaender_reward_granted INTEGER DEFAULT 0`
 ];
 
 export const BACKFILL_STATEMENTS = [
@@ -243,7 +278,14 @@ export const BACKFILL_STATEMENTS = [
   `UPDATE providers SET sector = category WHERE (sector IS NULL OR sector = '') AND category IS NOT NULL AND category != ''`,
   `UPDATE providers SET status = 'active' WHERE status IS NULL OR status = ''`,
   `UPDATE providers SET source_platform = 'rovgo' WHERE source_platform IS NULL OR source_platform = ''`,
-  `UPDATE providers SET subscription_status = COALESCE(NULLIF(subscription_status, ''), NULLIF(tier, ''), 'free') WHERE subscription_status IS NULL OR subscription_status = ''`
+  `UPDATE providers SET subscription_status = COALESCE(NULLIF(subscription_status, ''), NULLIF(tier, ''), 'free') WHERE subscription_status IS NULL OR subscription_status = ''`,
+  `UPDATE providers SET partner_role = 'provider' WHERE partner_role IS NULL OR partner_role = ''`,
+  `UPDATE partners SET partner_role = 'provider' WHERE partner_role IS NULL OR partner_role = ''`,
+  `UPDATE providers SET locked_currency = 'CHF' WHERE locked_currency IS NULL OR locked_currency = ''`,
+  `UPDATE partners SET locked_currency = 'CHF' WHERE locked_currency IS NULL OR locked_currency = ''`,
+  `INSERT OR IGNORE INTO pricing_config (tier, price_chf, currency) VALUES ('tier1', 29, 'CHF')`,
+  `INSERT OR IGNORE INTO pricing_config (tier, price_chf, currency) VALUES ('tier2', 14, 'CHF')`,
+  `INSERT OR IGNORE INTO pricing_config (tier, price_chf, currency) VALUES ('tier3', 7, 'CHF')`
 ];
 
 export const INDEX_STATEMENTS = [
@@ -290,7 +332,10 @@ export const INDEX_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_outreach_deliveries_request ON outreach_deliveries(request_id)`,
   `CREATE INDEX IF NOT EXISTS idx_outreach_deliveries_lead ON outreach_deliveries(outreach_lead_id)`,
   `CREATE INDEX IF NOT EXISTS idx_requests_canton ON requests(canton)`,
-  `CREATE INDEX IF NOT EXISTS idx_outreach_unsubscribe_lead ON outreach_unsubscribe_tokens(outreach_lead_id)`
+  `CREATE INDEX IF NOT EXISTS idx_outreach_unsubscribe_lead ON outreach_unsubscribe_tokens(outreach_lead_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_request_dedup_created_at ON request_dedup(created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_partners_partner_role ON partners(partner_role)`,
+  `CREATE INDEX IF NOT EXISTS idx_providers_partner_role ON providers(partner_role)`
 ];
 
 export const SCHEMA_STATEMENTS = [
@@ -325,5 +370,8 @@ export const REQUIRED_TABLES = [
   'outreach_leads',
   'outreach_suppressions',
   'outreach_deliveries',
-  'outreach_unsubscribe_tokens'
+  'outreach_unsubscribe_tokens',
+  'pricing_config',
+  'request_dedup',
+  'treuhaender_rewards'
 ];

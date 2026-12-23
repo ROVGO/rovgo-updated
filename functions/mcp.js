@@ -1,5 +1,8 @@
 import { persistAndNotify, validateIntake } from './_lib/intake.js';
 import { ensureSchemaForEnv, searchActivePartners } from './_lib/db.js';
+import { buildInstantEstimate } from './_lib/estimates.js';
+import { submitInstantRequest } from './_lib/instant-request.js';
+import { applySpamShield } from './_lib/spam-shield.js';
 import {
   jsonResponse,
   optionsResponse,
@@ -55,6 +58,42 @@ const TOOLS = [
         customer_phone: { type: 'string' },
         description: { type: 'string' },
         language: { type: 'string' }
+      },
+      additionalProperties: false
+    }
+  },
+  {
+    name: 'create_instant_request',
+    description: 'Create an instant ROVGO request with automatic sector and Swiss city classification. Returns a sequential order_tracking_id starting at 10001.',
+    inputSchema: {
+      type: 'object',
+      required: ['description', 'customer_name'],
+      properties: {
+        description: { type: 'string' },
+        customer_name: { type: 'string' },
+        customer_email: { type: 'string' },
+        customer_phone: { type: 'string' },
+        city: { type: 'string' },
+        postal_code: { type: 'string' },
+        sector: { type: 'string' },
+        language: { type: 'string' }
+      },
+      additionalProperties: false
+    }
+  },
+  {
+    name: 'get_instant_estimate',
+    description: 'Return a clearly non-binding Swiss market scope and estimate range for a service, with the ROVGO 0% Provision guarantee.',
+    inputSchema: {
+      type: 'object',
+      required: ['description'],
+      properties: {
+        description: { type: 'string' },
+        service: { type: 'string' },
+        city: { type: 'string' },
+        canton: { type: 'string' },
+        postal_code: { type: 'string' },
+        sector: { type: 'string' }
       },
       additionalProperties: false
     }
@@ -131,6 +170,13 @@ async function callTool(name, args, env, runtime = {}) {
       };
     }
     await ensureSchemaForEnv(env);
+    const shielded = await applySpamShield(env, runtime.request, validation.record);
+    if (!shielded.ok) {
+      return {
+        isError: true,
+        ...toolText({ ok: false, errors: shielded.errors, retry_after: shielded.retry_after })
+      };
+    }
     const created = await persistAndNotify(env, validation.record, runtime);
     return toolText({
       ok: true,
@@ -141,6 +187,38 @@ async function callTool(name, args, env, runtime = {}) {
       stored: created.stored,
       confirmation: `ROVGO.CH received the request. Tracking ID ${created.tracking_id}.`
     });
+  }
+
+  if (name === 'create_instant_request') {
+    await ensureSchemaForEnv(env);
+    const created = await submitInstantRequest(env, { ...input, source: 'mcp-instant' }, runtime);
+    if (!created.ok) {
+      return {
+        isError: true,
+        ...toolText(created.body)
+      };
+    }
+    return toolText({
+      ok: true,
+      order_tracking_id: created.body.order_tracking_id,
+      tracking_id: created.body.tracking_id,
+      tracking_url: created.body.tracking_url,
+      sector: created.body.sector,
+      city: created.body.city,
+      status: created.body.status,
+      confirmation: created.body.confirmation
+    });
+  }
+
+  if (name === 'get_instant_estimate') {
+    const description = sanitizeLimited(input.description || input.service || input.query, 2000, '');
+    if (description.length < 4) {
+      return {
+        isError: true,
+        ...toolText({ ok: false, errors: ['description is required'] })
+      };
+    }
+    return toolText(buildInstantEstimate(input));
   }
 
   return null;
@@ -224,7 +302,8 @@ export async function onRequestPost(context) {
   }
 
   const runtime = {
-    waitUntil: typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : undefined
+    waitUntil: typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : undefined,
+    request: context.request
   };
 
   if (Array.isArray(body)) {
