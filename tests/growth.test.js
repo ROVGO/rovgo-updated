@@ -429,11 +429,35 @@ describe('partner-werden page', () => {
     assert.equal(html.includes('public/partner-werden.html'), false);
     const forbidden = html.match(/\b(competitor|vergleich mit|compared with)\b/i);
     assert.equal(forbidden, null);
+  });
+});
 
+function extensionlessHtmlRewrites(redirectsText) {
+  const hits = [];
+  for (const rawLine of String(redirectsText || '').split('\n')) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const parts = line.split(/\s+/);
+    if (parts.length < 3) continue;
+    const [from, to, status] = parts;
+    if (status !== '200') continue;
+    if (!from.startsWith('/') || from.endsWith('.html') || from.includes('*') || from.includes(':')) continue;
+    if (to === `${from}.html`) hits.push(line);
+  }
+  return hits;
+}
+
+describe('Cloudflare pretty URL redirects', () => {
+  it('does not rewrite an extensionless HTML page to its own .html file', () => {
     const redirects = readFileSync(join(ROOT, '_redirects'), 'utf8');
-    assert.equal(redirects, readFileSync(join(ROOT, 'public/_redirects'), 'utf8'));
-    assert.equal(/\/partner-werden(?:\.html)?\s+\/partner-werden\.html\s+200/.test(redirects), false);
-    assert.equal(/\/datenschutz\s+\/datenschutz\.html\s+200/.test(redirects), false);
-    assert.equal(/\/agb\s+\/agb\.html\s+200/.test(redirects), false);
+    const publicRedirects = readFileSync(join(ROOT, 'public/_redirects'), 'utf8');
+    assert.equal(redirects, publicRedirects);
+    assert.deepEqual(extensionlessHtmlRewrites(redirects), []);
+    assert.deepEqual(extensionlessHtmlRewrites(publicRedirects), []);
+
+    const htmlPages = ['partner-werden', 'datenschutz', 'agb', 'impressum'];
+    for (const page of htmlPages) {
+      assert.equal(redirects.includes(`/${page} /${page}.html 200`), false);
+    }
   });
 });
