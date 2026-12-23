@@ -1,5 +1,6 @@
 import { asTrimmedString } from './platform.js';
 import { resolveSwissPlace } from './swiss-places.js';
+import { treuhaenderNeedsStandardRenewal } from './treuhaender.js';
 
 function normalizePlace(value) {
   return asTrimmedString(value).toLowerCase();
@@ -71,6 +72,7 @@ export function enrichRequestRegion(request = {}) {
 
 export function isActivatedCompany(row) {
   if (!row) return false;
+  if (treuhaenderNeedsStandardRenewal(row)) return false;
   const status = asTrimmedString(row.status).toLowerCase();
   if (status === 'pending' || status === 'inactive' || status === 'disabled' || status === 'rejected') {
     return false;

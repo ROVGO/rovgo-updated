@@ -6,11 +6,12 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { processStripeEvent } from '../functions/_lib/billing.js';
 import { ensureSchema, resetSchemaCache } from '../functions/_lib/db.js';
+import { isActivatedCompany } from '../functions/_lib/geo.js';
 import { injectLegalOwner, renderLegalOwnerLine } from '../functions/_lib/legal-owner.js';
 import { readPricingConfig } from '../functions/_lib/pricing.js';
 import { validateSpamPhone } from '../functions/_lib/spam-shield.js';
 import { signSsoJwt, verifySsoJwt } from '../functions/_lib/sso-jwt.js';
-import { registerTreuhaender, rewardTreuhaenderIfEligible } from '../functions/_lib/treuhaender.js';
+import { registerTreuhaender, rewardTreuhaenderIfEligible, treuhaenderNeedsStandardRenewal } from '../functions/_lib/treuhaender.js';
 import { onRequest as middleware } from '../functions/_middleware.js';
 import { onRequestGet as analyticsGet } from '../functions/api/v1/admin/analytics.js';
 import { onRequestGet as exportGet } from '../functions/api/v1/admin/db/export.js';
@@ -97,6 +98,34 @@ describe('feature 2 legal owner name', () => {
     assert.match(body, /Inhaber: Max Muster/);
     assert.equal(response.headers.get('Cache-Control'), 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400');
     assert.equal(response.headers.get('Strict-Transport-Security'), 'max-age=31536000; includeSubDomains; preload');
+  });
+
+  it('strips stale length validators and inserts dollar signs literally', async () => {
+    const html = readFileSync(join(ROOT, 'agb.html'), 'utf8');
+    const owner = 'Pat $& Owner $1';
+    const injected = injectLegalOwner(html, { LEGAL_OWNER_NAME: owner });
+    assert.match(injected, /Inhaber: Pat \$&amp; Owner \$1, ROVGO, 3427 Utzenstorf, Bern, Schweiz/);
+    assert.equal(injected.includes('data-legal-owner'), true);
+    assert.ok(injected.length > html.length);
+
+    const response = await middleware({
+      env: { LEGAL_OWNER_NAME: owner },
+      request: new Request('https://rovgo.ch/agb'),
+      next: async () => new Response(html, {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Length': String(html.length),
+          ETag: '"stale-agb"'
+        }
+      })
+    });
+    const body = await response.text();
+    assert.match(body, /Pat \$&amp; Owner \$1/);
+    assert.equal(response.headers.get('Content-Length'), null);
+    assert.equal(response.headers.get('ETag'), null);
+    assert.equal(body.length > html.length, true);
+    assert.match(body, /<!--email_off-->info@rovgo\.ch<!--\/email_off-->/);
   });
 });
 
@@ -221,7 +250,11 @@ describe('feature 5 silent ecosystem JWT', () => {
     assert.equal(expired.ok, false);
     assert.equal(expired.reason, 'expired');
 
-    const env = createEnv({ ECOSYSTEM_JWT_SECRET: secret });
+    const env = createEnv({
+      ECOSYSTEM_JWT_SECRET: secret,
+      ECOSYSTEM_API_KEY: 'ecosystem-api-key',
+      MATCH_TOKEN_SECRET: 'test-match-token-secret-value'
+    });
     await ensureSchema(env.DB);
     env.DB.sqlite.prepare(
       `INSERT INTO providers (company_name, email, phone, category, city, country, status, subscription_status, tier, locked_price)
@@ -229,7 +262,11 @@ describe('feature 5 silent ecosystem JWT', () => {
     ).run();
     const response = await verifyPost({
       env,
-      request: jsonRequest('https://rovgo.ch/api/v1/ecosystem/verify', { email: 'active-sub@example.com' })
+      request: jsonRequest(
+        'https://rovgo.ch/api/v1/ecosystem/verify',
+        { email: 'active-sub@example.com' },
+        { Authorization: 'Bearer ecosystem-api-key' }
+      )
     });
     const body = await response.json();
     assert.equal(body.verified, true);
@@ -241,6 +278,29 @@ describe('feature 5 silent ecosystem JWT', () => {
 
     const publicHtml = readFileSync(join(ROOT, 'index.html'), 'utf8') + readFileSync(join(ROOT, 'llms.txt'), 'utf8');
     assert.equal(/sso_token|Silent Ecosystem SSO/i.test(publicHtml), false);
+    resetSchemaCache(env.DB);
+  });
+
+  it('never mints sso_token for unauthenticated verify calls', async () => {
+    const env = createEnv({
+      ECOSYSTEM_API_KEY: '',
+      MATCH_TOKEN_SECRET: 'test-match-token-secret-value',
+      ECOSYSTEM_JWT_SECRET: ''
+    });
+    await ensureSchema(env.DB);
+    env.DB.sqlite.prepare(
+      `INSERT INTO providers (company_name, email, phone, category, city, country, status, subscription_status, tier, locked_price)
+       VALUES ('Active Sub', 'open-sub@example.com', '', 'K', 'Bern', 'CH', 'active', 'tier1_29chf', 'tier1_29chf', 29)`
+    ).run();
+    const response = await verifyPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/ecosystem/verify', { email: 'open-sub@example.com' })
+    });
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.verified, true);
+    assert.equal('sso_token' in body, false);
+    assert.equal('token_type' in body, false);
     resetSchemaCache(env.DB);
   });
 });
@@ -300,9 +360,21 @@ describe('feature 6 Treuhaender 90 free days', () => {
       assert.equal(paid.ok, true);
     }
 
-    const rewarded = env.DB.sqlite.prepare(`SELECT treuhaender_reward_granted, subscription_free_until FROM partners WHERE id = ?`).get(treu.id);
+    const rewarded = env.DB.sqlite.prepare(`SELECT status, subscription_status, treuhaender_reward_granted, subscription_free_until, partner_role, locked_price FROM partners WHERE id = ?`).get(treu.id);
     assert.equal(Number(rewarded.treuhaender_reward_granted), 1);
+    assert.equal(rewarded.status, 'active');
+    assert.equal(rewarded.subscription_status, 'trial_90d');
     assert.ok(rewarded.subscription_free_until);
+    assert.equal(treuhaenderNeedsStandardRenewal(rewarded), false);
+    assert.equal(isActivatedCompany({ ...rewarded, source_table: 'partners' }), true);
+
+    const expired = {
+      ...rewarded,
+      subscription_free_until: new Date(Date.now() - 1000).toISOString(),
+      stripe_customer_id: ''
+    };
+    assert.equal(treuhaenderNeedsStandardRenewal(expired), true);
+    assert.equal(isActivatedCompany({ ...expired, source_table: 'partners' }), false);
 
     const again = await rewardTreuhaenderIfEligible(env, treu);
     assert.equal(again.already_granted, true);
@@ -334,6 +406,8 @@ describe('feature 7 partner ROI calculator', () => {
 describe('feature 8 AI spam shield', () => {
   it('rejects junk phones and duplicate IP submissions', async () => {
     assert.equal(validateSpamPhone('+41 79 111 22 33').ok, true);
+    assert.equal(validateSpamPhone('+41 (0)79 123 45 67').ok, true);
+    assert.equal(validateSpamPhone('079 123 45 67').ok, true);
     assert.equal(validateSpamPhone('123456789').ok, false);
     assert.equal(validateSpamPhone('0000000000').ok, false);
     assert.equal(validateSpamPhone('12').ok, false);
@@ -431,6 +505,7 @@ describe('feature 9 admin dashboard and export', () => {
     const backup = await exported.json();
     assert.ok(backup.tables.providers);
     assert.ok(backup.tables.pricing_config);
+    assert.equal('rate_limits' in backup.tables, false);
     const dumped = JSON.stringify(backup);
     assert.equal(dumped.includes('token_hash'), false);
 
@@ -440,6 +515,8 @@ describe('feature 9 admin dashboard and export', () => {
     assert.equal(dash.headers.get('X-Robots-Tag'), 'noindex, nofollow');
     assert.match(dashHtml, /type="password"/);
     assert.match(dashHtml, /Export D1 Backup \(JSON\)/);
+    assert.match(dashHtml, /textContent/);
+    assert.equal(dashHtml.includes('innerHTML'), false);
     assert.equal(dashHtml.includes(ADMIN_KEY), false);
     resetSchemaCache(env.DB);
   });

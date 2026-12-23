@@ -5,7 +5,7 @@ import {
   safeFirst
 } from '../../../_lib/db.js';
 import { maybeMintSsoToken } from '../../../_lib/sso-jwt.js';
-import { isFreePeriodActive } from '../../../_lib/treuhaender.js';
+import { isFreePeriodActive, treuhaenderNeedsStandardRenewal } from '../../../_lib/treuhaender.js';
 import {
   asTrimmedString,
   isValidEmail,
@@ -257,13 +257,21 @@ export async function onRequestPost(context) {
     payload.verified
     && payload.active
     && (payload.account_type === 'provider' || payload.account_type === 'partner')
+    && !treuhaenderNeedsStandardRenewal({
+      partner_role: payload.partner_role,
+      subscription_status: payload.subscription_status,
+      subscription_free_until: payload.subscription_free_until,
+      stripe_customer_id: found.row && found.row.stripe_customer_id,
+      treuhaender_reward_granted: found.row && found.row.treuhaender_reward_granted,
+      tier: payload.tier
+    })
     && (
-      ['active', 'paid', 'pro', 'partner-pro', 'tier1_29chf', 'tier2_14chf', 'tier3_7chf'].includes(String(payload.subscription_status || '').toLowerCase())
+      ['active', 'paid', 'pro', 'partner-pro', 'tier1_29chf', 'tier2_14chf', 'tier3_7chf', 'trial_90d'].includes(String(payload.subscription_status || '').toLowerCase())
       || payload.gold_partner
       || isFreePeriodActive(payload.subscription_free_until)
     )
   );
-  if (subscriberActive) {
+  if (subscriberActive && auth.privileged) {
     const minted = await maybeMintSsoToken(context.env, {
       ...payload,
       email: found.row ? (found.row.email || found.row.customer_email || email) : email

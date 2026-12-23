@@ -62,7 +62,8 @@ export function validateSpamPhone(value) {
 
   if (digits.startsWith('0041')) digits = digits.slice(2);
   if (digits.startsWith('41') && (compact.startsWith('+41') || compact.startsWith('0041') || raw.replace(/\s/g, '').startsWith('+41'))) {
-    const national = digits.slice(2);
+    let national = digits.slice(2);
+    if (national.startsWith('0')) national = national.slice(1);
     if (national.length !== 9) {
       return { ok: false, error: 'customer_phone is invalid' };
     }

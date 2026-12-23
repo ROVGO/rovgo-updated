@@ -1,6 +1,7 @@
 import { ensureSchemaForEnv, hasDb, safeAll, safeFirst } from './db.js';
 import { readPricingConfig } from './pricing.js';
 import { asTrimmedString } from './platform.js';
+import { treuhaenderNeedsStandardRenewal } from './treuhaender.js';
 
 const EXPORT_TABLES = [
   'providers',
@@ -14,8 +15,7 @@ const EXPORT_TABLES = [
   'subscriptions',
   'payments',
   'matches',
-  'treuhaender_rewards',
-  'rate_limits'
+  'treuhaender_rewards'
 ];
 
 const REDACT_COLUMNS = new Set([
@@ -79,9 +79,15 @@ export async function collectAdminAnalytics(env) {
     `SELECT COUNT(*) AS total FROM outreach_deliveries WHERE status = 'sent' OR status = 'claimed' OR status = 'pending'`
   );
 
-  const partners = await safeAll(env, `SELECT status, subscription_status, tier, locked_price, country, subscription_free_until FROM partners`);
+  const partners = await safeAll(env, `SELECT status, subscription_status, tier, locked_price, country, subscription_free_until, partner_role, treuhaender_reward_granted, stripe_customer_id FROM partners`);
   let estimated = 0;
   for (const row of partners.rows || []) {
+    if (treuhaenderNeedsStandardRenewal(row)) {
+      estimated += row.locked_price != null && Number(row.locked_price) > 0
+        ? Number(row.locked_price)
+        : pricing.prices.tier1;
+      continue;
+    }
     if (!isActiveSubscriber(row)) continue;
     const until = row.subscription_free_until ? Date.parse(row.subscription_free_until) : NaN;
     if (Number.isFinite(until) && until > Date.now()) continue;

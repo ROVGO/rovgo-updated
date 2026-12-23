@@ -77,7 +77,16 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
       node.classList.toggle("hidden", !message);
     }
     function metric(label, value) {
-      return '<article class="metric"><strong>' + String(value) + '</strong><span class="muted">' + label + '</span></article>';
+      const article = document.createElement("article");
+      article.className = "metric";
+      const strong = document.createElement("strong");
+      strong.textContent = value == null ? "0" : String(value);
+      const span = document.createElement("span");
+      span.className = "muted";
+      span.textContent = label;
+      article.appendChild(strong);
+      article.appendChild(span);
+      return article;
     }
     async function loadAnalytics(key) {
       const response = await fetch("/api/v1/admin/analytics", {
@@ -92,7 +101,8 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
       return data;
     }
     function render(data) {
-      document.getElementById("metrics").innerHTML = [
+      const root = document.getElementById("metrics");
+      root.replaceChildren(
         metric("Anfragen heute", data.requests && data.requests.today),
         metric("Anfragen total", data.requests && data.requests.total),
         metric("Aktive Firmen", data.companies && data.companies.active),
@@ -101,7 +111,7 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
         metric("Outreach Leads", data.outreach && data.outreach.leads),
         metric("Outreach gesendet", data.outreach && data.outreach.deliveries_sent),
         metric("Geschätzter Monatsumsatz CHF", data.revenue && data.revenue.estimated_monthly_chf)
-      ].join("");
+      );
     }
     async function enter(key) {
       const data = await loadAnalytics(key);

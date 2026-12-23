@@ -199,12 +199,41 @@ export function isFreePeriodActive(until, now = Date.now()) {
   return Number.isFinite(parsed) && parsed > now;
 }
 
+const PAID_SUBSCRIPTION_STATUSES = new Set([
+  'paid',
+  'pro',
+  'partner-pro',
+  'tier1_29chf',
+  'tier2_14chf',
+  'tier3_7chf',
+  '29',
+  '14',
+  '7'
+]);
+
+export function hasPaidStripeSubscription(row) {
+  if (!row) return false;
+  const subscription = asTrimmedString(row.subscription_status || row.tier).toLowerCase();
+  if (PAID_SUBSCRIPTION_STATUSES.has(subscription)) return true;
+  return Boolean(asTrimmedString(row.stripe_customer_id)) && subscription === 'active';
+}
+
+export function treuhaenderNeedsStandardRenewal(row, now = Date.now()) {
+  if (!row) return false;
+  if (asTrimmedString(row.partner_role).toLowerCase() !== 'treuhaender') return false;
+  if (hasPaidStripeSubscription(row)) return false;
+  if (isFreePeriodActive(row.subscription_free_until, now)) return false;
+  return Number(row.treuhaender_reward_granted || 0) === 1 || Boolean(row.subscription_free_until);
+}
+
 export async function maybeExpireFreePeriod(env, row) {
   if (!row || !row.subscription_free_until) return row;
   if (isFreePeriodActive(row.subscription_free_until)) return row;
   return {
     ...row,
-    free_period_expired: true
+    free_period_expired: true,
+    needs_standard_renewal: treuhaenderNeedsStandardRenewal(row),
+    renewal_price_chf: row.locked_price == null ? 29 : Number(row.locked_price)
   };
 }
 
@@ -258,11 +287,13 @@ export async function rewardTreuhaenderIfEligible(env, referrerInput) {
     };
   }
 
-  const nextUntil = addUtcDays(partner.subscription_free_until, 90);
+  const nextUntil = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString();
   await safeRun(
     env,
     `UPDATE partners
      SET treuhaender_reward_granted = 1,
+         status = 'active',
+         subscription_status = 'trial_90d',
          subscription_free_until = ?,
          updated_at = datetime('now')
      WHERE id = ?`,
@@ -273,6 +304,8 @@ export async function rewardTreuhaenderIfEligible(env, referrerInput) {
       env,
       `UPDATE providers
        SET treuhaender_reward_granted = 1,
+           status = 'active',
+           subscription_status = 'trial_90d',
            subscription_free_until = ?,
            partner_role = 'treuhaender',
            updated_at = datetime('now')

@@ -28,7 +28,7 @@ export function injectLegalOwner(html, env) {
   const rendered = renderLegalOwnerLine(env);
   return source.replace(
     /(<span\b[^>]*\bdata-legal-owner\b[^>]*>)([\s\S]*?)(<\/span>)/gi,
-    `$1${rendered}$3`
+    (_match, open, _inner, close) => `${open}${rendered}${close}`
   );
 }
 

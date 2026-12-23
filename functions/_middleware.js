@@ -60,10 +60,13 @@ async function maybeInjectLegalOwner(context, response) {
   }
   const html = await response.text();
   const injected = injectLegalOwner(html, context.env || {});
+  const headers = new Headers(response.headers);
+  headers.delete('content-length');
+  headers.delete('etag');
   return new Response(injected, {
     status: response.status,
     statusText: response.statusText,
-    headers: response.headers
+    headers
   });
 }
 
