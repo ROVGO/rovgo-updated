@@ -231,7 +231,7 @@ describe('provider registration', () => {
     assert.match(body.referral_code, /^RVG[A-F0-9]+$/);
     assert.equal(body.referral_url, `https://rovgo.ch/partner-werden?ref=${body.referral_code}`);
     assert.equal(body.subscription_status, 'free');
-    assert.match(body.payment_link, /buy\.stripe\.com\/b0w7sKdeP1176a85HJ9R601/);
+    assert.match(body.payment_link, /buy\.stripe\.com\/00w7sKdmP117eaB5HJ9R601/);
     assert.match(body.payment_link, /client_reference_id=rovgo/);
     assert.equal(body.qr_bill.iban, 'CH11 8080 8006 7340 0966 3');
     assert.equal(body.referred, true);
@@ -436,7 +436,7 @@ describe('partner-werden page', () => {
     assert.match(html, /href="\/datenschutz"/);
     assert.match(html, /href="\/agb"/);
     assert.match(html, /\/api\/v1\/providers\/register/);
-    assert.match(html, /buy\.stripe\.com\/b0w7sKdeP1176a85HJ9R601/);
+    assert.match(html, /buy\.stripe\.com\/00w7sKdmP117eaB5HJ9R601/);
     assert.match(html, /CH11 8080 8006 7340 0966 3/);
     assert.equal(html.includes('public/partner-werden.html'), false);
     const forbidden = html.match(/\b(competitor|vergleich mit|compared with)\b/i);

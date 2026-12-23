@@ -675,10 +675,10 @@ describe('live site preservation', () => {
     const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
     const homepage = readFileSync(join(ROOT, 'rovgo-homepage.js'), 'utf8');
     const liveSurface = `${index}\n${homepage}`;
-    assert.match(index, /https:\/\/buy\.stripe\.com\/b0w7sKdeP1176a85HJ9R601/);
-    assert.match(liveSurface, /https:\/\/buy\.stripe\.com\/b0w7sKdeP1176a85HJ9R601/);
-    assert.match(liveSurface, /https:\/\/buy\.stripe\.com\/8w4cN223bc2F4A17FR9R42/);
-    assert.match(liveSurface, /https:\/\/buy\.stripe\.com\/fZucN4fuiLLX2r1fDF9R43/);
+    assert.match(index, /https:\/\/buy\.stripe\.com\/00w7sKdmP117eaB5HJ9R601/);
+    assert.match(liveSurface, /https:\/\/buy\.stripe\.com\/00w7sKdmP117eaB5HJ9R601/);
+    assert.match(liveSurface, /https:\/\/buy\.stripe\.com\/9B6eVc2IbcJP4A17PR9R602/);
+    assert.match(liveSurface, /https:\/\/buy\.stripe\.com\/fZucN4fuX1172rT4DF9R603/);
     assert.match(liveSurface, /CH11 8080 8006 7340 0966 3/);
     assert.match(liveSurface, /ROVGO, 3427 Utzenstorf, Bern/);
     assert.match(index, /info@rovgo\.ch/);
