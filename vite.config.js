@@ -10,7 +10,8 @@ export default defineConfig({
         main: 'index.html',
         impressum: 'impressum.html',
         datenschutz: 'datenschutz.html',
-        agb: 'agb.html'
+        agb: 'agb.html',
+        partnerWerden: 'partner-werden.html'
       }
     }
   }
