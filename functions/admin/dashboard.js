@@ -51,8 +51,11 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
       <div class="actions">
         <button type="button" id="refreshBtn">Aktualisieren</button>
         <button type="button" class="secondary" id="exportBtn">Export D1 Backup (JSON)</button>
+        <button type="button" class="secondary" id="indexNowBtn">IndexNow senden</button>
+        <button type="button" class="secondary" id="indexNowDryBtn">IndexNow prüfen (Dry Run)</button>
         <button type="button" class="secondary" id="logoutBtn">Abmelden</button>
       </div>
+      <p class="muted hidden" id="indexNowResult"></p>
       <p class="error hidden" id="dashError"></p>
     </section>
 
@@ -225,12 +228,52 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
         showError(dashError, "Export fehlgeschlagen.");
       }
     });
+    function setIndexNowBusy(busy) {
+      document.getElementById("indexNowBtn").disabled = busy;
+      document.getElementById("indexNowDryBtn").disabled = busy;
+    }
+    function renderIndexNowResult(data, httpStatus) {
+      const node = document.getElementById("indexNowResult");
+      const submitted = data && data.submitted != null ? String(data.submitted) : "0";
+      const collected = data && data.collected != null ? String(data.collected) : "0";
+      const status = data && data.indexnow_status != null ? String(data.indexnow_status) : String(httpStatus || "");
+      const error = data && data.error ? String(data.error) : "";
+      const dry = data && data.dry_run ? "Dry Run · " : "";
+      node.textContent = error
+        ? ("IndexNow: " + dry + "Fehler · " + error + " · submitted " + submitted + " · status " + status)
+        : ("IndexNow: " + dry + "submitted " + submitted + " · collected " + collected + " · status " + status);
+      node.classList.remove("hidden");
+    }
+    async function sendIndexNow(dryRun) {
+      showError(dashError, "");
+      setIndexNowBusy(true);
+      try {
+        const response = await fetch("/api/v1/seo/index-now", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + readKey(), "Content-Type": "application/json" },
+          body: JSON.stringify({ dry_run: Boolean(dryRun) })
+        });
+        const data = await response.json().catch(() => ({}));
+        renderIndexNowResult(data, response.status);
+        if (!response.ok) showError(dashError, data.error ? String(data.error) : "IndexNow fehlgeschlagen.");
+      } catch {
+        renderIndexNowResult({ error: "IndexNow fehlgeschlagen." }, 0);
+        showError(dashError, "IndexNow fehlgeschlagen.");
+      } finally {
+        setIndexNowBusy(false);
+      }
+    }
+    document.getElementById("indexNowBtn").addEventListener("click", () => sendIndexNow(false));
+    document.getElementById("indexNowDryBtn").addEventListener("click", () => sendIndexNow(true));
     document.getElementById("logoutBtn").addEventListener("click", () => {
       clearKey();
       dashCard.classList.add("hidden");
       strikesCard.classList.add("hidden");
       loginCard.classList.remove("hidden");
       document.getElementById("adminKey").value = "";
+      const indexNowResult = document.getElementById("indexNowResult");
+      indexNowResult.textContent = "";
+      indexNowResult.classList.add("hidden");
     });
 
     const existing = readKey();
