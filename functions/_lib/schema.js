@@ -4,7 +4,7 @@
 // schema_meta.schema_version is written only after a successful migration so
 // older live databases never skip needed column additions.
 
-export const SCHEMA_VERSION = '6';
+export const SCHEMA_VERSION = '7';
 
 export const SCHEMA_META_DDL = `CREATE TABLE IF NOT EXISTS schema_meta (
   key TEXT PRIMARY KEY,
@@ -96,7 +96,10 @@ export const CREATE_TABLE_STATEMENTS = [
   locked_price REAL,
   locked_currency TEXT DEFAULT 'CHF',
   partner_role TEXT DEFAULT 'provider',
-  treuhaender_reward_granted INTEGER DEFAULT 0
+  treuhaender_reward_granted INTEGER DEFAULT 0,
+  iban TEXT,
+  street TEXT,
+  address TEXT
 )`,
   `CREATE TABLE IF NOT EXISTS matches (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -221,6 +224,42 @@ export const CREATE_TABLE_STATEMENTS = [
   days INTEGER NOT NULL DEFAULT 90,
   granted_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (partner_id) REFERENCES partners(id)
+)`,
+  `CREATE TABLE IF NOT EXISTS partner_magic_links (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  partner_id INTEGER NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TEXT NOT NULL,
+  used_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (partner_id) REFERENCES partners(id)
+)`,
+  `CREATE TABLE IF NOT EXISTS work_certificates (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  verification_code TEXT NOT NULL UNIQUE,
+  order_tracking_id TEXT NOT NULL,
+  partner_id INTEGER NOT NULL,
+  partner_slug TEXT,
+  partner_email TEXT,
+  company_name TEXT,
+  customer_name TEXT,
+  service_description TEXT,
+  completion_date TEXT,
+  warranty_months INTEGER NOT NULL DEFAULT 24,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (partner_id) REFERENCES partners(id)
+)`,
+  `CREATE TABLE IF NOT EXISTS verified_reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  order_tracking_id TEXT NOT NULL,
+  partner_email TEXT,
+  partner_slug TEXT NOT NULL,
+  rating INTEGER NOT NULL,
+  comment TEXT,
+  reviewer_display_name TEXT,
+  verified INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(order_tracking_id, partner_slug)
 )`
 ];
 
@@ -268,7 +307,10 @@ export const ALTER_STATEMENTS = [
   `ALTER TABLE partners ADD COLUMN locked_price REAL`,
   `ALTER TABLE partners ADD COLUMN locked_currency TEXT DEFAULT 'CHF'`,
   `ALTER TABLE partners ADD COLUMN partner_role TEXT DEFAULT 'provider'`,
-  `ALTER TABLE partners ADD COLUMN treuhaender_reward_granted INTEGER DEFAULT 0`
+  `ALTER TABLE partners ADD COLUMN treuhaender_reward_granted INTEGER DEFAULT 0`,
+  `ALTER TABLE partners ADD COLUMN iban TEXT`,
+  `ALTER TABLE partners ADD COLUMN street TEXT`,
+  `ALTER TABLE partners ADD COLUMN address TEXT`
 ];
 
 export const BACKFILL_STATEMENTS = [
@@ -335,7 +377,13 @@ export const INDEX_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_outreach_unsubscribe_lead ON outreach_unsubscribe_tokens(outreach_lead_id)`,
   `CREATE INDEX IF NOT EXISTS idx_request_dedup_created_at ON request_dedup(created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_partners_partner_role ON partners(partner_role)`,
-  `CREATE INDEX IF NOT EXISTS idx_providers_partner_role ON providers(partner_role)`
+  `CREATE INDEX IF NOT EXISTS idx_providers_partner_role ON providers(partner_role)`,
+  `CREATE INDEX IF NOT EXISTS idx_partner_magic_links_partner ON partner_magic_links(partner_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_partner_magic_links_hash ON partner_magic_links(token_hash)`,
+  `CREATE INDEX IF NOT EXISTS idx_work_certificates_code ON work_certificates(verification_code)`,
+  `CREATE INDEX IF NOT EXISTS idx_work_certificates_order ON work_certificates(order_tracking_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_verified_reviews_slug ON verified_reviews(partner_slug)`,
+  `CREATE INDEX IF NOT EXISTS idx_verified_reviews_order ON verified_reviews(order_tracking_id)`
 ];
 
 export const SCHEMA_STATEMENTS = [
@@ -373,5 +421,8 @@ export const REQUIRED_TABLES = [
   'outreach_unsubscribe_tokens',
   'pricing_config',
   'request_dedup',
-  'treuhaender_rewards'
+  'treuhaender_rewards',
+  'partner_magic_links',
+  'work_certificates',
+  'verified_reviews'
 ];

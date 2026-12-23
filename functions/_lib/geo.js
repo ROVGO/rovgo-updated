@@ -19,7 +19,7 @@ export function rankPartnersByProximity(partners, target, limit = 5) {
   const targetCity = normalizePlace(target && target.city);
   const targetCanton = normalizePlace(target && target.canton);
   const targetCountry = asTrimmedString(target && target.country).toUpperCase() || 'CH';
-  const max = Math.min(Math.max(Number(limit) || 5, 1), 5);
+  const max = Math.min(Math.max(Number(limit) || 5, 1), 25);
 
   const scored = (Array.isArray(partners) ? partners : []).map((partner) => {
     const postal = asTrimmedString(partner.postal_code);
@@ -32,6 +32,8 @@ export function rankPartnersByProximity(partners, target, limit = 5) {
     const sameCity = Boolean(targetCity && normalizePlace(partner.city) === targetCity);
     const sameCanton = Boolean(targetCanton && normalizePlace(partner.canton) === targetCanton);
     const sameCountry = asTrimmedString(partner.country).toUpperCase() === targetCountry;
+    const rating = Number(partner.verified_rating);
+    const reviewCount = Number(partner.review_count) || 0;
 
     return {
       partner,
@@ -40,6 +42,8 @@ export function rankPartnersByProximity(partners, target, limit = 5) {
       sameCity: sameCity ? 0 : 1,
       sameCanton: sameCanton ? 0 : 1,
       sameCountry: sameCountry ? 0 : 1,
+      rating: Number.isFinite(rating) ? rating : 0,
+      reviewCount,
       id: Number(partner.id) || 0
     };
   });
@@ -50,6 +54,8 @@ export function rankPartnersByProximity(partners, target, limit = 5) {
     if (left.sameCity !== right.sameCity) return left.sameCity - right.sameCity;
     if (left.sameCanton !== right.sameCanton) return left.sameCanton - right.sameCanton;
     if (left.sameCountry !== right.sameCountry) return left.sameCountry - right.sameCountry;
+    if (left.rating !== right.rating) return right.rating - left.rating;
+    if (left.reviewCount !== right.reviewCount) return right.reviewCount - left.reviewCount;
     return left.id - right.id;
   });
 

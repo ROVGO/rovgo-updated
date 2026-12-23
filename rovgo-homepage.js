@@ -2284,7 +2284,21 @@
       const queryRaw = sanitizeQueryValue(params.get("q"), 2000);
       const countryRaw = sanitizeQueryValue(params.get("country"), 80);
       const trackRaw = digitsOnly(params.get("track") || "").slice(0, 12);
+      const partnerRaw = sanitizeQueryValue(params.get("partner"), 80);
       let shouldScrollForm = false;
+
+      if (partnerRaw) {
+        let note = document.getElementById("rovgoPartnerNote");
+        if (!note) {
+          note = document.createElement("p");
+          note.id = "rovgoPartnerNote";
+          note.setAttribute("role", "status");
+          const hero = document.querySelector(".hero") || document.querySelector("main") || document.body;
+          hero.insertBefore(note, hero.firstChild);
+        }
+        note.textContent = "Direktanfrage für Partner: " + partnerRaw;
+        note.style.cssText = "margin:0 0 14px;padding:10px 12px;border:1px solid rgba(224,90,80,0.35);border-radius:10px;background:#fff7f6;color:#111111;font-weight:700;";
+      }
 
       if (countryRaw) {
         const iso = resolveCountryParam(countryRaw);

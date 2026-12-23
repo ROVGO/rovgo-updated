@@ -66,3 +66,27 @@
 /api/v1/admin/*
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
+
+/BingSiteAuth.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/partner/portal
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/partner/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/invoices/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/certificates
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/reviews
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
