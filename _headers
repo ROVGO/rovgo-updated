@@ -90,3 +90,19 @@
 /api/v1/reviews
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
+
+/appointments/book
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/appointments/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/cron/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/strikes/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow

@@ -6,6 +6,7 @@ import {
   safeFirst,
   safeRun
 } from './db.js';
+import { isIdentityBanned } from './bans.js';
 import { lockPriceForAccount } from './pricing.js';
 import {
   SITE_ORIGIN,
@@ -113,6 +114,9 @@ export async function registerTreuhaender(env, body) {
   }
 
   const record = validation.record;
+  if (await isIdentityBanned(env, { email: record.email, phone: record.phone })) {
+    return { ok: true, status: 200, body: { ok: true, created: false, message: GENERIC_DUPLICATE_MESSAGE } };
+  }
   if (await emailTaken(env, record.email)) {
     return { ok: true, status: 200, body: { ok: true, created: false, message: GENERIC_DUPLICATE_MESSAGE } };
   }

@@ -78,6 +78,12 @@ export function enrichRequestRegion(request = {}) {
 
 export function isActivatedCompany(row) {
   if (!row) return false;
+  if (Number(row.banned) === 1) return false;
+  const suspendedUntil = asTrimmedString(row.suspended_until);
+  if (suspendedUntil) {
+    const parsed = Date.parse(suspendedUntil);
+    if (Number.isFinite(parsed) && parsed > Date.now()) return false;
+  }
   if (treuhaenderNeedsStandardRenewal(row)) return false;
   const status = asTrimmedString(row.status).toLowerCase();
   if (status === 'pending' || status === 'inactive' || status === 'disabled' || status === 'rejected') {

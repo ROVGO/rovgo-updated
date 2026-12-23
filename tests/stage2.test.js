@@ -188,19 +188,19 @@ describe('D1 auto-migration', () => {
     assert.match(SQLITE_SEQUENCE_SEED, /INSERT INTO sqlite_sequence/);
     assert.match(schemaSql, /CREATE TABLE IF NOT EXISTS schema_meta/);
     assert.equal(schemaSql.includes("schema_version"), false);
-    assert.equal(SCHEMA_VERSION, '7');
+    assert.equal(SCHEMA_VERSION, '8');
   });
 });
 
 describe('schema_meta cold-start fast path', () => {
-  it('migrates a fresh DB once and stores schema_version = 7 in schema_meta', async () => {
+  it('migrates a fresh DB once and stores schema_version = 8 in schema_meta', async () => {
     const db = createMemoryD1();
     const first = await ensureSchema(db);
     assert.equal(first.ok, true);
     assert.equal(first.initialized, true);
 
     const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
-    assert.equal(String(version.value), '7');
+    assert.equal(String(version.value), '8');
     resetSchemaCache(db);
   });
 
@@ -254,11 +254,11 @@ describe('schema_meta cold-start fast path', () => {
     }
 
     const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
-    assert.equal(String(version.value), '7');
+    assert.equal(String(version.value), '8');
     resetSchemaCache(db);
   });
 
-  it('re-runs migration when schema_version is older and then stores schema_version = 7', async () => {
+  it('re-runs migration when schema_version is older and then stores schema_version = 8', async () => {
     const db = createMemoryD1();
     await ensureSchema(db);
     resetSchemaCache(db);
@@ -274,7 +274,7 @@ describe('schema_meta cold-start fast path', () => {
     assert.equal(queries.some((sql) => /CREATE TABLE IF NOT EXISTS schema_meta/i.test(sql)), true);
 
     const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
-    assert.equal(String(version.value), '7');
+    assert.equal(String(version.value), '8');
     resetSchemaCache(db);
   });
 });

@@ -55,11 +55,19 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
       </div>
       <p class="error hidden" id="dashError"></p>
     </section>
+
+    <section class="card hidden" id="strikesCard">
+      <h2>No-Show Strikes / Moderation</h2>
+      <p class="muted">Meldungen bleiben ausstehend, bis der Owner sie freigibt oder ablehnt.</p>
+      <div id="strikesList"></div>
+      <p class="error hidden" id="strikesError"></p>
+    </section>
   </main>
   <script>
     const KEY_NAME = "rovgo_admin_session";
     const loginCard = document.getElementById("loginCard");
     const dashCard = document.getElementById("dashCard");
+    const strikesCard = document.getElementById("strikesCard");
     const loginError = document.getElementById("loginError");
     const dashError = document.getElementById("dashError");
 
@@ -100,6 +108,65 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
       }
       return data;
     }
+    function renderStrikes(reports) {
+      const root = document.getElementById("strikesList");
+      root.replaceChildren();
+      if (!reports || !reports.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "Keine ausstehenden Meldungen.";
+        root.appendChild(empty);
+        return;
+      }
+      reports.forEach((report) => {
+        const article = document.createElement("article");
+        article.className = "metric";
+        const title = document.createElement("strong");
+        title.textContent = "#" + report.id + " · " + (report.target_type || "") + " · " + (report.order_tracking_id || "");
+        const detail = document.createElement("p");
+        detail.textContent = (report.target_label || "") + " · " + (report.reason || "");
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        const approve = document.createElement("button");
+        approve.type = "button";
+        approve.textContent = "Freigeben";
+        approve.addEventListener("click", () => reviewStrike(report.id, "approved"));
+        const reject = document.createElement("button");
+        reject.type = "button";
+        reject.className = "secondary";
+        reject.textContent = "Ablehnen";
+        reject.addEventListener("click", () => reviewStrike(report.id, "rejected"));
+        actions.appendChild(approve);
+        actions.appendChild(reject);
+        article.appendChild(title);
+        article.appendChild(detail);
+        article.appendChild(actions);
+        root.appendChild(article);
+      });
+    }
+    async function loadStrikes(key) {
+      const response = await fetch("/api/v1/admin/strikes?status=pending", {
+        headers: { Authorization: "Bearer " + key }
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "strikes failed");
+      renderStrikes(data.reports || []);
+    }
+    async function reviewStrike(id, decision) {
+      const errorNode = document.getElementById("strikesError");
+      showError(errorNode, "");
+      try {
+        const response = await fetch("/api/v1/admin/strikes/review", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + readKey(), "Content-Type": "application/json" },
+          body: JSON.stringify({ id, decision })
+        });
+        if (!response.ok) throw new Error("review failed");
+        await loadStrikes(readKey());
+      } catch {
+        showError(errorNode, "Moderation fehlgeschlagen.");
+      }
+    }
     function render(data) {
       const root = document.getElementById("metrics");
       root.replaceChildren(
@@ -118,7 +185,9 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
       writeKey(key);
       loginCard.classList.add("hidden");
       dashCard.classList.remove("hidden");
+      strikesCard.classList.remove("hidden");
       render(data);
+      await loadStrikes(key);
     }
 
     document.getElementById("loginForm").addEventListener("submit", async (event) => {
@@ -133,8 +202,10 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
     });
     document.getElementById("refreshBtn").addEventListener("click", async () => {
       showError(dashError, "");
-      try { render(await loadAnalytics(readKey())); }
-      catch { showError(dashError, "Aktualisierung fehlgeschlagen."); }
+      try {
+        render(await loadAnalytics(readKey()));
+        await loadStrikes(readKey());
+      } catch { showError(dashError, "Aktualisierung fehlgeschlagen."); }
     });
     document.getElementById("exportBtn").addEventListener("click", async () => {
       showError(dashError, "");
@@ -157,6 +228,7 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
     document.getElementById("logoutBtn").addEventListener("click", () => {
       clearKey();
       dashCard.classList.add("hidden");
+      strikesCard.classList.add("hidden");
       loginCard.classList.remove("hidden");
       document.getElementById("adminKey").value = "";
     });

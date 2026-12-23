@@ -19,6 +19,7 @@ import {
 } from './platform.js';
 import { randomToken } from './crypto.js';
 import { claimLeadAfterRegistration } from './outreach.js';
+import { isIdentityBanned } from './bans.js';
 
 const GENERIC_DUPLICATE_MESSAGE =
   'Thank you. If this registration can be completed, you will receive the next steps. If you already registered with ROVGO, please use your existing access.';
@@ -231,6 +232,10 @@ export async function registerProvider(env, body) {
   }
 
   const record = validation.record;
+  if (await isIdentityBanned(env, { email: record.email, phone: record.phone })) {
+    return { ok: true, status: 200, body: genericDuplicateResponse() };
+  }
+
   const existing = await findExistingByEmail(env, record.email);
   if (!existing.ok) {
     return { ok: false, status: 503, error: 'D1 is not available' };

@@ -107,6 +107,9 @@ export async function submitInstantRequest(env, body, runtime = {}) {
   }
 
   const created = await persistAndNotify(env, validation.record, runtime);
+  if (created.ok === false) {
+    return { ok: false, status: created.status || 403, body: { ok: false, error: created.error || 'Request cannot be processed' } };
+  }
   return {
     ok: true,
     status: 200,
