@@ -63,7 +63,10 @@ function emptyResult(dbReady) {
     is_founding_member: false,
     source_platform: 'rovgo',
     ecosystem_user_id: null,
-    referral_code: null
+    referral_code: null,
+    gold_partner: false,
+    free_months_earned: 0,
+    subscription_free_until: null
   };
 }
 
@@ -83,7 +86,10 @@ function publicAccount(row, extras = {}) {
     is_founding_member: Number(row.is_founding_member || 0) === 1,
     source_platform: asTrimmedString(row.source_platform) || 'rovgo',
     ecosystem_user_id: asTrimmedString(row.ecosystem_user_id) || extras.ecosystem_user_id || null,
-    referral_code: asTrimmedString(row.referral_code) || null
+    referral_code: asTrimmedString(row.referral_code) || null,
+    gold_partner: Number(row.gold_partner || extras.gold_partner || 0) === 1,
+    free_months_earned: Number(row.free_months_earned || extras.free_months_earned || 0) || 0,
+    subscription_free_until: asTrimmedString(row.subscription_free_until || row.free_until || extras.subscription_free_until) || null
   };
 }
 
@@ -94,29 +100,47 @@ async function lookupAccount(env, email, ecosystemUserId) {
       `SELECT * FROM providers WHERE LOWER(email) = LOWER(?) LIMIT 1`,
       [email]
     );
-    if (provider.ok && provider.row) {
-      return { row: provider.row, account_type: 'provider' };
-    }
     const partner = await safeFirst(
       env,
       `SELECT * FROM partners WHERE LOWER(email) = LOWER(?) LIMIT 1`,
       [email]
     );
-    if (partner.ok && partner.row) {
-      return { row: partner.row, account_type: 'partner' };
-    }
     const subscription = await safeFirst(
       env,
       `SELECT * FROM subscriptions WHERE LOWER(email) = LOWER(?) ORDER BY id DESC LIMIT 1`,
       [email]
     );
-    if (subscription.ok && subscription.row) {
+    const subscriptionRow = subscription.ok ? subscription.row : null;
+    if (provider.ok && provider.row) {
       return {
         row: {
-          ...subscription.row,
-          status: subscription.row.status,
-          subscription_status: subscription.row.status,
-          tier: subscription.row.tier
+          ...provider.row,
+          subscription_status: (subscriptionRow && subscriptionRow.status) || provider.row.subscription_status,
+          subscription_free_until: (subscriptionRow && subscriptionRow.free_until) || provider.row.subscription_free_until,
+          gold_partner: Number(provider.row.gold_partner || (subscriptionRow && subscriptionRow.gold_partner) || 0)
+        },
+        account_type: 'provider'
+      };
+    }
+    if (partner.ok && partner.row) {
+      return {
+        row: {
+          ...partner.row,
+          subscription_status: (subscriptionRow && subscriptionRow.status) || partner.row.subscription_status,
+          subscription_free_until: (subscriptionRow && subscriptionRow.free_until) || partner.row.subscription_free_until,
+          gold_partner: Number(partner.row.gold_partner || (subscriptionRow && subscriptionRow.gold_partner) || 0)
+        },
+        account_type: 'partner'
+      };
+    }
+    if (subscriptionRow) {
+      return {
+        row: {
+          ...subscriptionRow,
+          status: subscriptionRow.status,
+          subscription_status: subscriptionRow.status,
+          tier: subscriptionRow.tier,
+          subscription_free_until: subscriptionRow.free_until
         },
         account_type: 'subscription'
       };

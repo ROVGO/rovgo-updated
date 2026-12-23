@@ -4,7 +4,7 @@
 // schema_meta.schema_version is written only after a successful migration so
 // older live databases never skip needed column additions.
 
-export const SCHEMA_VERSION = '2';
+export const SCHEMA_VERSION = '3';
 
 export const SCHEMA_META_DDL = `CREATE TABLE IF NOT EXISTS schema_meta (
   key TEXT PRIMARY KEY,
@@ -36,6 +36,8 @@ export const CREATE_TABLE_STATEMENTS = [
   referral_code TEXT,
   referred_by TEXT,
   free_months_earned INTEGER DEFAULT 0,
+  gold_partner INTEGER DEFAULT 0,
+  subscription_free_until TEXT,
   source_platform TEXT DEFAULT 'rovgo',
   ecosystem_user_id TEXT,
   updated_at TEXT
@@ -78,6 +80,8 @@ export const CREATE_TABLE_STATEMENTS = [
   referral_code TEXT UNIQUE,
   referred_by TEXT,
   free_months_earned INTEGER NOT NULL DEFAULT 0,
+  gold_partner INTEGER NOT NULL DEFAULT 0,
+  subscription_free_until TEXT,
   stripe_customer_id TEXT,
   source_platform TEXT DEFAULT 'rovgo',
   ecosystem_user_id TEXT,
@@ -121,6 +125,8 @@ export const CREATE_TABLE_STATEMENTS = [
   status TEXT NOT NULL DEFAULT 'active',
   amount_chf REAL,
   source_platform TEXT NOT NULL DEFAULT 'rovgo',
+  free_until TEXT,
+  gold_partner INTEGER DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT
 )`,
@@ -133,6 +139,16 @@ export const CREATE_TABLE_STATEMENTS = [
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (referrer_partner_id) REFERENCES partners(id),
   FOREIGN KEY (referred_partner_id) REFERENCES partners(id)
+)`,
+  `CREATE TABLE IF NOT EXISTS gold_partner_rewards (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  referrer_partner_id INTEGER NOT NULL,
+  reward_index INTEGER NOT NULL,
+  months INTEGER NOT NULL DEFAULT 3,
+  days INTEGER NOT NULL DEFAULT 90,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(referrer_partner_id, reward_index),
+  FOREIGN KEY (referrer_partner_id) REFERENCES partners(id)
 )`,
   `CREATE TABLE IF NOT EXISTS rate_limits (
   key TEXT PRIMARY KEY,
@@ -164,13 +180,19 @@ export const ALTER_STATEMENTS = [
   `ALTER TABLE providers ADD COLUMN referral_code TEXT`,
   `ALTER TABLE providers ADD COLUMN referred_by TEXT`,
   `ALTER TABLE providers ADD COLUMN free_months_earned INTEGER DEFAULT 0`,
+  `ALTER TABLE providers ADD COLUMN gold_partner INTEGER DEFAULT 0`,
+  `ALTER TABLE providers ADD COLUMN subscription_free_until TEXT`,
   `ALTER TABLE providers ADD COLUMN source_platform TEXT DEFAULT 'rovgo'`,
   `ALTER TABLE providers ADD COLUMN ecosystem_user_id TEXT`,
   `ALTER TABLE providers ADD COLUMN updated_at TEXT`,
   `ALTER TABLE partners ADD COLUMN source_platform TEXT DEFAULT 'rovgo'`,
   `ALTER TABLE partners ADD COLUMN ecosystem_user_id TEXT`,
   `ALTER TABLE partners ADD COLUMN subscription_status TEXT DEFAULT 'free'`,
-  `ALTER TABLE payments ADD COLUMN source_platform TEXT DEFAULT 'rovgo'`
+  `ALTER TABLE partners ADD COLUMN gold_partner INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE partners ADD COLUMN subscription_free_until TEXT`,
+  `ALTER TABLE payments ADD COLUMN source_platform TEXT DEFAULT 'rovgo'`,
+  `ALTER TABLE subscriptions ADD COLUMN free_until TEXT`,
+  `ALTER TABLE subscriptions ADD COLUMN gold_partner INTEGER DEFAULT 0`
 ];
 
 export const BACKFILL_STATEMENTS = [
@@ -219,6 +241,7 @@ export const INDEX_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_partner_id)`,
   `CREATE INDEX IF NOT EXISTS idx_referrals_referred ON referrals(referred_partner_id)`,
   `CREATE INDEX IF NOT EXISTS idx_referrals_status ON referrals(status)`,
+  `CREATE INDEX IF NOT EXISTS idx_gold_partner_rewards_referrer ON gold_partner_rewards(referrer_partner_id)`,
   `CREATE INDEX IF NOT EXISTS idx_rate_limits_window_start ON rate_limits(window_start)`
 ];
 
@@ -249,5 +272,6 @@ export const REQUIRED_TABLES = [
   'payments',
   'subscriptions',
   'referrals',
+  'gold_partner_rewards',
   'rate_limits'
 ];

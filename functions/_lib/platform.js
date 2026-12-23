@@ -142,7 +142,9 @@ export function platformInfo() {
       sitemap: SITE_ORIGIN + '/sitemap.xml',
       sitemap_partners: SITE_ORIGIN + '/sitemap-partners.xml',
       llms_txt: SITE_ORIGIN + '/llms.txt',
-      openapi: SITE_ORIGIN + '/openapi.json'
+      openapi: SITE_ORIGIN + '/openapi.json',
+      partner_werden: SITE_ORIGIN + '/partner-werden',
+      provider_register: SITE_ORIGIN + '/api/v1/providers/register'
     }
   };
 }

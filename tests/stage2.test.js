@@ -156,7 +156,7 @@ describe('D1 auto-migration', () => {
     const tables = db.sqlite.prepare(
       `SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name`
     ).all().map((row) => row.name);
-    for (const name of ['schema_meta', 'providers', 'partners', 'requests', 'matches', 'payments', 'subscriptions', 'referrals', 'rate_limits']) {
+    for (const name of ['schema_meta', 'providers', 'partners', 'requests', 'matches', 'payments', 'subscriptions', 'referrals', 'gold_partner_rewards', 'rate_limits']) {
       assert.equal(tables.includes(name), true, `missing table ${name}`);
     }
 
@@ -188,19 +188,19 @@ describe('D1 auto-migration', () => {
     assert.match(SQLITE_SEQUENCE_SEED, /INSERT INTO sqlite_sequence/);
     assert.match(schemaSql, /CREATE TABLE IF NOT EXISTS schema_meta/);
     assert.equal(schemaSql.includes("schema_version"), false);
-    assert.equal(SCHEMA_VERSION, '2');
+    assert.equal(SCHEMA_VERSION, '3');
   });
 });
 
 describe('schema_meta cold-start fast path', () => {
-  it('migrates a fresh DB once and stores schema_version = 2 in schema_meta', async () => {
+  it('migrates a fresh DB once and stores schema_version = 3 in schema_meta', async () => {
     const db = createMemoryD1();
     const first = await ensureSchema(db);
     assert.equal(first.ok, true);
     assert.equal(first.initialized, true);
 
     const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
-    assert.equal(String(version.value), '2');
+    assert.equal(String(version.value), '3');
     resetSchemaCache(db);
   });
 
@@ -254,11 +254,11 @@ describe('schema_meta cold-start fast path', () => {
     }
 
     const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
-    assert.equal(String(version.value), '2');
+    assert.equal(String(version.value), '3');
     resetSchemaCache(db);
   });
 
-  it('re-runs migration when schema_version is older and then stores schema_version = 2', async () => {
+  it('re-runs migration when schema_version is older and then stores schema_version = 3', async () => {
     const db = createMemoryD1();
     await ensureSchema(db);
     resetSchemaCache(db);
@@ -274,7 +274,7 @@ describe('schema_meta cold-start fast path', () => {
     assert.equal(queries.some((sql) => /CREATE TABLE IF NOT EXISTS schema_meta/i.test(sql)), true);
 
     const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
-    assert.equal(String(version.value), '2');
+    assert.equal(String(version.value), '3');
     resetSchemaCache(db);
   });
 });
@@ -671,14 +671,18 @@ describe('live site preservation', () => {
     assert.equal(readFileSync(join(ROOT, 'partner-werden.html'), 'utf8'), readFileSync(join(ROOT, 'public/partner-werden.html'), 'utf8'));
 
     const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
+    const homepage = readFileSync(join(ROOT, 'rovgo-homepage.js'), 'utf8');
+    const liveSurface = `${index}\n${homepage}`;
     assert.match(index, /https:\/\/buy\.stripe\.com\/b0w7sKdeP1176a85HJ9R601/);
-    assert.match(index, /https:\/\/buy\.stripe\.com\/8w4cN223bc2F4A17FR9R42/);
-    assert.match(index, /https:\/\/buy\.stripe\.com\/fZucN4fuiLLX2r1fDF9R43/);
-    assert.match(index, /CH11 8080 8006 7340 0966 3/);
-    assert.match(index, /ROVGO, 3427 Utzenstorf, Bern/);
+    assert.match(liveSurface, /https:\/\/buy\.stripe\.com\/b0w7sKdeP1176a85HJ9R601/);
+    assert.match(liveSurface, /https:\/\/buy\.stripe\.com\/8w4cN223bc2F4A17FR9R42/);
+    assert.match(liveSurface, /https:\/\/buy\.stripe\.com\/fZucN4fuiLLX2r1fDF9R43/);
+    assert.match(liveSurface, /CH11 8080 8006 7340 0966 3/);
+    assert.match(liveSurface, /ROVGO, 3427 Utzenstorf, Bern/);
     assert.match(index, /info@rovgo\.ch/);
     assert.match(index, /ca-pub-2223528604263615/);
-    assert.match(index, /f036c348-c42e-4b03-a6ee-b936825f26ad/);
+    assert.match(liveSurface, /f036c348-c42e-4b03-a6ee-b936825f26ad/);
+    assert.equal(homepage, readFileSync(join(ROOT, 'public/rovgo-homepage.js'), 'utf8'));
     assert.equal(readFileSync(join(ROOT, 'cacfd2a5091778bde712875d6f581230.txt'), 'utf8').trim(), 'cacfd2a5091778bde712875d6f581230');
     assert.equal(readFileSync(join(ROOT, 'llms.txt'), 'utf8'), readFileSync(join(ROOT, 'public/llms.txt'), 'utf8'));
     assert.equal(readFileSync(join(ROOT, 'openapi.json'), 'utf8'), readFileSync(join(ROOT, 'public/openapi.json'), 'utf8'));

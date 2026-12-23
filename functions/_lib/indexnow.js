@@ -117,6 +117,35 @@ export async function collectSitemapUrls(env, fetchImpl) {
   };
 }
 
+export const REGISTRATION_INDEXNOW_URLS = [
+  'https://rovgo.ch/partner-werden',
+  'https://rovgo.ch/sitemap-partners.xml'
+];
+
+export function publicPartnerIndexUrl(partner) {
+  const params = new URLSearchParams();
+  const sector = partner && (partner.sector || partner.category);
+  const country = partner && partner.country;
+  const ref = partner && (partner.referral_code || partner.slug);
+  if (sector) params.set('sector', String(sector));
+  if (country) params.set('country', String(country));
+  if (ref) params.set('ref', String(ref).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64));
+  const query = params.toString();
+  return query ? `https://rovgo.ch/?${query}` : 'https://rovgo.ch/';
+}
+
+export async function notifyRegistrationIndexNow(env) {
+  return notifyIndexNow(REGISTRATION_INDEXNOW_URLS, env);
+}
+
+export async function notifyActivatedPartnerIndexNow(partner, env) {
+  const urls = ['https://rovgo.ch/sitemap-partners.xml'];
+  if (partner && String(partner.status || '').toLowerCase() === 'active') {
+    urls.push(publicPartnerIndexUrl(partner));
+  }
+  return notifyIndexNow(urls, env);
+}
+
 export async function notifyIndexNow(urls, env) {
   const payload = buildIndexNowPayload(urls, env, DEFAULT_URL_LIMIT);
   if (!payload.urlList.length) {

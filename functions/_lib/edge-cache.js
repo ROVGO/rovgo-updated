@@ -1,0 +1,185 @@
+const STATIC_PAGE_PATHS = new Set([
+  '/',
+  '/index.html',
+  '/partner-werden',
+  '/partner-werden.html',
+  '/impressum',
+  '/impressum.html',
+  '/datenschutz',
+  '/datenschutz.html',
+  '/agb',
+  '/agb.html'
+]);
+
+export const STATIC_CACHE_CONTROL =
+  'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400';
+export const NO_STORE_CACHE_CONTROL = 'no-store';
+export const EDGE_CACHE_FRESH_SECONDS = 3600;
+export const EDGE_CACHE_STALE_SECONDS = 86400;
+const CACHED_AT_HEADER = 'x-rovgo-cached-at';
+
+function normalizePath(pathname) {
+  const path = String(pathname || '/');
+  if (path.length > 1 && path.endsWith('/')) return path.slice(0, -1) || '/';
+  return path || '/';
+}
+
+export function isSitemapPath(pathname) {
+  return /^\/sitemap[^/]*\.xml$/i.test(normalizePath(pathname));
+}
+
+export function isStaticCachePath(pathname) {
+  const path = normalizePath(pathname);
+  return STATIC_PAGE_PATHS.has(path) || isSitemapPath(path);
+}
+
+export function isUncacheablePath(pathname) {
+  const path = normalizePath(pathname).toLowerCase();
+  return path === '/mcp'
+    || path.startsWith('/api/')
+    || path.startsWith('/api')
+    || path.includes('/webhook');
+}
+
+export function hasPersonalQuery(url) {
+  return url.searchParams.has('track') || url.searchParams.has('ref');
+}
+
+export function deploymentCacheId(env) {
+  const sha = env && (env.CF_PAGES_COMMIT_SHA || env.CF_PAGES_DEPLOYMENT_ID);
+  const value = sha == null ? '' : String(sha).trim();
+  return value || 'local';
+}
+
+export function isEdgeCacheableRequest(request) {
+  if (!request) return false;
+  const method = String(request.method || 'GET').toUpperCase();
+  if (method !== 'GET' && method !== 'HEAD') return false;
+  if (request.headers && request.headers.get('Authorization')) return false;
+
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch {
+    return false;
+  }
+
+  if (isUncacheablePath(url.pathname)) return false;
+  if (!isStaticCachePath(url.pathname)) return false;
+  // ?ref= and ?track= responses set cookies, so they are personalized.
+  if (hasPersonalQuery(url)) return false;
+  return true;
+}
+
+export function cacheKeyFor(request, env) {
+  const url = new URL(request.url);
+  url.hash = '';
+  // Workers Cache API is not purged on a new Pages deploy, so the deployment
+  // identity must be part of the key.
+  const keyUrl = new URL('https://rovgo.ch/__rovgo_edge_cache');
+  keyUrl.searchParams.set('deploy', deploymentCacheId(env));
+  keyUrl.searchParams.set('url', url.toString());
+  return new Request(keyUrl.toString(), { method: 'GET' });
+}
+
+function edgeCache() {
+  try {
+    return typeof caches !== 'undefined' && caches && caches.default ? caches.default : null;
+  } catch {
+    return null;
+  }
+}
+
+function stripInternalHeaders(headers) {
+  const next = new Headers(headers);
+  next.delete(CACHED_AT_HEADER);
+  return next;
+}
+
+function cachedAtMs(response) {
+  const raw = response && response.headers ? response.headers.get(CACHED_AT_HEADER) : '';
+  const value = Number(raw);
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+export async function matchEdgeCache(request, env) {
+  const cache = edgeCache();
+  if (!cache || !isEdgeCacheableRequest(request)) return null;
+
+  try {
+    const hit = await cache.match(cacheKeyFor(request, env));
+    if (!hit) return null;
+
+    const storedAt = cachedAtMs(hit);
+    const ageSeconds = storedAt ? (Date.now() - storedAt) / 1000 : 0;
+    if (storedAt && ageSeconds > EDGE_CACHE_FRESH_SECONDS + EDGE_CACHE_STALE_SECONDS) {
+      return null;
+    }
+
+    const headers = stripInternalHeaders(hit.headers);
+    const body = request.method === 'HEAD' ? null : hit.body;
+    return {
+      response: new Response(body, {
+        status: hit.status,
+        statusText: hit.statusText,
+        headers
+      }),
+      revalidate: Boolean(storedAt && ageSeconds > EDGE_CACHE_FRESH_SECONDS)
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function shouldStoreEdgeCache(request, response) {
+  if (!isEdgeCacheableRequest(request) || !response) return false;
+  if (response.status !== 200) return false;
+  if (response.headers.get('Set-Cookie')) return false;
+  const cacheControl = String(response.headers.get('Cache-Control') || '').toLowerCase();
+  if (cacheControl.includes('no-store') || cacheControl.includes('private')) return false;
+  return true;
+}
+
+export async function putEdgeCache(request, response, env) {
+  const cache = edgeCache();
+  if (!cache || !shouldStoreEdgeCache(request, response)) return false;
+
+  try {
+    const headers = new Headers(response.headers);
+    headers.set('Cache-Control', STATIC_CACHE_CONTROL);
+    headers.set(CACHED_AT_HEADER, String(Date.now()));
+    const stored = new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers
+    });
+    await cache.put(cacheKeyFor(request, env), stored);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function applyEdgeCacheHeaders(request, headers) {
+  let url;
+  try {
+    url = new URL(request.url);
+  } catch {
+    headers.set('Cache-Control', NO_STORE_CACHE_CONTROL);
+    return headers;
+  }
+
+  if (isEdgeCacheableRequest(request)) {
+    headers.set('Cache-Control', STATIC_CACHE_CONTROL);
+    return headers;
+  }
+
+  if (
+    isUncacheablePath(url.pathname)
+    || hasPersonalQuery(url)
+    || String(request.method || 'GET').toUpperCase() !== 'GET'
+  ) {
+    headers.set('Cache-Control', NO_STORE_CACHE_CONTROL);
+  }
+  return headers;
+}

@@ -5,6 +5,7 @@
   "version": "1.0.0",
   "description": "ROVGO MCP for platform facts, partner search, and booking requests.",
   "websiteUrl": "https://rovgo.ch/",
+  "providerRegistrationUrl": "https://rovgo.ch/partner-werden",
   "icons": [
     {
       "src": "https://rovgo.ch/favicon.svg",
@@ -48,6 +49,7 @@
     "openapi": "https://rovgo.ch/openapi.json",
     "llms_txt": "https://rovgo.ch/llms.txt",
     "ecosystem": "https://rovgo.ch/.well-known/rovgo-ecosystem.json",
-    "ecosystem_verify": "https://rovgo.ch/api/v1/ecosystem/verify"
+    "ecosystem_verify": "https://rovgo.ch/api/v1/ecosystem/verify",
+    "provider_registration": "https://rovgo.ch/partner-werden"
   }
 }

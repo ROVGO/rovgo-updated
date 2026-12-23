@@ -1,0 +1,57 @@
+# Cache-Control for static pages and sitemaps.
+# Cloudflare Pages Functions middleware also sets these headers and stores
+# responses in the Cache API, because middleware-handled responses are otherwise
+# marked DYNAMIC and are not served from the edge cache.
+# Browser max-age stays short so a new deploy is not stuck in browsers.
+#
+# Query strings such as ?ref= and ?track= are personalized: middleware sets
+# cookies on those responses and forces Cache-Control: no-store. Do not rely on
+# this path-only _headers file to keep referral URLs uncached.
+
+/
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/index.html
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/partner-werden
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/partner-werden.html
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/impressum
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/impressum.html
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/datenschutz
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/datenschutz.html
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/agb
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/agb.html
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/sitemap.xml
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/sitemap-core.xml
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/sitemap-cities.xml
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/sitemap-partners.xml
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/api/*
+  Cache-Control: no-store
+
+/mcp
+  Cache-Control: no-store

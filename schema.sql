@@ -34,6 +34,8 @@ CREATE TABLE IF NOT EXISTS providers (
   referral_code TEXT,
   referred_by TEXT,
   free_months_earned INTEGER DEFAULT 0,
+  gold_partner INTEGER DEFAULT 0,
+  subscription_free_until TEXT,
   source_platform TEXT DEFAULT 'rovgo',
   ecosystem_user_id TEXT,
   updated_at TEXT
@@ -78,6 +80,8 @@ CREATE TABLE IF NOT EXISTS partners (
   referral_code TEXT UNIQUE,
   referred_by TEXT,
   free_months_earned INTEGER NOT NULL DEFAULT 0,
+  gold_partner INTEGER NOT NULL DEFAULT 0,
+  subscription_free_until TEXT,
   stripe_customer_id TEXT,
   source_platform TEXT DEFAULT 'rovgo',
   ecosystem_user_id TEXT,
@@ -124,6 +128,8 @@ CREATE TABLE IF NOT EXISTS subscriptions (
   status TEXT NOT NULL DEFAULT 'active',
   amount_chf REAL,
   source_platform TEXT NOT NULL DEFAULT 'rovgo',
+  free_until TEXT,
+  gold_partner INTEGER DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT
 );
@@ -137,6 +143,17 @@ CREATE TABLE IF NOT EXISTS referrals (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (referrer_partner_id) REFERENCES partners(id),
   FOREIGN KEY (referred_partner_id) REFERENCES partners(id)
+);
+
+CREATE TABLE IF NOT EXISTS gold_partner_rewards (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  referrer_partner_id INTEGER NOT NULL,
+  reward_index INTEGER NOT NULL,
+  months INTEGER NOT NULL DEFAULT 3,
+  days INTEGER NOT NULL DEFAULT 90,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(referrer_partner_id, reward_index),
+  FOREIGN KEY (referrer_partner_id) REFERENCES partners(id)
 );
 
 CREATE TABLE IF NOT EXISTS rate_limits (
@@ -186,6 +203,8 @@ CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status);
 CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_partner_id);
 CREATE INDEX IF NOT EXISTS idx_referrals_referred ON referrals(referred_partner_id);
 CREATE INDEX IF NOT EXISTS idx_referrals_status ON referrals(status);
+
+CREATE INDEX IF NOT EXISTS idx_gold_partner_rewards_referrer ON gold_partner_rewards(referrer_partner_id);
 
 CREATE INDEX IF NOT EXISTS idx_rate_limits_window_start ON rate_limits(window_start);
 

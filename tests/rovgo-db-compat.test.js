@@ -247,13 +247,14 @@ describe('ecosystem verify and discovery files', () => {
     assert.equal(ecosystem.machine_endpoints.ecosystem_verify_api, 'https://rovgo.ch/api/v1/ecosystem/verify');
 
     const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
+    const homepage = readFileSync(join(ROOT, 'rovgo-homepage.js'), 'utf8');
     assert.match(index, /"@type": "Organization"/);
     assert.match(index, /"@type": "Service"/);
     assert.match(index, /"@type": "FAQPage"/);
     assert.match(index, /0% Provision/);
     assert.match(index, /29 \/ 14 \/ 7 CHF/);
     assert.match(index, /nDSG/);
-    assert.match(index, /client_reference_id/);
+    assert.match(`${index}\n${homepage}`, /client_reference_id/);
     assert.equal((index.match(/"@type": "Organization"/g) || []).length, 1);
   });
 

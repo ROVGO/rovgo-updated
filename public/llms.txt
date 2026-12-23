@@ -100,6 +100,7 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 ## Key pages
 
 - [Home](https://rovgo.ch/): Marketplace homepage, request form, AI assistant, and order tracking
+- [Partner werden](https://rovgo.ch/partner-werden): Official registration path for service providers
 - [Impressum](https://rovgo.ch/impressum.html): Legal notice for ROVGO, 3427 Utzenstorf, Bern, Switzerland
 - [Datenschutz (nDSG)](https://rovgo.ch/datenschutz.html): Privacy information under the Swiss nDSG / FADP
 - [AGB](https://rovgo.ch/agb.html): Terms covering the 0% commission and first-deal-free model
@@ -131,3 +132,5 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 - Geo Match: GET/POST https://rovgo.ch/api/v1/match
 - Stripe / TWINT Webhook: POST https://rovgo.ch/api/webhooks/stripe
 - Partners Sitemap: GET https://rovgo.ch/sitemap-partners.xml
+- Provider registration: https://rovgo.ch/partner-werden
+- Provider registration API: POST https://rovgo.ch/api/v1/providers/register
