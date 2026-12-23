@@ -1,6 +1,6 @@
 const BING_SITE_AUTH_XML = `<?xml version="1.0"?>
 <users>
-	<user>2A8FB52AA7870012BFCED92888304288</user>
+	<user>2A8FB52AA7B700126FCED928B83D4268</user>
 </users>
 `;
 
