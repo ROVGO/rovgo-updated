@@ -147,7 +147,7 @@
       "get": {
         "operationId": "mcpDiscoveryManifest",
         "summary": "MCP discovery manifest",
-        "description": "Official MCP discovery document for https://rovgo.ch/mcp, including get_platform_info, search_services, and create_booking_request.",
+        "description": "Official MCP discovery document for https://rovgo.ch/mcp, including get_platform_info, search_services, create_booking_request, create_instant_request, get_instant_estimate, and get_request_status.",
         "responses": {
           "200": {
             "description": "MCP server card and tool listing"
@@ -210,7 +210,7 @@
       "post": {
         "operationId": "mcpJsonRpc",
         "summary": "MCP JSON-RPC 2.0 endpoint",
-        "description": "Supports initialize, notifications/initialized, ping, tools/list, and tools/call for get_platform_info, search_services, and create_booking_request.",
+        "description": "Supports initialize, notifications/initialized, ping, tools/list, and tools/call for get_platform_info, search_services, create_booking_request, create_instant_request, get_instant_estimate, and get_request_status.",
         "requestBody": {
           "required": true,
           "content": {

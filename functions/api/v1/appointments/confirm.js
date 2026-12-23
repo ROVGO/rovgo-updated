@@ -1,7 +1,7 @@
 import { confirmAppointment } from '../../../_lib/appointments.js';
-import { readJsonBody } from '../../../_lib/platform.js';
-import { privateHtml, privateJson, privateOptions } from '../../../_lib/private-response.js';
-import { escapeHtml } from '../../../_lib/private-response.js';
+import { loadRequestRepeatFields } from '../../../_lib/db.js';
+import { buildRepeatRequestUrl, readJsonBody } from '../../../_lib/platform.js';
+import { escapeHtml, privateHtml, privateJson, privateOptions, renderRepeatRequestCta } from '../../../_lib/private-response.js';
 
 export async function onRequestOptions() {
   return privateOptions();
@@ -42,8 +42,13 @@ export async function onRequestPost(context) {
     }
     return privateJson({ ok: false, error: result.error }, result.status || 400);
   }
+  const repeat = await loadRequestRepeatFields(context.env, result.appointment.order_tracking_id);
   if (wantsHtml) {
-    return privateHtml(`<!DOCTYPE html><html lang="de"><body><h1>Termin bestätigt</h1><p>Auftrag ${escapeHtml(result.appointment.order_tracking_id)}</p></body></html>`);
+    return privateHtml(`<!DOCTYPE html><html lang="de"><body><h1>Termin bestätigt</h1><p>Auftrag ${escapeHtml(result.appointment.order_tracking_id)}</p>${renderRepeatRequestCta(repeat)}</body></html>`);
   }
-  return privateJson({ ok: true, appointment: result.appointment });
+  return privateJson({
+    ok: true,
+    appointment: result.appointment,
+    repeat_request_url: buildRepeatRequestUrl(repeat)
+  });
 }

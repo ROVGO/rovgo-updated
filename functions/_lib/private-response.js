@@ -1,4 +1,9 @@
-import { CORS_HEADERS } from './platform.js';
+import {
+  CORS_HEADERS,
+  buildRepeatRequestUrl,
+  repeatRequestCtaLabel,
+  sanitizeLang
+} from './platform.js';
 
 export const PRIVATE_HEADERS = {
   'Cache-Control': 'no-store',
@@ -64,4 +69,14 @@ export function escapeHtml(value) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+export function renderRepeatRequestCta({ sector, city, lang } = {}) {
+  const safeLang = sanitizeLang(lang);
+  const href = buildRepeatRequestUrl({ sector, city, lang: safeLang });
+  const label = repeatRequestCtaLabel(safeLang);
+  const dir = safeLang === 'ar' ? 'rtl' : 'ltr';
+  return `<p class="no-print" dir="${dir}" style="margin:24px 0 0;">
+    <a href="${escapeHtml(href)}" style="display:inline-block;background:#D52B1E;color:#fff;text-decoration:none;border-radius:8px;min-height:44px;line-height:44px;padding:0 16px;font-weight:800;">${escapeHtml(label)}</a>
+  </p>`;
 }

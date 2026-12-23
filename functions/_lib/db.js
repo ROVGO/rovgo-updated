@@ -308,6 +308,23 @@ export function hasDb(env) {
   return Boolean(env && env.DB && typeof env.DB.prepare === 'function');
 }
 
+export async function loadRequestRepeatFields(env, trackingId) {
+  const id = asTrimmedString(trackingId);
+  const fallback = { sector: '', city: '', lang: 'de' };
+  if (!id) return fallback;
+  const found = await safeFirst(
+    env,
+    `SELECT sector, category, city, lang, language FROM requests WHERE tracking_id = ? LIMIT 1`,
+    [id]
+  );
+  if (!found.ok || !found.row) return fallback;
+  return {
+    sector: asTrimmedString(found.row.sector || found.row.category),
+    city: asTrimmedString(found.row.city),
+    lang: asTrimmedString(found.row.lang || found.row.language) || 'de'
+  };
+}
+
 export async function safeFirst(env, sql, params = []) {
   if (!hasDb(env)) return { ok: false, missing: true, row: null };
   try {

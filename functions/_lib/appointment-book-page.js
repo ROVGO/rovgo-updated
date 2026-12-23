@@ -1,4 +1,4 @@
-import { escapeHtml } from './private-response.js';
+import { escapeHtml, renderRepeatRequestCta } from './private-response.js';
 import { parseProposedSlots } from './appointments.js';
 
 function formatSlot(iso) {
@@ -9,7 +9,7 @@ function formatSlot(iso) {
   }
 }
 
-export function renderAppointmentBookPage({ token, slot, appointment, error }) {
+export function renderAppointmentBookPage({ token, slot, appointment, error, repeat }) {
   const slots = appointment ? parseProposedSlots(appointment) : [];
   const selected = Number.isInteger(Number(slot)) ? Number(slot) : null;
   const rows = slots.map((iso, index) => {
@@ -21,10 +21,14 @@ export function renderAppointmentBookPage({ token, slot, appointment, error }) {
   }).join('');
 
   const status = appointment ? appointment.status : '';
+  const showRepeat = !error && (status === 'confirmed' || status === 'completed');
+  const repeatCta = showRepeat ? renderRepeatRequestCta(repeat || {}) : '';
   const body = error
     ? `<p>${escapeHtml(error)}</p>`
     : status === 'confirmed'
-      ? `<p>Dieser Termin ist bereits bestätigt: ${escapeHtml(formatSlot(appointment.confirmed_slot || ''))}</p>`
+      ? `<p>Dieser Termin ist bereits bestätigt: ${escapeHtml(formatSlot(appointment.confirmed_slot || ''))}</p>${repeatCta}`
+      : status === 'completed'
+        ? `<p>Dieser Auftrag ist abgeschlossen.</p>${repeatCta}`
       : `<form method="POST" action="/api/v1/appointments/confirm">
           <input type="hidden" name="token" value="${escapeHtml(token || '')}">
           <p>Bitte wählen Sie einen der vorgeschlagenen Termine. Die Buchung erfolgt erst nach dem Absenden.</p>

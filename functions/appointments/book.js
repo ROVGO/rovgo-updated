@@ -1,5 +1,6 @@
 import { loadAppointmentByToken } from '../_lib/appointments.js';
 import { renderAppointmentBookPage } from '../_lib/appointment-book-page.js';
+import { loadRequestRepeatFields } from '../_lib/db.js';
 import { privateHtml } from '../_lib/private-response.js';
 
 export async function onRequestGet(context) {
@@ -13,10 +14,12 @@ export async function onRequestGet(context) {
   if (!loaded.ok) {
     return privateHtml(renderAppointmentBookPage({ token, error: loaded.error }), loaded.status || 404);
   }
+  const repeat = await loadRequestRepeatFields(context.env, loaded.appointment.order_tracking_id);
   return privateHtml(renderAppointmentBookPage({
     token,
     slot,
-    appointment: loaded.appointment
+    appointment: loaded.appointment,
+    repeat
   }));
 }
 

@@ -51,6 +51,10 @@
     {
       "name": "get_instant_estimate",
       "description": "Return a non-binding Swiss market estimate range, 0% Provision guarantee, and submission instructions."
+    },
+    {
+      "name": "get_request_status",
+      "description": "Look up a ROVGO request with tracking_number and the matching customer_email. Returns a minimal non-PII status payload."
     }
   ],
   "related": {
