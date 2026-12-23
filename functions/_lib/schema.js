@@ -4,7 +4,7 @@
 // schema_meta.schema_version is written only after a successful migration so
 // older live databases never skip needed column additions.
 
-export const SCHEMA_VERSION = '3';
+export const SCHEMA_VERSION = '5';
 
 export const SCHEMA_META_DDL = `CREATE TABLE IF NOT EXISTS schema_meta (
   key TEXT PRIMARY KEY,
@@ -61,7 +61,8 @@ export const CREATE_TABLE_STATEMENTS = [
   lang TEXT DEFAULT 'de',
   source TEXT DEFAULT 'web',
   source_platform TEXT DEFAULT 'rovgo',
-  ecosystem_user_id TEXT
+  ecosystem_user_id TEXT,
+  canton TEXT
 )`,
   `CREATE TABLE IF NOT EXISTS partners (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -154,6 +155,45 @@ export const CREATE_TABLE_STATEMENTS = [
   key TEXT PRIMARY KEY,
   count INTEGER NOT NULL,
   window_start INTEGER NOT NULL
+)`,
+  `CREATE TABLE IF NOT EXISTS outreach_leads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_name TEXT,
+  email TEXT NOT NULL,
+  phone TEXT,
+  sector TEXT,
+  postal_code TEXT,
+  city TEXT,
+  canton TEXT,
+  country TEXT DEFAULT 'CH',
+  lawful_basis TEXT,
+  unsubscribed INTEGER NOT NULL DEFAULT 0,
+  unsubscribed_at TEXT,
+  unsubscribe_token_hash TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT
+)`,
+  `CREATE TABLE IF NOT EXISTS outreach_suppressions (
+  email TEXT PRIMARY KEY,
+  reason TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`,
+  `CREATE TABLE IF NOT EXISTS outreach_deliveries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  request_id INTEGER NOT NULL,
+  outreach_lead_id INTEGER NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL DEFAULT 'pending',
+  skip_reason TEXT,
+  partner_id INTEGER,
+  claimed_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(request_id, outreach_lead_id)
+)`,
+  `CREATE TABLE IF NOT EXISTS outreach_unsubscribe_tokens (
+  token_hash TEXT PRIMARY KEY,
+  outreach_lead_id INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 )`
 ];
 
@@ -192,7 +232,8 @@ export const ALTER_STATEMENTS = [
   `ALTER TABLE partners ADD COLUMN subscription_free_until TEXT`,
   `ALTER TABLE payments ADD COLUMN source_platform TEXT DEFAULT 'rovgo'`,
   `ALTER TABLE subscriptions ADD COLUMN free_until TEXT`,
-  `ALTER TABLE subscriptions ADD COLUMN gold_partner INTEGER DEFAULT 0`
+  `ALTER TABLE subscriptions ADD COLUMN gold_partner INTEGER DEFAULT 0`,
+  `ALTER TABLE requests ADD COLUMN canton TEXT`
 ];
 
 export const BACKFILL_STATEMENTS = [
@@ -242,7 +283,14 @@ export const INDEX_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_referrals_referred ON referrals(referred_partner_id)`,
   `CREATE INDEX IF NOT EXISTS idx_referrals_status ON referrals(status)`,
   `CREATE INDEX IF NOT EXISTS idx_gold_partner_rewards_referrer ON gold_partner_rewards(referrer_partner_id)`,
-  `CREATE INDEX IF NOT EXISTS idx_rate_limits_window_start ON rate_limits(window_start)`
+  `CREATE INDEX IF NOT EXISTS idx_rate_limits_window_start ON rate_limits(window_start)`,
+  `CREATE INDEX IF NOT EXISTS idx_outreach_leads_email ON outreach_leads(email)`,
+  `CREATE INDEX IF NOT EXISTS idx_outreach_leads_postal ON outreach_leads(postal_code)`,
+  `CREATE INDEX IF NOT EXISTS idx_outreach_leads_canton ON outreach_leads(canton)`,
+  `CREATE INDEX IF NOT EXISTS idx_outreach_deliveries_request ON outreach_deliveries(request_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_outreach_deliveries_lead ON outreach_deliveries(outreach_lead_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_requests_canton ON requests(canton)`,
+  `CREATE INDEX IF NOT EXISTS idx_outreach_unsubscribe_lead ON outreach_unsubscribe_tokens(outreach_lead_id)`
 ];
 
 export const SCHEMA_STATEMENTS = [
@@ -273,5 +321,9 @@ export const REQUIRED_TABLES = [
   'subscriptions',
   'referrals',
   'gold_partner_rewards',
-  'rate_limits'
+  'rate_limits',
+  'outreach_leads',
+  'outreach_suppressions',
+  'outreach_deliveries',
+  'outreach_unsubscribe_tokens'
 ];

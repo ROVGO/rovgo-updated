@@ -21,6 +21,12 @@ const ADMIN_KEY = 'test-outreach-admin-key';
 const originalFetch = globalThis.fetch;
 const sitemapCore = readFileSync(join(ROOT, 'sitemap-core.xml'), 'utf8');
 const sitemapCities = readFileSync(join(ROOT, 'sitemap-cities.xml'), 'utf8');
+const sitemapLocal = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  '  <url><loc>https://rovgo.ch/reinigung-bern</loc></url>',
+  '</urlset>'
+].join('\n');
 
 function jsonRequest(url, body, headers = {}) {
   return new Request(url, {
@@ -40,6 +46,9 @@ function sitemapFetchMock(options = {}) {
     }
     if (href.includes('sitemap-cities.xml')) {
       return new Response(sitemapCities, { status: 200, headers: { 'Content-Type': 'application/xml' } });
+    }
+    if (href.includes('sitemap-local.xml')) {
+      return new Response(sitemapLocal, { status: 200, headers: { 'Content-Type': 'application/xml' } });
     }
     if (href.includes('api.indexnow.org')) {
       if (options.failIndexNow) throw new Error('blocked live indexnow');
@@ -83,6 +92,9 @@ beforeEach(() => {
     }
     if (href.includes('sitemap-cities.xml')) {
       return new Response(sitemapCities, { status: 200 });
+    }
+    if (href.includes('sitemap-local.xml')) {
+      return new Response(sitemapLocal, { status: 200 });
     }
     return originalFetch(url, options);
   };
@@ -138,7 +150,7 @@ describe('IndexNow admin endpoint', () => {
 
     const collected = await collectSitemapUrls({}, fetchMock);
     const expected = [...new Set(
-      parseSitemapLocs(sitemapCore).concat(parseSitemapLocs(sitemapCities))
+      parseSitemapLocs(sitemapCore).concat(parseSitemapLocs(sitemapCities)).concat(parseSitemapLocs(sitemapLocal))
         .filter((url) => url.startsWith('https://rovgo.ch'))
     )];
     assert.equal(collected.ok, true);

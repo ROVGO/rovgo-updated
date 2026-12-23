@@ -14,7 +14,7 @@ import {
   safeFirst,
   safeRun
 } from './db.js';
-import { anonymizeDescription, rankPartnersByProximity } from './geo.js';
+import { anonymizeDescription, enrichRequestRegion, isActivatedCompany, rankPartnersByProximity, sameServiceRegion } from './geo.js';
 import { validateIntake } from './intake.js';
 import {
   MATCH_TOKEN_TTL_SECONDS,
@@ -112,9 +112,10 @@ export async function findNearestActivePartners(env, request, limit = MATCH_LIMI
     return aliasList.includes(sector);
   });
   const resolved = [];
+  const regionRequest = enrichRequestRegion(request);
   for (const row of matched) {
     if (row.source_table === 'partners' && row.id) {
-      resolved.push(row);
+      if (isActivatedCompany(row) && sameServiceRegion(row, regionRequest)) resolved.push(row);
       continue;
     }
     const email = asTrimmedString(row.email).toLowerCase();
@@ -126,13 +127,16 @@ export async function findNearestActivePartners(env, request, limit = MATCH_LIMI
         [email]
       );
       if (linked.ok && linked.row) {
-        resolved.push({ ...row, ...linked.row, source_table: 'partners' });
+        const partnerRow = { ...row, ...linked.row, source_table: 'partners' };
+        if (isActivatedCompany(partnerRow) && sameServiceRegion(partnerRow, regionRequest)) {
+          resolved.push(partnerRow);
+        }
         continue;
       }
     }
-    resolved.push(row);
+    if (isActivatedCompany(row) && sameServiceRegion(row, regionRequest)) resolved.push(row);
   }
-  return rankPartnersByProximity(resolved, request, limit);
+  return rankPartnersByProximity(resolved, regionRequest, limit);
 }
 
 async function existingMatch(env, requestId, partnerId) {

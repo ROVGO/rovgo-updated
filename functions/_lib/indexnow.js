@@ -2,7 +2,7 @@ const INDEXNOW_KEY = 'cacfd2a5091778bde712875d6f581230';
 const INDEXNOW_HOST = 'rovgo.ch';
 const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
 const KEY_LOCATION = `https://${INDEXNOW_HOST}/${INDEXNOW_KEY}.txt`;
-const SITEMAP_FILES = ['sitemap-core.xml', 'sitemap-cities.xml'];
+const SITEMAP_FILES = ['sitemap-core.xml', 'sitemap-cities.xml', 'sitemap-local.xml'];
 const DEFAULT_URL_LIMIT = 100;
 const BATCH_URL_LIMIT = 10000;
 

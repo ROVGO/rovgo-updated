@@ -504,12 +504,15 @@ export function buildPartnerMatchEmail({ partner, request, acceptUrl, summary })
     `Auftragsnummer: ${trackingId}`,
     `Sektor: ${request.sector || '-'}`,
     `Ort: ${place}`,
+    request.customer_name ? `Kunde: ${request.customer_name}` : '',
+    request.customer_email ? `E-Mail: ${request.customer_email}` : '',
+    request.customer_phone ? `Telefon: ${request.customer_phone}` : '',
     summary ? `Zusammenfassung: ${summary}` : '',
     '',
     'Auftrag mit einem Klick annehmen (Link 48 Stunden gültig):',
     acceptUrl,
     '',
-    'Kundendaten werden erst nach der Annahme angezeigt.',
+    'Bitte behandeln Sie die Kundendaten vertraulich nach nDSG / FADP.',
     COPY.de.privacy,
     '',
     COPY.de.signoff,
@@ -521,10 +524,13 @@ export function buildPartnerMatchEmail({ partner, request, acceptUrl, summary })
   <p>auf ROVGO.CH ist eine neue Anfrage in Ihrem Sektor eingegangen.</p>
   <p><strong>Auftragsnummer:</strong> ${escapeHtml(trackingId)}<br>
      <strong>Sektor:</strong> ${escapeHtml(request.sector || '-')}<br>
-     <strong>Ort:</strong> ${escapeHtml(place)}</p>
+     <strong>Ort:</strong> ${escapeHtml(place)}<br>
+     <strong>Kunde:</strong> ${escapeHtml(request.customer_name || '-')}<br>
+     <strong>E-Mail:</strong> ${escapeHtml(request.customer_email || '-')}<br>
+     <strong>Telefon:</strong> ${escapeHtml(request.customer_phone || '-')}</p>
   ${summary ? `<p>${textToHtml(summary)}</p>` : ''}
   <p><a href="${escapeHtml(acceptUrl)}" style="display:inline-block;background:#D52B1E;color:#fff;padding:10px 16px;text-decoration:none;border-radius:4px;">Auftrag annehmen</a></p>
-  <p>Kundendaten werden erst nach der Annahme angezeigt. Der Link ist 48 Stunden gültig.</p>
+  <p>Bitte behandeln Sie die Kundendaten vertraulich nach nDSG / FADP. Der Link ist 48 Stunden gültig.</p>
   ${swissFooterHtml()}
   `);
 

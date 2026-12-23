@@ -217,6 +217,9 @@ ROVGO سوق سويسري وعالمي مدعوم بالذكاء الاصطنا�
 - MCP discovery: https://rovgo.ch/.well-known/mcp.json
 - Ecosystem verify: https://rovgo.ch/api/v1/ecosystem/verify
 - Sitemap: https://rovgo.ch/sitemap.xml
+- Local sitemap: https://rovgo.ch/sitemap-local.xml
+- Local pages: https://rovgo.ch/reinigung-bern , https://rovgo.ch/handwerker-solothurn , https://rovgo.ch/umzug-utzenstorf
+- Quick request: POST https://rovgo.ch/api/v1/quick-request
 - Impressum: https://rovgo.ch/impressum
 - Datenschutz: https://rovgo.ch/datenschutz
 - AGB: https://rovgo.ch/agb

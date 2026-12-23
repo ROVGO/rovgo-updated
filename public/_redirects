@@ -16,6 +16,7 @@
 /rovgo-homepage.js /rovgo-homepage.js 200
 /sitemap-cities.xml /sitemap-cities.xml 200
 /sitemap-core.xml /sitemap-core.xml 200
+/sitemap-local.xml /sitemap-local.xml 200
 /cacfd2a5091778bde712875d6f581230.txt /cacfd2a5091778bde712875d6f581230.txt 200
 
 http://rovgo.ch/* https://rovgo.ch/:splat 301

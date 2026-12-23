@@ -1,4 +1,5 @@
 import { asTrimmedString } from './platform.js';
+import { resolveSwissPlace } from './swiss-places.js';
 
 function normalizePlace(value) {
   return asTrimmedString(value).toLowerCase();
@@ -52,6 +53,53 @@ export function rankPartnersByProximity(partners, target, limit = 5) {
   });
 
   return scored.slice(0, max).map((entry) => entry.partner);
+}
+
+export function enrichRequestRegion(request = {}) {
+  const place = resolveSwissPlace({
+    city: request.city,
+    postal_code: request.postal_code,
+    text: [request.city, request.postal_code, request.canton].filter(Boolean).join(' ')
+  });
+  return {
+    ...request,
+    city: asTrimmedString(request.city) || place.city,
+    postal_code: asTrimmedString(request.postal_code) || place.postal_code,
+    canton: asTrimmedString(request.canton) || place.canton
+  };
+}
+
+export function isActivatedCompany(row) {
+  if (!row) return false;
+  const status = asTrimmedString(row.status).toLowerCase();
+  if (status === 'pending' || status === 'inactive' || status === 'disabled' || status === 'rejected') {
+    return false;
+  }
+  if (row.source_table === 'partners') {
+    return status === 'active';
+  }
+  // Legacy providers predate the status column. NULL/empty is treated as an
+  // activated legacy company; newly registered providers are stored as pending.
+  return !status || status === 'active';
+}
+
+export function sameServiceRegion(row, request) {
+  const target = enrichRequestRegion(request || {});
+  const postal = asTrimmedString(target.postal_code);
+  const city = normalizePlace(target.city);
+  const canton = normalizePlace(target.canton);
+  if (!postal && (!city || city === 'switzerland') && !canton) return false;
+  const rowPostal = asTrimmedString(row && row.postal_code);
+  const rowCity = normalizePlace(row && row.city);
+  const rowCanton = normalizePlace(row && row.canton);
+  if (postal && rowPostal && postal === rowPostal) return true;
+  if (city && city !== 'switzerland' && rowCity && rowCity === city) return true;
+  if (canton && rowCanton && rowCanton === canton) return true;
+  if (!rowCanton && (rowCity || rowPostal)) {
+    const rowPlace = resolveSwissPlace({ city: row.city, postal_code: row.postal_code });
+    if (canton && normalizePlace(rowPlace.canton) === canton) return true;
+  }
+  return false;
 }
 
 export function anonymizeDescription(value, maxChars = 280) {

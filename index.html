@@ -207,6 +207,16 @@
     .lang-bar button.active { background: var(--red); color: #fff; }
     .btn-partner { background: var(--red); color: #fff; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
     .btn-partner:hover { background: var(--red-dark); }
+    .quick-request { max-width: 880px; margin: 18px auto 0; padding: 0 20px; }
+    .quick-request-card { background: #fff; border: 2px solid var(--red); border-radius: 14px; padding: 16px; box-shadow: 0 10px 25px rgba(224,90,80,0.08); }
+    .quick-request-card h2 { margin: 0 0 8px; font-size: 18px; color: var(--red); text-align: start; }
+    .quick-request-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .quick-request-row input { flex: 1 1 180px; min-height: 44px; }
+    .quick-request-row button { background: var(--red); color: #fff; border: none; min-height: 44px; padding: 0 18px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .quick-request .privacy-note { text-align: start; }
+    .quick-request .hp { position: absolute; left: -9999px; }
+    [dir="rtl"] .quick-request-card, [dir="rtl"] .quick-request-card h2, [dir="rtl"] .quick-request .privacy-note { text-align: start; }
+    @media (max-width: 640px) { .quick-request-row { flex-direction: column; } .quick-request-row button { width: 100%; } }
     .hero { max-width: 880px; margin: 48px auto 36px; padding: 0 20px; text-align: center; }
     .hero-badge { display: inline-block; color: var(--red); background: rgba(224,90,80,0.08); border: 1px solid rgba(224,90,80,0.25); padding: 5px 15px; border-radius: 20px; font-size: 12.5px; font-weight: 700; margin-bottom: 16px; }
     .hero h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 800; line-height: 1.18; margin-bottom: 14px; color: #111111; }
@@ -499,6 +509,21 @@
       <a href="#partner" class="btn-partner js-partner-cta" data-i18n="partner">Partner werden</a>
     </div>
   </header>
+
+  <section class="quick-request" id="quickRequestSection" aria-labelledby="quickRequestTitle">
+    <form class="quick-request-card" id="quickRequestForm" novalidate>
+      <h2 id="quickRequestTitle" data-i18n="quickTitle">Schnell anfragen</h2>
+      <div class="quick-request-row">
+        <input type="text" id="quickRequestText" name="description" maxlength="500" required data-i18n-placeholder="quickPlaceholder" placeholder="Was brauchen Sie? z. B. Reinigung in Bern">
+        <input type="text" id="quickRequestContact" name="contact" required data-i18n-placeholder="quickContact" placeholder="Telefon oder E-Mail">
+        <button type="submit" data-i18n="quickSubmit">Sofort anfragen</button>
+      </div>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
+      <p class="privacy-note" data-i18n="privacy">Deine Daten werden gemäß nDSG vertraulich behandelt und nicht an Dritte weitergegeben.</p>
+      <div class="form-alert" id="quickRequestAlert"></div>
+      <div class="confirmation" id="quickRequestConfirm"></div>
+    </form>
+  </section>
 
   <section class="hero">
     <div class="hero-badge" data-i18n="badge">0% Provision • nDSG-konform • AI-Powered</div>
@@ -823,7 +848,7 @@
         <svg class="pay-svg" viewBox="0 0 62 24" role="img" aria-label="Stripe"><rect width="62" height="24" rx="4" fill="#635BFF"/><text x="31" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">Stripe</text></svg>
       </div>
       <p data-i18n="paymentModalHint">Zahlen Sie das Partner-Pro-Abo sicher mit TWINT, Karte und weiteren Stripe-Methoden.</p>
-      <p><span data-i18n="paymentModalContact">Fragen? Erreichen Sie uns unter</span> <a href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p>
+      <p><span data-i18n="paymentModalContact">Fragen? Erreichen Sie uns unter</span> <!--email_off--><a href="mailto:info@rovgo.ch">info@rovgo.ch</a><!--/email_off-->.</p>
       <button type="button" id="rovgo-qr-bill-btn" aria-haspopup="dialog" aria-controls="rovgo-qrbill-modal">Swiss QR-Rechnung</button>
       <div class="modal-actions">
         <a class="btn-partner" id="paymentModalLink" href="https://buy.stripe.com/b0w7sKdeP1176a85HJ9R601" target="_blank" rel="noopener noreferrer">Jetzt mit Stripe / TWINT bezahlen</a>

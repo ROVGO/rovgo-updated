@@ -17,6 +17,7 @@ import {
   sanitizeLimited
 } from './platform.js';
 import { randomToken } from './crypto.js';
+import { claimLeadAfterRegistration } from './outreach.js';
 
 const GENERIC_DUPLICATE_MESSAGE =
   'Thank you. If this registration can be completed, you will receive the next steps. If you already registered with ROVGO, please use your existing access.';
@@ -293,12 +294,12 @@ export async function registerProvider(env, body) {
   );
 
   let referred = false;
+  const createdPartner = await safeFirst(
+    env,
+    `SELECT * FROM partners WHERE LOWER(email) = LOWER(?) LIMIT 1`,
+    [record.email]
+  );
   if (partnerInsert.ok && record.referred_by) {
-    const createdPartner = await safeFirst(
-      env,
-      `SELECT * FROM partners WHERE LOWER(email) = LOWER(?) LIMIT 1`,
-      [record.email]
-    );
     const referrer = await findReferrer(env, record.referred_by);
     if (createdPartner.ok && createdPartner.row && referrer) {
       const captured = await recordPendingReferral(env, referrer, createdPartner.row);
@@ -306,10 +307,30 @@ export async function registerProvider(env, body) {
     }
   }
 
+  let leadClaim = null;
+  const leadId = asTrimmedString(body && (body.lead_id || body.leadId));
+  if (leadId && createdPartner.ok && createdPartner.row) {
+    try {
+      leadClaim = await claimLeadAfterRegistration(env, {
+        token: leadId,
+        email: record.email,
+        partnerId: createdPartner.row.id
+      });
+    } catch {
+      leadClaim = null;
+    }
+  }
+
+  const payload = successPayload(record, { referral_code: referralCode, referred });
+  if (leadClaim && leadClaim.ok && leadClaim.request) {
+    payload.lead_claimed = true;
+    payload.lead_request = leadClaim.request;
+  }
+
   return {
     ok: true,
     status: 201,
-    body: successPayload(record, { referral_code: referralCode, referred })
+    body: payload
   };
 }
 

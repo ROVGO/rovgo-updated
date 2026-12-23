@@ -110,6 +110,19 @@ export async function persistAndNotify(env, record, runtime = {}) {
     } catch {
       // Geo-matching must never fail request intake.
     }
+    try {
+      const outreach = await import('./outreach.js');
+      const loaded = await import('./db.js').then((db) => db.safeFirst(
+        env,
+        `SELECT * FROM requests WHERE tracking_id = ? LIMIT 1`,
+        [tracking_id]
+      ));
+      if (loaded && loaded.row) {
+        await outreach.routeOutreachForRequest(env, loaded.row);
+      }
+    } catch {
+      // Outreach routing must never fail request intake.
+    }
   })();
   if (runtime && typeof runtime.waitUntil === 'function') {
     runtime.waitUntil(matchTask);
