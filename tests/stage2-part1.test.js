@@ -28,7 +28,7 @@ import { createEnv } from './d1-mock.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BING_XML = `<?xml version="1.0"?>
 <users>
-	<user>2A8FB52AA7870012BFCED92888304288</user>
+	<user>2A8FB52AA7B700126FCED928B83D4268</user>
 </users>
 `;
 const PARTNER_IBAN = 'CH9300762011623852957';
@@ -123,7 +123,7 @@ describe('Bing Webmaster Tools verification', () => {
     assert.equal(response.headers.get('Content-Type'), 'application/xml; charset=utf-8');
     assert.equal(await response.text(), BING_XML);
     const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
-    assert.match(index, /<meta name="msvalidate.01" content="2A8FB52AA7870012BFCED92888304288" \/>/);
+    assert.match(index, /<meta name="msvalidate.01" content="2A8FB52AA7B700126FCED928B83D4268" \/>/);
     const redirects = readFileSync(join(ROOT, '_redirects'), 'utf8');
     assert.match(redirects, /\/BingSiteAuth\.xml \/BingSiteAuth\.xml 200/);
     assert.equal(redirects, readFileSync(join(ROOT, 'public/_redirects'), 'utf8'));
