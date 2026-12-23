@@ -202,7 +202,8 @@ CREATE TABLE IF NOT EXISTS outreach_leads (
   unsubscribe_token_hash TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT,
-  nudge_sent_at TEXT
+  nudge_sent_at TEXT,
+  nudge_token_hash TEXT
 );
 
 CREATE TABLE IF NOT EXISTS outreach_suppressions (

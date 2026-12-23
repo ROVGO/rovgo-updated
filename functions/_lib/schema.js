@@ -4,7 +4,7 @@
 // schema_meta.schema_version is written only after a successful migration so
 // older live databases never skip needed column additions.
 
-export const SCHEMA_VERSION = '8';
+export const SCHEMA_VERSION = '9';
 
 export const SCHEMA_META_DDL = `CREATE TABLE IF NOT EXISTS schema_meta (
   key TEXT PRIMARY KEY,
@@ -195,7 +195,8 @@ export const CREATE_TABLE_STATEMENTS = [
   unsubscribe_token_hash TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT,
-  nudge_sent_at TEXT
+  nudge_sent_at TEXT,
+  nudge_token_hash TEXT
 )`,
   `CREATE TABLE IF NOT EXISTS outreach_suppressions (
   email TEXT PRIMARY KEY,
@@ -391,7 +392,8 @@ export const ALTER_STATEMENTS = [
   `ALTER TABLE partners ADD COLUMN strikes_count INTEGER DEFAULT 0`,
   `ALTER TABLE partners ADD COLUMN suspended_until TEXT`,
   `ALTER TABLE partners ADD COLUMN banned INTEGER DEFAULT 0`,
-  `ALTER TABLE outreach_leads ADD COLUMN nudge_sent_at TEXT`
+  `ALTER TABLE outreach_leads ADD COLUMN nudge_sent_at TEXT`,
+  `ALTER TABLE outreach_leads ADD COLUMN nudge_token_hash TEXT`
 ];
 
 export const BACKFILL_STATEMENTS = [

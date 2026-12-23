@@ -209,7 +209,11 @@ export async function confirmAppointment(env, body) {
   if (!loaded.ok) return loaded;
   const appointment = loaded.appointment;
   const slots = parseProposedSlots(appointment);
-  const slotIndex = Number(body.slot);
+  const rawSlot = body ? body.slot : undefined;
+  if (rawSlot === '' || rawSlot == null || rawSlot === false) {
+    return { ok: false, status: 400, error: 'Invalid slot' };
+  }
+  const slotIndex = Number(rawSlot);
   if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= slots.length) {
     return { ok: false, status: 400, error: 'Invalid slot' };
   }

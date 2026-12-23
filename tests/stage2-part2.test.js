@@ -14,11 +14,14 @@ import { onRequestPost as appointmentPost } from '../functions/api/v1/partner/ap
 import { onRequestGet as confirmGet, onRequestPost as confirmPost } from '../functions/api/v1/appointments/confirm.js';
 import { onRequestPatch as profilePatch } from '../functions/api/v1/partner/profile.js';
 import { onRequestPost as translatePost } from '../functions/api/v1/partner/translate.js';
-import { onRequestPost as cronPost } from '../functions/api/v1/cron/run.js';
-import { onRequestPost as nudgePost } from '../functions/api/v1/admin/leads/nudge.js';
+import { onRequestOptions as cronOptions, onRequestPost as cronPost } from '../functions/api/v1/cron/run.js';
+import { onRequestOptions as nudgeOptions, onRequestPost as nudgePost } from '../functions/api/v1/admin/leads/nudge.js';
 import { onRequestPost as strikePost } from '../functions/api/v1/strikes/report.js';
-import { onRequestGet as strikesGet } from '../functions/api/v1/admin/strikes.js';
-import { onRequestPost as strikeReview } from '../functions/api/v1/admin/strikes/review.js';
+import { onRequestGet as strikesGet, onRequestOptions as strikesOptions } from '../functions/api/v1/admin/strikes.js';
+import { onRequestOptions as strikeReviewOptions, onRequestPost as strikeReview } from '../functions/api/v1/admin/strikes/review.js';
+import { sendWhatsAppWebhook } from '../functions/_lib/instant-alerts.js';
+import { confirmAppointment } from '../functions/_lib/appointments.js';
+import { isIdentityBanned } from '../functions/_lib/bans.js';
 import { onRequestPost as requestLinkPost } from '../functions/api/v1/partner/auth/request-link.js';
 import { onRequestPost as verifyPost } from '../functions/api/v1/partner/auth/verify.js';
 import { onRequestGet as partnerCertGet } from '../functions/api/v1/partner/certificates.js';
@@ -132,11 +135,11 @@ afterEach(() => {
   globalThis.fetch = originalFetch;
 });
 
-describe('schema version 8', () => {
+describe('schema version 9', () => {
   it('creates appointment, strike, and ban tables', async () => {
     const env = createEnv();
     await ensureSchema(env.DB);
-    assert.equal(SCHEMA_VERSION, '8');
+    assert.equal(SCHEMA_VERSION, '9');
     const tables = env.DB.sqlite.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all().map((row) => row.name);
     for (const name of ['appointments', 'strike_reports', 'banned_identities', 'retention_notices', 'partner_weekly_digests']) {
       assert.equal(tables.includes(name), true, name);
@@ -226,10 +229,15 @@ describe('instant alerts and SSRF', () => {
       'https://127.0.0.1/hook',
       'https://169.254.169.254/latest',
       'https://10.0.0.1/hook',
-      'https://localhost/hook'
+      'https://localhost/hook',
+      'https://[::ffff:127.0.0.1]/webhook',
+      'https://[::ffff:169.254.169.254]/latest',
+      'https://[fe80::1]/hook',
+      'https://[febf::1]/hook'
     ]) {
       assert.equal(validateHttpsWebhookUrl(url).ok, false, url);
     }
+    assert.equal(validateHttpsWebhookUrl('https://fcm.googleapis.com/hook').ok, true);
   });
 
   it('stores alert settings and dispatches telegram/whatsapp without throwing', async () => {
@@ -636,5 +644,164 @@ describe('banned customer intake', () => {
       })
     });
     assert.equal(response.status, 403);
+  });
+});
+
+describe('PR 29 review blockers and cleanups', () => {
+  it('rejects IPv6-mapped loopback and metadata webhook URLs', () => {
+    assert.equal(validateHttpsWebhookUrl('https://[::ffff:127.0.0.1]/webhook').ok, false);
+    assert.equal(validateHttpsWebhookUrl('https://[::ffff:169.254.169.254]/latest').ok, false);
+    assert.equal(validateHttpsWebhookUrl('https://fcm.googleapis.com/hook').ok, true);
+  });
+
+  it('does not follow WhatsApp webhook redirects', async () => {
+    await sendWhatsAppWebhook(
+      { whatsapp_webhook_url: 'https://hooks.example.com/rovgo' },
+      { service: 'K', city: 'Utzenstorf', tracking_id: '10041', accept_url: 'https://rovgo.ch/' }
+    );
+    const call = outbound.find((item) => item.url.includes('hooks.example.com'));
+    assert.ok(call);
+    assert.notEqual(call.options.redirect, 'follow');
+    assert.equal(call.options.redirect, 'error');
+  });
+
+  it('returns empty 204 responses for CORS preflight on cron and strike admin endpoints', async () => {
+    for (const handler of [cronOptions, nudgeOptions, strikesOptions, strikeReviewOptions]) {
+      const response = await handler();
+      assert.equal(response.status, 204);
+      assert.equal(await response.text(), '');
+      assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    }
+  });
+
+  it('rejects empty, null, undefined, and false appointment slots', async () => {
+    const env = createEnv();
+    const partner = await seedPartner(env.DB, {
+      slug: 'slot-guard',
+      company_name: 'Slot Guard',
+      email: 'slot-guard@example.com'
+    });
+    await seedRequest(env.DB, {
+      tracking_id: '10071',
+      customer_name: 'Slot Kunde',
+      customer_email: 'slot-kunde@example.com'
+    });
+    const cookie = await loginPartner(env, partner.email);
+    const proposed = await appointmentPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/partner/appointments', {
+        order_tracking_id: '10071',
+        slots: ['2026-12-24T09:00:00.000Z', '2026-12-24T11:00:00.000Z', '2026-12-24T14:00:00.000Z']
+      }, { Cookie: cookie })
+    });
+    assert.equal(proposed.status, 201);
+    const mail = sentMail.find((item) => String(item.subject || '').includes('Terminvorschläge'));
+    const token = decodeURIComponent(String(mail.textContent).match(/token=([^\s&]+)/)[1]);
+    for (const slot of ['', null, undefined, false]) {
+      const result = await confirmAppointment(env, { token, slot });
+      assert.equal(result.status, 400, String(slot));
+    }
+    const stillProposed = await env.DB.prepare(`SELECT status FROM appointments WHERE order_tracking_id = '10071'`).first();
+    assert.equal(stillProposed.status, 'proposed');
+  });
+
+  it('returns the inserted strike report by last_row_id', async () => {
+    const env = createEnv({ OUTREACH_ADMIN_KEY: ADMIN_KEY });
+    const partner = await seedPartner(env.DB, {
+      slug: 'strike-id',
+      company_name: 'Strike ID',
+      email: 'strike-id@example.com'
+    });
+    await seedRequest(env.DB, {
+      tracking_id: '10081',
+      customer_name: 'Erste',
+      customer_email: 'erste@example.com'
+    });
+    await seedRequest(env.DB, {
+      tracking_id: '10082',
+      customer_name: 'Zweite',
+      customer_email: 'zweite@example.com'
+    });
+    const cookie = await loginPartner(env, partner.email);
+    const first = await strikePost({
+      env,
+      request: jsonRequest(
+        'https://rovgo.ch/api/v1/strikes/report',
+        { order_tracking_id: '10081', reason: 'first' },
+        { Cookie: cookie }
+      )
+    });
+    const second = await strikePost({
+      env,
+      request: jsonRequest(
+        'https://rovgo.ch/api/v1/strikes/report',
+        { order_tracking_id: '10082', reason: 'second' },
+        { Cookie: cookie }
+      )
+    });
+    const firstBody = await first.json();
+    const secondBody = await second.json();
+    assert.equal(first.status, 201);
+    assert.equal(second.status, 201);
+    assert.equal(firstBody.report.order_tracking_id, '10081');
+    assert.equal(secondBody.report.order_tracking_id, '10082');
+    assert.notEqual(firstBody.report.id, secondBody.report.id);
+  });
+
+  it('skips zero-request nudges and keeps earlier invitation token hashes', async () => {
+    const env = createEnv({ CRON_SECRET: 'cron-secret' });
+    await ensureSchema(env.DB);
+    await env.DB.prepare(
+      `INSERT INTO outreach_leads (company_name, email, city, lawful_basis, unsubscribed, created_at)
+       VALUES ('Quiet Lead', 'quiet@example.com', 'Nowhereville', 'opt_in', 0, datetime('now', '-2 days'))`
+    ).run();
+    const quiet = await env.DB.prepare(`SELECT id FROM outreach_leads WHERE email = 'quiet@example.com'`).first();
+    await env.DB.prepare(
+      `INSERT INTO outreach_deliveries (request_id, outreach_lead_id, token_hash, status, created_at)
+       VALUES (1, ?, 'quiet-hash', 'sent', datetime('now', '-2 days'))`
+    ).bind(quiet.id).run();
+
+    await seedRequest(env.DB, {
+      tracking_id: '10091',
+      customer_name: 'Nudge Kunde',
+      customer_email: 'nudge-kunde@example.com'
+    });
+    await env.DB.prepare(
+      `INSERT INTO outreach_leads (company_name, email, city, lawful_basis, unsubscribed, created_at)
+       VALUES ('Busy Lead', 'busy@example.com', 'Utzenstorf', 'opt_in', 0, datetime('now', '-2 days'))`
+    ).run();
+    const busy = await env.DB.prepare(`SELECT id FROM outreach_leads WHERE email = 'busy@example.com'`).first();
+    await env.DB.prepare(
+      `INSERT INTO outreach_deliveries (request_id, outreach_lead_id, token_hash, status, created_at)
+       VALUES (2, ?, 'busy-original-hash', 'sent', datetime('now', '-2 days'))`
+    ).bind(busy.id).run();
+
+    const quietRun = await nudgePost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/admin/leads/nudge', {}, { Authorization: 'Bearer cron-secret' })
+    });
+    const quietBody = await quietRun.json();
+    assert.equal(quietBody.results.some((row) => row.lead_id === quiet.id), false);
+    const quietLead = await env.DB.prepare(`SELECT nudge_sent_at FROM outreach_leads WHERE id = ?`).bind(quiet.id).first();
+    assert.equal(quietLead.nudge_sent_at, null);
+
+    const busyDelivery = await env.DB.prepare(`SELECT token_hash FROM outreach_deliveries WHERE outreach_lead_id = ?`).bind(busy.id).first();
+    assert.equal(busyDelivery.token_hash, 'busy-original-hash');
+    const busyLead = await env.DB.prepare(`SELECT nudge_sent_at, nudge_token_hash FROM outreach_leads WHERE id = ?`).bind(busy.id).first();
+    assert.ok(busyLead.nudge_sent_at);
+    assert.ok(busyLead.nudge_token_hash);
+  });
+
+  it('blocks intake when a level-2 suspension matches the phone hash', async () => {
+    const env = createEnv();
+    await ensureSchema(env.DB);
+    const phoneHash = await hashIdentity('0795550000', 'phone');
+    await env.DB.prepare(
+      `INSERT INTO strike_reports (
+        order_tracking_id, target_type, target_email_hash, target_phone_hash, target_label,
+        reporter_type, reason, status, resulting_strike_level, reviewed_at
+      ) VALUES ('10099', 'customer', 'email-hash-other', ?, 'Kunde', 'partner', 'No-Show', 'approved', 2, datetime('now'))`
+    ).bind(phoneHash).run();
+    assert.equal(await isIdentityBanned(env, { email: 'other@example.com', phone: '0795550000' }), true);
   });
 });

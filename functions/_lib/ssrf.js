@@ -8,6 +8,8 @@ const BLOCKED_HOSTS = new Set([
   '0.0.0.0'
 ]);
 
+const IPV6_ULA_OR_LINK_LOCAL = /^(fe[89ab][0-9a-f]:|f[cd][0-9a-f]{2}:)/i;
+
 function ipv4ToInt(ip) {
   const parts = String(ip).split('.').map((part) => Number(part));
   if (parts.length !== 4 || parts.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) {
@@ -21,14 +23,24 @@ function inCidr(ipInt, base, bits) {
   return (ipInt & mask) === (base & mask);
 }
 
+function mappedIpv4FromHex(host) {
+  const match = String(host).toLowerCase().match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (!match) return '';
+  const hi = Number.parseInt(match[1], 16);
+  const lo = Number.parseInt(match[2], 16);
+  if (!Number.isFinite(hi) || !Number.isFinite(lo)) return '';
+  return `${(hi >> 8) & 255}.${hi & 255}.${(lo >> 8) & 255}.${lo & 255}`;
+}
+
 export function isPrivateOrReservedIp(hostname) {
   const host = asTrimmedString(hostname).toLowerCase().replace(/^\[|\]$/g, '');
   if (!host) return true;
   if (host === '::1' || host === '::' || host === '0:0:0:0:0:0:0:1') return true;
-  if (host.startsWith('fe80:') || host.startsWith('fc') || host.startsWith('fd')) return true;
+  if (host.includes(':') && IPV6_ULA_OR_LINK_LOCAL.test(host)) return true;
+  if (host.startsWith('::ffff:')) return true;
 
-  const mapped = host.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
-  const ipv4 = mapped ? mapped[1] : host;
+  const mappedDotted = host.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
+  const ipv4 = mappedDotted ? mappedDotted[1] : (mappedIpv4FromHex(host) || host);
   const ipInt = ipv4ToInt(ipv4);
   if (ipInt == null) return false;
 

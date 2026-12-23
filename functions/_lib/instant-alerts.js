@@ -56,6 +56,7 @@ export async function sendWhatsAppWebhook(partner, payload) {
   try {
     const response = await fetchWithTimeout(check.url, {
       method: 'POST',
+      redirect: 'error',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         event: 'rovgo.new_request',

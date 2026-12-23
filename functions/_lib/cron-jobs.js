@@ -201,14 +201,11 @@ export async function runWeeklyDigest(env, { dryRun = false, force = false, now 
 async function mintNudgeTokens(env, lead) {
   const leadToken = randomToken(24);
   const leadHash = await sha256Hex(leadToken);
-  const latest = await safeFirst(
+  await safeRun(
     env,
-    `SELECT id FROM outreach_deliveries WHERE outreach_lead_id = ? ORDER BY id DESC LIMIT 1`,
-    [lead.id]
+    `UPDATE outreach_leads SET nudge_token_hash = ?, updated_at = datetime('now') WHERE id = ?`,
+    [leadHash, lead.id]
   );
-  if (latest.ok && latest.row) {
-    await safeRun(env, `UPDATE outreach_deliveries SET token_hash = ? WHERE id = ?`, [leadHash, latest.row.id]);
-  }
   const unsub = randomToken(24);
   const unsubHash = await sha256Hex(unsub);
   await safeRun(
@@ -261,6 +258,7 @@ export async function runLeadsNudge(env, { dryRun = false, now = Date.now() } = 
       )
       : { ok: true, row: { total: 0 } };
     const requestCount = countRow.ok && countRow.row ? Number(countRow.row.total || 0) : 0;
+    if (requestCount === 0) continue;
 
     if (!dryRun) {
       const tokens = await mintNudgeTokens(env, lead);

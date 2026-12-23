@@ -40,10 +40,11 @@ export async function isIdentityBanned(env, { email, phone } = {}) {
     const suspended = await safeFirst(
       env,
       `SELECT id FROM strike_reports
-       WHERE target_email_hash = ? AND status = 'approved' AND resulting_strike_level = 2
+       WHERE (target_email_hash = ? OR target_phone_hash = ?)
+         AND status = 'approved' AND resulting_strike_level = 2
          AND reviewed_at >= datetime('now', '-14 days')
        LIMIT 1`,
-      [hash]
+      [hash, hash]
     );
     if (suspended.ok && suspended.row) return true;
   }

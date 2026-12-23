@@ -2,9 +2,10 @@ import { authorizeCronRequest, cronJson } from '../../../../_lib/cron-auth.js';
 import { runLeadsNudge } from '../../../../_lib/cron-jobs.js';
 import { ensureSchemaForEnv } from '../../../../_lib/db.js';
 import { readJsonBody } from '../../../../_lib/platform.js';
+import { privateOptions } from '../../../../_lib/private-response.js';
 
 export async function onRequestOptions() {
-  return cronJson({ ok: true }, 204);
+  return privateOptions();
 }
 
 export async function onRequestPost(context) {

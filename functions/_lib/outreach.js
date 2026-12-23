@@ -300,12 +300,23 @@ export async function routeOutreachForRequest(env, request) {
 
 export async function findDeliveryByLeadToken(env, token) {
   const hash = await sha256Hex(asTrimmedString(token));
-  return safeFirst(
+  const byDelivery = await safeFirst(
     env,
     `SELECT d.*, l.email AS lead_email, l.company_name, l.unsubscribed, l.lawful_basis
      FROM outreach_deliveries d
      JOIN outreach_leads l ON l.id = d.outreach_lead_id
      WHERE d.token_hash = ?
+     LIMIT 1`,
+    [hash]
+  );
+  if (byDelivery.ok && byDelivery.row) return byDelivery;
+  return safeFirst(
+    env,
+    `SELECT d.*, l.email AS lead_email, l.company_name, l.unsubscribed, l.lawful_basis
+     FROM outreach_leads l
+     JOIN outreach_deliveries d ON d.outreach_lead_id = l.id
+     WHERE l.nudge_token_hash = ?
+     ORDER BY d.id DESC
      LIMIT 1`,
     [hash]
   );

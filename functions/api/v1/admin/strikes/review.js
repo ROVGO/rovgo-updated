@@ -1,9 +1,10 @@
 import { authorizeAdminRequest, adminJson } from '../../../../_lib/admin-auth.js';
 import { readJsonBody } from '../../../../_lib/platform.js';
+import { privateOptions } from '../../../../_lib/private-response.js';
 import { reviewStrikeReport } from '../../../../_lib/strikes.js';
 
 export async function onRequestOptions() {
-  return adminJson({ ok: true }, 204);
+  return privateOptions();
 }
 
 export async function onRequestPost(context) {

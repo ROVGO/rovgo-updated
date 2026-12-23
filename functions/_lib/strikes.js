@@ -105,7 +105,12 @@ export async function submitStrikeReport(env, { reporterType, reporter, body }) 
   );
   if (!inserted.ok) return { ok: false, status: 500, error: 'Strike report could not be stored' };
 
-  const stored = await safeFirst(env, `SELECT * FROM strike_reports ORDER BY id DESC LIMIT 1`);
+  const meta = inserted.result && inserted.result.meta ? inserted.result.meta : {};
+  const reportId = Number(meta.last_row_id || meta.lastInsertRowid || 0);
+  const stored = reportId
+    ? await safeFirst(env, `SELECT * FROM strike_reports WHERE id = ? LIMIT 1`, [reportId])
+    : { ok: false, row: null };
+  if (!stored.ok || !stored.row) return { ok: false, status: 500, error: 'Strike report could not be stored' };
   return { ok: true, status: 201, report: publicStrike(stored.row) };
 }
 
