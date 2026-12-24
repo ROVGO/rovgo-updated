@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Datenschutz (nDSG) – ROVGO</title>
   <meta name="description" content="Datenschutzerklärung von ROVGO nach dem Schweizer nDSG / FADP." />
-  <link rel="canonical" href="https://rovgo.ch/datenschutz.html" />
+  <link rel="canonical" href="https://rovgo.ch/datenschutz" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <style>
     :root { --red: #E05A50; --text: #1c1f23; --muted: #646c73; --bg: #f6f6f4; --border: #dfe3e8; }
@@ -27,9 +27,9 @@
   <header>
     <a class="brand" href="/">ROVGO</a>
     <nav>
-      <a href="/impressum.html">Impressum</a>
-      <a href="/datenschutz.html">Datenschutz (nDSG)</a>
-      <a href="/agb.html">AGB</a>
+      <a href="/impressum">Impressum</a>
+      <a href="/datenschutz">Datenschutz (nDSG)</a>
+      <a href="/agb">AGB</a>
     </nav>
   </header>
   <main>
@@ -64,12 +64,12 @@
         <li>Sicherheit, Missbrauchsprävention und Erfüllung gesetzlicher Pflichten</li>
       </ul>
       <h2>5. Speicherung und Nachverfolgung</h2>
-      <p>Aufträge werden, sobald konfiguriert, in der Firebase Realtime Database gespeichert, damit die Nachverfolgung geräteübergreifend funktioniert. Zusätzlich kann der Browser eine lokale Kopie in <code>localStorage</code> halten. Ohne Firebase-Konfiguration bleibt die Nachverfolgung auf das verwendete Gerät beschränkt.</p>
+      <p>Aufträge werden in Cloudflare D1 gespeichert, damit die Nachverfolgung geräteübergreifend funktioniert. Zusätzlich kann der Browser eine lokale Kopie in <code>localStorage</code> halten.</p>
       <h2>6. Empfänger und Auftragsbearbeiter</h2>
       <p>Je nach aktivierter Konfiguration können folgende Dienstleister Personendaten in unserem Auftrag bearbeiten:</p>
       <ul>
         <li>Cloudflare, Inc. für Hosting und Auslieferung der Website</li>
-        <li>Google Firebase Realtime Database für Auftragsnummern und Tracking</li>
+        <li>Cloudflare D1 für Auftragsnummern und Tracking</li>
         <li>Web3Forms für den E-Mail-Versand an ROVGO</li>
         <li>Stripe für Zahlungen, einschliesslich TWINT in der Schweiz</li>
       </ul>
