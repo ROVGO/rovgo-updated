@@ -486,6 +486,106 @@
       .pay-svg { height: 20px; }
       .combo-panel { max-width: 100%; }
     }
+
+    /* 3-in-1 request card: scoped palette, does not restyle the rest of the homepage */
+    .tri-request { max-width: 980px; margin: 14px auto 6px; padding: 0 16px; }
+    .tri-card.form-box {
+      max-width: 980px;
+      margin: 0 auto;
+      background: #FFFFFF !important;
+      color: #111111;
+      border: 1.5px solid #D52B1E;
+      border-radius: 16px;
+      padding: 0 18px 14px;
+      box-shadow: 0 10px 28px rgba(17, 17, 17, 0.06);
+      overflow: hidden;
+      scroll-margin-top: 12px;
+    }
+    .tri-accent { height: 5px; margin: 0 -18px 12px; background: #D52B1E; }
+    .tri-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 10px;
+    }
+    .tri-tab {
+      appearance: none;
+      background: #FFFFFF;
+      color: #111111;
+      border: 1.5px solid #D52B1E;
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+      cursor: pointer;
+      text-align: center;
+    }
+    .tri-tab.is-active {
+      background: #FEF2F2;
+      color: #111111;
+      border-color: #D52B1E;
+      box-shadow: inset 0 -3px 0 #D52B1E;
+    }
+    .tri-tab:focus-visible { outline: 2px solid #D52B1E; outline-offset: 2px; }
+    .tri-subtitle { margin: 0 0 12px; text-align: center; color: #111111; font-size: 14px; font-weight: 600; line-height: 1.4; }
+    .tri-card label, .tri-card .tri-tab, .tri-card .tri-subtitle, .tri-card .privacy-note, .tri-card .choice-row label { color: #111111 !important; }
+    .tri-card .rovgo-inline { color: #111111 !important; }
+    .tri-card input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),
+    .tri-card select, .tri-card textarea, .tri-card .combo-toggle {
+      border: 1.5px solid #374151 !important;
+      color: #111111 !important;
+      background: #FFFFFF !important;
+    }
+    .tri-card input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]):focus,
+    .tri-card select:focus, .tri-card textarea:focus, .tri-card .combo-toggle:focus {
+      outline: 2px solid #D52B1E !important;
+      outline-offset: 1px;
+      border-color: #D52B1E !important;
+    }
+    .tri-card .desc-box { border: 1.5px solid #374151; background: #FFFFFF; padding: 10px 12px; margin-bottom: 10px; }
+    .tri-card .form-group { margin-bottom: 10px; }
+    .tri-card #mainForm { display: grid; grid-template-columns: 1fr; gap: 0 14px; }
+    .tri-card #mainForm > .form-alert, .tri-card #mainForm > .desc-box, .tri-card #mainForm > .company-fields,
+    .tri-card #mainForm > #addressFields, .tri-card #mainForm > .btn-submit, .tri-card #mainForm > .confirmation { grid-column: 1 / -1; }
+    .tri-card #addressFields { display: grid; grid-template-columns: 1fr; gap: 0 14px; }
+    .tri-card .inline-field { margin-bottom: 10px; }
+    .tri-card .inline-field label { color: #111111 !important; }
+    .tri-card .btn-submit, .tri-card #quickRequestForm button[type="submit"], .tri-card .partner-upsell .btn-submit {
+      background: #FFFFFF !important; color: #111111 !important; border: 1.5px solid #D52B1E !important; font-weight: 800; box-shadow: none;
+    }
+    .tri-card .btn-submit:hover, .tri-card #quickRequestForm button[type="submit"]:hover, .tri-card .partner-upsell .btn-submit:hover {
+      background: #FEE2E2 !important; color: #111111 !important;
+    }
+    .tri-card .quick-request-card { background: #FFFFFF; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+    .tri-card .quick-request-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tri-card .quick-request-row input { flex: 1 1 180px; min-height: 44px; }
+    .tri-card .quick-request-row button { min-height: 44px; padding: 0 18px; border-radius: 8px; cursor: pointer; font-weight: 800; }
+    .tri-card .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .tri-card .privacy-note { color: #111111 !important; text-align: start; margin-top: 12px; line-height: 1.5; }
+    .tri-card .rovgo-mic-trigger { border-color: #D52B1E !important; color: #111111 !important; background: #FFFFFF !important; }
+    .tri-panel[hidden] { display: none !important; }
+    [dir="rtl"] .tri-card, [dir="rtl"] .tri-card .privacy-note { text-align: start; }
+    [dir="rtl"] .tri-subtitle { text-align: center; }
+    @media (min-width: 768px) {
+      .tri-card #mainForm { grid-template-columns: 1fr 1fr; }
+      .tri-card #addressFields { grid-template-columns: 1fr 1fr; }
+      .tri-card .inline-field { flex-direction: column; align-items: stretch; gap: 6px; }
+      .tri-card .inline-field label { flex: none; }
+      .tri-card.form-box { padding: 0 20px 16px; }
+      .tri-accent { margin-inline: -20px; }
+    }
+    @media (max-width: 640px) {
+      .tri-request { padding: 0 10px; margin-top: 10px; }
+      .tri-card.form-box { padding: 0 12px 12px; margin: 0; }
+      .tri-accent { margin-inline: -12px; }
+      .tri-tabs { gap: 6px; }
+      .tri-tab { font-size: 12px; padding: 7px 4px; min-height: 46px; }
+      .tri-subtitle { font-size: 13px; }
+      .tri-card .quick-request-row { flex-direction: column; }
+      .tri-card .quick-request-row button { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -512,19 +612,129 @@
     </div>
   </header>
 
-  <section class="quick-request" id="quickRequestSection" aria-labelledby="quickRequestTitle">
+  <section class="tri-request" id="quickRequestSection" aria-label="Anfrage">
+    <div class="form-box tri-card" id="partner">
+      <div class="tri-accent" aria-hidden="true"></div>
+      <div class="tri-tabs" role="tablist" aria-label="Anfrage">
+        <button type="button" class="tri-tab is-active" role="tab" id="tabKostenlos" data-tri-tab="kostenlos" aria-controls="triPanelMain" aria-selected="true" tabindex="0" data-i18n="tabFreeSignup">Kostenlos anmelden</button>
+        <button type="button" class="tri-tab" role="tab" id="tabSchnell" data-tri-tab="schnell" aria-controls="triPanelQuick" aria-selected="false" tabindex="-1" data-i18n="quickTitle">Schnell anfragen</button>
+        <button type="button" class="tri-tab" role="tab" id="tabAnfrage" data-tri-tab="anfrage" aria-controls="triPanelMain" aria-selected="false" tabindex="-1" data-i18n="requestTitle">Anfrage senden</button>
+      </div>
+      <p class="tri-subtitle" id="triCardSubtitle">Für Privatpersonen &amp; Unternehmen weltweit – 0 % Provision · Erster Abschluss 100 % gratis</p>
+      <div class="tri-panel" role="tabpanel" id="triPanelMain" aria-labelledby="tabKostenlos">
+    <form id="mainForm" novalidate>
+      <div class="form-alert" id="mainAlert"></div>
+      <div class="desc-box">
+        <label data-i18n="descLabel">Beschreibung der Anfrage / gewünschte Dienstleistung</label>
+        <textarea id="descInput" name="description" rows="4" required></textarea>
+        <div class="suggestions" id="descSuggestions"></div>
+      </div>
+      <div class="form-group">
+        <label data-i18n="sectorLabel">Sektor</label>
+        <select name="sector" id="sectorSelect">
+          <option value="" data-i18n="selectSector">Sektor wählen</option>
+          <option value="A" data-i18n="cat_A">Land- und Forstwirtschaft, Fischerei</option>
+          <option value="B" data-i18n="cat_B">Bergbau und Gewinnung von Steinen und Erden</option>
+          <option value="C" data-i18n="cat_C">Verarbeitendes Gewerbe / Herstellung von Waren</option>
+          <option value="D" data-i18n="cat_D">Energieversorgung</option>
+          <option value="E" data-i18n="cat_E">Wasserversorgung; Abwasser- und Abfallentsorgung</option>
+          <option value="F" data-i18n="cat_F">Baugewerbe / Bau</option>
+          <option value="G" data-i18n="cat_G">Handel</option>
+          <option value="H" data-i18n="cat_H">Verkehr und Lagerei</option>
+          <option value="I" data-i18n="cat_I">Gastgewerbe / Beherbergung und Gastronomie</option>
+          <option value="J" data-i18n="cat_J">Verlagswesen, Rundfunk sowie Medieninhalte</option>
+          <option value="K" data-i18n="cat_K">Telekommunikation, Softwareentwicklung, IT-Beratung</option>
+          <option value="L" data-i18n="cat_L">Finanz- und Versicherungsdienstleistungen</option>
+          <option value="M" data-i18n="cat_M">Grundstücks- und Wohnungswesen</option>
+          <option value="N" data-i18n="cat_N">Wissenschaftliche und technische Dienstleistungen</option>
+          <option value="O" data-i18n="cat_O">Sonstige wirtschaftliche Dienstleistungen</option>
+          <option value="P" data-i18n="cat_P">Öffentliche Verwaltung, Verteidigung; Sozialversicherung</option>
+          <option value="Q" data-i18n="cat_Q">Erziehung und Unterricht</option>
+          <option value="R" data-i18n="cat_R">Gesundheits- und Sozialwesen</option>
+          <option value="S" data-i18n="cat_S">Kunst, Sport und Erholung</option>
+          <option value="T" data-i18n="cat_T">Erbringung von sonstigen Dienstleistungen</option>
+          <option value="U" data-i18n="cat_U">Private Haushalte mit Hauspersonal</option>
+          <option value="V" data-i18n="cat_V">Exterritoriale Organisationen</option>
+          <option value="ROVGO" data-i18n="catOther">Sonstiges & Individuelle Projekte</option>
+        </select>
+      </div>
+      <div class="form-group"><label data-i18n="name">Name</label><input type="text" name="name" required></div>
+      <div class="form-group"><label data-i18n="email">E-Mail</label><input type="email" name="email" required></div>
+      <div class="form-group">
+        <label data-i18n="phone">Telefon (erforderlich)</label>
+        <div class="phone-row">
+          <div class="combo" data-combo="dial" data-sync-country="true" id="dialCodeCombo">
+            <input type="hidden" name="dialCode" id="dialCodeSelect" value="CH">
+            <button type="button" class="combo-toggle" aria-haspopup="listbox" aria-expanded="false">🇨🇭 +41</button>
+            <div class="combo-panel" hidden>
+              <input type="search" class="combo-search" data-i18n-placeholder="searchDial" placeholder="Vorwahl suchen" autocomplete="off">
+              <div class="combo-list" role="listbox"></div>
+            </div>
+          </div>
+          <input type="tel" name="phone" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-i18n="contactMethod">Bevorzugte Kontaktmethode</label>
+        <div class="choice-row">
+          <label><input type="radio" name="contact" value="email" checked> E-Mail</label>
+          <label><input type="radio" name="contact" value="whatsapp"> WhatsApp</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label data-i18n="accountType">Art des Kontos</label>
+        <select name="accountType" id="accountTypeSelect" required>
+          <option value="" data-i18n="selectAccount">Bitte wählen</option>
+          <option value="private" data-i18n="private">Privatperson</option>
+          <option value="company" data-i18n="company">Unternehmen</option>
+        </select>
+      </div>
+      <div class="company-fields" id="companyFields">
+        <div class="form-group"><label data-i18n="companyName">Firmenname</label><input type="text" name="companyName" data-i18n-placeholder="companyNamePlaceholder" placeholder="Firmenname eingeben"></div>
+        <div class="form-group"><label data-i18n="uid">UID / Handelsregister</label><input type="text" name="uid" data-i18n-placeholder="uidPlaceholder" placeholder="CHE-123.456.789 oder Handelsregister-Nr."></div>
+      </div>
+      <div class="form-group">
+        <label data-i18n="country">Land</label>
+        <div class="combo" data-combo="country" id="countryCombo">
+          <input type="hidden" id="countrySelect" name="country" value="CH" required>
+          <button type="button" class="combo-toggle" aria-haspopup="listbox" aria-expanded="false">🇨🇭 Schweiz</button>
+          <div class="combo-panel" hidden>
+            <input type="search" class="combo-search" data-i18n-placeholder="searchCountry" placeholder="Land suchen" autocomplete="off">
+            <div class="combo-list" role="listbox"></div>
+          </div>
+        </div>
+      </div>
+      <div id="addressFields">
+        <div class="inline-field ch-only"><label data-i18n="canton">Kanton</label><input type="text" name="canton" id="cantonInput" data-i18n-placeholder="cantonPlaceholder" placeholder="Kanton eingeben"></div>
+        <div class="inline-field other-only" style="display:none;"><label data-i18n="region">Region / State</label><input type="text" name="region" id="regionInput" data-i18n-placeholder="regionPlaceholder" placeholder="Region / State eingeben"></div>
+        <div class="inline-field"><label data-i18n="city">Stadt</label><input type="text" name="city"></div>
+        <div class="inline-field"><label data-i18n="village">Dorf</label><input type="text" name="village"></div>
+        <div class="inline-field"><label data-i18n="street">Strasse</label><input type="text" name="street"></div>
+        <div class="inline-field"><label data-i18n="number">Nr.</label><input type="text" name="number"></div>
+        <div class="inline-field"><label for="plzInput" data-i18n="plz">PLZ</label><input type="text" name="postal_code" id="plzInput" inputmode="text" autocomplete="postal-code" maxlength="16"></div>
+      </div>
+      <input type="hidden" name="active_tab" id="activeTabInput" value="Kostenlos anmelden">
+      <input type="hidden" name="rovgo_lead_priority" id="rovgoLeadPriority" value="">
+      <input type="hidden" name="referred_by" id="rovgoReferredBy" value="">
+      <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off">
+      <button type="submit" class="btn-submit" id="mainFormSubmit">Jetzt kostenlos anmelden</button>
+      <div class="confirmation" id="mainConfirm"></div>
+    </form>
+      </div>
+      <div class="tri-panel" role="tabpanel" id="triPanelQuick" aria-labelledby="tabSchnell" hidden>
     <form class="quick-request-card" id="quickRequestForm" novalidate>
-      <h2 id="quickRequestTitle" data-i18n="quickTitle">Schnell anfragen</h2>
       <div class="quick-request-row">
         <input type="text" id="quickRequestText" name="description" maxlength="500" required data-i18n-placeholder="quickPlaceholder" placeholder="Was brauchen Sie? z. B. Reinigung in Bern">
         <input type="text" id="quickRequestContact" name="contact" required data-i18n-placeholder="quickContact" placeholder="Telefon oder E-Mail">
         <button type="submit" data-i18n="quickSubmit">Sofort anfragen</button>
       </div>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
-      <p class="privacy-note" data-i18n="privacy">Ihre Angaben werden gemäss dem Schweizer Datenschutzgesetz (nDSG) vertraulich verarbeitet und ausschliesslich an passende Dienstleister zur Angebotserstellung weitergeleitet. ROVGO agiert als unabhängige Vermittlungsplattform; Verträge und Leistungen kommen direkt zwischen Auftraggeber und Anbieter zustande. Für ein dauerhaft hohes Qualitäts- und Vertrauensniveau setzen wir auf verlässliche Zusammenarbeit und behalten uns vor, unsere Plattform-Funktionen, Fairness-Richtlinien sowie zukünftige Paket- und Preismodelle laufend im Sinne einer starken Partnerschaft weiterzuentwickeln.</p>
       <div class="form-alert" id="quickRequestAlert"></div>
       <div class="confirmation" id="quickRequestConfirm"></div>
     </form>
+      </div>
+      <p class="privacy-note" data-i18n="privacy">Ihre Angaben werden gemäss dem Schweizer Datenschutzgesetz (nDSG) vertraulich verarbeitet und ausschliesslich an passende Dienstleister zur Angebotserstellung weitergeleitet. ROVGO agiert als unabhängige Vermittlungsplattform; Verträge und Leistungen kommen direkt zwischen Auftraggeber und Anbieter zustande. Für ein dauerhaft hohes Qualitäts- und Vertrauensniveau setzen wir auf verlässliche Zusammenarbeit und behalten uns vor, unsere Plattform-Funktionen, Fairness-Richtlinien sowie zukünftige Paket- und Preismodelle laufend im Sinne einer starken Partnerschaft weiterzuentwickeln.</p>
+    </div>
   </section>
 
   <section class="hero">
@@ -651,110 +861,6 @@
       <button type="submit" class="btn-submit" data-i18n="send">Senden</button>
       <p class="privacy-note" data-i18n="privacy">Ihre Angaben werden gemäss dem Schweizer Datenschutzgesetz (nDSG) vertraulich verarbeitet und ausschliesslich an passende Dienstleister zur Angebotserstellung weitergeleitet. ROVGO agiert als unabhängige Vermittlungsplattform; Verträge und Leistungen kommen direkt zwischen Auftraggeber und Anbieter zustande. Für ein dauerhaft hohes Qualitäts- und Vertrauensniveau setzen wir auf verlässliche Zusammenarbeit und behalten uns vor, unsere Plattform-Funktionen, Fairness-Richtlinien sowie zukünftige Paket- und Preismodelle laufend im Sinne einer starken Partnerschaft weiterzuentwickeln.</p>
       <div class="confirmation" id="herzensConfirm"></div>
-    </form>
-  </div>
-
-  <div class="form-box" id="partner">
-    <h2 style="text-align:center; margin-bottom: 0.5rem;" data-i18n="requestTitle">Anfrage senden</h2>
-    <p style="text-align:center; color:#4b5563; margin-bottom:1.25rem;">
-      <strong style="color:var(--red);" data-i18n="commissionLine">0 % Provision • Erster Abschluss 100 % gratis</strong>
-    </p>
-    <form id="mainForm" novalidate>
-      <div class="form-alert" id="mainAlert"></div>
-      <div class="desc-box">
-        <label data-i18n="descLabel">Beschreibung der Anfrage / gewünschte Dienstleistung</label>
-        <textarea id="descInput" name="description" rows="4" required></textarea>
-        <div class="suggestions" id="descSuggestions"></div>
-      </div>
-      <div class="form-group">
-        <label data-i18n="sectorLabel">Sektor</label>
-        <select name="sector" id="sectorSelect">
-          <option value="" data-i18n="selectSector">Sektor wählen</option>
-          <option value="A" data-i18n="cat_A">Land- und Forstwirtschaft, Fischerei</option>
-          <option value="B" data-i18n="cat_B">Bergbau und Gewinnung von Steinen und Erden</option>
-          <option value="C" data-i18n="cat_C">Verarbeitendes Gewerbe / Herstellung von Waren</option>
-          <option value="D" data-i18n="cat_D">Energieversorgung</option>
-          <option value="E" data-i18n="cat_E">Wasserversorgung; Abwasser- und Abfallentsorgung</option>
-          <option value="F" data-i18n="cat_F">Baugewerbe / Bau</option>
-          <option value="G" data-i18n="cat_G">Handel</option>
-          <option value="H" data-i18n="cat_H">Verkehr und Lagerei</option>
-          <option value="I" data-i18n="cat_I">Gastgewerbe / Beherbergung und Gastronomie</option>
-          <option value="J" data-i18n="cat_J">Verlagswesen, Rundfunk sowie Medieninhalte</option>
-          <option value="K" data-i18n="cat_K">Telekommunikation, Softwareentwicklung, IT-Beratung</option>
-          <option value="L" data-i18n="cat_L">Finanz- und Versicherungsdienstleistungen</option>
-          <option value="M" data-i18n="cat_M">Grundstücks- und Wohnungswesen</option>
-          <option value="N" data-i18n="cat_N">Wissenschaftliche und technische Dienstleistungen</option>
-          <option value="O" data-i18n="cat_O">Sonstige wirtschaftliche Dienstleistungen</option>
-          <option value="P" data-i18n="cat_P">Öffentliche Verwaltung, Verteidigung; Sozialversicherung</option>
-          <option value="Q" data-i18n="cat_Q">Erziehung und Unterricht</option>
-          <option value="R" data-i18n="cat_R">Gesundheits- und Sozialwesen</option>
-          <option value="S" data-i18n="cat_S">Kunst, Sport und Erholung</option>
-          <option value="T" data-i18n="cat_T">Erbringung von sonstigen Dienstleistungen</option>
-          <option value="U" data-i18n="cat_U">Private Haushalte mit Hauspersonal</option>
-          <option value="V" data-i18n="cat_V">Exterritoriale Organisationen</option>
-          <option value="ROVGO" data-i18n="catOther">Sonstiges & Individuelle Projekte</option>
-        </select>
-      </div>
-      <div class="form-group"><label data-i18n="name">Name</label><input type="text" name="name" required></div>
-      <div class="form-group"><label data-i18n="email">E-Mail</label><input type="email" name="email" required></div>
-      <div class="form-group">
-        <label data-i18n="phone">Telefon (erforderlich)</label>
-        <div class="phone-row">
-          <div class="combo" data-combo="dial" data-sync-country="true" id="dialCodeCombo">
-            <input type="hidden" name="dialCode" id="dialCodeSelect" value="CH">
-            <button type="button" class="combo-toggle" aria-haspopup="listbox" aria-expanded="false">🇨🇭 +41</button>
-            <div class="combo-panel" hidden>
-              <input type="search" class="combo-search" data-i18n-placeholder="searchDial" placeholder="Vorwahl suchen" autocomplete="off">
-              <div class="combo-list" role="listbox"></div>
-            </div>
-          </div>
-          <input type="tel" name="phone" required>
-        </div>
-      </div>
-      <div class="form-group">
-        <label data-i18n="contactMethod">Bevorzugte Kontaktmethode</label>
-        <div class="choice-row">
-          <label><input type="radio" name="contact" value="email" checked> E-Mail</label>
-          <label><input type="radio" name="contact" value="whatsapp"> WhatsApp</label>
-        </div>
-      </div>
-      <div class="form-group">
-        <label data-i18n="accountType">Art des Kontos</label>
-        <select name="accountType" id="accountTypeSelect" required>
-          <option value="" data-i18n="selectAccount">Bitte wählen</option>
-          <option value="private" data-i18n="private">Privatperson</option>
-          <option value="company" data-i18n="company">Unternehmen</option>
-        </select>
-      </div>
-      <div class="company-fields" id="companyFields">
-        <div class="form-group"><label data-i18n="companyName">Firmenname</label><input type="text" name="companyName" data-i18n-placeholder="companyNamePlaceholder" placeholder="Firmenname eingeben"></div>
-        <div class="form-group"><label data-i18n="uid">UID / Handelsregister</label><input type="text" name="uid" data-i18n-placeholder="uidPlaceholder" placeholder="CHE-123.456.789 oder Handelsregister-Nr."></div>
-      </div>
-      <div class="form-group">
-        <label data-i18n="country">Land</label>
-        <div class="combo" data-combo="country" id="countryCombo">
-          <input type="hidden" id="countrySelect" name="country" value="CH" required>
-          <button type="button" class="combo-toggle" aria-haspopup="listbox" aria-expanded="false">🇨🇭 Schweiz</button>
-          <div class="combo-panel" hidden>
-            <input type="search" class="combo-search" data-i18n-placeholder="searchCountry" placeholder="Land suchen" autocomplete="off">
-            <div class="combo-list" role="listbox"></div>
-          </div>
-        </div>
-      </div>
-      <div id="addressFields">
-        <div class="inline-field ch-only"><label data-i18n="canton">Kanton</label><input type="text" name="canton" id="cantonInput" data-i18n-placeholder="cantonPlaceholder" placeholder="Kanton eingeben"></div>
-        <div class="inline-field other-only" style="display:none;"><label data-i18n="region">Region / State</label><input type="text" name="region" id="regionInput" data-i18n-placeholder="regionPlaceholder" placeholder="Region / State eingeben"></div>
-        <div class="inline-field"><label data-i18n="city">Stadt</label><input type="text" name="city"></div>
-        <div class="inline-field"><label data-i18n="village">Dorf</label><input type="text" name="village"></div>
-        <div class="inline-field"><label data-i18n="street">Strasse</label><input type="text" name="street"></div>
-        <div class="inline-field"><label data-i18n="number">Nr.</label><input type="text" name="number"></div>
-      </div>
-      <input type="hidden" name="rovgo_lead_priority" id="rovgoLeadPriority" value="">
-      <input type="hidden" name="referred_by" id="rovgoReferredBy" value="">
-      <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off">
-      <button type="submit" class="btn-submit" data-i18n="sendRequest">Anfrage senden</button>
-      <p class="privacy-note" data-i18n="privacy">Ihre Angaben werden gemäss dem Schweizer Datenschutzgesetz (nDSG) vertraulich verarbeitet und ausschliesslich an passende Dienstleister zur Angebotserstellung weitergeleitet. ROVGO agiert als unabhängige Vermittlungsplattform; Verträge und Leistungen kommen direkt zwischen Auftraggeber und Anbieter zustande. Für ein dauerhaft hohes Qualitäts- und Vertrauensniveau setzen wir auf verlässliche Zusammenarbeit und behalten uns vor, unsere Plattform-Funktionen, Fairness-Richtlinien sowie zukünftige Paket- und Preismodelle laufend im Sinne einer starken Partnerschaft weiterzuentwickeln.</p>
-      <div class="confirmation" id="mainConfirm"></div>
     </form>
   </div>
 
