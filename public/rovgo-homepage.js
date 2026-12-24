@@ -863,6 +863,7 @@
       if (typeof refreshDynamicUi === "function") refreshDynamicUi();
       polishArabicFaqQuestions(lang);
       styleInlineRovgo(document.body);
+      if (typeof syncTriCard === "function") syncTriCard();
     }
 
     function polishArabicFaqQuestions(lang) {
@@ -1253,6 +1254,8 @@
         village: (form.querySelector('[name="village"]') || {}).value || "",
         street: (form.querySelector('[name="street"]') || {}).value || "",
         number: (form.querySelector('[name="number"]') || {}).value || "",
+        postalCode: (form.querySelector('[name="postal_code"]') || {}).value || "",
+        activeTab: (form.querySelector('[name="active_tab"]') || {}).value || "Kostenlos anmelden",
         leadPriority: (form.querySelector('[name="rovgo_lead_priority"]') || {}).value || "",
         referredBy: (form.querySelector('[name="referred_by"]') || {}).value || ""
       };
@@ -1325,7 +1328,7 @@
 
     async function sendWeb3Forms(order) {
       if (!ROVGO_CONFIG.web3formsAccessKey) return { ok: false, skipped: true };
-      const address = [order.street, order.number, order.village, order.city, order.canton, order.region]
+      const address = [order.street, order.number, order.postalCode, order.village, order.city, order.canton, order.region]
         .map(function(part) { return (part || "").trim(); })
         .filter(Boolean)
         .join(", ");
@@ -1346,6 +1349,8 @@
         "Dorf: " + (order.village || "-"),
         "Strasse: " + (order.street || "-"),
         "Nr.: " + (order.number || "-"),
+        "PLZ: " + (order.postalCode || "-"),
+        "Aktiver Tab: " + (order.activeTab || "-"),
         "Sektor: " + (order.sectorTitle || order.sector || "-"),
         "Beschreibung: " + order.description,
         "Lead-Priorität: " + (order.leadPriority || "-")
@@ -1376,6 +1381,8 @@
       formData.append("address", address);
       formData.append("sector", order.sectorTitle || order.sector || "");
       formData.append("description", order.description || "");
+      if (order.postalCode) formData.append("postalCode", order.postalCode);
+      if (order.activeTab) formData.append("activeTab", order.activeTab);
       formData.append("rovgo_lead_priority", order.leadPriority || ((document.querySelector('#mainForm input[name="rovgo_lead_priority"]') || {}).value || ""));
       if (referredBy) formData.append("referred_by", referredBy);
       formData.append("message", lines.join("\n"));
@@ -1419,6 +1426,34 @@
       });
     }
 
+
+    function postMainFormToD1(order) {
+      if (!order || order.type === "herzensprojekt") return;
+      const honeypot = ((document.querySelector('#mainForm input[name="honeypot"]') || {}).value || "").trim();
+      if (honeypot) return;
+      const tab = order.activeTab === "Anfrage senden" ? "Anfrage senden" : "Kostenlos anmelden";
+      const payload = {
+        description: order.description || "",
+        sector: order.sector || "",
+        customer_name: order.name || "",
+        customer_email: order.email || "",
+        customer_phone: order.phone || "",
+        city: order.city || order.village || "",
+        postal_code: order.postalCode || "",
+        language: currentLang || "de",
+        source: tab,
+        active_tab: tab,
+        honeypot: ""
+      };
+      try {
+        fetch("/api/v1/requests", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).catch(function() {});
+      } catch (err) {}
+    }
+
     async function submitTrackedForm(form, confirmEl, collector) {
       if (!validateForm(form)) return false;
       const submitBtn = form.querySelector('button[type="submit"]');
@@ -1448,6 +1483,7 @@
         try {
           await persistRequestToBackend(order);
         } catch (err) {}
+        postMainFormToD1(order);
         showConfirm(confirmEl, reference, emailStatus);
         form.reset();
         populateCountryAndDial();
@@ -1565,7 +1601,8 @@
           contact: contact,
           consent: true,
           language: currentLang || "de",
-          source: "quick-request",
+          source: "Schnell anfragen",
+          active_tab: "Schnell anfragen",
           website: ""
         };
         if (contact.indexOf("@") !== -1) payload.customer_email = contact;
@@ -2343,6 +2380,71 @@
         setTimeout(jumpToRequestForm, 80);
       }
     }
+
+
+    var triActiveTab = "kostenlos";
+    function triText(key, fallback) {
+      const t = translations[currentLang] || translations.de;
+      return (t && t[key]) || (translations.de && translations.de[key]) || fallback;
+    }
+    function syncTriCard() {
+      const card = document.getElementById("partner");
+      if (!card || !card.classList.contains("tri-card")) return;
+      const tab = triActiveTab || "kostenlos";
+      card.querySelectorAll("[data-tri-tab]").forEach(function(btn) {
+        const on = btn.getAttribute("data-tri-tab") === tab;
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+        btn.classList.toggle("is-active", on);
+        btn.tabIndex = on ? 0 : -1;
+      });
+      const mainPanel = document.getElementById("triPanelMain");
+      const quickPanel = document.getElementById("triPanelQuick");
+      const quick = tab === "schnell";
+      if (mainPanel) {
+        mainPanel.hidden = quick;
+        mainPanel.setAttribute("aria-labelledby", tab === "anfrage" ? "tabAnfrage" : "tabKostenlos");
+      }
+      if (quickPanel) quickPanel.hidden = !quick;
+      const subtitle = document.getElementById("triCardSubtitle");
+      if (subtitle) {
+        subtitle.textContent = quick
+          ? triText("tabQuickSubtitle", "Schnelle und unverbindliche Anfrage senden")
+          : triText("tabSignupSubtitle", "Für Privatpersonen & Unternehmen weltweit – 0 % Provision · Erster Abschluss 100 % gratis");
+      }
+      const activeName = tab === "schnell" ? "Schnell anfragen" : (tab === "anfrage" ? "Anfrage senden" : "Kostenlos anmelden");
+      const hidden = document.getElementById("activeTabInput");
+      if (hidden && tab !== "schnell") { hidden.value = activeName; hidden.setAttribute("value", activeName); }
+      const submit = document.getElementById("mainFormSubmit");
+      if (submit && tab !== "schnell") {
+        submit.textContent = tab === "anfrage" ? triText("sendRequest", "Anfrage senden") : triText("tabFreeSubmit", "Jetzt kostenlos anmelden");
+      }
+    }
+    function setTriTab(tab, focusTab) {
+      if (tab !== "kostenlos" && tab !== "schnell" && tab !== "anfrage") tab = "kostenlos";
+      triActiveTab = tab; syncTriCard();
+      if (focusTab) { const btn = document.querySelector('[data-tri-tab="' + tab + '"]'); if (btn) btn.focus(); }
+    }
+    function setupTriCard() {
+      const list = document.querySelector(".tri-tabs");
+      if (!list) return;
+      list.addEventListener("click", function(e) {
+        const btn = e.target.closest("[data-tri-tab]");
+        if (btn) setTriTab(btn.getAttribute("data-tri-tab"), false);
+      });
+      list.addEventListener("keydown", function(e) {
+        const order = ["kostenlos", "schnell", "anfrage"];
+        const rtl = document.documentElement.dir === "rtl";
+        let idx = order.indexOf(triActiveTab);
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const dir = e.key === "ArrowRight" ? 1 : -1;
+          setTriTab(order[(idx + (rtl ? -dir : dir) + order.length) % order.length], true);
+        } else if (e.key === "Home") { e.preventDefault(); setTriTab(order[0], true); }
+        else if (e.key === "End") { e.preventDefault(); setTriTab(order[order.length - 1], true); }
+      });
+      syncTriCard();
+    }
+    setupTriCard();
 
     applyLang("de");
     populateLegalInfo(document);
