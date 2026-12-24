@@ -115,7 +115,7 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 
 - Email: info@rovgo.ch
 - Address: ROVGO, 3427 Utzenstorf, Kanton Bern, Schweiz
-- UID / Commercial Register: In Eintragung – Utzenstorf, Bern
+- Legal Form: Einzelunternehmen
 
 ## Machine Endpoints
 
