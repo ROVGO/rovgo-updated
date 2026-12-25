@@ -690,7 +690,7 @@
   }
 
   function injectLiveTrustPulse() {
-    var heading = document.querySelector(".hero h1");
+    var heading = document.querySelector(".hero .hero-title");
     if (!heading || !heading.parentNode) return null;
     var bar = document.getElementById(TRUST_ID);
     if (!bar) {

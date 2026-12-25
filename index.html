@@ -220,7 +220,7 @@
     @media (max-width: 640px) { .quick-request-row { flex-direction: column; } .quick-request-row button { width: 100%; } }
     .hero { max-width: 880px; margin: 48px auto 36px; padding: 0 20px; text-align: center; }
     .hero-badge { display: inline-block; color: var(--red); background: rgba(224,90,80,0.08); border: 1px solid rgba(224,90,80,0.25); padding: 5px 15px; border-radius: 20px; font-size: 12.5px; font-weight: 700; margin-bottom: 16px; }
-    .hero h1 { font-size: clamp(28px, 5vw, 44px); font-weight: 800; line-height: 1.18; margin-bottom: 14px; color: #111111; }
+    .hero .hero-title { font-size: clamp(28px, 5vw, 44px); font-weight: 800; line-height: 1.18; margin-bottom: 14px; color: #111111; }
     .hero p { font-size: 15.5px; color: var(--muted); margin-bottom: 6px; }
     .main-search { max-width: 720px; margin: 26px auto 0; display: flex; gap: 8px; background: #fff; padding: 6px; border-radius: 12px; border: 2px solid var(--red); box-shadow: 0 10px 25px rgba(224,90,80,0.08); position: relative; }
     .main-search input { border: none !important; box-shadow: none !important; padding: 10px 14px !important; font-size: 15px; }
@@ -441,7 +441,7 @@
     .track-copy-feedback.show { display: block; }
     @media (max-width: 1024px) {
       .section-wrap { padding: 0 16px; }
-      .hero h1 { font-size: clamp(26px, 4.5vw, 40px); }
+      .hero .hero-title { font-size: clamp(26px, 4.5vw, 40px); }
     }
     @media (max-width: 768px) {
       .grid-4 { grid-template-columns: 1fr; }
@@ -587,8 +587,10 @@
       .tri-card .quick-request-row button { width: 100%; }
     }
   
-  .tri-tagline{margin:0 auto 14px;max-width:920px;padding:0 12px;text-align:center;color:#111111;font-size:clamp(0.98rem,1.9vw,1.18rem);font-weight:700;line-height:1.5;letter-spacing:-0.01em;}
-  @media (max-width:640px){.tri-tagline{font-size:0.96rem;margin-bottom:10px;line-height:1.45;}}
+  .tri-tagline{margin:0 auto 16px;max-width:1000px;padding:0 12px;text-align:center;color:#1f2937;font-size:26px;font-weight:700;line-height:1.4;}
+  html[dir="rtl"] .tri-tagline,[dir="rtl"] .tri-tagline{line-height:1.5;}
+  .tri-tagline-red{color:#E60000;}
+  @media (max-width:640px){.tri-tagline{font-size:19px;margin-bottom:12px;line-height:1.42;}}
 </style>
 </head>
 <body>
@@ -616,7 +618,7 @@
   </header>
 
   <section class="tri-request" id="quickRequestSection" aria-label="Anfrage">
-    <p class="tri-tagline" data-i18n="topTagline">Schweizer Plattform für Unternehmen &amp; Privatpersonen – direkt zu Dienstleistern in allen Branchen, in Ihrer Stadt und weltweit, mit 0 % Provision.</p>
+    <h1 class="tri-tagline" id="topTagline"><span class="tri-tagline-red" dir="ltr">ROVGO.</span> <span data-i18n="topTaglineBody">Schweizer Plattform für die Vernetzung von Unternehmen &amp; Privatpersonen mit Dienstleistern in allen Branchen, in Ihrer Stadt und weltweit, mit</span> <span class="tri-tagline-red" data-i18n="topTaglineZero">0 % Provision.</span></h1>
     <div class="form-box tri-card" id="partner">
       <div class="tri-accent" aria-hidden="true"></div>
       <div class="tri-tabs" role="tablist" aria-label="Anfrage">
@@ -743,7 +745,7 @@
 
   <section class="hero">
     <div class="hero-badge" data-i18n="badge">0% Provision • nDSG-konform • AI-Powered</div>
-    <h1 data-i18n-html="title">Jede Branche. Jeder Beruf.<br>Jedes Projekt. Von A bis Z.</h1>
+    <h2 class="hero-title" data-i18n-html="title">Jede Branche. Jeder Beruf.<br>Jedes Projekt. Von A bis Z.</h2>
     <p data-i18n="sub1">Direkt verbinden. Fair abschliessen – für Kunden & Anbieter weltweit.</p>
     <p data-i18n="sub2">Erster Abschluss gratis – danach faires Abo ohne Provision.</p>
     <div class="main-search">
