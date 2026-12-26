@@ -74,11 +74,15 @@ afterEach(() => {
 describe('static fallbacks and legal owner', () => {
   it('keeps German payment-modal fallbacks and a literal crawler-visible contact address', () => {
     const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
-    assert.match(index, /29 CHF \/ Monat/);
-    assert.match(index, /Faire globale Stufen: 29 \/ 14 \/ 7 CHF je nach Land/);
-    assert.match(index, /Fragen\? Erreichen Sie uns unter/);
-    assert.match(index, /Jetzt mit Stripe \/ TWINT bezahlen/);
+    assert.match(index, /Ihr persönlicher Gründer-Tarif ab Monat 4/);
+    assert.match(index, /Faire Preise nach Land &amp; Kontotyp: Schweiz \(Privat CHF 14\.90 \/ Firmen CHF 29\.–\)/);
+    assert.match(index, /Schnelle Hilfe &amp; Support \(3427 Utzenstorf\):/);
+    assert.match(index, /Jetzt 3 Monate gratis starten \(0\.–\) – Keine automatische Verlängerung/);
     assert.match(index, /<!--email_off-->[\s\S]*info@rovgo\.ch[\s\S]*<!--\/email_off-->/);
+    assert.match(index, /\+41 79 903 14 99/);
+    assert.match(index, /id="founderOfferBanner"/);
+    assert.match(index, /id="paymentAccountType"/);
+    assert.match(index, /src="\/pricingConfig\.js"/);
     assert.match(index, /Sofort anfragen/);
     assert.match(index, /id="quickRequestForm"/);
   });

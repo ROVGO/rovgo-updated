@@ -180,10 +180,17 @@
         trackStepOffersHint: "Als Nächstes folgen Angebote ohne Provision.",
         trackDemoDesc: "Beispielauftrag zur Statusanzeige.",
         aiSummaryLead: "Die Anfrage wurde dem Sektor {sector} zugeordnet.",
-        geoPriceMonth: "{price} CHF / Monat",
-        geoTiersSummary: "Faire globale Stufen: 29 / 14 / 7 CHF je nach Land",
-        paymentModalContact: "Bis dahin erreichen Sie uns unter",
-        paymentCtaLive: "Jetzt mit Stripe / TWINT bezahlen",
+        geoPriceMonth: "Ihr persönlicher Gründer-Tarif ab Monat 4 (monatlich kündbar):",
+        geoTiersSummary: "Faire Preise nach Land & Kontotyp: Schweiz (Privat CHF 14.90 / Firmen CHF 29.–), EU/Golf/USA (Privat EUR 7.90 / Firmen EUR 14.90), Schwellenländer (Privat USD 3.90 / Firmen USD 7.90), Entwicklungsländer (Privat USD 1.90 / Firmen USD 3.90) – jeweils 0% Provision.",
+        paymentModalContact: "Schnelle Hilfe & Support (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (nur Nachrichten): +41 79 903 14 99",
+        paymentCtaLive: "Jetzt 3 Monate gratis starten (0.–) – Keine automatische Verlängerung",
+        heroGruenderBanner: "Gründer-Angebot: Die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen) starten 3 Monate komplett GRATIS (CHF 0.–) • 0% Provision!",
+        planPrivateTitle: "Privat & Nebenerwerb",
+        planPrivateSubtitle: "Für Privatpersonen, Freelancer & Alltagshelfer",
+        planBusinessTitle: "Firmen & Profis",
+        planBusinessSubtitle: "Für eingetragene Firmen, Einzelunternehmen & Handwerker",
+        founderGuaranteeNote: "100% Fair & Sicher: Das 3-Monats-Gründerangebot endet automatisch nach 90 Tagen. Keine versteckten Kosten, keine Kreditkarte nötig.",
+        herzensprojektBtn: "Kostenloses Familien-Abo anfragen (100% vertraulich)",
         quickTitle: "Schnell anfragen",
         quickPlaceholder: "Was brauchen Sie? z. B. Reinigung in Bern",
         quickContact: "Telefon oder E-Mail",
@@ -261,10 +268,17 @@
         trackStepOffersHint: "Provider offers without commission come next.",
         trackDemoDesc: "Sample order for the status display.",
         aiSummaryLead: "The request was matched to the sector {sector}.",
-        geoPriceMonth: "{price} CHF / month",
-        geoTiersSummary: "Fair global tiers: 29 / 14 / 7 CHF depending on country",
-        paymentModalContact: "Until then, reach us at",
-        paymentCtaLive: "Pay now with Stripe / TWINT"
+        geoPriceMonth: "Your locked founder rate starting Month 4 (cancel anytime):",
+        geoTiersSummary: "Fair pricing by country & account type: Switzerland (Private CHF 14.90 / Business CHF 29.–), EU/Gulf/USA (Private EUR 7.90 / Business EUR 14.90), Emerging Markets (Private USD 3.90 / Business USD 7.90), Developing Markets (Private USD 1.90 / Business USD 3.90) – always 0% commission.",
+        paymentModalContact: "Fast Help & Support (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (messages only): +41 79 903 14 99",
+        paymentCtaLive: "Start 3 Months Free Now (0.–) – No Automatic Renewal",
+        heroGruenderBanner: "Founder Offer: First 199 Providers (100 Businesses & 99 Individuals) get 3 Months completely FREE (0.–) • 0% Commission!",
+        planPrivateTitle: "Private & Side-Hustle",
+        planPrivateSubtitle: "For individuals, freelancers & everyday helpers",
+        planBusinessTitle: "Business & Pros",
+        planBusinessSubtitle: "For registered companies, sole proprietors & trades",
+        founderGuaranteeNote: "100% Fair & Safe: The 3-month founder trial ends automatically after 90 days. No hidden fees and no credit card required.",
+        herzensprojektBtn: "Request Free Family Subscription (100% Confidential)"
       },
       ar: {
         title: "كل قطاع. كل مهنة.<br>كل مشروع. من الألف للياء.",
@@ -356,112 +370,238 @@
         trackStepOffersHint: "بعد ذلك تصل عروض المزودين بدون عمولة.",
         trackDemoDesc: "طلب تجريبي لعرض الحالة.",
         aiSummaryLead: "تم مطابقة الطلب مع القطاع {sector}.",
-        geoPriceMonth: "{price} CHF / شهر",
-        geoTiersSummary: "شرائح عالمية عادلة: 29 / 14 / 7 CHF حسب البلد",
-        paymentModalContact: "حتى ذلك الحين يمكنكم مراسلتنا على",
-        paymentCtaLive: "ادفع الآن عبر Stripe / TWINT"
+        geoPriceMonth: "سعرك التفضيلي الثابت ابتداءً من الشهر الرابع (يمكن الإلغاء في أي وقت):",
+        geoTiersSummary: "تسعير عادل حسب الدولة ونوع الحساب: سويسرا (أفراد 14.90 CHF / شركات 29.– CHF)، أوروبا والخليج وأمريكا (أفراد 7.90 EUR / شركات 14.90 EUR)، الدول المتوسطة (أفراد 3.90 USD / شركات 7.90 USD)، الدول النامية (أفراد 1.90 USD / شركات 3.90 USD) – دائماً 0% عمولة.",
+        paymentModalContact: "للمساعدة والتفعيل السريع (3427 Utzenstorf): info@rovgo.ch | واتساب أو رسائل فقط: +41 79 903 14 99",
+        paymentCtaLive: "ابدأ الآن 3 أشهر مجاناً (0.–) – بدون تجديد تلقائي إلزامي",
+        heroGruenderBanner: "عرض الشركاء المؤسسين: أول 199 مشتركاً (100 شركة و99 فرداً) يحصلون على 3 أشهر مجاناً بالكامل (0.–) • 0% عمولة!",
+        planPrivateTitle: "باقة الأفراد والعمل الإضافي",
+        planPrivateSubtitle: "للأفراد والمستقلين وأصحاب المهارات",
+        planBusinessTitle: "باقة الشركات والمحترفين",
+        planBusinessSubtitle: "للشركات والمؤسسات الفردية والحرفيين",
+        founderGuaranteeNote: "شفافية وأمان 100%: ينتهي العرض المجاني تلقائياً بعد 90 يوماً. لا توجد رسوم خفية ولا يُطلب إدخال بطاقة بنكية للبداية.",
+        herzensprojektBtn: "طلب اشتراك العائلات المجاني (بسرية تامة 100%)"
       },
       fr: {
-        geoPriceMonth: "{price} CHF / mois",
-        geoTiersSummary: "Paliers mondiaux équitables : 29 / 14 / 7 CHF selon le pays",
-        paymentModalContact: "D’ici là, contactez-nous à",
-        paymentCtaLive: "Payer maintenant avec Stripe / TWINT"
+        geoPriceMonth: "Votre tarif fondateur bloqué à partir du 4e mois (résiliable à tout moment) :",
+        geoTiersSummary: "Tarifs équitables selon le pays et le type de compte : Suisse (Particulier CHF 14.90 / Entreprise CHF 29.–), UE/Golfe/USA (Particulier EUR 7.90 / Entreprise EUR 14.90), Marchés émergents (Particulier USD 3.90 / Entreprise USD 7.90), Pays en développement (Particulier USD 1.90 / Entreprise USD 3.90) – toujours 0 % de commission.",
+        paymentModalContact: "Aide et support rapides (3427 Utzenstorf) : info@rovgo.ch | WhatsApp / SMS (messages uniquement) : +41 79 903 14 99",
+        paymentCtaLive: "Commencer 3 mois gratuits maintenant (0.–) – Pas de renouvellement automatique",
+        heroGruenderBanner: "Offre Fondateur : les 199 premiers prestataires (100 entreprises et 99 particuliers) démarrent 3 mois entièrement GRATUITS (0.–) • 0 % de commission !",
+        planPrivateTitle: "Particulier et activité complémentaire",
+        planPrivateSubtitle: "Pour les particuliers, freelances et aides du quotidien",
+        planBusinessTitle: "Entreprises et professionnels",
+        planBusinessSubtitle: "Pour les sociétés inscrites, entreprises individuelles et artisans",
+        founderGuaranteeNote: "100 % équitable et sûr : l’offre fondateur de 3 mois se termine automatiquement après 90 jours. Aucun frais caché, aucune carte bancaire requise.",
+        herzensprojektBtn: "Demander l’abonnement familial gratuit (100 % confidentiel)"
       },
       it: {
-        geoPriceMonth: "{price} CHF / mese",
-        geoTiersSummary: "Fasce globali eque: 29 / 14 / 7 CHF a seconda del Paese",
-        paymentModalContact: "Nel frattempo puoi contattarci a",
-        paymentCtaLive: "Paga ora con Stripe / TWINT"
+        geoPriceMonth: "La tua tariffa fondatore bloccata dal 4° mese (disdici quando vuoi):",
+        geoTiersSummary: "Prezzi equi per Paese e tipo di account: Svizzera (Privato CHF 14.90 / Azienda CHF 29.–), UE/Golfo/USA (Privato EUR 7.90 / Azienda EUR 14.90), Mercati emergenti (Privato USD 3.90 / Azienda USD 7.90), Paesi in via di sviluppo (Privato USD 1.90 / Azienda USD 3.90) – sempre 0% di commissione.",
+        paymentModalContact: "Aiuto e supporto rapido (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (solo messaggi): +41 79 903 14 99",
+        paymentCtaLive: "Inizia ora 3 mesi gratis (0.–) – Nessun rinnovo automatico",
+        heroGruenderBanner: "Offerta Fondatori: i primi 199 fornitori (100 aziende e 99 privati) iniziano 3 mesi completamente GRATIS (0.–) • 0% di commissione!",
+        planPrivateTitle: "Privato e attività extra",
+        planPrivateSubtitle: "Per privati, freelance e aiuti quotidiani",
+        planBusinessTitle: "Aziende e professionisti",
+        planBusinessSubtitle: "Per società registrate, ditte individuali e artigiani",
+        founderGuaranteeNote: "100% equo e sicuro: l’offerta fondatori di 3 mesi termina automaticamente dopo 90 giorni. Nessun costo nascosto, nessuna carta di credito richiesta.",
+        herzensprojektBtn: "Richiedi l’abbonamento famiglia gratuito (100% riservato)"
       },
       es: {
-        geoPriceMonth: "{price} CHF / mes",
-        geoTiersSummary: "Tramos globales justos: 29 / 14 / 7 CHF según el país",
-        paymentModalContact: "Hasta entonces, escríbenos a",
-        paymentCtaLive: "Pagar ahora con Stripe / TWINT"
+        geoPriceMonth: "Tu tarifa fundador bloqueada a partir del mes 4 (cancela cuando quieras):",
+        geoTiersSummary: "Precios justos por país y tipo de cuenta: Suiza (Particular CHF 14.90 / Empresa CHF 29.–), UE/Golfo/EE. UU. (Particular EUR 7.90 / Empresa EUR 14.90), Mercados emergentes (Particular USD 3.90 / Empresa USD 7.90), Países en desarrollo (Particular USD 1.90 / Empresa USD 3.90) – siempre 0% de comisión.",
+        paymentModalContact: "Ayuda y soporte rápidos (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (solo mensajes): +41 79 903 14 99",
+        paymentCtaLive: "Empieza ahora 3 meses gratis (0.–) – Sin renovación automática",
+        heroGruenderBanner: "Oferta Fundador: los primeros 199 proveedores (100 empresas y 99 particulares) empiezan 3 meses completamente GRATIS (0.–) • ¡0% de comisión!",
+        planPrivateTitle: "Particular y actividad extra",
+        planPrivateSubtitle: "Para particulares, autónomos y ayuda cotidiana",
+        planBusinessTitle: "Empresas y profesionales",
+        planBusinessSubtitle: "Para sociedades registradas, autónomos y oficios",
+        founderGuaranteeNote: "100% justo y seguro: la oferta fundador de 3 meses termina automáticamente a los 90 días. Sin costes ocultos y sin tarjeta de crédito.",
+        herzensprojektBtn: "Solicitar suscripción familiar gratuita (100% confidencial)"
       },
       pt: {
-        geoPriceMonth: "{price} CHF / mês",
-        geoTiersSummary: "Níveis globais justos: 29 / 14 / 7 CHF conforme o país",
-        paymentModalContact: "Até lá, contacte-nos em",
-        paymentCtaLive: "Pagar agora com Stripe / TWINT"
+        geoPriceMonth: "A sua tarifa de fundador bloqueada a partir do 4.º mês (cancele quando quiser):",
+        geoTiersSummary: "Preços justos por país e tipo de conta: Suíça (Particular CHF 14.90 / Empresa CHF 29.–), UE/Golfo/EUA (Particular EUR 7.90 / Empresa EUR 14.90), Mercados emergentes (Particular USD 3.90 / Empresa USD 7.90), Países em desenvolvimento (Particular USD 1.90 / Empresa USD 3.90) – sempre 0% de comissão.",
+        paymentModalContact: "Ajuda e suporte rápidos (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (apenas mensagens): +41 79 903 14 99",
+        paymentCtaLive: "Começar agora 3 meses grátis (0.–) – Sem renovação automática",
+        heroGruenderBanner: "Oferta Fundador: os primeiros 199 prestadores (100 empresas e 99 particulares) começam 3 meses completamente GRÁTIS (0.–) • 0% de comissão!",
+        planPrivateTitle: "Particular e atividade extra",
+        planPrivateSubtitle: "Para particulares, freelancers e ajuda do dia a dia",
+        planBusinessTitle: "Empresas e profissionais",
+        planBusinessSubtitle: "Para empresas registadas, empresários em nome individual e ofícios",
+        founderGuaranteeNote: "100% justo e seguro: a oferta de fundador de 3 meses termina automaticamente após 90 dias. Sem custos ocultos e sem cartão de crédito.",
+        herzensprojektBtn: "Pedir subscrição familiar gratuita (100% confidencial)"
       },
       tr: {
-        geoPriceMonth: "{price} CHF / ay",
-        geoTiersSummary: "Adil küresel kademeler: ülkeye göre 29 / 14 / 7 CHF",
-        paymentModalContact: "O zamana kadar bize şu adresten ulaşın",
-        paymentCtaLive: "Şimdi Stripe / TWINT ile öde"
+        geoPriceMonth: "4. aydan itibaren kilitli kurucu tarifeniz (istediğiniz zaman iptal):",
+        geoTiersSummary: "Ülke ve hesap türüne göre adil fiyatlar: İsviçre (Bireysel CHF 14.90 / İşletme CHF 29.–), AB/Körfez/ABD (Bireysel EUR 7.90 / İşletme EUR 14.90), Gelişen pazarlar (Bireysel USD 3.90 / İşletme USD 7.90), Gelişmekte olan ülkeler (Bireysel USD 1.90 / İşletme USD 3.90) – her zaman %0 komisyon.",
+        paymentModalContact: "Hızlı yardım ve destek (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (yalnızca mesaj): +41 79 903 14 99",
+        paymentCtaLive: "Şimdi 3 ay ücretsiz başla (0.–) – Otomatik yenileme yok",
+        heroGruenderBanner: "Kurucu Teklifi: İlk 199 sağlayıcı (100 işletme ve 99 birey) 3 ay tamamen ÜCRETSİZ başlar (0.–) • %0 komisyon!",
+        planPrivateTitle: "Bireysel ve ek iş",
+        planPrivateSubtitle: "Bireyler, serbest çalışanlar ve günlük yardımcılar için",
+        planBusinessTitle: "İşletmeler ve profesyoneller",
+        planBusinessSubtitle: "Kayıtlı şirketler, şahıs işletmeleri ve ustalar için",
+        founderGuaranteeNote: "%100 adil ve güvenli: 3 aylık kurucu teklifi 90 gün sonra otomatik biter. Gizli ücret yok, kredi kartı gerekmez.",
+        herzensprojektBtn: "Ücretsiz aile aboneliği talep et (%100 gizli)"
       },
       nl: {
-        geoPriceMonth: "{price} CHF / maand",
-        geoTiersSummary: "Eerlijke wereldwijde niveaus: 29 / 14 / 7 CHF afhankelijk van het land",
-        paymentModalContact: "Tot die tijd bereikt u ons via",
-        paymentCtaLive: "Nu betalen met Stripe / TWINT"
+        geoPriceMonth: "Uw vaste oprichterstarief vanaf maand 4 (maandelijks opzegbaar):",
+        geoTiersSummary: "Eerlijke prijzen per land en accounttype: Zwitserland (Particulier CHF 14.90 / Bedrijf CHF 29.–), EU/Golf/VS (Particulier EUR 7.90 / Bedrijf EUR 14.90), Opkomende markten (Particulier USD 3.90 / Bedrijf USD 7.90), Ontwikkelingslanden (Particulier USD 1.90 / Bedrijf USD 3.90) – altijd 0% commissie.",
+        paymentModalContact: "Snelle hulp en support (3427 Utzenstorf): info@rovgo.ch | WhatsApp / sms (alleen berichten): +41 79 903 14 99",
+        paymentCtaLive: "Start nu 3 maanden gratis (0.–) – Geen automatische verlenging",
+        heroGruenderBanner: "Oprichtersaanbod: de eerste 199 aanbieders (100 bedrijven en 99 particulieren) starten 3 maanden volledig GRATIS (0.–) • 0% commissie!",
+        planPrivateTitle: "Particulier en bijverdienste",
+        planPrivateSubtitle: "Voor particulieren, freelancers en dagelijkse helpers",
+        planBusinessTitle: "Bedrijven en professionals",
+        planBusinessSubtitle: "Voor geregistreerde bedrijven, eenmanszaken en vakmensen",
+        founderGuaranteeNote: "100% eerlijk en veilig: het 3 maanden durende oprichtersaanbod eindigt automatisch na 90 dagen. Geen verborgen kosten, geen creditcard nodig.",
+        herzensprojektBtn: "Gratis gezinsabonnement aanvragen (100% vertrouwelijk)"
       },
       pl: {
-        geoPriceMonth: "{price} CHF / miesiąc",
-        geoTiersSummary: "Uczciwe globalne progi: 29 / 14 / 7 CHF w zależności od kraju",
-        paymentModalContact: "Do tego czasu napisz do nas na",
-        paymentCtaLive: "Zapłać teraz przez Stripe / TWINT"
+        geoPriceMonth: "Twoja zablokowana stawka założycielska od 4. miesiąca (anuluj w dowolnym momencie):",
+        geoTiersSummary: "Uczciwe ceny według kraju i typu konta: Szwajcaria (Prywatnie CHF 14.90 / Firma CHF 29.–), UE/Zatoka/USA (Prywatnie EUR 7.90 / Firma EUR 14.90), Rynki wschodzące (Prywatnie USD 3.90 / Firma USD 7.90), Kraje rozwijające się (Prywatnie USD 1.90 / Firma USD 3.90) – zawsze 0% prowizji.",
+        paymentModalContact: "Szybka pomoc i wsparcie (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (tylko wiadomości): +41 79 903 14 99",
+        paymentCtaLive: "Zacznij teraz 3 miesiące za darmo (0.–) – Bez automatycznego odnowienia",
+        heroGruenderBanner: "Oferta założycielska: pierwszych 199 dostawców (100 firm i 99 osób prywatnych) zaczyna 3 miesiące całkowicie ZA DARMO (0.–) • 0% prowizji!",
+        planPrivateTitle: "Prywatnie i dodatkowy zarobek",
+        planPrivateSubtitle: "Dla osób prywatnych, freelancerów i codziennej pomocy",
+        planBusinessTitle: "Firmy i profesjonaliści",
+        planBusinessSubtitle: "Dla zarejestrowanych firm, jednoosobowych działalności i rzemieślników",
+        founderGuaranteeNote: "100% uczciwie i bezpiecznie: 3-miesięczna oferta założycielska kończy się automatycznie po 90 dniach. Bez ukrytych kosztów, bez karty kredytowej.",
+        herzensprojektBtn: "Poproś o darmową subskrypcję rodzinną (100% poufnie)"
       },
       ru: {
-        geoPriceMonth: "{price} CHF / месяц",
-        geoTiersSummary: "Справедливые глобальные уровни: 29 / 14 / 7 CHF в зависимости от страны",
-        paymentModalContact: "До этого момента пишите нам на",
-        paymentCtaLive: "Оплатить сейчас через Stripe / TWINT"
+        geoPriceMonth: "Ваш зафиксированный тариф основателя с 4-го месяца (можно отменить в любой момент):",
+        geoTiersSummary: "Справедливые цены по стране и типу аккаунта: Швейцария (частные CHF 14.90 / компании CHF 29.–), ЕС/Залив/США (частные EUR 7.90 / компании EUR 14.90), развивающиеся рынки (частные USD 3.90 / компании USD 7.90), развивающиеся страны (частные USD 1.90 / компании USD 3.90) – всегда 0% комиссии.",
+        paymentModalContact: "Быстрая помощь и поддержка (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (только сообщения): +41 79 903 14 99",
+        paymentCtaLive: "Начать 3 месяца бесплатно сейчас (0.–) – Без автоматического продления",
+        heroGruenderBanner: "Предложение для основателей: первые 199 исполнителей (100 компаний и 99 частных лиц) начинают 3 месяца полностью БЕСПЛАТНО (0.–) • 0% комиссии!",
+        planPrivateTitle: "Частные лица и подработка",
+        planPrivateSubtitle: "Для частных лиц, фрилансеров и повседневной помощи",
+        planBusinessTitle: "Компании и профессионалы",
+        planBusinessSubtitle: "Для зарегистрированных компаний, ИП и мастеров",
+        founderGuaranteeNote: "100% честно и безопасно: 3-месячное предложение для основателей автоматически заканчивается через 90 дней. Без скрытых платежей, банковская карта не нужна.",
+        herzensprojektBtn: "Запросить бесплатную семейную подписку (100% конфиденциально)"
       },
       uk: {
-        geoPriceMonth: "{price} CHF / місяць",
-        geoTiersSummary: "Справедливі глобальні рівні: 29 / 14 / 7 CHF залежно від країни",
-        paymentModalContact: "До того часу пишіть нам на",
-        paymentCtaLive: "Сплатити зараз через Stripe / TWINT"
+        geoPriceMonth: "Ваш зафіксований тариф засновника з 4-го місяця (скасувати можна будь-коли):",
+        geoTiersSummary: "Справедливі ціни за країною та типом облікового запису: Швейцарія (приватні CHF 14.90 / компанії CHF 29.–), ЄС/Затока/США (приватні EUR 7.90 / компанії EUR 14.90), ринки що розвиваються (приватні USD 3.90 / компанії USD 7.90), країни що розвиваються (приватні USD 1.90 / компанії USD 3.90) – завжди 0% комісії.",
+        paymentModalContact: "Швидка допомога та підтримка (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (лише повідомлення): +41 79 903 14 99",
+        paymentCtaLive: "Почати 3 місяці безкоштовно зараз (0.–) – Без автоматичного продовження",
+        heroGruenderBanner: "Пропозиція для засновників: перші 199 виконавців (100 компаній і 99 приватних осіб) починають 3 місяці повністю БЕЗКОШТОВНО (0.–) • 0% комісії!",
+        planPrivateTitle: "Приватні особи та підробіток",
+        planPrivateSubtitle: "Для приватних осіб, фрилансерів і щоденної допомоги",
+        planBusinessTitle: "Компанії та професіонали",
+        planBusinessSubtitle: "Для зареєстрованих компаній, ФОП і майстрів",
+        founderGuaranteeNote: "100% чесно і безпечно: 3-місячна пропозиція для засновників автоматично завершується через 90 днів. Без прихованих платежів, банківська картка не потрібна.",
+        herzensprojektBtn: "Запросити безкоштовну сімейну підписку (100% конфіденційно)"
       },
       zh: {
-        geoPriceMonth: "{price} CHF / 月",
-        geoTiersSummary: "公平的全球档位：按国家为 29 / 14 / 7 CHF",
-        paymentModalContact: "在此之前，请通过以下方式联系我们",
-        paymentCtaLive: "立即通过 Stripe / TWINT 支付"
+        geoPriceMonth: "自第 4 个月起锁定的创始价格（可随时取消）：",
+        geoTiersSummary: "按国家与账户类型的公平定价：瑞士（个人 CHF 14.90 / 企业 CHF 29.–），欧盟/海湾/美国（个人 EUR 7.90 / 企业 EUR 14.90），新兴市场（个人 USD 3.90 / 企业 USD 7.90），发展中市场（个人 USD 1.90 / 企业 USD 3.90）– 始终 0% 佣金。",
+        paymentModalContact: "快速帮助与支持（3427 Utzenstorf）：info@rovgo.ch | WhatsApp / 短信（仅限消息）：+41 79 903 14 99",
+        paymentCtaLive: "立即开始 3 个月免费（0.–）– 不会自动续订",
+        heroGruenderBanner: "创始优惠：前 199 位服务商（100 家企业与 99 位个人）可免费使用 3 个月（0.–）• 0% 佣金！",
+        planPrivateTitle: "个人与副业",
+        planPrivateSubtitle: "适用于个人、自由职业者与日常帮手",
+        planBusinessTitle: "企业与专业人士",
+        planBusinessSubtitle: "适用于注册公司、个体经营者与工匠",
+        founderGuaranteeNote: "100% 公平且安全：3 个月创始优惠将在 90 天后自动结束。无隐藏费用，无需信用卡。",
+        herzensprojektBtn: "申请免费家庭订阅（100% 保密）"
       },
       ja: {
-        geoPriceMonth: "{price} CHF / 月",
-        geoTiersSummary: "公平な世界料金：国に応じて 29 / 14 / 7 CHF",
-        paymentModalContact: "それまではこちらまでご連絡ください",
-        paymentCtaLive: "Stripe / TWINT で今すぐ支払う"
+        geoPriceMonth: "4か月目からの固定創設者料金（いつでも解約可能）：",
+        geoTiersSummary: "国とアカウント種別による公正な料金：スイス（個人 CHF 14.90 / 企業 CHF 29.–）、EU/湾岸/米国（個人 EUR 7.90 / 企業 EUR 14.90）、新興市場（個人 USD 3.90 / 企業 USD 7.90）、発展途上市場（個人 USD 1.90 / 企業 USD 3.90）– 常に手数料0%。",
+        paymentModalContact: "迅速なヘルプとサポート（3427 Utzenstorf）：info@rovgo.ch | WhatsApp / SMS（メッセージのみ）：+41 79 903 14 99",
+        paymentCtaLive: "今すぐ3か月無料で開始（0.–）– 自動更新なし",
+        heroGruenderBanner: "創設者オファー：最初の199名の提供者（企業100・個人99）は3か月完全無料（0.–）• 手数料0%！",
+        planPrivateTitle: "個人・副業",
+        planPrivateSubtitle: "個人、フリーランス、日常の手伝い向け",
+        planBusinessTitle: "企業・プロ",
+        planBusinessSubtitle: "登記企業、個人事業主、職人向け",
+        founderGuaranteeNote: "100%公正で安全：3か月の創設者オファーは90日後に自動終了します。隠れた費用はなく、クレジットカードも不要です。",
+        herzensprojektBtn: "無料ファミリープランを申請（100%機密）"
       },
       ko: {
-        geoPriceMonth: "{price} CHF / 월",
-        geoTiersSummary: "공정한 글로벌 요금: 국가에 따라 29 / 14 / 7 CHF",
-        paymentModalContact: "그때까지 다음으로 연락해 주세요",
-        paymentCtaLive: "지금 Stripe / TWINT로 결제"
+        geoPriceMonth: "4개월 차부터 적용되는 고정 창립 요금(언제든 해지 가능):",
+        geoTiersSummary: "국가 및 계정 유형별 공정 요금: 스위스(개인 CHF 14.90 / 기업 CHF 29.–), EU/걸프/미국(개인 EUR 7.90 / 기업 EUR 14.90), 신흥 시장(개인 USD 3.90 / 기업 USD 7.90), 개발도상 시장(개인 USD 1.90 / 기업 USD 3.90) – 항상 수수료 0%.",
+        paymentModalContact: "빠른 도움 및 지원(3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS(메시지만): +41 79 903 14 99",
+        paymentCtaLive: "지금 3개월 무료로 시작(0.–) – 자동 갱신 없음",
+        heroGruenderBanner: "창립 혜택: 첫 199명 제공자(기업 100곳 및 개인 99명)는 3개월 완전 무료(0.–) • 수수료 0%!",
+        planPrivateTitle: "개인 및 부업",
+        planPrivateSubtitle: "개인, 프리랜서 및 일상 도우미용",
+        planBusinessTitle: "기업 및 전문가",
+        planBusinessSubtitle: "등록 기업, 개인사업자 및 기술자용",
+        founderGuaranteeNote: "100% 공정하고 안전: 3개월 창립 혜택은 90일 후 자동 종료됩니다. 숨은 비용이 없고 신용카드도 필요 없습니다.",
+        herzensprojektBtn: "무료 가족 구독 요청(100% 비밀 유지)"
       },
       hi: {
-        geoPriceMonth: "{price} CHF / माह",
-        geoTiersSummary: "निष्पक्ष वैश्विक स्तर: देश के अनुसार 29 / 14 / 7 CHF",
-        paymentModalContact: "तब तक हमसे यहाँ संपर्क करें",
-        paymentCtaLive: "अभी Stripe / TWINT से भुगतान करें"
+        geoPriceMonth: "चौथे महीने से आपकी लॉक की गई संस्थापक दर (कभी भी रद्द करें):",
+        geoTiersSummary: "देश और खाता प्रकार के अनुसार उचित मूल्य: स्विट्ज़रलैंड (निजी CHF 14.90 / व्यवसाय CHF 29.–), यूरोपीय संघ/खाड़ी/अमेरिका (निजी EUR 7.90 / व्यवसाय EUR 14.90), उभरते बाज़ार (निजी USD 3.90 / व्यवसाय USD 7.90), विकासशील बाज़ार (निजी USD 1.90 / व्यवसाय USD 3.90) – हमेशा 0% कमीशन।",
+        paymentModalContact: "तेज़ सहायता और समर्थन (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (केवल संदेश): +41 79 903 14 99",
+        paymentCtaLive: "अभी 3 महीने मुफ़्त शुरू करें (0.–) – कोई स्वचालित नवीनीकरण नहीं",
+        heroGruenderBanner: "संस्थापक ऑफ़र: पहले 199 प्रदाता (100 व्यवसाय और 99 व्यक्ति) 3 महीने पूरी तरह मुफ़्त शुरू करते हैं (0.–) • 0% कमीशन!",
+        planPrivateTitle: "निजी और अतिरिक्त काम",
+        planPrivateSubtitle: "व्यक्तियों, फ्रीलांसरों और रोज़मर्रा की मदद के लिए",
+        planBusinessTitle: "व्यवसाय और पेशेवर",
+        planBusinessSubtitle: "पंजीकृत कंपनियों, एकल स्वामियों और कारीगरों के लिए",
+        founderGuaranteeNote: "100% निष्पक्ष और सुरक्षित: 3 महीने का संस्थापक ऑफ़र 90 दिनों के बाद अपने आप समाप्त हो जाता है। कोई छिपा शुल्क नहीं, क्रेडिट कार्ड की ज़रूरत नहीं।",
+        herzensprojektBtn: "मुफ़्त पारिवारिक सदस्यता का अनुरोध करें (100% गोपनीय)"
       },
       sv: {
-        geoPriceMonth: "{price} CHF / månad",
-        geoTiersSummary: "Rättvisa globala nivåer: 29 / 14 / 7 CHF beroende på land",
-        paymentModalContact: "Tills dess når du oss på",
-        paymentCtaLive: "Betala nu med Stripe / TWINT"
+        geoPriceMonth: "Ditt låsta grundarpris från månad 4 (avsluta när som helst):",
+        geoTiersSummary: "Rättvisa priser efter land och kontotyp: Schweiz (Privat CHF 14.90 / Företag CHF 29.–), EU/Gulfen/USA (Privat EUR 7.90 / Företag EUR 14.90), Tillväxtmarknader (Privat USD 3.90 / Företag USD 7.90), Utvecklingsländer (Privat USD 1.90 / Företag USD 3.90) – alltid 0 % provision.",
+        paymentModalContact: "Snabb hjälp och support (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (endast meddelanden): +41 79 903 14 99",
+        paymentCtaLive: "Starta 3 månader gratis nu (0.–) – Ingen automatisk förnyelse",
+        heroGruenderBanner: "Grundarerbjudande: de första 199 leverantörerna (100 företag och 99 privatpersoner) startar 3 månader helt GRATIS (0.–) • 0 % provision!",
+        planPrivateTitle: "Privat och extrajobb",
+        planPrivateSubtitle: "För privatpersoner, frilansare och vardagshjälp",
+        planBusinessTitle: "Företag och proffs",
+        planBusinessSubtitle: "För registrerade bolag, enskilda firmor och hantverkare",
+        founderGuaranteeNote: "100 % rättvist och säkert: det 3 månader långa grundarerbjudandet slutar automatiskt efter 90 dagar. Inga dolda avgifter, inget kreditkort krävs.",
+        herzensprojektBtn: "Begär gratis familjeabonnemang (100 % konfidentiellt)"
       },
       el: {
-        geoPriceMonth: "{price} CHF / μήνα",
-        geoTiersSummary: "Δίκαια παγκόσμια επίπεδα: 29 / 14 / 7 CHF ανάλογα με τη χώρα",
-        paymentModalContact: "Μέχρι τότε επικοινωνήστε μαζί μας στο",
-        paymentCtaLive: "Πληρωμή τώρα με Stripe / TWINT"
+        geoPriceMonth: "Η κλειδωμένη ιδρυτική σας τιμή από τον 4ο μήνα (ακύρωση οποτεδήποτε):",
+        geoTiersSummary: "Δίκαιες τιμές ανά χώρα και τύπο λογαριασμού: Ελβετία (Ιδιώτης CHF 14.90 / Επιχείρηση CHF 29.–), ΕΕ/Κόλπος/ΗΠΑ (Ιδιώτης EUR 7.90 / Επιχείρηση EUR 14.90), Αναδυόμενες αγορές (Ιδιώτης USD 3.90 / Επιχείρηση USD 7.90), Αναπτυσσόμενες αγορές (Ιδιώτης USD 1.90 / Επιχείρηση USD 3.90) – πάντα 0% προμήθεια.",
+        paymentModalContact: "Γρήγορη βοήθεια και υποστήριξη (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (μόνο μηνύματα): +41 79 903 14 99",
+        paymentCtaLive: "Ξεκινήστε τώρα 3 μήνες δωρεάν (0.–) – Χωρίς αυτόματη ανανέωση",
+        heroGruenderBanner: "Προσφορά Ιδρυτών: οι πρώτοι 199 πάροχοι (100 επιχειρήσεις και 99 ιδιώτες) ξεκινούν 3 μήνες εντελώς ΔΩΡΕΑΝ (0.–) • 0% προμήθεια!",
+        planPrivateTitle: "Ιδιώτες και συμπληρωματική εργασία",
+        planPrivateSubtitle: "Για ιδιώτες, ελεύθερους επαγγελματίες και καθημερινή βοήθεια",
+        planBusinessTitle: "Επιχειρήσεις και επαγγελματίες",
+        planBusinessSubtitle: "Για εγγεγραμμένες εταιρείες, ατομικές επιχειρήσεις και τεχνίτες",
+        founderGuaranteeNote: "100% δίκαιο και ασφαλές: η 3μηνη ιδρυτική προσφορά λήγει αυτόματα μετά από 90 ημέρες. Χωρίς κρυφές χρεώσεις, χωρίς πιστωτική κάρτα.",
+        herzensprojektBtn: "Αίτημα δωρεάν οικογενειακής συνδρομής (100% εμπιστευτικό)"
       },
       sq: {
-        geoPriceMonth: "{price} CHF / muaj",
-        geoTiersSummary: "Nivele globale të drejta: 29 / 14 / 7 CHF sipas vendit",
-        paymentModalContact: "Deri atëherë na kontaktoni në",
-        paymentCtaLive: "Paguaj tani me Stripe / TWINT"
+        geoPriceMonth: "Tarifa juaj e bllokuar e themeluesit nga muaji 4 (anuloni kur të doni):",
+        geoTiersSummary: "Çmime të drejta sipas vendit dhe llojit të llogarisë: Zvicra (Privat CHF 14.90 / Biznes CHF 29.–), BE/Gjiri/SHBA (Privat EUR 7.90 / Biznes EUR 14.90), Tregjet në zhvillim (Privat USD 3.90 / Biznes USD 7.90), Vendet në zhvillim (Privat USD 1.90 / Biznes USD 3.90) – gjithmonë 0% komision.",
+        paymentModalContact: "Ndihmë dhe mbështetje e shpejtë (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (vetëm mesazhe): +41 79 903 14 99",
+        paymentCtaLive: "Fillo tani 3 muaj falas (0.–) – Pa rinovim automatik",
+        heroGruenderBanner: "Oferta e Themeluesve: 199 ofruesit e parë (100 biznese dhe 99 individë) nisin 3 muaj plotësisht FALAS (0.–) • 0% komision!",
+        planPrivateTitle: "Privat dhe punë shtesë",
+        planPrivateSubtitle: "Për individë, freelancerë dhe ndihmë të përditshme",
+        planBusinessTitle: "Biznese dhe profesionistë",
+        planBusinessSubtitle: "Për kompani të regjistruara, biznese individuale dhe zejtarë",
+        founderGuaranteeNote: "100% e drejtë dhe e sigurt: oferta 3-mujore e themeluesve përfundon automatikisht pas 90 ditësh. Pa tarifa të fshehura, pa kartë krediti.",
+        herzensprojektBtn: "Kërko abonim familjar falas (100% konfidencial)"
       },
       id: {
-        geoPriceMonth: "{price} CHF / bulan",
-        geoTiersSummary: "Tingkat global yang adil: 29 / 14 / 7 CHF tergantung negara",
-        paymentModalContact: "Sementara itu, hubungi kami di",
-        paymentCtaLive: "Bayar sekarang dengan Stripe / TWINT"
+        geoPriceMonth: "Tarif pendiri terkunci Anda mulai bulan ke-4 (batalkan kapan saja):",
+        geoTiersSummary: "Harga adil menurut negara dan jenis akun: Swiss (Pribadi CHF 14.90 / Bisnis CHF 29.–), UE/Teluk/AS (Pribadi EUR 7.90 / Bisnis EUR 14.90), Pasar berkembang (Pribadi USD 3.90 / Bisnis USD 7.90), Negara berkembang (Pribadi USD 1.90 / Bisnis USD 3.90) – selalu 0% komisi.",
+        paymentModalContact: "Bantuan dan dukungan cepat (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (pesan saja): +41 79 903 14 99",
+        paymentCtaLive: "Mulai 3 bulan gratis sekarang (0.–) – Tanpa perpanjangan otomatis",
+        heroGruenderBanner: "Penawaran Pendiri: 199 penyedia pertama (100 bisnis dan 99 individu) mulai 3 bulan sepenuhnya GRATIS (0.–) • 0% komisi!",
+        planPrivateTitle: "Pribadi dan kerja sampingan",
+        planPrivateSubtitle: "Untuk individu, pekerja lepas, dan bantuan sehari-hari",
+        planBusinessTitle: "Bisnis dan profesional",
+        planBusinessSubtitle: "Untuk perusahaan terdaftar, usaha perorangan, dan tukang",
+        founderGuaranteeNote: "100% adil dan aman: penawaran pendiri 3 bulan berakhir otomatis setelah 90 hari. Tanpa biaya tersembunyi, tanpa kartu kredit.",
+        herzensprojektBtn: "Minta langganan keluarga gratis (100% rahasia)"
       }
     };
 
@@ -472,23 +612,92 @@
       return t[key] || translations.de[key] || key;
     }
 
-    const GEO_TIER1 = ["CH","LI","US","NO","LU","SG","DK","IS","IE","AU","CA","GB","DE","AT","FR","NL","BE","SE","FI","NZ","AE","QA","JP","IL","MC","AD","SM"];
-    const GEO_TIER2 = ["IT","ES","PT","PL","CZ","GR","TR","SA","KW","BH","OM","MX","BR","CL","UY","CR","PA","KR","TW","HK","CN","MY","TH","ZA","HR","HU","RO","BG","SK","SI","EE","LV","LT","CY","MT","RS","AL","BA","ME","MK","XK"];
+    const FALLBACK_PRICING_TIERS = {
+      TIER_1_CH: { currency: "CHF", countries: ["CH","LI","NO","LU"], private: { monthly: 14.90, yearly: 99.00 }, business: { monthly: 29.00, yearly: 249.00 } },
+      TIER_2_EU_GULF_US: { currency: "EUR", countries: ["DE","FR","AT","IT","NL","BE","ES","PT","SE","DK","FI","IE","GB","US","CA","AU","AE","SA","QA","KW"], private: { monthly: 7.90, yearly: 59.00 }, business: { monthly: 14.90, yearly: 129.00 } },
+      TIER_3_EMERGING: { currency: "USD", countries: ["TR","PL","RO","BG","HR","GR","BR","MX","AR","CL","CO","JO","LB","MA","DZ","TN","MY","TH"], private: { monthly: 3.90, yearly: 29.00 }, business: { monthly: 7.90, yearly: 69.00 } },
+      TIER_4_DEVELOPING_DEFAULT: { currency: "USD", countries: ["DEFAULT"], private: { monthly: 1.90, yearly: 15.00 }, business: { monthly: 3.90, yearly: 35.00 }, recommendYearly: true }
+    };
     let activePricingCountryIso = "CH";
     let lastUpsellCountryIso = "";
     let paymentTierManual = "";
+    let paymentAccountType = "private";
 
-    function getGeoPricingTier(countryIso) {
+    function pricingApi() {
+      return (typeof window !== "undefined" && window.ROVGO_PRICING) || (typeof globalThis !== "undefined" && globalThis.ROVGO_PRICING) || null;
+    }
+
+    function fallbackPricingForCountry(countryIso) {
       let iso = String(countryIso || "CH").trim().toUpperCase();
       if (iso === "UK") iso = "GB";
       if (!iso) iso = "CH";
-      if (GEO_TIER1.indexOf(iso) !== -1) return { key: "tier1_29chf", price: 29, iso: iso };
-      if (GEO_TIER2.indexOf(iso) !== -1) return { key: "tier2_14chf", price: 14, iso: iso };
-      return { key: "tier3_7chf", price: 7, iso: iso };
+      let tierId = "TIER_4_DEVELOPING_DEFAULT";
+      const ids = Object.keys(FALLBACK_PRICING_TIERS);
+      for (let i = 0; i < ids.length; i += 1) {
+        if (FALLBACK_PRICING_TIERS[ids[i]].countries.indexOf(iso) !== -1) {
+          tierId = ids[i];
+          break;
+        }
+      }
+      const tier = FALLBACK_PRICING_TIERS[tierId];
+      return {
+        countryCode: iso,
+        tierId: tierId,
+        currency: tier.currency,
+        privatePlan: { monthly: tier.private.monthly, yearly: tier.private.yearly },
+        businessPlan: { monthly: tier.business.monthly, yearly: tier.business.yearly },
+        recommendYearly: Boolean(tier.recommendYearly),
+        commissionRate: 0,
+        founderOffer: { eligible: true, freeDays: 90, totalSpots: 199, remainingBusiness: 100, remainingPrivate: 99, remainingTotal: 199, autoRenew: false, requireCreditCard: false }
+      };
     }
 
-    function formatGeoPrice(price) {
-      return tget("geoPriceMonth").replace("{price}", String(price));
+    function getCountryPricing(countryIso) {
+      const api = pricingApi();
+      if (api && typeof api.getPricingForCountry === "function") {
+        return api.getPricingForCountry(countryIso, { business: 0, private: 0 });
+      }
+      return fallbackPricingForCountry(countryIso);
+    }
+
+    function stripeKeyForTierId(tierId) {
+      if (tierId === "TIER_2_EU_GULF_US") return "tier2_14chf";
+      if (tierId === "TIER_3_EMERGING" || tierId === "TIER_4_DEVELOPING_DEFAULT") return "tier3_7chf";
+      return "tier1_29chf";
+    }
+
+    function selectedPlan(pricing) {
+      return paymentAccountType === "business" ? pricing.businessPlan : pricing.privatePlan;
+    }
+
+    function formatMoney(amount, currency) {
+      const value = Number(amount);
+      const pretty = Number.isInteger(value) ? String(value) + ".–" : value.toFixed(2);
+      return pretty + " " + currency;
+    }
+
+    function getGeoPricingTier(countryIso) {
+      const pricing = getCountryPricing(countryIso);
+      const plan = selectedPlan(pricing);
+      return {
+        key: stripeKeyForTierId(pricing.tierId),
+        price: plan.monthly,
+        yearly: plan.yearly,
+        currency: pricing.currency,
+        iso: pricing.countryCode,
+        tierId: pricing.tierId,
+        pricing: pricing
+      };
+    }
+
+    function formatGeoPrice(price, yearly, currency) {
+      const label = tget("geoPriceMonth");
+      const safeLabel = label && label !== "geoPriceMonth" ? label.replace("{price}", String(price)) : "";
+      if (yearly == null || !currency) {
+        if (safeLabel.indexOf("{price}") === -1 && String(price).indexOf(" ") !== -1) return String(price);
+        return (safeLabel ? safeLabel + " " : "") + String(price);
+      }
+      return (safeLabel ? safeLabel + " " : "") + formatMoney(price, currency) + " · " + formatMoney(yearly, currency);
     }
 
     function withRovgoCheckoutRef(url) {
@@ -522,22 +731,41 @@
     }
 
     function paymentTierFromSelectValue(value) {
-      if (value === "tier2") return { key: "tier2_14chf", price: 14 };
-      if (value === "tier3") return { key: "tier3_7chf", price: 7 };
-      return { key: "tier1_29chf", price: 29 };
-    }
-
-    function selectValueFromPrice(price) {
-      if (Number(price) === 14) return "tier2";
-      if (Number(price) === 7) return "tier3";
-      return "tier1";
+      const api = pricingApi();
+      const tiers = (api && api.PRICING_TIERS) || FALLBACK_PRICING_TIERS;
+      const tierId = tiers[value] ? value : "TIER_1_CH";
+      const tier = tiers[tierId] || FALLBACK_PRICING_TIERS.TIER_1_CH;
+      const plan = paymentAccountType === "business" ? tier.business : tier.private;
+      return {
+        key: stripeKeyForTierId(tierId),
+        price: plan.monthly,
+        yearly: plan.yearly,
+        currency: tier.currency,
+        tierId: tierId
+      };
     }
 
     function getActivePaymentTier() {
       const geoTier = getGeoPricingTier(activePricingCountryIso || currentFormCountryIso());
       if (!paymentTierManual) return geoTier;
       const manual = paymentTierFromSelectValue(paymentTierManual);
-      return { key: manual.key, price: manual.price, iso: geoTier.iso };
+      return {
+        key: manual.key,
+        price: manual.price,
+        yearly: manual.yearly,
+        currency: manual.currency,
+        iso: geoTier.iso,
+        tierId: manual.tierId,
+        pricing: geoTier.pricing
+      };
+    }
+
+    function syncPaymentAccountType() {
+      const wrap = document.getElementById("paymentAccountType");
+      if (!wrap) return;
+      wrap.querySelectorAll("[data-account-type]").forEach(function(btn) {
+        btn.classList.toggle("is-active", btn.getAttribute("data-account-type") === paymentAccountType);
+      });
     }
 
     function syncPaymentTierSelect(tier) {
@@ -547,16 +775,16 @@
       const wrapLabel = document.querySelector('label[for="paymentTierSelect"]');
       if (wrapLabel && label && label !== "paymentTierLabel") wrapLabel.textContent = label;
       if (label && label !== "paymentTierLabel") select.setAttribute("aria-label", label);
-      const options = [
-        { value: "tier1", price: 29 },
-        { value: "tier2", price: 14 },
-        { value: "tier3", price: 7 }
-      ];
-      options.forEach(function(item) {
-        const option = select.querySelector('option[value="' + item.value + '"]');
-        if (option) option.textContent = formatGeoPrice(item.price);
+      const api = pricingApi();
+      const tiers = (api && api.PRICING_TIERS) || FALLBACK_PRICING_TIERS;
+      ["TIER_1_CH", "TIER_2_EU_GULF_US", "TIER_3_EMERGING", "TIER_4_DEVELOPING_DEFAULT"].forEach(function(tierId) {
+        const option = select.querySelector('option[value="' + tierId + '"]');
+        const info = tiers[tierId];
+        if (!option || !info) return;
+        const plan = paymentAccountType === "business" ? info.business : info.private;
+        option.textContent = tierId.replace("TIER_", "").replace(/_/g, " ") + " · " + formatMoney(plan.monthly, info.currency) + " / " + formatMoney(plan.yearly, info.currency);
       });
-      select.value = selectValueFromPrice(tier.price);
+      select.value = tier.tierId || "TIER_1_CH";
     }
 
     function setActivePricingCountry(iso) {
@@ -567,9 +795,10 @@
 
     function updateGeoPricing() {
       const tier = getActivePaymentTier();
-      const priceLabel = formatGeoPrice(tier.price);
+      const priceLabel = formatGeoPrice(tier.price, tier.yearly, tier.currency);
       const paymentPrice = document.getElementById("paymentGeoPrice");
       if (paymentPrice) paymentPrice.textContent = priceLabel;
+      syncPaymentAccountType();
       syncPaymentTierSelect(tier);
       const paymentTiers = document.getElementById("paymentGeoTiers");
       if (paymentTiers) paymentTiers.textContent = tget("geoTiersSummary");
@@ -583,13 +812,8 @@
           ? (liveHint && liveHint !== "paymentModalHintLive" ? liveHint : tget("paySecure"))
           : tget("paymentModalHint");
       }
-      const contactEl = document.querySelector('#paymentModal [data-i18n="paymentModalContact"]');
-      if (contactEl) {
-        const liveContact = tget("paymentModalContactLive");
-        contactEl.textContent = liveCheckout && liveContact && liveContact !== "paymentModalContactLive"
-          ? liveContact
-          : tget("paymentModalContact");
-      }
+      const contactEl = document.getElementById("paymentModalContactLine") || document.querySelector('#paymentModal [data-i18n="paymentModalContact"]');
+      if (contactEl) contactEl.textContent = tget("paymentModalContact");
       if (payLink) {
         if (liveCheckout) {
           payLink.href = checkout;
@@ -605,7 +829,8 @@
       }
       const upsellPrice = document.getElementById("upsellGeoPrice");
       if (upsellPrice && lastUpsellCountryIso) {
-        upsellPrice.textContent = formatGeoPrice(getGeoPricingTier(lastUpsellCountryIso).price);
+        const upsellTier = getGeoPricingTier(lastUpsellCountryIso);
+        upsellPrice.textContent = formatGeoPrice(upsellTier.price, upsellTier.yearly, upsellTier.currency);
       }
     }
 
@@ -1537,7 +1762,7 @@
       card.innerHTML =
         "<h3>" + escapeHtml(tget("upsellTitle")) + "</h3>" +
         "<p>" + escapeHtml(tget("upsellIntro")) + "</p>" +
-        '<p class="geo-price" id="upsellGeoPrice">' + escapeHtml(formatGeoPrice(tier.price)) + "</p>" +
+        '<p class="geo-price" id="upsellGeoPrice">' + escapeHtml(formatGeoPrice(tier.price, tier.yearly, tier.currency)) + "</p>" +
         '<p class="geo-tiers">' + escapeHtml(tget("geoTiersSummary")) + "</p>" +
         '<p class="geo-free">' + escapeHtml(tget("geoFirstFree")) + "</p>" +
         "<ul>" +
@@ -1902,8 +2127,26 @@
     const paymentTierSelect = document.getElementById("paymentTierSelect");
     if (paymentTierSelect) {
       paymentTierSelect.addEventListener("change", function() {
-        paymentTierManual = paymentTierSelect.value || "tier1";
+        paymentTierManual = paymentTierSelect.value || "TIER_1_CH";
         updateGeoPricing();
+      });
+    }
+    const paymentAccountTypeWrap = document.getElementById("paymentAccountType");
+    if (paymentAccountTypeWrap) {
+      paymentAccountTypeWrap.addEventListener("click", function(e) {
+        const btn = e.target.closest("[data-account-type]");
+        if (!btn) return;
+        paymentAccountType = btn.getAttribute("data-account-type") === "business" ? "business" : "private";
+        updateGeoPricing();
+      });
+    }
+    const paymentHerzensprojektLink = document.getElementById("paymentHerzensprojektLink");
+    if (paymentHerzensprojektLink) {
+      paymentHerzensprojektLink.addEventListener("click", function(e) {
+        e.preventDefault();
+        closeOverlay("paymentModal");
+        const target = document.getElementById("herzensprojekt") || document.getElementById("herzensForm");
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
       });
     }
     document.addEventListener("keydown", function(e) {
