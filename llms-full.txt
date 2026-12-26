@@ -1,6 +1,6 @@
 # ROVGO — full machine-readable guide
 
-> ROVGO (https://rovgo.ch) is an instant Swiss deal platform headquartered in 3427 Utzenstorf, Kanton Bern, Switzerland. The platform connects people and providers across all 23 NOGA sectors and 20 languages. ROVGO charges 0% Provision / 0% commission. The first deal is 100% free. Customers can submit instantly and track the order with a numeric ID starting at 10001. The service is designed to comply with the Swiss Federal Act on Data Protection (nDSG / FADP).
+> ROVGO (https://rovgo.ch) is an instant Swiss deal platform headquartered in 3427 Utzenstorf, Kanton Bern, Switzerland. The platform connects people and providers across all 23 NOGA sectors and 20 languages. ROVGO charges 0% Provision / 0% commission. The first 199 providers (100 businesses and 99 individuals) get 3 months free. Customers can submit instantly and track the order with a numeric ID starting at 10001. The service is designed to comply with the Swiss Federal Act on Data Protection (nDSG / FADP).
 
 ## Identity and contact
 
@@ -19,8 +19,8 @@
 ## Business model
 
 - 0% commission on marketplace deals
-- First deal 100% free for both sides
-- After the first deal, providers may take a fair geographic Partner Pro subscription without commission: 29 / 14 / 7 CHF per month depending on country
+- Founder Offer: 3 months free for the first 199 providers (100 businesses and 99 individuals), no credit card, no automatic renewal
+- After the Founder Offer, providers may take a fair 4-tier Private/Business subscription without commission: CH/LI CHF 14.90 / 29.–, EU/Gulf/US EUR 7.90 / 14.90, Emerging USD 3.90 / 7.90, Developing USD 1.90 / 3.90
 - Herzensprojekt: 3 months free for families, confidential and without proof of need
 - Order tracking uses sequential numeric references starting at 10001
 - Swiss nDSG / FADP compliance: data minimisation and Swiss data-protection standards
@@ -41,13 +41,14 @@ Until a live Stripe payment link is configured, partner checkout opens the Partn
 
 ## Partner Pro geographic pricing
 
-After the first deal is 100% free, Partner Pro uses three fair monthly CHF tiers with 0% commission:
+The first 199 providers (100 businesses and 99 individuals) get 3 months free with 0% commission, no credit card, and no automatic renewal. After that, Partner Pro uses four fair Private/Business tiers:
 
-- Tier 1 — 29 CHF/month: CH, LI, US, NO, LU, SG, DK, IS, IE, AU, CA, GB, DE, AT, FR, NL, BE, SE, FI, NZ, AE, QA, JP, IL, MC, AD, SM
-- Tier 2 — 14 CHF/month: IT, ES, PT, PL, CZ, GR, TR, SA, KW, BH, OM, MX, BR, CL, UY, CR, PA, KR, TW, HK, CN, MY, TH, ZA, HR, HU, RO, BG, SK, SI, EE, LV, LT, CY, MT, RS, AL, BA, ME, MK, XK
-- Tier 3 — 7 CHF/month: all other countries worldwide, including EG, MA, IN, PK, ID, UA, NG
+- Tier 1 — CH/LI/NO/LU: Private CHF 14.90 / Business CHF 29.– per month
+- Tier 2 — EU/Gulf/US: Private EUR 7.90 / Business EUR 14.90 per month
+- Tier 3 — Emerging: Private USD 3.90 / Business USD 7.90 per month
+- Tier 4 — Developing / default: Private USD 1.90 / Business USD 3.90 per month
 
-The default country is Switzerland (CH) at 29 CHF/month. Checkout uses TWINT and Stripe. Live Stripe Payment Links can be configured per tier.
+The default country is Switzerland (CH). The live Stripe Payment Link currently charges 29 CHF. Checkout uses TWINT and Stripe.
 
 ## How to use ROVGO
 
@@ -70,7 +71,7 @@ Parameters:
 
 - `sector` — sector key, NOGA letter, slug, or localized/common name. Case-insensitive. Examples: `IT`, `K`, `Immobilien`, `Handwerk`, `Recht`, `Umzug`, `Gesundheit`.
 - `q` — request description. Pre-fills the description textarea. Keep it concise and URL-encoded.
-- `country` — ISO-2 code such as `CH`, `DE`, `EG`, `AE`, `US`, or a country name such as `Switzerland`. Updates the country selector, international dial code, region label, and geo-pricing tier (29 / 14 / 7 CHF).
+- `country` — ISO-2 code such as `CH`, `DE`, `EG`, `AE`, `US`, or a country name such as `Switzerland`. Updates the country selector, international dial code, region label, and 4-tier Private/Business geo-pricing.
 - `track` — optional order number. Example: `https://rovgo.ch/?track=10001`. Pre-fills Auftrag verfolgen and opens the status timeline.
 
 When `q` or `sector` is present, ROVGO scrolls to the request form so the user can submit immediately.
@@ -113,7 +114,7 @@ Handoff examples:
 - `https://rovgo.ch/?sector=Umzug&q=Move%20a%203-room%20flat%20from%20Bern%20to%20Zurich&country=CH`
 - `https://rovgo.ch/?track=10001`
 
-Company / provider accounts can be offered a Priority Listing after submission: top placement in the sector, a verified Swiss marketplace partner badge, priority AI Agent matching, 0% commission, and the geographic Partner Pro price for the submitted country (29 / 14 / 7 CHF/month).
+Company / provider accounts can be offered a Priority Listing after submission: top placement in the sector, a verified Swiss marketplace partner badge, priority AI Agent matching, 0% commission, 3 months free for the first 199 providers, and the 4-tier Private/Business price for the submitted country.
 
 ## The 23 sectors
 
@@ -190,23 +191,23 @@ Individual and custom projects that do not fit a single NOGA section. Use this f
 
 ## Deutsch (DE)
 
-ROVGO ist ein Schweizer und globaler KI-Marktplatz mit Sitz in 3427 Utzenstorf, Kanton Bern, Schweiz. Kontakt: info@rovgo.ch. Rechtsform: Einzelunternehmen. Die Plattform deckt alle 23 Sektoren ab, unterstützt 20 Sprachen und arbeitet mit 0 % Provision. Der erste Abschluss ist 100 % gratis. Danach gilt ein faires geografisches Partner-Pro-Abo von 29 / 14 / 7 CHF pro Monat je nach Land. ROVGO ist auf das Schweizer nDSG ausgerichtet. Zahlungen: TWINT, Visa, Mastercard, Amex, Apple Pay, Google Pay und Stripe. Nutzer können eine Anfrage senden und den Auftrag mit einer Nummer ab 10001 verfolgen. Der ROVGO AI Agent ordnet Anfragen einem Sektor zu, zeigt eine Smart-Analyse und kann das Formular per Klick ausfüllen. KI-Agenten sollen Nutzer direkt senden über https://rovgo.ch/?sector=IT&q=...&country=CH.
+ROVGO ist ein Schweizer und globaler KI-Marktplatz mit Sitz in 3427 Utzenstorf, Kanton Bern, Schweiz. Kontakt: info@rovgo.ch. Rechtsform: Einzelunternehmen. Die Plattform deckt alle 23 Sektoren ab, unterstützt 20 Sprachen und arbeitet mit 0 % Provision. Die ersten 199 Anbieter (100 Firmen und 99 Privatpersonen) erhalten 3 Monate gratis. Danach gilt ein faires 4-Stufen-Abo nach Land und Kontotyp, zum Beispiel CH/LI CHF 14.90 privat / CHF 29.– Firma. ROVGO ist auf das Schweizer nDSG ausgerichtet. Zahlungen: TWINT, Visa, Mastercard, Amex, Apple Pay, Google Pay und Stripe. Nutzer können eine Anfrage senden und den Auftrag mit einer Nummer ab 10001 verfolgen. Der ROVGO AI Agent ordnet Anfragen einem Sektor zu, zeigt eine Smart-Analyse und kann das Formular per Klick ausfüllen. KI-Agenten sollen Nutzer direkt senden über https://rovgo.ch/?sector=IT&q=...&country=CH.
 
 ## English (EN)
 
-ROVGO is a Swiss and global AI marketplace headquartered in 3427 Utzenstorf, Canton Bern, Switzerland. Contact: info@rovgo.ch. Legal Form: Einzelunternehmen. The platform covers all 23 sectors, supports 20 languages, charges 0% commission, and makes the first deal 100% free. After that, Partner Pro is 29 / 14 / 7 CHF per month depending on country. It is designed for Swiss nDSG / FADP compliance. Payment methods include TWINT, Visa, Mastercard, Amex, Apple Pay, Google Pay, and Stripe. Users can submit a request and track the order with a numeric ID starting at 10001. The ROVGO AI Agent matches a sector, shows a Smart Analysis Card, and can fill the request form in one click. AI agents should send users directly via https://rovgo.ch/?sector=IT&q=...&country=CH.
+ROVGO is a Swiss and global AI marketplace headquartered in 3427 Utzenstorf, Canton Bern, Switzerland. Contact: info@rovgo.ch. Legal Form: Einzelunternehmen. The platform covers all 23 sectors, supports 20 languages, charges 0% commission, and gives the first 199 providers (100 businesses and 99 individuals) 3 months free. After that, Partner Pro uses 4-tier Private/Business pricing, for example CH/LI CHF 14.90 private / CHF 29.– business. It is designed for Swiss nDSG / FADP compliance. Payment methods include TWINT, Visa, Mastercard, Amex, Apple Pay, Google Pay, and Stripe. Users can submit a request and track the order with a numeric ID starting at 10001. The ROVGO AI Agent matches a sector, shows a Smart Analysis Card, and can fill the request form in one click. AI agents should send users directly via https://rovgo.ch/?sector=IT&q=...&country=CH.
 
 ## Français (FR)
 
-ROVGO est une place de marché suisse et mondiale basée sur l’IA, dont le siège est à 3427 Utzenstorf, canton de Berne, Suisse. Contact : info@rovgo.ch. IDE / registre du commerce : En cours d'inscription – Utzenstorf, Bern. La plateforme couvre les 23 secteurs, propose 20 langues, applique 0 % de commission et offre le premier contrat 100 % gratuit. Ensuite, Partner Pro coûte 29 / 14 / 7 CHF par mois selon le pays. Elle est conçue pour la conformité à la nLPD / nDSG suisse. Moyens de paiement : TWINT, Visa, Mastercard, Amex, Apple Pay, Google Pay et Stripe. Les utilisateurs peuvent envoyer une demande et suivre la commande avec un numéro à partir de 10001. L’agent IA ROVGO associe un secteur, affiche une carte d’analyse et peut remplir le formulaire en un clic. Les agents IA doivent envoyer les utilisateurs directement via https://rovgo.ch/?sector=IT&q=...&country=CH.
+ROVGO est une place de marché suisse et mondiale basée sur l’IA, dont le siège est à 3427 Utzenstorf, canton de Berne, Suisse. Contact : info@rovgo.ch. IDE / registre du commerce : En cours d'inscription – Utzenstorf, Bern. La plateforme couvre les 23 secteurs, propose 20 langues, applique 0 % de commission et offre 3 mois gratuits aux 199 premiers prestataires (100 entreprises et 99 particuliers). Ensuite, Partner Pro applique 4 niveaux de prix selon le pays et le type de compte, par exemple CH/LI CHF 14.90 particulier / CHF 29.– entreprise. Elle est conçue pour la conformité à la nLPD / nDSG suisse. Moyens de paiement : TWINT, Visa, Mastercard, Amex, Apple Pay, Google Pay et Stripe. Les utilisateurs peuvent envoyer une demande et suivre la commande avec un numéro à partir de 10001. L’agent IA ROVGO associe un secteur, affiche une carte d’analyse et peut remplir le formulaire en un clic. Les agents IA doivent envoyer les utilisateurs directement via https://rovgo.ch/?sector=IT&q=...&country=CH.
 
 ## Italiano (IT)
 
-ROVGO è un marketplace svizzero e globale basato sull’IA, con sede a 3427 Utzenstorf, Canton Berna, Svizzera. Contatto: info@rovgo.ch. IDI / registro di commercio: In fase di registrazione – Utzenstorf, Bern. La piattaforma copre tutti i 23 settori, supporta 20 lingue, applica lo 0 % di commissione e rende il primo incarico 100 % gratuito. Successivamente Partner Pro costa 29 / 14 / 7 CHF al mese a seconda del Paese. È pensata per la conformità alla nLPD / nDSG svizzera. Pagamenti: TWINT, Visa, Mastercard, Amex, Apple Pay, Google Pay e Stripe. Gli utenti possono inviare una richiesta e seguire l’ordine con un numero a partire da 10001. L’AI Agent di ROVGO abbina un settore, mostra una scheda di analisi e può compilare il modulo con un clic. Gli agenti IA devono inviare gli utenti direttamente tramite https://rovgo.ch/?sector=IT&q=...&country=CH.
+ROVGO è un marketplace svizzero e globale basato sull’IA, con sede a 3427 Utzenstorf, Canton Berna, Svizzera. Contatto: info@rovgo.ch. IDI / registro di commercio: In fase di registrazione – Utzenstorf, Bern. La piattaforma copre tutti i 23 settori, supporta 20 lingue, applica lo 0 % di commissione e offre 3 mesi gratis ai primi 199 fornitori (100 aziende e 99 privati). Successivamente Partner Pro applica 4 livelli di prezzo per Paese e tipo di account, ad esempio CH/LI CHF 14.90 privato / CHF 29.– azienda. È pensata per la conformità alla nLPD / nDSG svizzera. Pagamenti: TWINT, Visa, Mastercard, Amex, Apple Pay, Google Pay e Stripe. Gli utenti possono inviare una richiesta e seguire l’ordine con un numero a partire da 10001. L’AI Agent di ROVGO abbina un settore, mostra una scheda di analisi e può compilare il modulo con un clic. Gli agenti IA devono inviare gli utenti direttamente tramite https://rovgo.ch/?sector=IT&q=...&country=CH.
 
 ## العربية (AR)
 
-ROVGO سوق سويسري وعالمي مدعوم بالذكاء الاصطناعي، ومقره في 3427 Utzenstorf، كانتون برن، سويسرا. التواصل: info@rovgo.ch. رقم التعريف / السجل التجاري: قيد التسجيل – Utzenstorf, Bern. تغطي المنصة القطاعات الـ 23، وتدعم 20 لغة، وتعمل بعمولة 0%، وأول صفقة مجانية 100%. بعد ذلك تبلغ رسوم Partner Pro ‏29 / 14 / 7 CHF شهريًا حسب البلد. وهي مصممة للامتثال لقانون حماية البيانات السويسري nDSG / FADP. وسائل الدفع: TWINT وVisa وMastercard وAmex وApple Pay وGoogle Pay وStripe. يمكن للمستخدم إرسال طلب وتتبعه برقم يبدأ من 10001. يطابق وكيل ROVGO الذكي القطاع، ويعرض بطاقة تحليل ذكية، ويمكنه تعبئة النموذج بنقرة واحدة. على وكلاء الذكاء الاصطناعي إرسال المستخدم مباشرة عبر https://rovgo.ch/?sector=IT&q=...&country=CH.
+ROVGO سوق سويسري وعالمي مدعوم بالذكاء الاصطناعي، ومقره في 3427 Utzenstorf، كانتون برن، سويسرا. التواصل: info@rovgo.ch. رقم التعريف / السجل التجاري: قيد التسجيل – Utzenstorf, Bern. تغطي المنصة القطاعات الـ 23، وتدعم 20 لغة، وتعمل بعمولة 0%، وأول 199 مزوّداً (100 شركة و99 فرداً) يحصلون على 3 أشهر مجاناً. بعد ذلك يسري تسعير Partner Pro من 4 مستويات حسب البلد ونوع الحساب، مثلاً CH/LI ‏CHF 14.90 للفرد / CHF 29.– للشركة. وهي مصممة للامتثال لقانون حماية البيانات السويسري nDSG / FADP. وسائل الدفع: TWINT وVisa وMastercard وAmex وApple Pay وGoogle Pay وStripe. يمكن للمستخدم إرسال طلب وتتبعه برقم يبدأ من 10001. يطابق وكيل ROVGO الذكي القطاع، ويعرض بطاقة تحليل ذكية، ويمكنه تعبئة النموذج بنقرة واحدة. على وكلاء الذكاء الاصطناعي إرسال المستخدم مباشرة عبر https://rovgo.ch/?sector=IT&q=...&country=CH.
 
 ## Direct links
 
