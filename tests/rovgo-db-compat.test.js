@@ -255,7 +255,8 @@ describe('ecosystem verify and discovery files', () => {
     assert.match(index, /"@type": "Service"/);
     assert.match(index, /"@type": "FAQPage"/);
     assert.match(index, /0% Provision/);
-    assert.match(index, /29 \/ 14 \/ 7 CHF/);
+    assert.match(index, /CHF 14\.90/);
+    assert.match(index, /CHF 29/);
     assert.match(index, /nDSG/);
     assert.match(`${index}\n${homepage}`, /client_reference_id/);
     assert.equal((index.match(/"@type": "Organization"/g) || []).length, 1);

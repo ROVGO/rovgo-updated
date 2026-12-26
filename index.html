@@ -382,13 +382,29 @@
     .partner-upsell ul { margin: 8px 0 12px 18px; }
     .partner-upsell .upsell-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
     .partner-upsell .btn-submit { margin-top: 4px; }
-    .geo-price { font-size: 22px; font-weight: 800; color: #E05A50; margin: 6px 0 8px; }
+    .geo-price { font-size: 18px; font-weight: 800; color: #E05A50; margin: 6px 0 8px; line-height: 1.4; }
     .payment-tier-wrap { margin: 0 0 10px; }
     .payment-tier-wrap label { display: block; font-size: 13px; font-weight: 700; color: #374151; margin: 0 0 6px; }
     .payment-tier-wrap select { width: 100%; max-width: 100%; }
     .geo-tiers { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
     .geo-free { font-weight: 700; color: #9a3412; margin-bottom: 10px; }
     .payment-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+    .founder-banner { margin: 0 auto 14px; max-width: 1000px; padding: 10px 14px; text-align: center; background: #fff7ed; color: #9a3412; border: 1px solid #fdba74; border-radius: 12px; font-size: 14px; font-weight: 700; line-height: 1.45; }
+    html[dir="rtl"] .founder-banner, [dir="rtl"] .founder-banner { text-align: center; }
+    .founder-banner-modal { margin: 0 0 12px; max-width: none; }
+    .payment-account-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
+    .payment-account-option { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 10px; background: #fff; cursor: pointer; text-align: start; }
+    .payment-account-option.is-active { border-color: #E05A50; background: #fff5f4; }
+    .payment-account-option strong { font-size: 13px; color: #111827; }
+    .payment-account-option span { font-size: 12px; color: #4b5563; font-weight: 500; }
+    .founder-guarantee { font-size: 13px; color: #065f46; background: #ecfdf5; border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; }
+    .payment-contact-line { font-size: 13px; }
+    .payment-herzens-link { display: inline-block; margin: 4px 0 10px; font-size: 13px; font-weight: 700; color: #9a3412; }
+    @media (max-width:640px) {
+      .founder-banner { font-size: 13px; padding: 9px 10px; margin-bottom: 10px; }
+      .payment-account-grid { grid-template-columns: 1fr; }
+      .geo-price { font-size: 16px; }
+    }
     .stars { display: flex; gap: 6px; font-size: 24px; cursor: pointer; }
     .stars span { color: #ddd; }
     .stars span.active { color: #f59e0b; }
@@ -620,6 +636,7 @@
 
   <section class="tri-request" id="quickRequestSection" aria-label="Anfrage">
     <h1 class="tri-tagline" id="topTagline"><span class="tri-tagline-red" dir="ltr">ROVGO.</span> <span data-i18n="topTaglineBody">Schweizer Plattform für die Vernetzung von Unternehmen &amp; Privatpersonen mit Dienstleistern in allen Branchen, in Ihrer Stadt und weltweit, mit</span> <span class="tri-tagline-red" data-i18n="topTaglineZero">0 % Provision.</span></h1>
+    <div class="founder-banner" id="founderOfferBanner" data-i18n="heroGruenderBanner">Gründer-Angebot: Die ersten 199 Anbieter (100 Firmen &amp; 99 Privatpersonen) starten 3 Monate komplett GRATIS (CHF 0.–) • 0% Provision!</div>
     <div class="form-box tri-card" id="partner">
       <div class="tri-accent" aria-hidden="true"></div>
       <div class="tri-tabs" role="tablist" aria-label="Anfrage">
@@ -842,7 +859,7 @@
     </div>
   </div>
 
-  <div class="form-box">
+  <div class="form-box" id="herzensprojekt">
     <h2 style="text-align:center;" data-i18n="herzensTitle">ROVGO Herzensprojekt – 3 Monate kostenlos für Familien</h2>
     <p style="text-align:center; margin-bottom:1rem;" data-i18n="herzensDesc">Reicht das Budget gerade nicht? Wir schenken Ihnen das Abo für 3 Monate – ohne Nachweise, 100 % vertraulich.</p>
     <form id="herzensForm" novalidate>
@@ -947,27 +964,41 @@
   <div class="modal-overlay" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
     <div class="modal-card">
       <h2 id="paymentModalTitle" data-i18n="partner">Partner werden</h2>
-      <p class="geo-price" id="paymentGeoPrice">29 CHF / Monat</p>
+      <div class="founder-banner founder-banner-modal" data-i18n="heroGruenderBanner">Gründer-Angebot: Die ersten 199 Anbieter (100 Firmen &amp; 99 Privatpersonen) starten 3 Monate komplett GRATIS (CHF 0.–) • 0% Provision!</div>
+      <p class="geo-price" id="paymentGeoPrice">Ihr persönlicher Gründer-Tarif ab Monat 4 (monatlich kündbar): CHF 14.90 / Monat · CHF 99.00 / Jahr</p>
+      <div class="payment-account-grid" id="paymentAccountType" role="group" aria-label="Kontotyp">
+        <button type="button" class="payment-account-option is-active" data-account-type="private">
+          <strong data-i18n="planPrivateTitle">Privat &amp; Nebenerwerb</strong>
+          <span data-i18n="planPrivateSubtitle">Für Privatpersonen, Freelancer &amp; Alltagshelfer</span>
+        </button>
+        <button type="button" class="payment-account-option" data-account-type="business">
+          <strong data-i18n="planBusinessTitle">Firmen &amp; Profis</strong>
+          <span data-i18n="planBusinessSubtitle">Für eingetragene Firmen, Einzelunternehmen &amp; Handwerker</span>
+        </button>
+      </div>
       <div class="payment-tier-wrap">
         <label for="paymentTierSelect" data-i18n="paymentTierLabel">Preisstufe wählen</label>
         <select id="paymentTierSelect" aria-label="Preisstufe wählen">
-          <option value="tier1">29 CHF / Monat</option>
-          <option value="tier2">14 CHF / Monat</option>
-          <option value="tier3">7 CHF / Monat</option>
+          <option value="TIER_1_CH">CH / LI / NO / LU · CHF</option>
+          <option value="TIER_2_EU_GULF_US">EU / Gulf / USA · EUR</option>
+          <option value="TIER_3_EMERGING">Emerging · USD</option>
+          <option value="TIER_4_DEVELOPING_DEFAULT">Developing · USD</option>
         </select>
       </div>
-      <p class="geo-tiers" id="paymentGeoTiers" data-i18n="geoTiersSummary">Faire globale Stufen: 29 / 14 / 7 CHF je nach Land</p>
+      <p class="geo-tiers" id="paymentGeoTiers" data-i18n="geoTiersSummary">Faire Preise nach Land &amp; Kontotyp: Schweiz (Privat CHF 14.90 / Firmen CHF 29.–), EU/Golf/USA (Privat EUR 7.90 / Firmen EUR 14.90), Schwellenländer (Privat USD 3.90 / Firmen USD 7.90), Entwicklungsländer (Privat USD 1.90 / Firmen USD 3.90) – jeweils 0% Provision.</p>
       <p class="geo-free" data-i18n="geoFirstFree">Erster Abschluss 100 % gratis • 0 % Provision</p>
+      <p class="founder-guarantee" data-i18n="founderGuaranteeNote">100% Fair &amp; Sicher: Das 3-Monats-Gründerangebot endet automatisch nach 90 Tagen. Keine versteckten Kosten, keine Kreditkarte nötig.</p>
       <p data-i18n="paymentModalIntro">ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Danach gilt ein faires Partner-Pro-Abo ohne Provision.</p>
       <div class="payment-badges" id="paymentModalBadges" aria-hidden="true">
         <svg class="pay-svg" viewBox="0 0 72 24" role="img" aria-label="TWINT"><rect width="72" height="24" rx="4" fill="#000"/><text x="36" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">TWINT</text></svg>
         <svg class="pay-svg" viewBox="0 0 62 24" role="img" aria-label="Stripe"><rect width="62" height="24" rx="4" fill="#635BFF"/><text x="31" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">Stripe</text></svg>
       </div>
       <p data-i18n="paymentModalHint">Zahlen Sie das Partner-Pro-Abo sicher mit TWINT, Karte und weiteren Stripe-Methoden.</p>
-      <p><span data-i18n="paymentModalContact">Fragen? Erreichen Sie uns unter</span> <!--email_off--><a href="mailto:info@rovgo.ch">info@rovgo.ch</a><!--/email_off-->.</p>
+      <p class="payment-contact-line" id="paymentModalContactLine" data-i18n="paymentModalContact">Schnelle Hilfe &amp; Support (3427 Utzenstorf): <!--email_off-->info@rovgo.ch<!--/email_off--> | WhatsApp / SMS (nur Nachrichten): +41 79 903 14 99</p>
+      <a class="payment-herzens-link" href="#herzensprojekt" id="paymentHerzensprojektLink" data-i18n="herzensprojektBtn">Kostenloses Familien-Abo anfragen (100% vertraulich)</a>
       <button type="button" id="rovgo-qr-bill-btn" aria-haspopup="dialog" aria-controls="rovgo-qrbill-modal">Swiss QR-Rechnung</button>
       <div class="modal-actions">
-        <a class="btn-partner" id="paymentModalLink" href="https://buy.stripe.com/00w7sKdmP117eaB5HJ9R601" target="_blank" rel="noopener noreferrer">Jetzt mit Stripe / TWINT bezahlen</a>
+        <a class="btn-partner" id="paymentModalLink" href="https://buy.stripe.com/00w7sKdmP117eaB5HJ9R601" target="_blank" rel="noopener noreferrer">Jetzt 3 Monate gratis starten (0.–) – Keine automatische Verlängerung</a>
         <button type="button" id="paymentModalClose" data-i18n="closeModal">Schliessen</button>
       </div>
     </div>
@@ -975,6 +1006,7 @@
 
   <script src="/countries.js" defer></script>
   <script src="/i18n.js" defer></script>
+  <script src="/pricingConfig.js" defer></script>
   <script src="/rovgo-homepage.js" defer></script>
   <script src="/rovgo-v4-final.js" defer></script>
   <script src="/rovgo-v5-engine.js" defer></script>
