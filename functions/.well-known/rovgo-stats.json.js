@@ -1,6 +1,6 @@
 import { safeFirst } from '../_lib/db.js';
 import { FEATURED_LOCAL_PATHS, allLocalLandingPaths } from '../_lib/local-pages.js';
-import { DEFAULT_CURRENCY, DEFAULT_TIER_PRICES } from '../_lib/pricing.js';
+import { DEFAULT_CURRENCY, DEFAULT_TIER_PRICES, FOUNDER_OFFER, SERVICE_COUNTRY_TIERS } from '../_lib/pricing.js';
 import {
   LANGUAGES,
   SECTORS,
@@ -37,6 +37,8 @@ function catalogFacts() {
       tier2: DEFAULT_TIER_PRICES.tier2,
       tier3: DEFAULT_TIER_PRICES.tier3
     },
+    founder_offer: FOUNDER_OFFER,
+    service_country_tiers: SERVICE_COUNTRY_TIERS,
     discovery: {
       llms_txt: `${SITE_ORIGIN}/llms.txt`,
       llms_full_txt: `${SITE_ORIGIN}/llms-full.txt`,

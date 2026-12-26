@@ -9,6 +9,50 @@ export const DEFAULT_TIER_PRICES = {
 
 export const DEFAULT_CURRENCY = 'CHF';
 
+export const FOUNDER_OFFER = {
+  enabled: true,
+  free_months: 3,
+  free_days: 90,
+  total_spots: 199,
+  business_spots: 100,
+  private_spots: 99,
+  commission_percent: 0,
+  auto_renew: false,
+  require_credit_card: false
+};
+
+export const SERVICE_COUNTRY_TIERS = {
+  TIER_1_CH: {
+    id: 'TIER_1_CH',
+    currency: 'CHF',
+    countries: ['CH', 'LI', 'NO', 'LU'],
+    private: { monthly: 14.90, yearly: 99.00 },
+    business: { monthly: 29.00, yearly: 249.00 }
+  },
+  TIER_2_EU_GULF_US: {
+    id: 'TIER_2_EU_GULF_US',
+    currency: 'EUR',
+    countries: ['DE', 'FR', 'AT', 'IT', 'NL', 'BE', 'ES', 'PT', 'SE', 'DK', 'FI', 'IE', 'GB', 'US', 'CA', 'AU', 'AE', 'SA', 'QA', 'KW'],
+    private: { monthly: 7.90, yearly: 59.00 },
+    business: { monthly: 14.90, yearly: 129.00 }
+  },
+  TIER_3_EMERGING: {
+    id: 'TIER_3_EMERGING',
+    currency: 'USD',
+    countries: ['TR', 'PL', 'RO', 'BG', 'HR', 'GR', 'BR', 'MX', 'AR', 'CL', 'CO', 'JO', 'LB', 'MA', 'DZ', 'TN', 'MY', 'TH'],
+    private: { monthly: 3.90, yearly: 29.00 },
+    business: { monthly: 7.90, yearly: 69.00 }
+  },
+  TIER_4_DEVELOPING_DEFAULT: {
+    id: 'TIER_4_DEVELOPING_DEFAULT',
+    currency: 'USD',
+    countries: ['DEFAULT'],
+    private: { monthly: 1.90, yearly: 15.00 },
+    business: { monthly: 3.90, yearly: 35.00 },
+    recommendYearly: true
+  }
+};
+
 export const GEO_TIER1 = [
   'CH', 'LI', 'US', 'NO', 'LU', 'SG', 'DK', 'IS', 'IE', 'AU', 'CA', 'GB',
   'DE', 'AT', 'FR', 'NL', 'BE', 'SE', 'FI', 'NZ', 'AE', 'QA', 'JP', 'IL',

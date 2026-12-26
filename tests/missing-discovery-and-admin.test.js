@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import { ensureSchema } from '../functions/_lib/db.js';
 import { allLocalLandingPaths } from '../functions/_lib/local-pages.js';
 import { LANGUAGES, SECTORS } from '../functions/_lib/platform.js';
-import { DEFAULT_CURRENCY, DEFAULT_TIER_PRICES } from '../functions/_lib/pricing.js';
+import { DEFAULT_CURRENCY, DEFAULT_TIER_PRICES, FOUNDER_OFFER, SERVICE_COUNTRY_TIERS } from '../functions/_lib/pricing.js';
 import { onRequestGet as dashboardGet } from '../functions/admin/dashboard.js';
 import {
   onRequestGet as statsGet,
@@ -101,6 +101,13 @@ describe('/.well-known/rovgo-stats.json', () => {
     assert.equal(body.pricing_chf.tier1, DEFAULT_TIER_PRICES.tier1);
     assert.equal(body.pricing_chf.tier2, DEFAULT_TIER_PRICES.tier2);
     assert.equal(body.pricing_chf.tier3, DEFAULT_TIER_PRICES.tier3);
+    assert.equal(body.founder_offer.free_months, FOUNDER_OFFER.free_months);
+    assert.equal(body.founder_offer.total_spots, 199);
+    assert.equal(body.founder_offer.business_spots, 100);
+    assert.equal(body.founder_offer.private_spots, 99);
+    assert.equal(body.service_country_tiers.TIER_1_CH.private.monthly, SERVICE_COUNTRY_TIERS.TIER_1_CH.private.monthly);
+    assert.equal(body.service_country_tiers.TIER_1_CH.business.monthly, SERVICE_COUNTRY_TIERS.TIER_1_CH.business.monthly);
+    assert.equal(body.service_country_tiers.TIER_4_DEVELOPING_DEFAULT.business.monthly, 3.90);
     assert.equal(body.discovery.llms_txt, 'https://rovgo.ch/llms.txt');
     assert.equal(body.discovery.llms_full_txt, 'https://rovgo.ch/llms-full.txt');
     assert.equal(body.discovery.mcp_json, 'https://rovgo.ch/.well-known/mcp.json');

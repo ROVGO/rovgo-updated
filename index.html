@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" content="ROVGO" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <meta property="og:title" content="ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z." />
-  <meta property="og:description" content="Schweizer & globaler Marktplatz für Menschen & KI. 0% Provision, erster Abschluss gratis, nDSG-konform. 3427 Utzenstorf, Bern." />
+  <meta property="og:description" content="Schweizer & globaler Marktplatz für Menschen & KI. 0% Provision, 3 Monate gratis für die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen), danach faires 4-Stufen-Abo (CH/LI CHF 14.90 / 29.–). nDSG-konform. 3427 Utzenstorf, Bern." />
   <meta property="og:url" content="https://rovgo.ch/" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://rovgo.ch/og-image.png" />
@@ -25,7 +25,7 @@
   <meta property="og:site_name" content="ROVGO" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z." />
-  <meta name="twitter:description" content="Schweizer & globaler Marktplatz für Menschen & KI. 0% Provision, erster Abschluss gratis, nDSG-konform." />
+  <meta name="twitter:description" content="Schweizer & globaler Marktplatz für Menschen & KI. 0% Provision, 3 Monate gratis für die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen), danach faires 4-Stufen-Abo (CH/LI CHF 14.90 / 29.–). nDSG-konform." />
   <meta name="twitter:image" content="https://rovgo.ch/og-image.png" />
 
   <script type="application/ld+json">
@@ -56,25 +56,47 @@
         "makesOffer": [
           {
             "@type": "Offer",
-            "name": "ROVGO Partner Pro Tier 1",
-            "description": "Fair Partner Pro subscription after the first deal 100% free, 0% commission. Geographic tier 1.",
+            "name": "ROVGO Founder Offer",
+            "description": "3 months free for the first 199 providers (100 businesses and 99 individuals), 0% commission, no credit card, no automatic renewal.",
+            "price": "0",
+            "priceCurrency": "CHF"
+          },
+          {
+            "@type": "Offer",
+            "name": "ROVGO Partner Pro CH/LI Private",
+            "description": "Fair geographic subscription after the Founder Offer. CH/LI private monthly price, 0% commission.",
+            "price": "14.90",
+            "priceCurrency": "CHF",
+            "eligibleRegion": ["CH","LI"]
+          },
+          {
+            "@type": "Offer",
+            "name": "ROVGO Partner Pro CH/LI Business",
+            "description": "Fair geographic subscription after the Founder Offer. CH/LI business monthly price, 0% commission.",
             "price": "29",
             "priceCurrency": "CHF",
-            "eligibleRegion": ["CH","LI","US","NO","LU","SG","DK","IS","IE","AU","CA","GB","DE","AT","FR","NL","BE","SE","FI","NZ","AE","QA","JP","IL","MC","AD","SM"]
+            "eligibleRegion": ["CH","LI"]
           },
           {
             "@type": "Offer",
-            "name": "ROVGO Partner Pro Tier 2",
-            "description": "Fair Partner Pro subscription after the first deal 100% free, 0% commission. Geographic tier 2.",
-            "price": "14",
-            "priceCurrency": "CHF"
+            "name": "ROVGO Partner Pro EU/Gulf/US",
+            "description": "Fair geographic subscription after the Founder Offer. EU/Gulf/US private EUR 7.90 / business EUR 14.90, 0% commission.",
+            "price": "7.90",
+            "priceCurrency": "EUR"
           },
           {
             "@type": "Offer",
-            "name": "ROVGO Partner Pro Tier 3",
-            "description": "Fair Partner Pro subscription after the first deal 100% free, 0% commission. Geographic tier 3 for all other countries.",
-            "price": "7",
-            "priceCurrency": "CHF"
+            "name": "ROVGO Partner Pro Emerging",
+            "description": "Fair geographic subscription after the Founder Offer. Emerging markets private USD 3.90 / business USD 7.90, 0% commission.",
+            "price": "3.90",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "ROVGO Partner Pro Developing",
+            "description": "Fair geographic subscription after the Founder Offer. Developing markets private USD 1.90 / business USD 3.90, 0% commission.",
+            "price": "1.90",
+            "priceCurrency": "USD"
           }
         ]
       },
@@ -99,13 +121,13 @@
         "serviceType": "Swiss and global service marketplace",
         "provider": { "@id": "https://rovgo.ch/#organization" },
         "areaServed": "Worldwide",
-        "description": "ROVGO verbindet Kunden und Anbieter in 23 Sektoren und 20 Sprachen. 0% Provision, erster Abschluss gratis, danach faires Partner-Pro-Abo zu 29 / 14 / 7 CHF. Datenbearbeitung nach Schweizer nDSG.",
+        "description": "ROVGO verbindet Kunden und Anbieter in 23 Sektoren und 20 Sprachen. 0% Provision, 3 Monate gratis für die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen), danach faires 4-Stufen-Abo nach Land und Kontotyp (CH/LI CHF 14.90 privat / CHF 29.– Firma). Datenbearbeitung nach Schweizer nDSG.",
         "offers": {
           "@type": "AggregateOffer",
           "priceCurrency": "CHF",
-          "lowPrice": "7",
+          "lowPrice": "14.90",
           "highPrice": "29",
-          "offerCount": "3"
+          "offerCount": "4"
         },
         "termsOfService": "https://rovgo.ch/agb",
         "url": "https://rovgo.ch/",
@@ -132,7 +154,7 @@
             "name": "Was kostet ROVGO?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Der erste Abschluss ist für beide Seiten gratis. Danach gilt ein faires Partner-Pro-Abo von 29 / 14 / 7 CHF pro Monat je nach Land, ohne Provision."
+              "text": "Die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen) starten 3 Monate gratis bei 0% Provision, ohne Kreditkarte und ohne automatische Verlängerung. Danach gilt ein faires 4-Stufen-Abo nach Land und Kontotyp, zum Beispiel CH/LI CHF 14.90 privat / CHF 29.– Firma."
             }
           },
           {
@@ -644,7 +666,7 @@
         <button type="button" class="tri-tab" role="tab" id="tabSchnell" data-tri-tab="schnell" aria-controls="triPanelQuick" aria-selected="false" tabindex="-1" data-i18n="quickTitle">Schnell anfragen</button>
         <button type="button" class="tri-tab" role="tab" id="tabAnfrage" data-tri-tab="anfrage" aria-controls="triPanelMain" aria-selected="false" tabindex="-1" data-i18n="requestTitle">Anfrage senden</button>
       </div>
-      <p class="tri-subtitle" id="triCardSubtitle">Für Privatpersonen &amp; Unternehmen weltweit – 0 % Provision · Erster Abschluss 100 % gratis</p>
+      <p class="tri-subtitle" id="triCardSubtitle">Für Privatpersonen &amp; Unternehmen weltweit – 0 % Provision · 3 Monate gratis für die ersten 199 Anbieter</p>
       <div class="tri-panel" role="tabpanel" id="triPanelMain" aria-labelledby="tabKostenlos">
     <form id="mainForm" novalidate>
       <div class="form-alert" id="mainAlert"></div>
@@ -986,9 +1008,9 @@
         </select>
       </div>
       <p class="geo-tiers" id="paymentGeoTiers" data-i18n="geoTiersSummary">Faire Preise nach Land &amp; Kontotyp: Schweiz (Privat CHF 14.90 / Firmen CHF 29.–), EU/Golf/USA (Privat EUR 7.90 / Firmen EUR 14.90), Schwellenländer (Privat USD 3.90 / Firmen USD 7.90), Entwicklungsländer (Privat USD 1.90 / Firmen USD 3.90) – jeweils 0% Provision.</p>
-      <p class="geo-free" data-i18n="geoFirstFree">Erster Abschluss 100 % gratis • 0 % Provision</p>
+      <p class="geo-free" data-i18n="geoFirstFree">3 Monate gratis (erste 199 Anbieter) • 0 % Provision</p>
       <p class="founder-guarantee" data-i18n="founderGuaranteeNote">100% Fair &amp; Sicher: Das 3-Monats-Gründerangebot endet automatisch nach 90 Tagen. Keine versteckten Kosten, keine Kreditkarte nötig.</p>
-      <p data-i18n="paymentModalIntro">ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Danach gilt ein faires Partner-Pro-Abo ohne Provision.</p>
+      <p data-i18n="paymentModalIntro">ROVGO arbeitet mit 0% Provision. Die ersten 199 Anbieter (100 Firmen &amp; 99 Privatpersonen) erhalten 3 Monate gratis. Danach gilt ein faires 4-Stufen-Abo nach Land und Kontotyp, ohne Provision.</p>
       <div class="payment-badges" id="paymentModalBadges" aria-hidden="true">
         <svg class="pay-svg" viewBox="0 0 72 24" role="img" aria-label="TWINT"><rect width="72" height="24" rx="4" fill="#000"/><text x="36" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">TWINT</text></svg>
         <svg class="pay-svg" viewBox="0 0 62 24" role="img" aria-label="Stripe"><rect width="62" height="24" rx="4" fill="#635BFF"/><text x="31" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">Stripe</text></svg>
@@ -1005,9 +1027,9 @@
   </div>
 
   <script src="/countries.js" defer></script>
-  <script src="/i18n.js" defer></script>
-  <script src="/pricingConfig.js" defer></script>
-  <script src="/rovgo-homepage.js" defer></script>
+  <script src="/i18n.js?v=20261226b" defer></script>
+  <script src="/pricingConfig.js?v=20261226b" defer></script>
+  <script src="/rovgo-homepage.js?v=20261226b" defer></script>
   <script src="/rovgo-v4-final.js" defer></script>
   <script src="/rovgo-v5-engine.js" defer></script>
   <script src="/rovgo-v6-hypergrowth.js" defer></script>

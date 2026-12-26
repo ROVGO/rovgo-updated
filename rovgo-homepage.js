@@ -131,7 +131,7 @@
         payCh: "Schweiz: Sofort zahlen mit TWINT (CHF).",
         payInt: "International: Visa, Mastercard, Amex, Apple Pay & Google Pay.",
         paySecure: "Banken-Sicherheit & 100 % Käuferschutz via Stripe.",
-        commissionLine: "0 % Provision • Erster Abschluss 100 % gratis",
+        commissionLine: "0 % Provision • 3 Monate gratis (erste 199)",
         companyName: "Firmenname", companyNamePlaceholder: "Firmenname eingeben",
         uid: "UID / Handelsregister", uidPlaceholder: "CHE-123.456.789 oder Handelsregister-Nr.",
         cantonPlaceholder: "Kanton eingeben", regionPlaceholder: "Region / State eingeben",
@@ -182,6 +182,7 @@
         aiSummaryLead: "Die Anfrage wurde dem Sektor {sector} zugeordnet.",
         geoPriceMonth: "Ihr persönlicher Gründer-Tarif ab Monat 4 (monatlich kündbar):",
         geoTiersSummary: "Faire Preise nach Land & Kontotyp: Schweiz (Privat CHF 14.90 / Firmen CHF 29.–), EU/Golf/USA (Privat EUR 7.90 / Firmen EUR 14.90), Schwellenländer (Privat USD 3.90 / Firmen USD 7.90), Entwicklungsländer (Privat USD 1.90 / Firmen USD 3.90) – jeweils 0% Provision.",
+        geoFirstFree: "3 Monate gratis (erste 199 Anbieter) • 0 % Provision",
         paymentModalContact: "Schnelle Hilfe & Support (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (nur Nachrichten): +41 79 903 14 99",
         paymentCtaLive: "Jetzt 3 Monate gratis starten (0.–) – Keine automatische Verlängerung",
         heroGruenderBanner: "Gründer-Angebot: Die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen) starten 3 Monate komplett GRATIS (CHF 0.–) • 0% Provision!",
@@ -219,7 +220,7 @@
         payCh: "Switzerland: pay instantly with TWINT (CHF).",
         payInt: "International: Visa, Mastercard, Amex, Apple Pay & Google Pay.",
         paySecure: "Bank-level security & 100% buyer protection via Stripe.",
-        commissionLine: "0% commission • First deal 100% free",
+        commissionLine: "0% commission • 3 months free (first 199)",
         companyName: "Company name", companyNamePlaceholder: "Enter company name",
         uid: "UID / Commercial register", uidPlaceholder: "CHE-123.456.789 or register number",
         cantonPlaceholder: "Enter canton", regionPlaceholder: "Enter region / state",
@@ -232,7 +233,7 @@
         herzensTitle: "ROVGO Herzensprojekt – 3 months free for families",
         herzensDesc: "Is the budget tight right now? We gift the subscription for 3 months – no proof required, 100% confidential.",
         name: "Name", email: "Email", phone: "Phone (required)", message: "Short message", send: "Send",
-        requestTitle: "Send Request", firstFree: "First deal free", commissionZero: "0% commission",
+        requestTitle: "Send Request", firstFree: "3 months free", commissionZero: "0% commission",
         descLabel: "Request description / desired service",
         contactMethod: "Preferred contact method",
         accountType: "Account type", selectAccount: "Please select", private: "Private", company: "Company",
@@ -270,6 +271,7 @@
         aiSummaryLead: "The request was matched to the sector {sector}.",
         geoPriceMonth: "Your locked founder rate starting Month 4 (cancel anytime):",
         geoTiersSummary: "Fair pricing by country & account type: Switzerland (Private CHF 14.90 / Business CHF 29.–), EU/Gulf/USA (Private EUR 7.90 / Business EUR 14.90), Emerging Markets (Private USD 3.90 / Business USD 7.90), Developing Markets (Private USD 1.90 / Business USD 3.90) – always 0% commission.",
+        geoFirstFree: "3 months free (first 199 providers) • 0% commission",
         paymentModalContact: "Fast Help & Support (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (messages only): +41 79 903 14 99",
         paymentCtaLive: "Start 3 Months Free Now (0.–) – No Automatic Renewal",
         heroGruenderBanner: "Founder Offer: First 199 Providers (100 Businesses & 99 Individuals) get 3 Months completely FREE (0.–) • 0% Commission!",
@@ -299,7 +301,7 @@
         payCh: "سويسرا: ادفع فورًا عبر TWINT (CHF).",
         payInt: "دوليًا: Visa وMastercard وAmex وApple Pay وGoogle Pay.",
         paySecure: "أمان مصرفي وحماية كاملة للمشتري عبر Stripe.",
-        commissionLine: "0 % عمولة • أول صفقة مجانية 100 %",
+        commissionLine: "0 % عمولة • 3 أشهر مجاناً (أول 199)",
         companyName: "اسم الشركة", companyNamePlaceholder: "أدخل اسم الشركة",
         uid: "رقم التعريف / السجل التجاري", uidPlaceholder: "CHE-123.456.789 أو رقم السجل",
         cantonPlaceholder: "أدخل الكانتون", regionPlaceholder: "أدخل المنطقة / الولاية",
@@ -312,7 +314,7 @@
         herzensTitle: "مشروع ROVGO القلبي – 3 أشهر مجانًا للعائلات",
         herzensDesc: "الميزانية ضيقة؟ نهديكم الاشتراك لمدة 3 أشهر – بدون إثبات، وبسرية تامة.",
         name: "الاسم", email: "البريد الإلكتروني", phone: "رقم الهاتف (إلزامي)", message: "رسالة قصيرة", send: "إرسال",
-        requestTitle: "إرسال طلب", firstFree: "أول صفقة مجانية", commissionZero: "0 % عمولة",
+        requestTitle: "إرسال طلب", firstFree: "3 أشهر مجاناً", commissionZero: "0 % عمولة",
         descLabel: "وصف الطلب / الخدمة المطلوبة",
         contactMethod: "طريقة التواصل المفضلة",
         accountType: "نوع الحساب", selectAccount: "يرجى الاختيار", private: "فرد", company: "شركة",
@@ -372,6 +374,7 @@
         aiSummaryLead: "تم مطابقة الطلب مع القطاع {sector}.",
         geoPriceMonth: "سعرك التفضيلي الثابت ابتداءً من الشهر الرابع (يمكن الإلغاء في أي وقت):",
         geoTiersSummary: "تسعير عادل حسب الدولة ونوع الحساب: سويسرا (أفراد 14.90 CHF / شركات 29.– CHF)، أوروبا والخليج وأمريكا (أفراد 7.90 EUR / شركات 14.90 EUR)، الدول المتوسطة (أفراد 3.90 USD / شركات 7.90 USD)، الدول النامية (أفراد 1.90 USD / شركات 3.90 USD) – دائماً 0% عمولة.",
+        geoFirstFree: "3 أشهر مجاناً (أول 199 مزوّد) • 0 % عمولة",
         paymentModalContact: "للمساعدة والتفعيل السريع (3427 Utzenstorf): info@rovgo.ch | واتساب أو رسائل فقط: +41 79 903 14 99",
         paymentCtaLive: "ابدأ الآن 3 أشهر مجاناً (0.–) – بدون تجديد تلقائي إلزامي",
         heroGruenderBanner: "عرض الشركاء المؤسسين: أول 199 مشتركاً (100 شركة و99 فرداً) يحصلون على 3 أشهر مجاناً بالكامل (0.–) • 0% عمولة!",
@@ -1201,7 +1204,7 @@
       agb: {
         title: "AGB",
         href: "/agb",
-        html: '<p>Diese AGB gelten für die Nutzung von <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, rovgo.ch / rovgo.com, Kontakt: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>Rechtsform:</strong> Einzelunternehmen</p><h3>Leistungsmodell</h3><p>ROVGO ist ein Marktplatz für Menschen und KI. Es gilt 0% Provision. Der erste Abschluss ist für beide Seiten gratis. Danach können Anbietende ein faires Partner-Abo ohne Provision abschliessen. Das Herzensprojekt bietet Familien 3 Monate kostenlos.</p><h3>Rolle von ROVGO</h3><p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p><h3>Auftragsnummern</h3><p>Anfragen erhalten eine fortlaufende rein numerische Auftragsnummer, beginnend bei 10001.</p><h3>Pflichten der Nutzenden</h3><p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p><h3>Zahlungen</h3><p>Partner-Abos können über Stripe und in der Schweiz über TWINT über unsere aktiven Zahlungslinks bezahlt werden. Das faire Partner-Pro-Abo beträgt je nach Land 29 / 14 / 7 CHF pro Monat, nach dem ersten Abschluss 100 % gratis und mit 0 % Provision. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p><h3>Haftung und Recht</h3><p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>'
+        html: '<p>Diese AGB gelten für die Nutzung von <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, rovgo.ch / rovgo.com, Kontakt: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>Rechtsform:</strong> Einzelunternehmen</p><h3>Leistungsmodell</h3><p>ROVGO ist ein Marktplatz für Menschen und KI. Es gilt 0% Provision. Die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen) erhalten 3 Monate gratis bei 0% Provision. Danach können Anbietende ein faires 4-Stufen-Abo ohne Provision abschliessen. Das Herzensprojekt bietet Familien 3 Monate kostenlos.</p><h3>Rolle von ROVGO</h3><p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p><h3>Auftragsnummern</h3><p>Anfragen erhalten eine fortlaufende rein numerische Auftragsnummer, beginnend bei 10001.</p><h3>Pflichten der Nutzenden</h3><p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p><h3>Zahlungen</h3><p>Partner-Abos können über Stripe und in der Schweiz über TWINT über unsere aktiven Zahlungslinks bezahlt werden. Die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen) starten 3 Monate gratis, mit 0 % Provision, ohne Kreditkarte und ohne automatische Verlängerung. Danach gilt ein faires 4-Stufen-Abo: CH/LI CHF 14.90 / 29.–, EU/Golf/USA EUR 7.90 / 14.90, Schwellenländer USD 3.90 / 7.90, Entwicklungsländer USD 1.90 / 3.90. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p><h3>Haftung und Recht</h3><p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>'
       }
     };
 
@@ -2652,7 +2655,7 @@
       if (subtitle) {
         subtitle.textContent = quick
           ? triText("tabQuickSubtitle", "Schnelle und unverbindliche Anfrage senden")
-          : triText("tabSignupSubtitle", "Für Privatpersonen & Unternehmen weltweit – 0 % Provision · Erster Abschluss 100 % gratis");
+          : triText("tabSignupSubtitle", "Für Privatpersonen & Unternehmen weltweit – 0 % Provision · 3 Monate gratis für die ersten 199 Anbieter");
       }
       const activeName = tab === "schnell" ? "Schnell anfragen" : (tab === "anfrage" ? "Anfrage senden" : "Kostenlos anmelden");
       const hidden = document.getElementById("activeTabInput");

@@ -91,7 +91,7 @@
                     },
                     "commission": {
                       "type": "string",
-                      "example": "0% lifetime (First deal free)"
+                      "example": "0% lifetime (3 months free for the first 199 providers)"
                     },
                     "compliance": {
                       "type": "string",

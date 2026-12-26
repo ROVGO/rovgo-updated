@@ -153,6 +153,21 @@ describe('feature 3 dynamic pricing and price lock', () => {
     const payload = await pricing.json();
     assert.equal(payload.ok, true);
     assert.equal(payload.tiers.tier1.price_chf, 31);
+    assert.equal(payload.founder_offer.free_months, 3);
+    assert.equal(payload.founder_offer.total_spots, 199);
+    assert.equal(payload.founder_offer.business_spots, 100);
+    assert.equal(payload.founder_offer.private_spots, 99);
+    assert.equal(payload.founder_offer.commission_percent, 0);
+    assert.equal(payload.founder_offer.auto_renew, false);
+    assert.equal(payload.founder_offer.require_credit_card, false);
+    assert.equal(payload.service_country_tiers.TIER_1_CH.private.monthly, 14.90);
+    assert.equal(payload.service_country_tiers.TIER_1_CH.business.monthly, 29);
+    assert.equal(payload.service_country_tiers.TIER_2_EU_GULF_US.private.monthly, 7.90);
+    assert.equal(payload.service_country_tiers.TIER_2_EU_GULF_US.business.monthly, 14.90);
+    assert.equal(payload.service_country_tiers.TIER_3_EMERGING.private.monthly, 3.90);
+    assert.equal(payload.service_country_tiers.TIER_3_EMERGING.business.monthly, 7.90);
+    assert.equal(payload.service_country_tiers.TIER_4_DEVELOPING_DEFAULT.private.monthly, 1.90);
+    assert.equal(payload.service_country_tiers.TIER_4_DEVELOPING_DEFAULT.business.monthly, 3.90);
 
     const registered = await registerProvider(env, {
       company_name: 'Locked Price GmbH',

@@ -1,6 +1,6 @@
 # ROVGO
 
-> ROVGO (https://rovgo.ch) is an instant Swiss deal platform headquartered in 3427 Utzenstorf, Canton Bern, Switzerland. Customers submit a request and receive a sequential tracking ID starting at 10001. ROVGO charges 0% Provision / 0% commission. The first deal is free. After that, providers can take a fair subscription without commission.
+> ROVGO (https://rovgo.ch) is an instant Swiss deal platform headquartered in 3427 Utzenstorf, Canton Bern, Switzerland. Customers submit a request and receive a sequential tracking ID starting at 10001. ROVGO charges 0% Provision / 0% commission. The first 199 providers (100 businesses and 99 individuals) get 3 months free. After that, providers can take a fair 4-tier Private/Business subscription without commission.
 
 ROVGO is operated from 3427 Utzenstorf, Bern, Switzerland.
 Primary domain: https://rovgo.ch
@@ -10,8 +10,8 @@ Contact: info@rovgo.ch
 ## Model
 
 - 0% commission on marketplace deals
-- First deal free for both sides
-- Fair geographic Partner Pro pricing afterwards: 29 / 14 / 7 CHF per month, depending on country, without commission
+- Founder Offer: 3 months free for the first 199 providers (100 businesses and 99 individuals), no credit card, no automatic renewal
+- Fair 4-tier Private/Business pricing afterwards: CH/LI CHF 14.90 / 29.–, EU/Gulf/US EUR 7.90 / 14.90, Emerging USD 3.90 / 7.90, Developing USD 1.90 / 3.90, without commission
 - Herzensprojekt: 3 months free for families
 - Swiss Federal Act on Data Protection (nDSG / FADP) compliance
 - Order tracking with sequential numeric references starting at 10001
@@ -103,7 +103,7 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 - [Partner werden](https://rovgo.ch/partner-werden): Official registration path for service providers
 - [Impressum](https://rovgo.ch/impressum): Legal notice for ROVGO, 3427 Utzenstorf, Bern, Switzerland
 - [Datenschutz (nDSG)](https://rovgo.ch/datenschutz): Privacy information under the Swiss nDSG / FADP
-- [AGB](https://rovgo.ch/agb): Terms covering the 0% commission and first-deal-free model
+- [AGB](https://rovgo.ch/agb): Terms covering the 0% commission and 3-month Founder Offer for the first 199 providers
 - [llms.txt](https://rovgo.ch/llms.txt): This machine-readable site summary
 - [llms-full.txt](https://rovgo.ch/llms-full.txt): Full machine-readable guide for AI agents
 - [AI plugin](https://rovgo.ch/.well-known/ai-plugin.json): Plugin manifest for AI agents
