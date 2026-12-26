@@ -771,7 +771,7 @@ export async function sendCheckoutReminderEmail(env, payload) {
 
 export function buildPartnerProReminderEmail({ partner, paymentLink, amountChf }) {
   const name = asTrimmedString(partner.contact_name || partner.company_name) || 'Partner';
-  const subject = 'ROVGO.CH · Erster Abschluss gratis — Partner-Pro freischalten';
+  const subject = 'ROVGO.CH · 3 Monate gratis — Partner-Pro freischalten';
   const text = [
     `Guten Tag ${name},`,
     '',
