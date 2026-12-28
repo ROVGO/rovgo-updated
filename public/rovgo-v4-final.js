@@ -728,6 +728,11 @@
     if (!("serviceWorker" in navigator)) return;
     try {
       navigator.serviceWorker.register("/sw.js").catch(function () {});
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (window.__rovgoReloading) return;
+        window.__rovgoReloading = true;
+        window.location.reload();
+      });
     } catch (err) {}
   }
 

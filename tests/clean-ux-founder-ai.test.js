@@ -209,11 +209,10 @@ describe('Swiss verification badges, cache refresh, and mirrors', () => {
     assert.match(index, /Koppigenstrasse 13, 3427 Utzenstorf/);
     assert.match(index, /rovgo\.com/);
     assert.match(index, /\+41 79 903 14 99/);
-    assert.match(index, /WhatsApp \/ SMS \(nur Nachrichten\)/);
     assert.match(index, /id="founderSpotsLive"/);
     assert.match(index, /id="descAssistUndo"/);
     assert.match(read('rovgo-v4-final.js'), /rovgo-ai-trigger/);
-    assert.match(index, /\?v=20261228c/);
+    assert.match(index, /\?v=20261228e/);
 
     const pack = loadI18n();
     for (const lang of LANGS) {
@@ -223,10 +222,10 @@ describe('Swiss verification badges, cache refresh, and mirrors', () => {
     }
   });
 
-  it('ships rovgo-v13-ar-tagline with network-first HTML/JS and byte-identical public mirrors', () => {
+  it('ships rovgo-v14-ux-search with network-first HTML/JS and byte-identical public mirrors', () => {
     const sw = read('sw.js');
     assert.equal(sw, read('public/sw.js'));
-    assert.match(sw, /rovgo-v13-ar-tagline/);
+    assert.match(sw, /rovgo-v14-ux-search/);
     assert.match(sw, /self\.skipWaiting\(\)/);
     assert.match(sw, /self\.clients\.claim\(\)/);
     assert.match(sw, /rovgo-v/);

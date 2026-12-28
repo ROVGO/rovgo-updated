@@ -1,6 +1,6 @@
-/* ROVGO PWA shell — network-first HTML/JS, never intercept form posts. */
-const CACHE = "rovgo-v13-ar-tagline";
-const PRECACHE = ["/", "/index.html", "/manifest.json", "/icon-192.png", "/icon-512.png", "/icon.svg", "/favicon.svg", "/rovgo-v4-final.js", "/rovgo-v5-engine.js", "/rovgo-v6-hypergrowth.js", "/rovgo-v7-enterprise.js", "/rovgo-homepage.js", "/rovgo-engine.js", "/i18n.js", "/countries.js", "/pricingConfig.js"];
+/* ROVGO PWA shell — strict network-first HTML/JS/CSS, never intercept form posts. */
+const CACHE = "rovgo-v14-ux-search";
+const PRECACHE = ["/", "/index.html", "/manifest.json", "/icon-192.png", "/icon-512.png", "/icon.svg", "/favicon.svg", "/rovgo-v4-final.js", "/rovgo-v5-engine.js", "/rovgo-v6-hypergrowth.js", "/rovgo-v7-enterprise.js", "/rovgo-homepage.js", "/rovgo-engine.js", "/i18n.js", "/countries.js", "/pricingConfig.js", "/efz-eba-data.js"];
 
 self.addEventListener("install", function(event) {
   event.waitUntil(
@@ -16,7 +16,7 @@ self.addEventListener("activate", function(event) {
   event.waitUntil(
     caches.keys().then(function(keys) {
       return Promise.all(keys.filter(function(key) {
-        return key !== CACHE && (key.indexOf("rovgo-v") === 0 || key !== CACHE);
+        return key !== CACHE;
       }).map(function(key) {
         return caches.delete(key);
       }));
@@ -26,10 +26,10 @@ self.addEventListener("activate", function(event) {
   );
 });
 
-function isHtmlOrJs(request, url) {
+function isNetworkFirst(request, url) {
   if (request.mode === "navigate") return true;
   const path = url.pathname || "";
-  if (path === "/" || path.endsWith(".html") || path.endsWith(".js")) return true;
+  if (path === "/" || path.endsWith(".html") || path.endsWith(".js") || path.endsWith(".css")) return true;
   const accept = request.headers.get("Accept") || "";
   return accept.indexOf("text/html") !== -1;
 }
@@ -39,6 +39,7 @@ self.addEventListener("fetch", function(event) {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  const networkFirst = isNetworkFirst(req, url);
   event.respondWith(
     fetch(req).then(function(res) {
       const copy = res.clone();
@@ -47,7 +48,7 @@ self.addEventListener("fetch", function(event) {
     }).catch(function() {
       return caches.match(req).then(function(cached) {
         if (cached) return cached;
-        if (isHtmlOrJs(req, url)) return caches.match("/");
+        if (networkFirst) return caches.match("/");
         return caches.match(req);
       });
     })

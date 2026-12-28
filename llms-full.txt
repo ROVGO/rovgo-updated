@@ -9,6 +9,7 @@
 - Founder Offer 2027: First 199 providers (100 businesses & 99 individuals) get 3 months completely free, no credit card required, no auto-renewal.
 - Supported Payments: TWINT, PostFinance, Swiss QR-Rechnung, VISA, Mastercard, Apple Pay, Google Pay, Stripe.
 - Languages & Sectors: 20 languages (including German, French, Italian, English, Arabic with RTL), 23 Swiss NOGA 2025 sectors, sequential order tracking (10001+), and direct URL prefill parameters (?sector=...&q=...&country=...).
+- Official Swiss SBFI professions: homepage search covers certified EFZ and EBA trades across all 23 NOGA 2025 sectors, including Elektroinstallateur/in EFZ, Sanitärinstallateur/in EFZ, Maler/in EFZ, Informatiker/in EFZ, Logistiker/in EFZ, Fachfrau/Fachmann Gesundheit EFZ, Koch/Köchin EFZ, and Gebäudereiniger/in EFZ.
 
 ## Key Pages & Actions
 

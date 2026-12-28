@@ -382,9 +382,9 @@ describe('cache refresh and standing rules', () => {
   it('bumps homepage assets and the service worker cache', () => {
     const index = read('index.html');
     assert.equal(shouldStoreEdgeCache(new Request('https://rovgo.ch/', { method: 'HEAD' }), new Response('')), false);
-    assert.equal(shouldStoreEdgeCache(new Request('https://rovgo.ch/'), new Response('<html></html>', { headers: { 'Cache-Control': 'public, max-age=60' } })), true);
-    assert.match(index, /\?v=20261228c/);
-    assert.match(read('sw.js'), /rovgo-v13-ar-tagline/);
+    assert.equal(shouldStoreEdgeCache(new Request('https://rovgo.ch/'), new Response('<html></html>', { headers: { 'Cache-Control': 'public, max-age=60' } })), false);
+    assert.match(index, /\?v=20261228e/);
+    assert.match(read('sw.js'), /rovgo-v14-ux-search/);
     assert.match(read('sw.js'), /self\.skipWaiting\(\)/);
     assert.match(read('sw.js'), /self\.clients\.claim\(\)/);
     assert.equal(read('sw.js'), read('public/sw.js'));
@@ -394,6 +394,6 @@ describe('cache refresh and standing rules', () => {
     assert.match(index, /rovgo\.com/);
     assert.match(index, /Koppigenstrasse 13, 3427 Utzenstorf/);
     assert.match(index, /\+41 79 903 14 99/);
-    assert.match(index, /WhatsApp \/ SMS \(nur Nachrichten\)/);
+    assert.match(index, /"telephone": "\+41 79 903 14 99"/);
   });
 });

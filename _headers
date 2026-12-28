@@ -9,10 +9,16 @@
 # this path-only _headers file to keep referral URLs uncached.
 
 /
-  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
 
 /index.html
-  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
+
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
 
 /partner-werden
   Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400

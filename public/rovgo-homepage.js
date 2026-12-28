@@ -1050,6 +1050,26 @@
         input.disabled = !isCompany;
         if (!isCompany) input.value = "";
       });
+      document.querySelectorAll(".account-toggle-btn").forEach(function(btn) {
+        btn.classList.toggle("is-active", btn.getAttribute("data-account") === select.value);
+      });
+    }
+
+    function setAccountType(value) {
+      const select = document.getElementById("accountTypeSelect");
+      if (!select) return;
+      select.value = value === "company" || value === "private" ? value : "";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      syncCompanyFields();
+    }
+
+    function setupAccountToggle() {
+      document.querySelectorAll(".account-toggle-btn").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          setAccountType(btn.getAttribute("data-account"));
+        });
+      });
+      syncCompanyFields();
     }
 
     function applyLang(lang) {
@@ -1097,6 +1117,11 @@
       polishArabicFaqQuestions(lang);
       styleInlineRovgo(document.body);
       if (typeof syncTriCard === "function") syncTriCard();
+      const sectorsToggle = document.getElementById("sectorsToggle");
+      const sectorsMore = document.getElementById("sectorsMore");
+      if (sectorsToggle && sectorsMore) {
+        sectorsToggle.textContent = sectorsMore.hidden ? tget("sectorsShowAll") : tget("sectorsShowLess");
+      }
       if (typeof renderFounderSpots === "function") renderFounderSpots();
     }
 
@@ -1157,7 +1182,9 @@
     document.addEventListener("click", function() { document.getElementById("langPopup").style.display = "none"; });
 
     setupCombos();
-    document.getElementById("accountTypeSelect").addEventListener("change", syncCompanyFields);
+    const accountTypeField = document.getElementById("accountTypeSelect");
+    if (accountTypeField) accountTypeField.addEventListener("change", syncCompanyFields);
+    setupAccountToggle();
     document.getElementById("countrySelect").addEventListener("change", function() {
       syncDialFromCountry();
       setActivePricingCountry(this.value || "CH");
@@ -1165,52 +1192,201 @@
       if (first) first.focus();
     });
 
-    function setupSuggestions(input, box, includeCategories) {
+    function efzApi() {
+      return window.ROVGO_EFZ_EBA || null;
+    }
+
+    function searchCatalog(query, options) {
+      const api = efzApi();
+      if (api && typeof api.search === "function") return api.search(query, options || {});
+      return [];
+    }
+
+    function fillIfEmpty(el, value) {
+      if (!el) return;
+      const next = String(value || "").trim();
+      if (!next) return;
+      const current = String(el.value || "").trim();
+      if (!current) el.value = next;
+      else if (current.toLowerCase() === next.toLowerCase()) el.value = current;
+    }
+
+    function setSearchStatus(message) {
+      const status = document.getElementById("searchStatus");
+      if (status) status.textContent = message || "";
+    }
+
+    function applySearchResult(result, rawQuery, shouldScroll) {
+      const query = String(rawQuery || (result && result.title) || "").trim();
+      const noga = result && result.noga ? result.noga : (query ? matchAiSector(query) : "");
+      if (noga) setSelectedSector(noga);
+      const profession = document.getElementById("professionInput");
+      if (result && result.type === "profession") fillIfEmpty(profession, result.title);
+      const desc = document.getElementById("descInput");
+      fillIfEmpty(desc, query);
+      const search = document.getElementById("mainSearch");
+      if (search && query && !String(search.value || "").trim()) search.value = query;
+      if (!result) setSearchStatus(tget("searchNoMatch"));
+      else setSearchStatus(tget("searchApplied"));
+      const card = noga ? document.querySelector('.card[data-noga="' + noga + '"]') : null;
+      if (card && card.closest("#sectorsMore")) expandSectors(true);
+      if (shouldScroll !== false) {
+        if (card && !noga) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        jumpToRequestForm();
+      }
+    }
+
+    function runUnifiedSearch(rawQuery, shouldScroll) {
+      const query = String(rawQuery || "").trim();
+      if (!query) return null;
+      const results = searchCatalog(query, { limit: 8 });
+      const best = results[0] || null;
+      applySearchResult(best, query, shouldScroll);
+      return best;
+    }
+
+    function renderSuggestionBox(box, results, onPick) {
+      if (!box) return;
+      if (!results.length) { box.style.display = "none"; box.innerHTML = ""; return; }
+      box.innerHTML = results.map(function(item, idx) {
+        const label = item.type === "profession"
+          ? item.title + " · NOGA " + (item.noga === "ROVGO" ? "Sonstiges" : item.noga)
+          : item.title + " · " + (item.official || "");
+        return '<div data-idx="' + idx + '">' + label.replace(/</g, "") + "</div>";
+      }).join("");
+      box.style.display = "block";
+      box.querySelectorAll("div").forEach(function(node) {
+        node.onclick = function() {
+          onPick(results[Number(node.getAttribute("data-idx"))]);
+          box.style.display = "none";
+        };
+      });
+    }
+
+    function setupUnifiedSearch(input, box, options) {
       if (!input || !box) return;
+      let timer = 0;
+      const opts = options || {};
       input.addEventListener("input", function() {
-        const v = input.value.trim().toLowerCase();
-        if (v.length < 2) { box.style.display = "none"; return; }
-        let matches = suggestionsPool.filter(function(s) { return s.toLowerCase().includes(v); });
-        if (includeCategories) {
-          const catMatches = [
-            {name: "Land- und Forstwirtschaft", code: "A"},
-            {name: "Baugewerbe / Bau", code: "F"},
-            {name: "Gastgewerbe", code: "I"},
-            {name: "Telekommunikation, IT", code: "K"},
-            {name: "Gesundheitswesen", code: "Q"}
-          ].filter(function(c) { return c.name.toLowerCase().includes(v) || c.code.toLowerCase() === v; })
-           .map(function(c) { return c.name + " (" + c.code + ")"; });
-          matches = matches.concat(catMatches);
+        window.clearTimeout(timer);
+        timer = window.setTimeout(function() {
+          const v = input.value.trim();
+          if (v.length < 2) { box.style.display = "none"; return; }
+          const results = searchCatalog(v, { limit: 8, noga: opts.nogaFromForm ? ((document.getElementById("sectorSelect") || {}).value || "") : "" });
+          renderSuggestionBox(box, results, function(item) {
+            input.value = item.title;
+            if (opts.applyOnPick) applySearchResult(item, item.title, true);
+          });
+        }, 80);
+      });
+    }
+
+    function setupSuggestions(input, box) {
+      setupUnifiedSearch(input, box, { applyOnPick: false });
+    }
+
+    setupUnifiedSearch(document.getElementById("mainSearch"), document.getElementById("mainSuggestions"), { applyOnPick: true });
+    setupUnifiedSearch(document.getElementById("professionInput"), document.getElementById("professionSuggestions"), { applyOnPick: false, nogaFromForm: true });
+    setupSuggestions(document.getElementById("descInput"), document.getElementById("descSuggestions"));
+
+    const mainSearchBtn = document.getElementById("mainSearchBtn");
+    const mainSearchInput = document.getElementById("mainSearch");
+    if (mainSearchBtn) mainSearchBtn.addEventListener("click", function() {
+      runUnifiedSearch((mainSearchInput && mainSearchInput.value) || "", true);
+    });
+    if (mainSearchInput) mainSearchInput.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runUnifiedSearch(mainSearchInput.value || "", true);
+      }
+    });
+
+    function expandSectors(open) {
+      const more = document.getElementById("sectorsMore");
+      const toggle = document.getElementById("sectorsToggle");
+      if (!more || !toggle) return;
+      more.hidden = !open;
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      toggle.textContent = open ? tget("sectorsShowLess") : tget("sectorsShowAll");
+    }
+
+    function setupSectorCards() {
+      const toggle = document.getElementById("sectorsToggle");
+      if (toggle) toggle.addEventListener("click", function() {
+        const more = document.getElementById("sectorsMore");
+        expandSectors(!(more && !more.hidden));
+      });
+      document.querySelectorAll(".card[data-noga]").forEach(function(card) {
+        function activate() {
+          const code = card.getAttribute("data-noga");
+          setSelectedSector(code);
+          const profession = document.getElementById("professionInput");
+          if (profession) profession.value = "";
+          jumpToRequestForm();
         }
-        if (!matches.length) { box.style.display = "none"; return; }
-        box.innerHTML = Array.from(new Set(matches)).slice(0, 8).map(function(m) { return "<div>" + m + "</div>"; }).join("");
-        box.style.display = "block";
-        box.querySelectorAll("div").forEach(function(d) {
-          d.onclick = function() {
-            input.value = d.textContent.replace(/ \(.*\)$/, "");
-            box.style.display = "none";
-          };
+        card.addEventListener("click", activate);
+        card.addEventListener("keydown", function(e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
         });
       });
     }
-    setupSuggestions(document.getElementById("mainSearch"), document.getElementById("mainSuggestions"), true);
-    setupSuggestions(document.getElementById("descInput"), document.getElementById("descSuggestions"), false);
+    setupSectorCards();
+
+    const PLZ_CANTON_RANGES = [
+      [1000, 1199, "VD"], [1200, 1299, "GE"], [1300, 1499, "VD"], [1500, 1699, "FR"],
+      [1700, 1799, "FR"], [1800, 1899, "VD"], [1900, 1999, "VS"], [2000, 2499, "NE"],
+      [2500, 2999, "BE"], [3000, 3999, "BE"], [4000, 4099, "BS"], [4100, 4499, "BL"],
+      [4500, 4999, "SO"], [5000, 5999, "AG"], [6000, 6299, "LU"], [6300, 6399, "ZG"],
+      [6400, 6499, "SZ"], [6500, 6999, "TI"], [7000, 7999, "GR"], [8000, 8999, "ZH"],
+      [9000, 9099, "SG"], [9100, 9499, "SG"], [9500, 9699, "SG"], [9700, 9999, "SG"]
+    ];
+
+    function cantonFromPlz(plz) {
+      const num = parseInt(String(plz || "").replace(/\D+/g, "").slice(0, 4), 10);
+      if (!Number.isFinite(num)) return "";
+      for (let i = 0; i < PLZ_CANTON_RANGES.length; i += 1) {
+        if (num >= PLZ_CANTON_RANGES[i][0] && num <= PLZ_CANTON_RANGES[i][1]) return PLZ_CANTON_RANGES[i][2];
+      }
+      return "";
+    }
+
+    function setupPlzCantonAutofill() {
+      const plz = document.getElementById("plzInput");
+      const canton = document.getElementById("cantonInput");
+      const country = document.getElementById("countrySelect");
+      if (!plz || !canton) return;
+      plz.addEventListener("input", function() {
+        if (country && country.value && country.value !== "CH") return;
+        const code = cantonFromPlz(plz.value);
+        if (code && !String(canton.value || "").trim()) canton.value = code;
+        else if (code) canton.value = code;
+      });
+    }
+    setupPlzCantonAutofill();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("controllerchange", function() {
+        if (window.__rovgoReloading) return;
+        window.__rovgoReloading = true;
+        window.location.reload();
+      });
+    }
 
     const LEGAL_PAGES = {
       impressum: {
         title: "Impressum",
         href: "/impressum",
-        html: '<p><strong data-legal-company>ROVGO</strong><br>Inhaberin: Sara Ahmed<br>Koppigenstrasse<br><span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span></p><p>Domain: <a href="https://rovgo.ch/">rovgo.ch</a> / rovgo.com<br>E-Mail: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a></p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>Rechtsform:</strong> Einzelunternehmen</p><h3>Angaben zum Anbieter</h3><p>ROVGO betreibt einen globalen KI-Marktplatz mit Sitz in 3427 Utzenstorf, Kanton Bern, Schweiz. Verantwortlich für den Inhalt dieser Website ist Sara Ahmed, erreichbar unter info@rovgo.ch.</p><h3>Haftung</h3><p>ROVGO vermittelt Kontakte zwischen Kundinnen, Kunden und Anbietenden. Verträge über Dienstleistungen kommen direkt zwischen den Parteien zustande. Trotz sorgfältiger Prüfung übernimmt ROVGO keine Gewähr für die Richtigkeit, Vollständigkeit und Aktualität der bereitgestellten Inhalte.</p><h3>Urheberrecht</h3><p>Inhalte, Marken und Gestaltung von ROVGO sind geschützt. Die Nutzung ausserhalb der gesetzlichen Schranken bedarf der vorherigen Zustimmung.</p>'
+        html: '<p><strong data-legal-company>ROVGO</strong><br>Inhaberin: Sara Ahmed<br><span data-legal-address>Koppigenstrasse 13, 3427 Utzenstorf, Kanton Bern, Schweiz</span></p><p>Domain: <a href="https://rovgo.ch/">rovgo.ch</a> / rovgo.com<br>E-Mail: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a></p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>Rechtsform:</strong> Einzelunternehmen</p><h3>Angaben zum Anbieter</h3><p>ROVGO betreibt einen globalen KI-Marktplatz mit Sitz in 3427 Utzenstorf, Kanton Bern, Schweiz. Verantwortlich für den Inhalt dieser Website ist Sara Ahmed, erreichbar unter info@rovgo.ch.</p><h3>Haftung</h3><p>ROVGO vermittelt Kontakte zwischen Kundinnen, Kunden und Anbietenden. Verträge über Dienstleistungen kommen direkt zwischen den Parteien zustande. Trotz sorgfältiger Prüfung übernimmt ROVGO keine Gewähr für die Richtigkeit, Vollständigkeit und Aktualität der bereitgestellten Inhalte.</p><h3>Urheberrecht</h3><p>Inhalte, Marken und Gestaltung von ROVGO sind geschützt. Die Nutzung ausserhalb der gesetzlichen Schranken bedarf der vorherigen Zustimmung.</p>'
       },
       datenschutz: {
         title: "Datenschutz (nDSG)",
         href: "/datenschutz",
-        html: '<p>Verantwortliche Person: Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz, <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>Rechtsform:</strong> Einzelunternehmen</p><h3>Bearbeitung von Personendaten</h3><p>Wir bearbeiten Personendaten nach dem Schweizer Bundesgesetz über den Datenschutz (nDSG / FADP). Dazu gehören Angaben aus Anfrage-, Herzensprojekt- und Kontaktformularen, insbesondere Name, E-Mail, Telefon, Ort und Beschreibung des Auftrags sowie die Auftragsnummer 10001 und folgende.</p><h3>Zwecke</h3><ul><li>Entgegennahme, Zuordnung und Nachverfolgung von Anfragen</li><li>Benachrichtigung von ROVGO unter info@rovgo.ch</li><li>Partner-Abos und Zahlungsabwicklung über Stripe / TWINT über unsere aktiven Zahlungslinks</li><li>Betrieb, Sicherheit und Missbrauchsprävention der Website</li></ul><h3>Empfänger und Auftragsbearbeiter</h3><p>Je nach Konfiguration können Cloudflare (Hosting), Cloudflare D1 (Auftragsnummern und Tracking), Web3Forms (E-Mail-Zustellung) und Stripe (Zahlungen) eingesetzt werden. Eine Weitergabe zu Werbezwecken an Dritte findet nicht statt.</p><h3>Speicherdauer und Rechte</h3><p>Daten werden nur so lange gespeichert, wie es für den Auftrag, gesetzliche Pflichten oder die Nachverfolgung erforderlich ist. Betroffene Personen haben nach nDSG insbesondere Auskunfts-, Berichtigungs-, Löschungs- und Herausgaberechte. Anfragen richten Sie an info@rovgo.ch.</p><h3>Modell</h3><p>ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Das Herzensprojekt gewährt Familien 3 Monate kostenlos.</p>'
+        html: '<p>Verantwortliche Person: Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz, <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>Rechtsform:</strong> Einzelunternehmen</p><h3>Bearbeitung von Personendaten</h3><p>Wir bearbeiten Personendaten nach dem Schweizer Bundesgesetz über den Datenschutz (nDSG / FADP). Dazu gehören Angaben aus Anfrage-, Herzensprojekt- und Kontaktformularen, insbesondere Name, E-Mail, Telefon, Ort und Beschreibung des Auftrags sowie die Auftragsnummer 10001 und folgende.</p><h3>Zwecke</h3><ul><li>Entgegennahme, Zuordnung und Nachverfolgung von Anfragen</li><li>Benachrichtigung von ROVGO unter info@rovgo.ch</li><li>Partner-Abos und Zahlungsabwicklung über Stripe / TWINT über unsere aktiven Zahlungslinks</li><li>Betrieb, Sicherheit und Missbrauchsprävention der Website</li></ul><h3>Empfänger und Auftragsbearbeiter</h3><p>Je nach Konfiguration können Cloudflare (Hosting), Cloudflare D1 (Auftragsnummern und Tracking), Web3Forms (E-Mail-Zustellung) und Stripe (Zahlungen) eingesetzt werden. Eine Weitergabe zu Werbezwecken an Dritte findet nicht statt.</p><h3>Speicherdauer und Rechte</h3><p>Daten werden nur so lange gespeichert, wie es für den Auftrag, gesetzliche Pflichten oder die Nachverfolgung erforderlich ist. Betroffene Personen haben nach nDSG insbesondere Auskunfts-, Berichtigungs-, Löschungs- und Herausgaberechte. Anfragen richten Sie an info@rovgo.ch.</p><h3>Modell</h3><p>ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Das Herzensprojekt gewährt Familien 3 Monate kostenlos.</p>'
       },
       agb: {
         title: "AGB",
         href: "/agb",
-        html: '<p>Diese AGB gelten für die Nutzung von <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, rovgo.ch / rovgo.com, Kontakt: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>Rechtsform:</strong> Einzelunternehmen</p><h3>Leistungsmodell</h3><p>ROVGO ist ein Marktplatz für Menschen und KI. Es gilt 0% Provision. Die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen) erhalten 3 Monate gratis bei 0% Provision. Danach können Anbietende ein faires 4-Stufen-Abo ohne Provision abschliessen. Das Herzensprojekt bietet Familien 3 Monate kostenlos.</p><h3>Rolle von ROVGO</h3><p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p><h3>Auftragsnummern</h3><p>Anfragen erhalten eine fortlaufende rein numerische Auftragsnummer, beginnend bei 10001.</p><h3>Pflichten der Nutzenden</h3><p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p><h3>Zahlungen</h3><p>Partner-Abos können über Stripe und in der Schweiz über TWINT über unsere aktiven Zahlungslinks bezahlt werden. Die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen) starten 3 Monate gratis, mit 0 % Provision, ohne Kreditkarte und ohne automatische Verlängerung. Danach gilt ein faires 4-Stufen-Abo: CH/LI CHF 14.90 / 29.–, EU/Golf/USA EUR 7.90 / 14.90, Schwellenländer USD 3.90 / 7.90, Entwicklungsländer USD 1.90 / 3.90. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p><h3>Haftung und Recht</h3><p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>'
+        html: '<p>Diese AGB gelten für die Nutzung von <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, rovgo.ch / rovgo.com, Kontakt: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>Rechtsform:</strong> Einzelunternehmen</p><h3>Leistungsmodell</h3><p>ROVGO ist ein Marktplatz für Menschen und KI. Es gilt 0% Provision. Die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen) erhalten 3 Monate gratis bei 0% Provision. Danach können Anbietende ein faires 4-Stufen-Abo ohne Provision abschliessen. Das Herzensprojekt bietet Familien 3 Monate kostenlos.</p><h3>Rolle von ROVGO</h3><p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p><h3>Auftragsnummern</h3><p>Anfragen erhalten eine fortlaufende rein numerische Auftragsnummer, beginnend bei 10001.</p><h3>Pflichten der Nutzenden</h3><p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p><h3>Zahlungen</h3><p>Partner-Abos können über Stripe und in der Schweiz über TWINT über unsere aktiven Zahlungslinks bezahlt werden. Die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen) starten 3 Monate gratis, mit 0 % Provision, ohne Kreditkarte und ohne automatische Verlängerung. Danach gilt ein faires 4-Stufen-Abo: CH/LI CHF 14.90 / 29.–, EU/Golf/USA EUR 7.90 / 14.90, Schwellenländer USD 3.90 / 7.90, Entwicklungsländer USD 1.90 / 3.90. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p><h3>Haftung und Recht</h3><p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>'
       }
     };
 
@@ -1485,10 +1661,12 @@
         canton: (form.querySelector('[name="canton"]') || {}).value || "",
         region: (form.querySelector('[name="region"]') || {}).value || "",
         city: (form.querySelector('[name="city"]') || {}).value || "",
-        village: (form.querySelector('[name="village"]') || {}).value || "",
+        village: "",
         street: (form.querySelector('[name="street"]') || {}).value || "",
         number: (form.querySelector('[name="number"]') || {}).value || "",
         postalCode: (form.querySelector('[name="postal_code"]') || {}).value || "",
+        profession: (form.querySelector('[name="profession"]') || {}).value || "",
+        preferEfzEba: Boolean((form.querySelector('[name="preferEfzEba"]') || {}).checked),
         activeTab: (form.querySelector('[name="active_tab"]') || {}).value || "Kostenlos anmelden",
         leadPriority: (form.querySelector('[name="rovgo_lead_priority"]') || {}).value || "",
         referredBy: (form.querySelector('[name="referred_by"]') || {}).value || "",
@@ -1527,7 +1705,16 @@
       const errors = [];
       const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       form.querySelectorAll("input, textarea, select").forEach(function(field) {
-        if (field.name === "honeypot" || field.type === "hidden" || field.type === "radio" || field.type === "search" || field.disabled) return;
+        if (field.name === "accountType") {
+          const accountValue = (field.value || "").trim();
+          if (!accountValue) {
+            const toggle = document.querySelector(".account-toggle");
+            if (toggle) toggle.classList.add("field-error");
+            errors.push(tget("validationRequired").replace("{field}", tget("accountType")));
+          }
+          return;
+        }
+        if (field.name === "honeypot" || field.type === "hidden" || field.type === "radio" || field.type === "checkbox" || field.type === "search" || field.disabled) return;
         if (field.closest(".company-fields") && !field.closest(".company-fields").classList.contains("open")) return;
         if (field.closest(".ch-only") && field.closest(".ch-only").style.display === "none") return;
         if (field.closest(".other-only") && field.closest(".other-only").style.display === "none") return;
@@ -1580,8 +1767,9 @@
         "Land: " + (order.country || "-"),
         "Kanton: " + (order.canton || "-"),
         "Region: " + (order.region || "-"),
-        "Stadt: " + (order.city || "-"),
-        "Dorf: " + (order.village || "-"),
+        "Ort / Stadt: " + (order.city || "-"),
+        "Beruf: " + (order.profession || "-"),
+        "EFZ / EBA bevorzugt: " + (order.preferEfzEba ? "ja" : "nein"),
         "Strasse: " + (order.street || "-"),
         "Nr.: " + (order.number || "-"),
         "PLZ: " + (order.postalCode || "-"),
@@ -1648,13 +1836,18 @@
         customer_phone: order.phone || "",
         description: order.description || "",
         sector: order.sector || "",
-        city: order.city || order.village || "",
+        city: order.city || "",
         canton: order.canton || "",
         country: order.countryIso || "CH",
         language: currentLang || "de",
         source: "homepage",
-        recurrence: order.recurrence || "once"
+        recurrence: order.recurrence || "once",
+        profession: order.profession || "",
+        prefer_efz_eba: order.preferEfzEba ? 1 : 0
       };
+      if (order.profession || order.preferEfzEba) {
+        payload.description = [payload.description, order.profession ? ("Beruf: " + order.profession) : "", order.preferEfzEba ? "Bevorzugt mit EFZ / EBA" : ""].filter(Boolean).join("\n");
+      }
       if (!payload.customer_email || !payload.customer_name) return;
       await fetch("/api/send-email", {
         method: "POST",
@@ -1670,13 +1863,15 @@
       if (honeypot) return;
       const tab = order.activeTab === "Anfrage senden" ? "Anfrage senden" : "Kostenlos anmelden";
       const payload = {
-        description: order.description || "",
+        description: [order.description || "", order.profession ? ("Beruf: " + order.profession) : "", order.preferEfzEba ? "Bevorzugt mit EFZ / EBA" : ""].filter(Boolean).join("\n"),
         sector: order.sector || "",
         customer_name: order.name || "",
         customer_email: order.email || "",
         customer_phone: order.phone || "",
-        city: order.city || order.village || "",
+        city: order.city || "",
         postal_code: order.postalCode || "",
+        profession: order.profession || "",
+        prefer_efz_eba: order.preferEfzEba ? 1 : 0,
         language: currentLang || "de",
         source: tab,
         active_tab: tab,
@@ -2292,8 +2487,8 @@
     }
 
     function jumpToRequestForm() {
-      const form = document.getElementById("mainForm");
-      if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
+      const card = document.getElementById("partner") || document.getElementById("mainForm");
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
       const desc = document.getElementById("descInput");
       if (desc) desc.focus({ preventScroll: true });
     }
@@ -2641,9 +2836,12 @@
       }
       if (queryRaw) {
         const desc = document.getElementById("descInput");
-        if (desc) desc.value = queryRaw;
+        if (desc && !String(desc.value || "").trim()) desc.value = queryRaw;
         const quick = document.getElementById("quickRequestText");
-        if (quick) quick.value = queryRaw;
+        if (quick && !String(quick.value || "").trim()) quick.value = queryRaw;
+        const search = document.getElementById("mainSearch");
+        if (search && !String(search.value || "").trim()) search.value = queryRaw;
+        runUnifiedSearch(queryRaw, false);
         if (!sectorRaw) {
           const guessed = matchAiSector(queryRaw);
           if (guessed) setSelectedSector(guessed);
@@ -2651,7 +2849,7 @@
         shouldScrollForm = true;
       }
       if (cityRaw) {
-        const cityInputs = document.querySelectorAll('input[name="village"], input[name="city"]');
+        const cityInputs = document.querySelectorAll('input[name="city"]');
         cityInputs.forEach(function(input) {
           if (!String(input.value || "").trim()) input.value = cityRaw;
         });
@@ -2695,8 +2893,10 @@
       const subtitle = document.getElementById("triCardSubtitle");
       if (subtitle) {
         subtitle.textContent = quick
-          ? triText("tabQuickSubtitle", "Schnelle und unverbindliche Anfrage senden")
-          : triText("tabSignupSubtitle", "Für Privatpersonen & Unternehmen weltweit – 0 % Provision · 3 Monate gratis für die ersten 199 Anbieter");
+          ? triText("tabQuickSubtitle", "Kurze Anfrage mit Telefon oder E-Mail")
+          : (tab === "anfrage"
+            ? triText("tabRequestSubtitle", "Detaillierte Kundenanfrage inklusive wiederkehrendem Auftrag")
+            : triText("tabSignupSubtitle", "Anbieter-Anmeldung mit vollständigem Profil"));
       }
       const activeName = tab === "schnell" ? "Schnell anfragen" : (tab === "anfrage" ? "Anfrage senden" : "Kostenlos anmelden");
       const hidden = document.getElementById("activeTabInput");
@@ -2735,6 +2935,7 @@
     }
     setupTriCard();
 
+    window.ROVGO_runUnifiedSearch = runUnifiedSearch;
     applyLang("de");
     populateLegalInfo(document);
     updateGeoPricing();
