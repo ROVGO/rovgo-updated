@@ -17,21 +17,24 @@
     de: {
       referralEyebrow: "ROVGO. NETWORK & GOLD PARTNER PROGRAM",
       referralHeading: "Gemeinsam wachsen – 0 % Provision für alle",
-      referralBody: "Laden Sie Freunde oder Geschäftspartner ein: Ab 3 aktiven Partner-Abos erhalten Sie 3 Monate gratis & das Gold Founding Partner Badge.",
+      referralBody: "Laden Sie Freunde oder Geschäftspartner ein: Ab 3 aktiven Partner-Abos erhalten Sie 3 Bonusmonate und das Gold Founding Partner Badge.",
+      referralPartnerCta: "Partner werden",
       referralCopy: "Link kopieren",
       referralCopied: "✓ Kopiert"
     },
     en: {
       referralEyebrow: "ROVGO. NETWORK & GOLD PARTNER PROGRAM",
       referralHeading: "Grow together – 0% commission for everyone",
-      referralBody: "Invite friends or business partners: From 3 active partner subscriptions you receive 3 months free & the Gold Founding Partner Badge.",
+      referralBody: "Invite friends or business partners: from 3 active partner subscriptions you receive 3 bonus months and the Gold Founding Partner Badge.",
+      referralPartnerCta: "Become a partner",
       referralCopy: "Copy link",
       referralCopied: "✓ Copied"
     },
     ar: {
       referralEyebrow: "برنامج شركاء ROVGO. والولاء الذهبي",
       referralHeading: "ننمو معاً – 0% عمولة للجميع",
-      referralBody: "ادعُ أصدقاءك أو شركاءك: عند تفعيل 3 اشتراكات شركاء تحصل على 3 أشهر مجاناً وشارة الشريك المؤسس الذهبي.",
+      referralBody: "ادعُ أصدقاءك أو شركاءك: عند تفعيل 3 اشتراكات شركاء تحصل على 3 أشهر إضافية وشارة الشريك المؤسس الذهبي.",
+      referralPartnerCta: "كن شريكاً",
       referralCopy: "نسخ الرابط",
       referralCopied: "✓ تم النسخ"
     }
@@ -154,8 +157,30 @@
     return FALLBACK_ORDER_ID;
   }
 
+  var identifiedPartner = null;
+
   function referralUrl() {
+    if (identifiedPartner && identifiedPartner.referral_code) {
+      return "https://rovgo.ch/partner-werden?ref=" + encodeURIComponent(identifiedPartner.referral_code);
+    }
+    if (identifiedPartner && identifiedPartner.slug) {
+      return "https://rovgo.ch/?partner=" + encodeURIComponent(identifiedPartner.slug);
+    }
     return REF_BASE + latestOrderId();
+  }
+
+  function identifyPartner() {
+    if (typeof fetch !== "function") return Promise.resolve(null);
+    return fetch("/api/v1/partner/me", { credentials: "include", headers: { Accept: "application/json" } })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        identifiedPartner = data && data.ok && data.partner ? data.partner : null;
+        return identifiedPartner;
+      })
+      .catch(function () {
+        identifiedPartner = null;
+        return null;
+      });
   }
 
   function appendBrandSafeText(el, text) {
@@ -362,6 +387,7 @@
 
       var row = document.createElement("div");
       row.className = "rovgo-ref-row";
+      row.id = "rovgo-ref-partner-row";
 
       var input = document.createElement("input");
       input.type = "text";
@@ -376,19 +402,42 @@
       button.id = "rovgo-copy-ref";
       button.addEventListener("click", onCopyClick);
 
+      var partnerBtn = document.createElement("button");
+      partnerBtn.type = "button";
+      partnerBtn.id = "rovgo-ref-become";
+      partnerBtn.className = "btn-secondary";
+      partnerBtn.addEventListener("click", function () {
+        var cta = document.querySelector(".js-partner-cta");
+        if (cta) cta.click();
+        else window.location.href = "/partner-werden";
+      });
+
       row.appendChild(input);
       row.appendChild(button);
       hub.appendChild(eyebrow);
       hub.appendChild(heading);
       hub.appendChild(body);
       hub.appendChild(row);
+      hub.appendChild(partnerBtn);
       footer.parentNode.insertBefore(hub, footer);
     } else if (hub.nextElementSibling !== footer) {
       footer.parentNode.insertBefore(hub, footer);
     }
     syncReferralLink();
     localizeCard();
+    syncReferralVisibility();
     return hub;
+  }
+
+  function syncReferralVisibility() {
+    var row = document.getElementById("rovgo-ref-partner-row");
+    var become = document.getElementById("rovgo-ref-become");
+    var identified = !!identifiedPartner;
+    if (row) row.hidden = !identified;
+    if (become) {
+      become.hidden = identified;
+      become.textContent = t("referralPartnerCta") || t("partner") || "Partner werden";
+    }
   }
 
   function refreshReferralUi() {
@@ -512,6 +561,9 @@
     injectPartnerReferralCard();
     observeLanguage();
     watchOrderUpdates();
+    identifyPartner().then(function () {
+      refreshReferralUi();
+    });
     window.setTimeout(refreshReferralUi, 50);
     window.setTimeout(refreshReferralUi, 300);
     scheduleIndexNowPing();

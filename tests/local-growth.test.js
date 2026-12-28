@@ -78,14 +78,14 @@ describe('static fallbacks and legal owner', () => {
     assert.match(index, /Faire Preise nach Land &amp; Kontotyp: Schweiz \(Privat CHF 14\.90 \/ Firmen CHF 29\.–\)/);
     assert.equal(index.includes('Schnelle Hilfe &amp; Support'), false);
     assert.equal(index.includes('Kostenloses Familien-Abo anfragen'), false);
-    assert.match(index, /Jetzt 3 Monate gratis starten \(0\.–\) – Keine automatische Verlängerung/);
+    assert.match(index, /data-i18n="paymentCtaLive">Konto eröffnen</);
     assert.match(index, /"email": "info@rovgo\.ch"/);
     assert.match(index, /\+41 79 903 14 99/);
-    assert.match(index, /id="founderOfferBanner"/);
+    assert.match(index, /id="paymentModalTitle"/);
     assert.match(index, /id="paymentAccountType"/);
-    assert.match(index, /src="\/pricingConfig\.js\?v=20261228f"/);
+    assert.match(index, /src="\/pricingConfig\.js\?v=20261228g"/);
     assert.match(index, /data-tri-tab="anfrage"/);
-    assert.match(index, /data-tri-tab="kostenlos"/);
+    assert.match(index, /data-tri-tab="anmeldung"/);
     assert.equal(index.includes('data-tri-tab="schnell"'), false);
     assert.equal(index.includes('id="quickRequestForm"'), false);
   });

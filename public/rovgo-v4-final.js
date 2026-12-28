@@ -42,7 +42,7 @@
       micDenied: "Mikrofonzugriff wurde verweigert. Bitte erlauben Sie das Mikrofon in den Browser-Einstellungen.",
       micListening: "Aufnahme läuft…",
       micError: "Spracheingabe ist gerade nicht möglich.",
-      aiAssist: "KI-Assistent",
+      aiAssist: "ROVGO Ai",
       aiAssistUndo: "Rückgängig",
       aiAssistApplySector: "Sektor übernehmen",
       aiAssistBusy: "Beschreibung wird strukturiert…",
@@ -399,9 +399,12 @@
       btn.addEventListener("click", function () {
         try { window.print(); } catch (err) {}
       });
+      btn.hidden = true;
       section.appendChild(btn);
     }
     btn.textContent = t("printReceipt");
+    var actions = document.getElementById("trackActions");
+    btn.hidden = !(actions && actions.classList.contains("is-visible"));
   }
 
   function fieldStatusEl(field) {
@@ -438,21 +441,7 @@
     btn.type = "button";
     btn.className = "rovgo-mic-trigger";
     btn.innerHTML = MIC_SVG;
-    if (field.id === "descInput") {
-      field.classList.add("rovgo-has-assist");
-      var tools = document.createElement("div");
-      tools.className = "rovgo-desc-tools";
-      var aiBtn = document.createElement("button");
-      aiBtn.type = "button";
-      aiBtn.className = "rovgo-ai-trigger";
-      aiBtn.id = "descAiAssist";
-      tools.appendChild(aiBtn);
-      tools.appendChild(btn);
-      wrap.appendChild(tools);
-      bindAiAssist(field, aiBtn);
-    } else {
-      wrap.appendChild(btn);
-    }
+    wrap.appendChild(btn);
     bindSpeech(field, btn);
   }
 
@@ -743,7 +732,6 @@
       var section = faqWrap.closest(".section-wrap") || faqWrap.closest(".form-box");
       if (section && !section.id) section.id = "faqSection";
     }
-    ensureSavingsCard();
     ensurePrintButton();
     ensureVoiceInputs();
     refreshLocalizedUi();

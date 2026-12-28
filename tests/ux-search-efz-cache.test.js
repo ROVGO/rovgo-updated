@@ -34,7 +34,7 @@ describe('top 9 sectors, human-first cards, and expandable remainder', () => {
   it('keeps all 23 NOGA cards in the DOM with 9 visible and 14 expandable', () => {
     const index = read('index.html');
     const topBlock = index.match(/id="categories">([\s\S]*?)<\/div>\s*<div class="sectors-toggle-wrap">/);
-    const moreBlock = index.match(/id="sectorsMore"[^>]*>([\s\S]*?)<\/div>\s*<\/div>\s*<div class="ai-banner">/);
+    const moreBlock = index.match(/id="sectorsMore"[^>]*>([\s\S]*?)<\/div>\s*<\/div>\s*<section class="rovgo-ai"/);
     assert.ok(topBlock, 'top sector grid missing');
     assert.ok(moreBlock, 'expandable sector grid missing');
     const topCodes = [...topBlock[1].matchAll(/data-noga="([^"]+)"/g)].map((m) => m[1]);
@@ -54,7 +54,7 @@ describe('top 9 sectors, human-first cards, and expandable remainder', () => {
     assert.match(index, /data-i18n="human_O">Reinigung &amp; Hauswartung</);
     assert.match(index, /data-i18n="nogaLine_R">NOGA R · Gesundheits- und Sozialwesen</);
     assert.match(index, /data-i18n="human_OTHER">Sonstiges &amp; Individuelle Projekte</);
-    assert.match(index, /\.sector-grid \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+    assert.match(read('rovgo-ds.css'), /\.sector-grid \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
   });
 
   it('localizes human titles, official NOGA lines, and the expand toggle in 20 languages', () => {
@@ -104,7 +104,7 @@ describe('fast unified search and official EFZ/EBA professions', () => {
     assert.match(index, /id="mainSearchBtn"/);
     assert.match(index, /id="professionInput"/);
     assert.match(index, /id="preferEfzEba"/);
-    assert.match(index, /src="\/efz-eba-data\.js\?v=20261228f" defer/);
+    assert.match(index, /src="\/efz-eba-data\.js\?v=20261228g" defer/);
     assert.match(index, /Elektroinstallateur\/in EFZ/);
     assert.match(homepage, /runUnifiedSearch/);
     assert.match(homepage, /mainSearchBtn/);
@@ -131,27 +131,26 @@ describe('form UX cleanup and zero repetition', () => {
     const homepage = read('rovgo-homepage.js');
     assert.equal((index.match(/class="tri-tab(?: |")/g) || []).length, 2);
     assert.match(index, /id="tabAnfrage"[\s\S]*Anfrage senden/);
-    assert.match(index, /id="tabKostenlos"[\s\S]*Kostenlos anmelden/);
+    assert.match(index, /id="tabAnmeldung"[\s\S]*Anmeldung/);
     assert.equal(index.includes('id="tabSchnell"'), false);
     assert.equal(index.includes('Schnell anfragen'), false);
     assert.match(index, /data-account="private"/);
     assert.match(index, /data-account="company"/);
-    assert.match(index, /\.tri-tabs \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
-    assert.match(homepage, /const order = \["anfrage", "kostenlos"\]/);
+    assert.match(read('rovgo-ds.css'), /\.tri-tabs \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+    assert.match(homepage, /const order = \["anfrage", "anmeldung"\]/);
     assert.equal((index.match(/data-i18n="launchBadge"/g) || []).length, 1);
     assert.match(index, /id="founderSpotsLive" data-i18n="launchBadge">Offizieller Start: Januar 2027</);
-    assert.equal(index.includes('Noch 199 von 199 Gründerplätzen frei</p>\n    <div class="swiss-trust-strip"'), false);
-    assert.equal((index.match(/Noch 199 von 199 Gründerplätzen frei/g) || []).length, 1);
+    assert.equal(index.includes('Noch 199 von 199 Gründerplätzen frei'), false);
     assert.match(homepage, /\["founderSpotsLiveModal"\]/);
     assert.equal(homepage.includes('["founderSpotsLive", "founderSpotsLiveModal"]'), false);
     assert.equal((index.match(/data-i18n="privacy"/g) || []).length, 1);
     assert.match(index, /<footer>[\s\S]*data-i18n="privacy"/);
     const pack = loadI18n();
-    assert.match(index, /class="btn-partner js-partner-cta" data-i18n="headerCta">Kostenlos anmelden</);
+    assert.match(index, /id="headerSignupCta" data-i18n="headerCta">Anmeldung</);
     assert.match(index, /<footer>[\s\S]*data-i18n="partner">Partner werden</);
-    assert.equal(pack.de.headerCta, 'Kostenlos anmelden');
-    assert.equal(pack.en.headerCta, 'Free Sign-Up');
-    assert.equal(pack.ar.headerCta, 'اشتراك مجاني');
+    assert.equal(pack.de.headerCta, 'Anmeldung');
+    assert.equal(pack.en.headerCta, 'Registration');
+    assert.equal(pack.ar.headerCta, 'التسجيل');
     assert.equal(pack.de.partner, 'Partner werden');
     for (const lang of LANGS) {
       assert.ok(pack[lang].headerCta, `${lang}.headerCta`);
@@ -177,8 +176,8 @@ describe('form UX cleanup and zero repetition', () => {
     assert.equal(index.includes('name="village"'), false);
     assert.equal(index.includes('>Dorf<'), false);
     assert.match(index, /data-i18n="cityOrTown">Ort \/ Stadt</);
-    assert.match(index, /data-i18n="streetOptional">Strasse \(optional\)</);
-    assert.match(index, /data-i18n="formTrustNote">Kostenlos &amp; unverbindlich · 0% Provision · nDSG-konform</);
+    assert.match(index, /data-i18n="streetAndNumber">Strasse \+ Nr\.</);
+    assert.equal(index.includes('Kostenlos &amp; unverbindlich'), false);
     assert.match(homepage, /Koppigenstrasse 13/);
     assert.match(homepage, /data-legal-address>Koppigenstrasse 13, 3427 Utzenstorf/);
     assert.match(engine, /🌍/);
@@ -214,7 +213,7 @@ describe('footer, modal, standorte, cache, and mirrors', () => {
     const headers = read('_headers');
     assert.equal(sw, read('public/sw.js'));
     assert.equal(headers, read('public/_headers'));
-    assert.match(sw, /rovgo-v15-clean-2tabs/);
+    assert.match(sw, /rovgo-v16-homepage-ds/);
     assert.match(sw, /self\.skipWaiting\(\)/);
     assert.match(sw, /self\.clients\.claim\(\)/);
     assert.match(sw, /endsWith\("\.css"\)/);

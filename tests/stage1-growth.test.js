@@ -65,7 +65,7 @@ describe('feature 1 diplomatic privacy notice', () => {
     assert.equal((index.match(/data-i18n="privacy"/g) || []).length, 1);
     assert.match(index, /<footer>[\s\S]*data-i18n="privacy"/);
     assert.equal(index.split('<footer>')[0].includes('data-i18n="privacy"'), false);
-    assert.match(index, /data-i18n="formTrustNote">Kostenlos &amp; unverbindlich · 0% Provision · nDSG-konform</);
+    assert.equal(index.includes('Kostenlos &amp; unverbindlich'), false);
 
     const i18n = readFileSync(join(ROOT, 'i18n.js'), 'utf8');
     assert.equal(i18n, readFileSync(join(ROOT, 'public/i18n.js'), 'utf8'));
