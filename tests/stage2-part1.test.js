@@ -528,6 +528,7 @@ describe('partner portal surface', () => {
       request: new Request('https://rovgo.ch/'),
       next: async () => new Response('home', { status: 200 })
     });
-    assert.equal(cachedHome.headers.get('Cache-Control'), 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400');
+    assert.equal(cachedHome.headers.get('Cache-Control'), 'no-cache, no-store, must-revalidate');
+    assert.equal(cachedHome.headers.get('CDN-Cache-Control'), 'no-store');
   });
 });

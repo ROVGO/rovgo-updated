@@ -153,7 +153,7 @@
         "serviceType": "Swiss and global service marketplace",
         "provider": { "@id": "https://rovgo.ch/#organization" },
         "areaServed": "Worldwide",
-        "description": "ROVGO verbindet Kunden und Anbieter in 23 Sektoren und 20 Sprachen. 0% Provision, 3 Monate gratis für die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen), danach faires 4-Stufen-Abo nach Land und Kontotyp (CH/LI CHF 14.90 privat / CHF 29.– Firma). Datenbearbeitung nach Schweizer nDSG.",
+        "description": "ROVGO verbindet Kunden und Anbieter in 23 Sektoren und 20 Sprachen. 0% Provision, 3 Monate gratis für die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen), danach faires 4-Stufen-Abo nach Land und Kontotyp (CH/LI CHF 14.90 privat / CHF 29.– Firma). Datenbearbeitung nach Schweizer nDSG. Die Suche deckt offizielle Schweizer SBFI-Berufe mit EFZ und EBA ab, darunter Elektroinstallateur/in EFZ, Sanitärinstallateur/in EFZ, Informatiker/in EFZ und Fachfrau/Fachmann Gesundheit EFZ.",
         "offers": {
           "@type": "AggregateOffer",
           "priceCurrency": "CHF",
@@ -356,12 +356,29 @@
     .search-suggestions div { padding: 10px 14px; cursor: pointer; }
     .search-suggestions div:hover { background: #fef2f2; }
     .section-wrap { max-width: 1240px; margin: 40px auto; padding: 0 24px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
-    .card { background: #ffffff; border: 1px solid #e6ebf0; border-radius: 12px; padding: 20px; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s; }
-    .card:hover { transform: translateY(-2px); border-color: #f0b8b3; background: #fffafa; box-shadow: 0 8px 20px rgba(224,90,80,0.08); }
-    .card h3 { font-size: 15px; margin-bottom: 6px; color: #E05A50; }
-    .card p { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-    .card input { background: #f8fafc !important; border: 1px solid #d7dee6 !important; }
+    .grid-4, .sector-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .card { background: #ffffff; border: 1px solid #e6ebf0; border-radius: 12px; padding: 18px 16px; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s; cursor: pointer; }
+    .card:hover, .card:focus-visible { transform: translateY(-2px); border-color: #f0b8b3; background: #fffafa; box-shadow: 0 8px 20px rgba(224,90,80,0.08); outline: none; }
+    .card h3 { font-size: 16px; margin-bottom: 6px; color: #E05A50; font-weight: 800; line-height: 1.3; }
+    .card .noga-official { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.4; }
+    .card p { font-size: 13px; color: var(--muted); margin-bottom: 0; }
+    .sectors-more { margin-top: 16px; }
+    .sectors-more[hidden] { display: none !important; }
+    .sectors-toggle-wrap { display: flex; justify-content: center; margin-top: 16px; }
+    .sectors-toggle, .cities-toggle {
+      min-height: 44px; padding: 10px 16px; border-radius: 999px; cursor: pointer;
+      border: 1.5px solid #E05A50; background: #fff; color: #111; font-weight: 700; font-size: 14px;
+    }
+    .account-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .account-toggle-btn {
+      min-height: 44px; border-radius: 10px; border: 1.5px solid #374151; background: #fff;
+      color: #111; font-weight: 700; cursor: pointer;
+    }
+    .account-toggle-btn.is-active { border-color: #E05A50; background: #fff5f4; box-shadow: inset 0 -3px 0 #E05A50; }
+    .form-trust-note { margin: 10px 0 0; text-align: center; font-size: 13px; font-weight: 700; color: #065f46; }
+    .search-status { max-width: 720px; margin: 10px auto 0; font-size: 13px; font-weight: 700; color: #9a3412; min-height: 18px; }
+    .profession-suggest { position: relative; }
+    .profession-suggest .suggestions { position: absolute; left: 0; right: 0; z-index: 12; }
     .ai-banner { background: #FFFFFF; color: #111111; border: 1px solid #E05A50; border-radius: 12px; padding: 20px 18px 16px; text-align: center; margin: 28px auto 10px; max-width: 900px; }
     .ai-banner h2 { font-size: 22px; margin-bottom: 6px; color: #E05A50; }
     .ai-banner p { opacity: 1; color: #111111; margin-bottom: 12px; font-size: 15px; }
@@ -585,9 +602,14 @@
     @media (max-width: 1024px) {
       .section-wrap { padding: 0 16px; }
       .hero .hero-title { font-size: clamp(26px, 4.5vw, 40px); }
+      .grid-4, .sector-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .grid-4, .sector-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 768px) {
-      .grid-4 { grid-template-columns: 1fr; }
+      .grid-4, .sector-grid { grid-template-columns: 1fr; }
+      .account-toggle { grid-template-columns: 1fr; }
       .form-box { margin: 20px 12px; padding: 20px; }
       .form-box.chat-box { padding: 16px 20px; }
       .form-box.chat-box.has-messages { padding: 20px; }
@@ -692,7 +714,7 @@
     .tri-card .form-group { margin-bottom: 10px; }
     .tri-card #mainForm { display: grid; grid-template-columns: 1fr; gap: 0 14px; }
     .tri-card #mainForm > .form-alert, .tri-card #mainForm > .desc-box, .tri-card #mainForm > .company-fields,
-    .tri-card #mainForm > #addressFields, .tri-card #mainForm > .btn-submit, .tri-card #mainForm > .confirmation { grid-column: 1 / -1; }
+    .tri-card #mainForm > #addressFields, .tri-card #mainForm > .btn-submit, .tri-card #mainForm > .form-trust-note, .tri-card #mainForm > .confirmation { grid-column: 1 / -1; }
     .tri-card #addressFields { display: grid; grid-template-columns: 1fr; gap: 0 14px; }
     .tri-card .inline-field { margin-bottom: 10px; }
     .tri-card .inline-field label { color: #111111 !important; }
@@ -778,7 +800,7 @@
         <button type="button" class="tri-tab" role="tab" id="tabSchnell" data-tri-tab="schnell" aria-controls="triPanelQuick" aria-selected="false" tabindex="-1" data-i18n="quickTitle">Schnell anfragen</button>
         <button type="button" class="tri-tab" role="tab" id="tabAnfrage" data-tri-tab="anfrage" aria-controls="triPanelMain" aria-selected="false" tabindex="-1" data-i18n="requestTitle">Anfrage senden</button>
       </div>
-      <p class="tri-subtitle" id="triCardSubtitle">Für Privatpersonen &amp; Unternehmen weltweit – 0 % Provision · 3 Monate gratis für die ersten 199 Anbieter</p>
+      <p class="tri-subtitle" id="triCardSubtitle" data-i18n="tabSignupSubtitle">Anbieter-Anmeldung mit vollständigem Profil</p>
       <div class="tri-panel" role="tabpanel" id="triPanelMain" aria-labelledby="tabKostenlos">
     <form id="mainForm" novalidate>
       <div class="form-alert" id="mainAlert"></div>
@@ -799,6 +821,14 @@
           <option value="weekly" data-i18n="recurrenceWeekly">wöchentlich</option>
           <option value="monthly" data-i18n="recurrenceMonthly">monatlich</option>
         </select>
+      </div>
+      <div class="form-group profession-suggest">
+        <label for="professionInput" data-i18n="professionLabel">Beruf (EFZ / EBA)</label>
+        <input type="text" id="professionInput" name="profession" autocomplete="off">
+        <div class="suggestions" id="professionSuggestions"></div>
+      </div>
+      <div class="form-group">
+        <label class="choice-row"><input type="checkbox" name="preferEfzEba" id="preferEfzEba" value="1"> <span data-i18n="preferEfzEba">Bevorzugt mit EFZ / EBA</span></label>
       </div>
       <div class="form-group">
         <label data-i18n="sectorLabel">Sektor</label>
@@ -826,7 +856,7 @@
           <option value="T" data-i18n="cat_T">Erbringung von sonstigen Dienstleistungen</option>
           <option value="U" data-i18n="cat_U">Private Haushalte mit Hauspersonal</option>
           <option value="V" data-i18n="cat_V">Exterritoriale Organisationen</option>
-          <option value="ROVGO" data-i18n="catOther">Sonstiges & Individuelle Projekte</option>
+          <option value="ROVGO" data-i18n="catOther">Sonstiges &amp; Individuelle Projekte</option>
         </select>
       </div>
       <div class="form-group"><label data-i18n="name">Name</label><input type="text" name="name" required></div>
@@ -854,12 +884,12 @@
         </div>
       </div>
       <div class="form-group">
-        <label data-i18n="accountType">Art des Kontos</label>
-        <select name="accountType" id="accountTypeSelect" required>
-          <option value="" data-i18n="selectAccount">Bitte wählen</option>
-          <option value="private" data-i18n="private">Privatperson</option>
-          <option value="company" data-i18n="company">Unternehmen</option>
-        </select>
+        <span class="field-label" id="accountTypeLabel" data-i18n="accountType">Art des Kontos</span>
+        <input type="hidden" name="accountType" id="accountTypeSelect" value="">
+        <div class="account-toggle" role="group" aria-labelledby="accountTypeLabel">
+          <button type="button" class="account-toggle-btn" data-account="private" data-i18n="private">Privatperson</button>
+          <button type="button" class="account-toggle-btn" data-account="company" data-i18n="company">Unternehmen</button>
+        </div>
       </div>
       <div class="company-fields" id="companyFields">
         <div class="form-group"><label data-i18n="companyName">Firmenname</label><input type="text" name="companyName"></div>
@@ -878,19 +908,19 @@
         </div>
       </div>
       <div id="addressFields">
+        <div class="inline-field"><label for="plzInput" data-i18n="plz">PLZ</label><input type="text" name="postal_code" id="plzInput" inputmode="text" autocomplete="postal-code" maxlength="16"></div>
+        <div class="inline-field"><label for="cityInput" data-i18n="cityOrTown">Ort / Stadt</label><input type="text" name="city" id="cityInput"></div>
+        <div class="inline-field"><label data-i18n="streetOptional">Strasse (optional)</label><input type="text" name="street"></div>
+        <div class="inline-field"><label data-i18n="number">Nr.</label><input type="text" name="number"></div>
         <div class="inline-field ch-only"><label data-i18n="canton">Kanton</label><input type="text" name="canton" id="cantonInput"></div>
         <div class="inline-field other-only" style="display:none;"><label data-i18n="region">Region / State</label><input type="text" name="region" id="regionInput"></div>
-        <div class="inline-field"><label data-i18n="city">Stadt</label><input type="text" name="city"></div>
-        <div class="inline-field"><label data-i18n="village">Dorf</label><input type="text" name="village"></div>
-        <div class="inline-field"><label data-i18n="street">Strasse</label><input type="text" name="street"></div>
-        <div class="inline-field"><label data-i18n="number">Nr.</label><input type="text" name="number"></div>
-        <div class="inline-field"><label for="plzInput" data-i18n="plz">PLZ</label><input type="text" name="postal_code" id="plzInput" inputmode="text" autocomplete="postal-code" maxlength="16"></div>
       </div>
       <input type="hidden" name="active_tab" id="activeTabInput" value="Kostenlos anmelden">
       <input type="hidden" name="rovgo_lead_priority" id="rovgoLeadPriority" value="">
       <input type="hidden" name="referred_by" id="rovgoReferredBy" value="">
       <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off">
       <button type="submit" class="btn-submit" id="mainFormSubmit">Jetzt kostenlos anmelden</button>
+      <p class="form-trust-note" data-i18n="formTrustNote">Kostenlos &amp; unverbindlich · 0% Provision · nDSG-konform</p>
       <div class="confirmation" id="mainConfirm"></div>
     </form>
       </div>
@@ -907,6 +937,7 @@
         </div>
         <button type="submit" data-i18n="quickSubmit">Sofort anfragen</button>
       </div>
+      <p class="form-trust-note" data-i18n="formTrustNote">Kostenlos &amp; unverbindlich · 0% Provision · nDSG-konform</p>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
       <div class="form-alert" id="quickRequestAlert"></div>
       <div class="confirmation" id="quickRequestConfirm"></div>
@@ -917,52 +948,120 @@
   </section>
 
   <section class="hero">
-    <div class="hero-badge" data-i18n="badge">0% Provision • nDSG-konform • AI-Powered</div>
     <h2 class="hero-title" data-i18n-html="title">Jede Branche. Jeder Beruf.<br>Jedes Projekt. Von A bis Z.</h2>
     <p data-i18n="sub1">Direkt verbinden. Fair abschliessen – für Kunden & Anbieter weltweit.</p>
-    <p data-i18n="sub2">3 Monate gratis für die ersten 199 Anbieter (100 Firmen &amp; 99 Privatpersonen) – danach faires Abo ohne Provision.</p>
     <div class="search-field" style="max-width:720px;margin:18px auto 0;">
       <label for="mainSearch" data-i18n="searchLabel">Suche nach Beruf oder Projekt</label>
     </div>
     <div class="main-search">
-      <input type="text" id="mainSearch">
-      <button data-i18n="searchBtn">Suchen</button>
+      <input type="text" id="mainSearch" autocomplete="off">
+      <button type="button" id="mainSearchBtn" data-i18n="searchBtn">Suchen</button>
       <div class="search-suggestions" id="mainSuggestions"></div>
     </div>
+    <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
   </section>
 
   <div class="section-wrap">
-    <div class="grid-4" id="categories">
-      <div class="card" data-noga="A"><h3><span data-i18n="cat_A">Land- und Forstwirtschaft, Fischerei</span></h3><p data-i18n="sectorSubA">Ackerbau, Forst, Fischerei</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="B"><h3><span data-i18n="cat_B">Bergbau und Gewinnung von Steinen und Erden</span></h3><p data-i18n="sectorSubB">Rohstoffe</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="C"><h3><span data-i18n="cat_C">Verarbeitendes Gewerbe / Herstellung von Waren</span></h3><p data-i18n="sectorSubC">Industrie</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="D"><h3><span data-i18n="cat_D">Energieversorgung</span></h3><p data-i18n="sectorSubD">Strom, Gas, Wärme</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="E"><h3><span data-i18n="cat_E">Wasserversorgung; Abwasser- und Abfallentsorgung</span></h3><p data-i18n="sectorSubE">Umwelt</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="F"><h3><span data-i18n="cat_F">Baugewerbe / Bau</span></h3><p data-i18n="sectorSubF">Hochbau, Tiefbau, Ausbau</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="G"><h3><span data-i18n="cat_G">Handel</span></h3><p data-i18n="sectorSubG">Gross- und Einzelhandel</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="H"><h3><span data-i18n="cat_H">Verkehr und Lagerei</span></h3><p data-i18n="sectorSubH">Transport</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="I"><h3><span data-i18n="cat_I">Gastgewerbe / Beherbergung und Gastronomie</span></h3><p data-i18n="sectorSubI">Hotels, Restaurants</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="J"><h3><span data-i18n="cat_J">Verlagswesen, Rundfunk sowie Medieninhalte</span></h3><p data-i18n="sectorSubJ">Medien</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="K"><h3><span data-i18n="cat_K">Telekommunikation, Softwareentwicklung, IT-Beratung</span></h3><p data-i18n="sectorSubK">IT</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="L"><h3><span data-i18n="cat_L">Finanz- und Versicherungsdienstleistungen</span></h3><p data-i18n="sectorSubL">Finanzen</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="M"><h3><span data-i18n="cat_M">Grundstücks- und Wohnungswesen</span></h3><p data-i18n="sectorSubM">Immobilien</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="N"><h3><span data-i18n="cat_N">Wissenschaftliche und technische Dienstleistungen</span></h3><p data-i18n="sectorSubN">Beratung</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="O"><h3><span data-i18n="cat_O">Sonstige wirtschaftliche Dienstleistungen</span></h3><p data-i18n="sectorSubO">Wirtschaft</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="P"><h3><span data-i18n="cat_P">Öffentliche Verwaltung, Verteidigung; Sozialversicherung</span></h3><p data-i18n="sectorSubP">Verwaltung</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="Q"><h3><span data-i18n="cat_Q">Erziehung und Unterricht</span></h3><p data-i18n="sectorSubQ">Bildung</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="R"><h3><span data-i18n="cat_R">Gesundheits- und Sozialwesen</span></h3><p data-i18n="sectorSubR">Gesundheit</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="S"><h3><span data-i18n="cat_S">Kunst, Sport und Erholung</span></h3><p data-i18n="sectorSubS">Kultur, Sport</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="T"><h3><span data-i18n="cat_T">Erbringung von sonstigen Dienstleistungen</span></h3><p data-i18n="sectorSubT">Sonstige Dienste</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="U"><h3><span data-i18n="cat_U">Private Haushalte mit Hauspersonal</span></h3><p data-i18n="sectorSubU">Haushalte</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" data-noga="V"><h3><span data-i18n="cat_V">Exterritoriale Organisationen</span></h3><p data-i18n="sectorSubV">Internationale Organisationen</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
-      <div class="card" style="border: 2px solid var(--red); background: #fff8f7;" data-noga="ROVGO">
-        <h3 data-i18n="catOther">Sonstiges & Individuelle Projekte</h3>
-        <p data-i18n="sectorSubOther">Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z.</p>
-        <label class="field-label" data-i18n="otherSectorSearchLabel">Beruf oder Projekt suchen</label><input type="text">
+    <div class="sector-grid grid-4" id="categories">
+      <div class="card" data-noga="F" tabindex="0" role="button">
+        <h3><span data-i18n="human_F">Baugewerbe &amp; Handwerk</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_F">NOGA F · Baugewerbe / Bau</p>
+      </div>
+      <div class="card" data-noga="O" tabindex="0" role="button">
+        <h3><span data-i18n="human_O">Reinigung &amp; Hauswartung</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_O">NOGA O · Sonstige wirtschaftliche Dienstleistungen</p>
+      </div>
+      <div class="card" data-noga="H" tabindex="0" role="button">
+        <h3><span data-i18n="human_H">Umzug, Transport &amp; Logistik</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_H">NOGA H · Verkehr und Lagerei</p>
+      </div>
+      <div class="card" data-noga="K" tabindex="0" role="button">
+        <h3><span data-i18n="human_K">IT, Software &amp; Telekom</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_K">NOGA K · Telekommunikation, Softwareentwicklung, IT-Beratung</p>
+      </div>
+      <div class="card" data-noga="M" tabindex="0" role="button">
+        <h3><span data-i18n="human_M">Immobilien &amp; Verwaltung</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_M">NOGA M · Grundstücks- und Wohnungswesen</p>
+      </div>
+      <div class="card" data-noga="N" tabindex="0" role="button">
+        <h3><span data-i18n="human_N">Beratung, Treuhand &amp; Recht</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_N">NOGA N · Wissenschaftliche und technische Dienstleistungen</p>
+      </div>
+      <div class="card" data-noga="R" tabindex="0" role="button">
+        <h3><span data-i18n="human_R">Gesundheit &amp; Pflege</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_R">NOGA R · Gesundheits- und Sozialwesen</p>
+      </div>
+      <div class="card" data-noga="I" tabindex="0" role="button">
+        <h3><span data-i18n="human_I">Gastronomie, Hotel &amp; Events</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_I">NOGA I · Gastgewerbe / Beherbergung und Gastronomie</p>
+      </div>
+      <div class="card" data-noga="T" tabindex="0" role="button">
+        <h3><span data-i18n="human_T">Persönliche Services &amp; Alltag</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_T">NOGA T · Erbringung von sonstigen Dienstleistungen</p>
+      </div>
+    </div>
+    <div class="sectors-toggle-wrap">
+      <button type="button" class="sectors-toggle" id="sectorsToggle" aria-expanded="false" aria-controls="sectorsMore" data-i18n="sectorsShowAll">Alle 23 Branchen anzeigen (+14)</button>
+    </div>
+    <div class="sector-grid sectors-more" id="sectorsMore" hidden>
+      <div class="card" data-noga="A" tabindex="0" role="button">
+        <h3><span data-i18n="human_A">Landwirtschaft, Garten &amp; Forst</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_A">NOGA A · Land- und Forstwirtschaft, Fischerei</p>
+      </div>
+      <div class="card" data-noga="B" tabindex="0" role="button">
+        <h3><span data-i18n="human_B">Bergbau &amp; Rohstoffe</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_B">NOGA B · Bergbau und Gewinnung von Steinen und Erden</p>
+      </div>
+      <div class="card" data-noga="C" tabindex="0" role="button">
+        <h3><span data-i18n="human_C">Industrie, Holz &amp; Produktion</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_C">NOGA C · Verarbeitendes Gewerbe / Herstellung von Waren</p>
+      </div>
+      <div class="card" data-noga="D" tabindex="0" role="button">
+        <h3><span data-i18n="human_D">Energie, Solar &amp; Stromnetz</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_D">NOGA D · Energieversorgung</p>
+      </div>
+      <div class="card" data-noga="E" tabindex="0" role="button">
+        <h3><span data-i18n="human_E">Wasser, Recycling &amp; Entsorgung</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_E">NOGA E · Wasserversorgung; Abwasser- und Abfallentsorgung</p>
+      </div>
+      <div class="card" data-noga="G" tabindex="0" role="button">
+        <h3><span data-i18n="human_G">Handel &amp; Verkauf</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_G">NOGA G · Handel</p>
+      </div>
+      <div class="card" data-noga="J" tabindex="0" role="button">
+        <h3><span data-i18n="human_J">Medien, Design &amp; Publishing</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_J">NOGA J · Verlagswesen, Rundfunk sowie Medieninhalte</p>
+      </div>
+      <div class="card" data-noga="L" tabindex="0" role="button">
+        <h3><span data-i18n="human_L">Finanzen, Treuhand &amp; Versicherung</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_L">NOGA L · Finanz- und Versicherungsdienstleistungen</p>
+      </div>
+      <div class="card" data-noga="P" tabindex="0" role="button">
+        <h3><span data-i18n="human_P">Verwaltung &amp; Sozialversicherung</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_P">NOGA P · Öffentliche Verwaltung, Verteidigung; Sozialversicherung</p>
+      </div>
+      <div class="card" data-noga="Q" tabindex="0" role="button">
+        <h3><span data-i18n="human_Q">Bildung, Schule &amp; Kurse</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_Q">NOGA Q · Erziehung und Unterricht</p>
+      </div>
+      <div class="card" data-noga="S" tabindex="0" role="button">
+        <h3><span data-i18n="human_S">Kunst, Sport &amp; Freizeit</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_S">NOGA S · Kunst, Sport und Erholung</p>
+      </div>
+      <div class="card" data-noga="U" tabindex="0" role="button">
+        <h3><span data-i18n="human_U">Haushalt &amp; Betreuung zu Hause</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_U">NOGA U · Private Haushalte mit Hauspersonal</p>
+      </div>
+      <div class="card" data-noga="V" tabindex="0" role="button">
+        <h3><span data-i18n="human_V">Internationale Organisationen</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_V">NOGA V · Exterritoriale Organisationen</p>
+      </div>
+      <div class="card" data-noga="ROVGO" tabindex="0" role="button" style="border: 2px solid var(--red); background: #fff8f7;">
+        <h3><span data-i18n="human_OTHER">Sonstiges &amp; Individuelle Projekte</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_OTHER">Individuelle Projekte</p>
       </div>
     </div>
   </div>
-
   <div class="ai-banner">
     <h2 data-i18n="aiTitle">ROVGO AI Agent</h2>
     <p data-i18n="ai">Der Agent findet passende Anbieter für dich.</p>
@@ -986,37 +1085,6 @@
       <details open><summary data-i18n="faq1q">Wie funktioniert ROVGO?</summary><p data-i18n="faq1a">Anfrage stellen → Angebote vergleichen → Fair abschließen. 0% Provision.</p></details>
       <details><summary data-i18n="faq2q">Was kostet es?</summary><p data-i18n="faq2a">Anfragen stellen ist für Auftraggeber kostenlos. Die ersten 199 Anbieter (100 Firmen &amp; 99 Privatpersonen) erhalten 3 Monate gratis bei 0 % Provision – ohne Kreditkarte und ohne automatische Verlängerung.</p></details>
       <details><summary data-i18n="faq3q">Ist es nDSG-konform?</summary><p data-i18n="faq3a">Ja. Datenminimierung und Schweizer Datenschutzstandards.</p></details>
-    </div>
-  </div>
-
-  <div class="section-wrap" style="max-width: 800px;">
-    <div class="form-box">
-      <h2 data-i18n="secureTitle">Weltweit & sicher abschliessen</h2>
-      <ul style="margin: 0.75rem 0 1rem 0; line-height:1.7; list-style:none; padding:0;">
-        <li class="pay-line">
-          <span class="pay-badges" aria-hidden="true">
-            <svg class="pay-svg" viewBox="0 0 72 24" role="img" aria-label="TWINT"><rect width="72" height="24" rx="4" fill="#000"/><text x="36" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">TWINT</text></svg>
-          </span>
-          <span data-i18n="payCh">Schweiz: Sofort zahlen mit TWINT (CHF).</span>
-        </li>
-        <li class="pay-line">
-          <span class="pay-badges" aria-hidden="true">
-            <svg class="pay-svg" viewBox="0 0 52 24" role="img" aria-label="Visa"><rect width="52" height="24" rx="4" fill="#1A1F71"/><text x="26" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">VISA</text></svg>
-            <svg class="pay-svg" viewBox="0 0 40 24" role="img" aria-label="Mastercard"><rect width="40" height="24" rx="4" fill="#111827"/><circle cx="16" cy="12" r="7" fill="#EB001B"/><circle cx="24" cy="12" r="7" fill="#F79E1B"/><path d="M20 6.4a7 7 0 0 1 0 11.2 7 7 0 0 1 0-11.2z" fill="#FF5F00"/></svg>
-            <svg class="pay-svg" viewBox="0 0 52 24" role="img" aria-label="Amex"><rect width="52" height="24" rx="4" fill="#2E77BC"/><text x="26" y="16.5" text-anchor="middle" fill="#fff" font-size="10" font-weight="800" font-family="Arial, Helvetica, sans-serif">AMEX</text></svg>
-            <svg class="pay-svg" viewBox="0 0 62 24" role="img" aria-label="Apple Pay"><rect width="62" height="24" rx="4" fill="#000"/><text x="31" y="16.5" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="Arial, Helvetica, sans-serif">Apple Pay</text></svg>
-            <svg class="pay-svg" viewBox="0 0 64 24" role="img" aria-label="Google Pay"><rect width="64" height="24" rx="4" fill="#fff" stroke="#DADCE0"/><text x="32" y="16.5" text-anchor="middle" fill="#3C4043" font-size="10" font-weight="700" font-family="Arial, Helvetica, sans-serif">Google Pay</text></svg>
-          </span>
-          <span data-i18n="payInt">International: Visa, Mastercard, Amex, Apple Pay & Google Pay.</span>
-        </li>
-      </ul>
-      <p class="pay-secure-line">
-        <span class="pay-secure-icons">
-          <span aria-hidden="true">🔒</span>
-          <svg class="pay-svg" viewBox="0 0 62 24" role="img" aria-label="Stripe"><rect width="62" height="24" rx="4" fill="#635BFF"/><text x="31" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">Stripe</text></svg>
-        </span>
-        <span data-i18n="paySecure">Banken-Sicherheit & 100 % Käuferschutz via Stripe.</span>
-      </p>
     </div>
   </div>
 
@@ -1160,8 +1228,6 @@
         <svg class="pay-svg" viewBox="0 0 62 24" role="img" aria-label="Stripe"><rect width="62" height="24" rx="4" fill="#635BFF"/><text x="31" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">Stripe</text></svg>
       </div>
       <p data-i18n="paymentModalHint">Zahlen Sie das Partner-Pro-Abo sicher mit TWINT, Karte und weiteren Stripe-Methoden.</p>
-      <p class="payment-contact-line" id="paymentModalContactLine" data-i18n="paymentModalContact">Schnelle Hilfe &amp; Support (3427 Utzenstorf): <!--email_off-->info@rovgo.ch<!--/email_off--> | WhatsApp / SMS (nur Nachrichten): +41 79 903 14 99</p>
-      <a class="payment-herzens-link" href="#herzensprojekt" id="paymentHerzensprojektLink" data-i18n="herzensprojektBtn">Kostenloses Familien-Abo anfragen (100% vertraulich)</a>
       <button type="button" id="rovgo-qr-bill-btn" aria-haspopup="dialog" aria-controls="rovgo-qrbill-modal">Swiss QR-Rechnung</button>
       <div class="modal-actions">
         <a class="btn-partner" id="paymentModalLink" href="https://buy.stripe.com/00w7sKdmP117eaB5HJ9R601" target="_blank" rel="noopener noreferrer">Jetzt 3 Monate gratis starten (0.–) – Keine automatische Verlängerung</a>
@@ -1170,14 +1236,15 @@
     </div>
   </div>
 
-  <script src="/countries.js?v=20261228c" defer></script>
-  <script src="/i18n.js?v=20261228d" defer></script>
-  <script src="/pricingConfig.js?v=20261228c" defer></script>
-  <script src="/rovgo-homepage.js?v=20261228c" defer></script>
-  <script src="/rovgo-v4-final.js?v=20261228c" defer></script>
-  <script src="/rovgo-v5-engine.js?v=20261228c" defer></script>
-  <script src="/rovgo-v6-hypergrowth.js?v=20261228c" defer></script>
-  <script src="/rovgo-v7-enterprise.js?v=20261228c" defer></script>
-  <script src="/rovgo-engine.js?v=20261228c" defer></script>
+  <script src="/countries.js?v=20261228e" defer></script>
+  <script src="/i18n.js?v=20261228e" defer></script>
+  <script src="/pricingConfig.js?v=20261228e" defer></script>
+  <script src="/efz-eba-data.js?v=20261228e" defer></script>
+  <script src="/rovgo-homepage.js?v=20261228e" defer></script>
+  <script src="/rovgo-v4-final.js?v=20261228e" defer></script>
+  <script src="/rovgo-v5-engine.js?v=20261228e" defer></script>
+  <script src="/rovgo-v6-hypergrowth.js?v=20261228e" defer></script>
+  <script src="/rovgo-v7-enterprise.js?v=20261228e" defer></script>
+  <script src="/rovgo-engine.js?v=20261228e" defer></script>
 </body>
 </html>

@@ -19,9 +19,8 @@
   var QR_API = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&ecc=M&data=";
 
   var CITIES = [
-    { name: "Utzenstorf (BE)", country: "CH" },
-    { name: "Bern", country: "CH" },
     { name: "Zürich", country: "CH" },
+    { name: "Bern", country: "CH" },
     { name: "Basel", country: "CH" },
     { name: "Genève", country: "CH" },
     { name: "Lausanne", country: "CH" },
@@ -29,6 +28,8 @@
     { name: "St. Gallen", country: "CH" },
     { name: "Winterthur", country: "CH" },
     { name: "Biel/Bienne", country: "CH" },
+    { name: "Lugano", country: "CH" },
+    { name: "Utzenstorf (BE)", country: "CH" },
     { name: "Solothurn", country: "CH" },
     { name: "Burgdorf", country: "CH" },
     { name: "Berlin", country: "DE" },
@@ -38,6 +39,7 @@
     { name: "Riyadh", country: "SA" },
     { name: "Cairo", country: "EG" }
   ];
+  var FEATURED_CITY_COUNT = 10;
 
   var SECTOR_CODES = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "ROVGO"];
 
@@ -242,6 +244,7 @@
       list.className = "rovgo-city-list";
       for (var i = 0; i < CITIES.length; i += 1) {
         var item = document.createElement("li");
+        if (i >= FEATURED_CITY_COUNT) item.className = "rovgo-city-extra";
         var link = document.createElement("a");
         link.href = cityHref(CITIES[i]);
         link.textContent = CITIES[i].name;
@@ -249,6 +252,17 @@
         list.appendChild(item);
       }
       grid.appendChild(list);
+      var moreBtn = document.createElement("button");
+      moreBtn.type = "button";
+      moreBtn.className = "cities-toggle";
+      moreBtn.id = "rovgo-city-more";
+      moreBtn.setAttribute("aria-expanded", "false");
+      moreBtn.addEventListener("click", function () {
+        var open = grid.classList.toggle("is-expanded");
+        moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        moreBtn.textContent = open ? t("fewerCities") : t("moreCities");
+      });
+      grid.appendChild(moreBtn);
     }
     var hub = document.getElementById("rovgo-referral-hub");
     if (hub && hub.parentNode === footer.parentNode) {
@@ -269,6 +283,8 @@
     if (heading) appendBrandSafeText(heading, t("cityGridHeading"));
     grid.setAttribute("dir", currentDir());
     grid.setAttribute("aria-label", "Standorte");
+    var moreBtn = document.getElementById("rovgo-city-more");
+    if (moreBtn) moreBtn.textContent = grid.classList.contains("is-expanded") ? t("fewerCities") : t("moreCities");
   }
 
   function latestOrderId() {
@@ -737,6 +753,9 @@
       "  background: #fff; color: #1c1f23; text-decoration: none; font-size: 13px; font-weight: 600;",
       "}",
       "#" + GRID_ID + " .rovgo-city-list a:hover { border-color: #f0b8b3; color: #E05A50; }",
+      "#" + GRID_ID + " .rovgo-city-extra { display: none; }",
+      "#" + GRID_ID + ".is-expanded .rovgo-city-extra { display: list-item; }",
+      "#" + GRID_ID + " .cities-toggle { margin-top: 10px; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid #E05A50; background: #fff; color: #111; font-weight: 700; cursor: pointer; }",
       "#" + QR_BTN_ID + " {",
       "  display: block; width: 100%; margin: 12px 0 0; padding: 10px 14px;",
       "  background: #fff; color: #E05A50; border: 1px solid #f0b8b3; border-radius: 8px;",

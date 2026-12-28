@@ -212,6 +212,9 @@
       if (quick && !quick.value) quick.value = query;
       var search = document.getElementById("mainSearch");
       if (search && !search.value) search.value = query;
+      if (typeof root.ROVGO_runUnifiedSearch === "function") {
+        try { root.ROVGO_runUnifiedSearch(query, true); } catch (err) {}
+      }
     }
     if (country) applyCountry(country);
   }
@@ -320,8 +323,7 @@
     var toggles = document.querySelectorAll('#countryCombo .combo-toggle, .combo[data-combo="country"] .combo-toggle');
     for (var j = 0; j < toggles.length; j += 1) {
       var current = String(toggles[j].textContent || "").replace(/^\s*🌍\s*/, "");
-      var decorated = "🌍 " + current;
-      if (toggles[j].textContent !== decorated) toggles[j].textContent = decorated;
+      if (toggles[j].textContent !== current) toggles[j].textContent = current;
     }
   }
 

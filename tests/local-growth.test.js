@@ -76,13 +76,14 @@ describe('static fallbacks and legal owner', () => {
     const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
     assert.match(index, /Ihr persönlicher Gründer-Tarif ab Monat 4/);
     assert.match(index, /Faire Preise nach Land &amp; Kontotyp: Schweiz \(Privat CHF 14\.90 \/ Firmen CHF 29\.–\)/);
-    assert.match(index, /Schnelle Hilfe &amp; Support \(3427 Utzenstorf\):/);
+    assert.equal(index.includes('Schnelle Hilfe &amp; Support'), false);
+    assert.equal(index.includes('Kostenloses Familien-Abo anfragen'), false);
     assert.match(index, /Jetzt 3 Monate gratis starten \(0\.–\) – Keine automatische Verlängerung/);
-    assert.match(index, /<!--email_off-->[\s\S]*info@rovgo\.ch[\s\S]*<!--\/email_off-->/);
+    assert.match(index, /"email": "info@rovgo\.ch"/);
     assert.match(index, /\+41 79 903 14 99/);
     assert.match(index, /id="founderOfferBanner"/);
     assert.match(index, /id="paymentAccountType"/);
-    assert.match(index, /src="\/pricingConfig\.js\?v=20261228c"/);
+    assert.match(index, /src="\/pricingConfig\.js\?v=20261228e"/);
     assert.match(index, /Sofort anfragen/);
     assert.match(index, /id="quickRequestForm"/);
   });

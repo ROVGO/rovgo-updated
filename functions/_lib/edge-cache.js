@@ -1,6 +1,4 @@
 const STATIC_PAGE_PATHS = new Set([
-  '/',
-  '/index.html',
   '/partner-werden',
   '/partner-werden.html',
   '/impressum',
@@ -40,9 +38,17 @@ export function isStaticCachePath(pathname) {
   return STATIC_PAGE_PATHS.has(path) || isSitemapPath(path) || isLocalLandingPath(path);
 }
 
+export function isHomepagePath(pathname) {
+  const path = normalizePath(pathname).toLowerCase();
+  return path === '/' || path === '/index.html' || path === '/sw.js';
+}
+
 export function isUncacheablePath(pathname) {
   const path = normalizePath(pathname).toLowerCase();
   return path === '/mcp'
+    || path === '/'
+    || path === '/index.html'
+    || path === '/sw.js'
     || path.startsWith('/api/')
     || path.startsWith('/api')
     || path.startsWith('/admin')
@@ -200,6 +206,17 @@ export function applyEdgeCacheHeaders(request, headers) {
 
   if (isEdgeCacheableRequest(request)) {
     headers.set('Cache-Control', STATIC_CACHE_CONTROL);
+    return headers;
+  }
+
+  if (hasPersonalQuery(url) || String(request.method || 'GET').toUpperCase() !== 'GET') {
+    headers.set('Cache-Control', NO_STORE_CACHE_CONTROL);
+    return headers;
+  }
+
+  if (isHomepagePath(url.pathname)) {
+    headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    headers.set('CDN-Cache-Control', 'no-store');
     return headers;
   }
 

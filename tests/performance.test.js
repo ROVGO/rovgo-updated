@@ -95,7 +95,6 @@ afterEach(() => {
 describe('edge cache headers', () => {
   it('sets shared Cache-Control on static pages and sitemaps', async () => {
     const paths = [
-      'https://rovgo.ch/',
       'https://rovgo.ch/partner-werden',
       'https://rovgo.ch/impressum',
       'https://rovgo.ch/datenschutz',
@@ -516,7 +515,7 @@ describe('homepage global bindings', () => {
     const homepage = readFileSync(join(ROOT, 'rovgo-homepage.js'), 'utf8');
     assert.equal(homepage, readFileSync(join(ROOT, 'public/rovgo-homepage.js'), 'utf8'));
     assert.equal(index.includes('bootRovgoHomepage'), false);
-    assert.match(index, /<script src="\/countries\.js\?v=20261228c" defer><\/script>\s*<script src="\/i18n\.js\?v=20261228d" defer><\/script>\s*<script src="\/pricingConfig\.js\?v=20261228c" defer><\/script>\s*<script src="\/rovgo-homepage\.js\?v=20261228c" defer><\/script>\s*<script src="\/rovgo-v4-final\.js\?v=20261228c" defer><\/script>/);
+    assert.match(index, /<script src="\/countries\.js\?v=20261228e" defer><\/script>\s*<script src="\/i18n\.js\?v=20261228e" defer><\/script>\s*<script src="\/pricingConfig\.js\?v=20261228e" defer><\/script>\s*<script src="\/efz-eba-data\.js\?v=20261228e" defer><\/script>\s*<script src="\/rovgo-homepage\.js\?v=20261228e" defer><\/script>\s*<script src="\/rovgo-v4-final\.js\?v=20261228e" defer><\/script>/);
     assert.match(homepage, /^\s*const ROVGO_CONFIG = \{/m);
     for (const name of [
       'resolveSectorParam',
@@ -650,9 +649,9 @@ describe('AI discovery registration path', () => {
       readFileSync(join(ROOT, '.well-known/mcp.json'), 'utf8'),
       readFileSync(join(ROOT, 'public/.well-known/mcp.json'), 'utf8')
     );
-    assert.match(index, /countries\.js\?v=20261228c" defer/);
-    assert.match(index, /i18n\.js\?v=20261228d" defer/);
-    assert.match(index, /pricingConfig\.js\?v=20261228c" defer/);
-    assert.match(index, /rovgo-homepage\.js\?v=20261228c" defer/);
+    assert.match(index, /countries\.js\?v=20261228e" defer/);
+    assert.match(index, /i18n\.js\?v=20261228e" defer/);
+    assert.match(index, /pricingConfig\.js\?v=20261228e" defer/);
+    assert.match(index, /rovgo-homepage\.js\?v=20261228e" defer/);
   });
 });
