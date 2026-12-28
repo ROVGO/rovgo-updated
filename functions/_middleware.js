@@ -36,7 +36,7 @@ const PERMISSIONS_POLICY = [
   'geolocation=()',
   'gyroscope=()',
   'magnetometer=()',
-  'microphone=()',
+  'microphone=(self)',
   'payment=(self)',
   'usb=()'
 ].join(', ');

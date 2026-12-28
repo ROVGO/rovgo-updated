@@ -270,7 +270,51 @@
       font-size: 14px;
       width: 100%;
       box-sizing: border-box;
+      caret-color: #E05A50;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
     }
+    input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]):focus,
+    textarea:focus, select:focus {
+      outline: none;
+      border-color: #E05A50 !important;
+      box-shadow: 0 0 0 3px rgba(224, 90, 80, 0.18);
+      caret-color: #E05A50;
+    }
+    .field-label, .form-group label, .inline-field label, .desc-box label, .quick-field label, .search-field label, .chat-field label, .track-field label, .card .field-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: #111111;
+    }
+    .quick-field, .search-field, .chat-field, .track-field { display: flex; flex-direction: column; flex: 1 1 180px; min-width: 0; }
+    .combo-search-label { display: block; padding: 8px 12px 0; font-size: 12px; font-weight: 700; color: #374151; }
+    .swiss-trust-strip {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      max-width: 1000px; margin: 0 auto 14px; padding: 0 12px;
+    }
+    .swiss-trust-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px;
+      border: 1px solid #86efac; background: #f0fdf4; color: #15803d;
+      font-size: 13px; font-weight: 700; line-height: 1.3;
+    }
+    .swiss-trust-badge::before {
+      content: ""; width: 8px; height: 8px; border-radius: 50%; background: #16a34a; flex: 0 0 auto;
+    }
+    .founder-spots-live {
+      min-height: 22px; margin: -6px auto 12px; max-width: 1000px; padding: 0 12px;
+      text-align: center; font-size: 13px; font-weight: 700; color: #9a3412; line-height: 1.45;
+    }
+    .founder-spots-live-modal { margin: 0 0 12px; max-width: none; padding: 0; }
+    .desc-assist-status { min-height: 18px; margin-top: 8px; font-size: 13px; font-weight: 600; color: #374151; }
+    .desc-assist-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .desc-assist-actions[hidden] { display: none !important; }
+    .desc-undo-btn, .desc-sector-pill {
+      min-height: 36px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+      border: 1.5px solid #D52B1E; background: #fff; color: #111; font-weight: 700; font-size: 13px;
+    }
+    .desc-sector-pill { border-color: #16a34a; color: #15803d; background: #f0fdf4; }
     input[type="radio"], input[type="checkbox"] {
       width: auto !important;
       padding: 0 !important;
@@ -639,9 +683,10 @@
     }
     .tri-card input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]):focus,
     .tri-card select:focus, .tri-card textarea:focus, .tri-card .combo-toggle:focus {
-      outline: 2px solid #D52B1E !important;
-      outline-offset: 1px;
-      border-color: #D52B1E !important;
+      outline: none;
+      border-color: #E05A50 !important;
+      box-shadow: 0 0 0 3px rgba(224, 90, 80, 0.18);
+      caret-color: #E05A50;
     }
     .tri-card .desc-box { border: 1.5px solid #374151; background: #FFFFFF; padding: 10px 12px; margin-bottom: 10px; }
     .tri-card .form-group { margin-bottom: 10px; }
@@ -658,7 +703,7 @@
       background: #FEE2E2 !important; color: #111111 !important;
     }
     .tri-card .quick-request-card { background: #FFFFFF; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
-    .tri-card .quick-request-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tri-card .quick-request-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
     .tri-card .quick-request-row input { flex: 1 1 180px; min-height: 44px; }
     .tri-card .quick-request-row button { min-height: 44px; padding: 0 18px; border-radius: 8px; cursor: pointer; font-weight: 800; }
     .tri-card .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
@@ -720,6 +765,12 @@
   <section class="tri-request" id="quickRequestSection" aria-label="Anfrage">
     <h1 class="tri-tagline" id="topTagline"><span class="tri-tagline-red" dir="ltr">ROVGO.</span> <span data-i18n="topTaglineBody">Schweizer Plattform für die Vernetzung von Unternehmen &amp; Privatpersonen mit Dienstleistern in allen Branchen, in Ihrer Stadt und weltweit, mit</span> <span class="tri-tagline-red" data-i18n="topTaglineZero">0 % Provision.</span></h1>
     <div class="founder-banner" id="founderOfferBanner" data-i18n="heroGruenderBanner">Gründer-Angebot: Die ersten 199 Anbieter (100 Firmen &amp; 99 Privatpersonen) starten 3 Monate komplett GRATIS (CHF 0.–) • 0% Provision!</div>
+    <p class="founder-spots-live" id="founderSpotsLive" data-remaining="199">Noch 199 von 199 Gründerplätzen frei</p>
+    <div class="swiss-trust-strip" id="swissTrustStrip" role="list" aria-label="Schweizer Vertrauensmerkmale" data-i18n-aria="trustStripLabel">
+      <span class="swiss-trust-badge" role="listitem" data-i18n="trustVerified">Verifiziert</span>
+      <span class="swiss-trust-badge" role="listitem" data-i18n="trustEfzEba">EFZ &amp; EBA</span>
+      <span class="swiss-trust-badge" role="listitem" data-i18n="trustUid">UID-geprüft</span>
+    </div>
     <div class="form-box tri-card" id="partner">
       <div class="tri-accent" aria-hidden="true"></div>
       <div class="tri-tabs" role="tablist" aria-label="Anfrage">
@@ -732,8 +783,13 @@
     <form id="mainForm" novalidate>
       <div class="form-alert" id="mainAlert"></div>
       <div class="desc-box">
-        <label data-i18n="descLabel">Beschreibung der Anfrage / gewünschte Dienstleistung</label>
+        <label for="descInput" data-i18n="descLabel">Beschreibung der Anfrage / gewünschte Dienstleistung</label>
         <textarea id="descInput" name="description" rows="4" required></textarea>
+        <div class="desc-assist-status" id="descAssistStatus" aria-live="polite"></div>
+        <div class="desc-assist-actions" id="descAssistActions" hidden>
+          <button type="button" class="desc-undo-btn" id="descAssistUndo" data-i18n="aiAssistUndo">Rückgängig</button>
+          <button type="button" class="desc-sector-pill" id="descAssistSector" hidden data-i18n="aiAssistApplySector">Sektor übernehmen</button>
+        </div>
         <div class="suggestions" id="descSuggestions"></div>
       </div>
       <div class="form-group">
@@ -774,7 +830,8 @@
             <input type="hidden" name="dialCode" id="dialCodeSelect" value="CH">
             <button type="button" class="combo-toggle" aria-haspopup="listbox" aria-expanded="false">🇨🇭 +41</button>
             <div class="combo-panel" hidden>
-              <input type="search" class="combo-search" data-i18n-placeholder="searchDial" placeholder="Vorwahl suchen" autocomplete="off">
+              <label class="combo-search-label" data-i18n="comboSearchDialLabel">Vorwahl suchen</label>
+              <input type="search" class="combo-search" autocomplete="off">
               <div class="combo-list" role="listbox"></div>
             </div>
           </div>
@@ -797,8 +854,8 @@
         </select>
       </div>
       <div class="company-fields" id="companyFields">
-        <div class="form-group"><label data-i18n="companyName">Firmenname</label><input type="text" name="companyName" data-i18n-placeholder="companyNamePlaceholder" placeholder="Firmenname eingeben"></div>
-        <div class="form-group"><label data-i18n="uid">UID / Handelsregister</label><input type="text" name="uid" data-i18n-placeholder="uidPlaceholder" placeholder="CHE-123.456.789 oder Handelsregister-Nr."></div>
+        <div class="form-group"><label data-i18n="companyName">Firmenname</label><input type="text" name="companyName"></div>
+        <div class="form-group"><label data-i18n="uid">UID / Handelsregister</label><input type="text" name="uid"></div>
       </div>
       <div class="form-group">
         <label data-i18n="country">Land</label>
@@ -806,14 +863,15 @@
           <input type="hidden" id="countrySelect" name="country" value="CH" required>
           <button type="button" class="combo-toggle" aria-haspopup="listbox" aria-expanded="false">🇨🇭 Schweiz</button>
           <div class="combo-panel" hidden>
-            <input type="search" class="combo-search" data-i18n-placeholder="searchCountry" placeholder="Land suchen" autocomplete="off">
+            <label class="combo-search-label" data-i18n="comboSearchCountryLabel">Land suchen</label>
+            <input type="search" class="combo-search" autocomplete="off">
             <div class="combo-list" role="listbox"></div>
           </div>
         </div>
       </div>
       <div id="addressFields">
-        <div class="inline-field ch-only"><label data-i18n="canton">Kanton</label><input type="text" name="canton" id="cantonInput" data-i18n-placeholder="cantonPlaceholder" placeholder="Kanton eingeben"></div>
-        <div class="inline-field other-only" style="display:none;"><label data-i18n="region">Region / State</label><input type="text" name="region" id="regionInput" data-i18n-placeholder="regionPlaceholder" placeholder="Region / State eingeben"></div>
+        <div class="inline-field ch-only"><label data-i18n="canton">Kanton</label><input type="text" name="canton" id="cantonInput"></div>
+        <div class="inline-field other-only" style="display:none;"><label data-i18n="region">Region / State</label><input type="text" name="region" id="regionInput"></div>
         <div class="inline-field"><label data-i18n="city">Stadt</label><input type="text" name="city"></div>
         <div class="inline-field"><label data-i18n="village">Dorf</label><input type="text" name="village"></div>
         <div class="inline-field"><label data-i18n="street">Strasse</label><input type="text" name="street"></div>
@@ -831,8 +889,14 @@
       <div class="tri-panel" role="tabpanel" id="triPanelQuick" aria-labelledby="tabSchnell" hidden>
     <form class="quick-request-card" id="quickRequestForm" novalidate>
       <div class="quick-request-row">
-        <input type="text" id="quickRequestText" name="description" maxlength="500" required data-i18n-placeholder="quickPlaceholder" placeholder="Was brauchen Sie? z. B. Reinigung in Bern">
-        <input type="text" id="quickRequestContact" name="contact" required data-i18n-placeholder="quickContact" placeholder="Telefon oder E-Mail">
+        <div class="quick-field">
+          <label for="quickRequestText" data-i18n="quickRequestLabel">Ihre Anfrage</label>
+          <input type="text" id="quickRequestText" name="description" maxlength="500" required>
+        </div>
+        <div class="quick-field">
+          <label for="quickRequestContact" data-i18n="quickContactLabel">Telefon oder E-Mail</label>
+          <input type="text" id="quickRequestContact" name="contact" required>
+        </div>
         <button type="submit" data-i18n="quickSubmit">Sofort anfragen</button>
       </div>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
@@ -849,8 +913,11 @@
     <h2 class="hero-title" data-i18n-html="title">Jede Branche. Jeder Beruf.<br>Jedes Projekt. Von A bis Z.</h2>
     <p data-i18n="sub1">Direkt verbinden. Fair abschliessen – für Kunden & Anbieter weltweit.</p>
     <p data-i18n="sub2">3 Monate gratis für die ersten 199 Anbieter (100 Firmen &amp; 99 Privatpersonen) – danach faires Abo ohne Provision.</p>
+    <div class="search-field" style="max-width:720px;margin:18px auto 0;">
+      <label for="mainSearch" data-i18n="searchLabel">Suche nach Beruf oder Projekt</label>
+    </div>
     <div class="main-search">
-      <input type="text" id="mainSearch" data-i18n-placeholder="search" placeholder="Was brauchst du? (z. B. Klempner, Schreiner, Restaurant…)">
+      <input type="text" id="mainSearch">
       <button data-i18n="searchBtn">Suchen</button>
       <div class="search-suggestions" id="mainSuggestions"></div>
     </div>
@@ -858,32 +925,32 @@
 
   <div class="section-wrap">
     <div class="grid-4" id="categories">
-      <div class="card" data-noga="A"><h3><span data-i18n="cat_A">Land- und Forstwirtschaft, Fischerei</span></h3><p data-i18n="sectorSubA">Ackerbau, Forst, Fischerei</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="B"><h3><span data-i18n="cat_B">Bergbau und Gewinnung von Steinen und Erden</span></h3><p data-i18n="sectorSubB">Rohstoffe</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="C"><h3><span data-i18n="cat_C">Verarbeitendes Gewerbe / Herstellung von Waren</span></h3><p data-i18n="sectorSubC">Industrie</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="D"><h3><span data-i18n="cat_D">Energieversorgung</span></h3><p data-i18n="sectorSubD">Strom, Gas, Wärme</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="E"><h3><span data-i18n="cat_E">Wasserversorgung; Abwasser- und Abfallentsorgung</span></h3><p data-i18n="sectorSubE">Umwelt</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="F"><h3><span data-i18n="cat_F">Baugewerbe / Bau</span></h3><p data-i18n="sectorSubF">Hochbau, Tiefbau, Ausbau</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="G"><h3><span data-i18n="cat_G">Handel</span></h3><p data-i18n="sectorSubG">Gross- und Einzelhandel</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="H"><h3><span data-i18n="cat_H">Verkehr und Lagerei</span></h3><p data-i18n="sectorSubH">Transport</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="I"><h3><span data-i18n="cat_I">Gastgewerbe / Beherbergung und Gastronomie</span></h3><p data-i18n="sectorSubI">Hotels, Restaurants</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="J"><h3><span data-i18n="cat_J">Verlagswesen, Rundfunk sowie Medieninhalte</span></h3><p data-i18n="sectorSubJ">Medien</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="K"><h3><span data-i18n="cat_K">Telekommunikation, Softwareentwicklung, IT-Beratung</span></h3><p data-i18n="sectorSubK">IT</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="L"><h3><span data-i18n="cat_L">Finanz- und Versicherungsdienstleistungen</span></h3><p data-i18n="sectorSubL">Finanzen</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="M"><h3><span data-i18n="cat_M">Grundstücks- und Wohnungswesen</span></h3><p data-i18n="sectorSubM">Immobilien</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="N"><h3><span data-i18n="cat_N">Wissenschaftliche und technische Dienstleistungen</span></h3><p data-i18n="sectorSubN">Beratung</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="O"><h3><span data-i18n="cat_O">Sonstige wirtschaftliche Dienstleistungen</span></h3><p data-i18n="sectorSubO">Wirtschaft</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="P"><h3><span data-i18n="cat_P">Öffentliche Verwaltung, Verteidigung; Sozialversicherung</span></h3><p data-i18n="sectorSubP">Verwaltung</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="Q"><h3><span data-i18n="cat_Q">Erziehung und Unterricht</span></h3><p data-i18n="sectorSubQ">Bildung</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="R"><h3><span data-i18n="cat_R">Gesundheits- und Sozialwesen</span></h3><p data-i18n="sectorSubR">Gesundheit</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="S"><h3><span data-i18n="cat_S">Kunst, Sport und Erholung</span></h3><p data-i18n="sectorSubS">Kultur, Sport</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="T"><h3><span data-i18n="cat_T">Erbringung von sonstigen Dienstleistungen</span></h3><p data-i18n="sectorSubT">Sonstige Dienste</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="U"><h3><span data-i18n="cat_U">Private Haushalte mit Hauspersonal</span></h3><p data-i18n="sectorSubU">Haushalte</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
-      <div class="card" data-noga="V"><h3><span data-i18n="cat_V">Exterritoriale Organisationen</span></h3><p data-i18n="sectorSubV">Internationale Organisationen</p><input data-i18n-placeholder="sectorSearch" placeholder="Beruf suchen…"></div>
+      <div class="card" data-noga="A"><h3><span data-i18n="cat_A">Land- und Forstwirtschaft, Fischerei</span></h3><p data-i18n="sectorSubA">Ackerbau, Forst, Fischerei</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="B"><h3><span data-i18n="cat_B">Bergbau und Gewinnung von Steinen und Erden</span></h3><p data-i18n="sectorSubB">Rohstoffe</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="C"><h3><span data-i18n="cat_C">Verarbeitendes Gewerbe / Herstellung von Waren</span></h3><p data-i18n="sectorSubC">Industrie</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="D"><h3><span data-i18n="cat_D">Energieversorgung</span></h3><p data-i18n="sectorSubD">Strom, Gas, Wärme</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="E"><h3><span data-i18n="cat_E">Wasserversorgung; Abwasser- und Abfallentsorgung</span></h3><p data-i18n="sectorSubE">Umwelt</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="F"><h3><span data-i18n="cat_F">Baugewerbe / Bau</span></h3><p data-i18n="sectorSubF">Hochbau, Tiefbau, Ausbau</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="G"><h3><span data-i18n="cat_G">Handel</span></h3><p data-i18n="sectorSubG">Gross- und Einzelhandel</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="H"><h3><span data-i18n="cat_H">Verkehr und Lagerei</span></h3><p data-i18n="sectorSubH">Transport</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="I"><h3><span data-i18n="cat_I">Gastgewerbe / Beherbergung und Gastronomie</span></h3><p data-i18n="sectorSubI">Hotels, Restaurants</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="J"><h3><span data-i18n="cat_J">Verlagswesen, Rundfunk sowie Medieninhalte</span></h3><p data-i18n="sectorSubJ">Medien</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="K"><h3><span data-i18n="cat_K">Telekommunikation, Softwareentwicklung, IT-Beratung</span></h3><p data-i18n="sectorSubK">IT</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="L"><h3><span data-i18n="cat_L">Finanz- und Versicherungsdienstleistungen</span></h3><p data-i18n="sectorSubL">Finanzen</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="M"><h3><span data-i18n="cat_M">Grundstücks- und Wohnungswesen</span></h3><p data-i18n="sectorSubM">Immobilien</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="N"><h3><span data-i18n="cat_N">Wissenschaftliche und technische Dienstleistungen</span></h3><p data-i18n="sectorSubN">Beratung</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="O"><h3><span data-i18n="cat_O">Sonstige wirtschaftliche Dienstleistungen</span></h3><p data-i18n="sectorSubO">Wirtschaft</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="P"><h3><span data-i18n="cat_P">Öffentliche Verwaltung, Verteidigung; Sozialversicherung</span></h3><p data-i18n="sectorSubP">Verwaltung</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="Q"><h3><span data-i18n="cat_Q">Erziehung und Unterricht</span></h3><p data-i18n="sectorSubQ">Bildung</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="R"><h3><span data-i18n="cat_R">Gesundheits- und Sozialwesen</span></h3><p data-i18n="sectorSubR">Gesundheit</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="S"><h3><span data-i18n="cat_S">Kunst, Sport und Erholung</span></h3><p data-i18n="sectorSubS">Kultur, Sport</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="T"><h3><span data-i18n="cat_T">Erbringung von sonstigen Dienstleistungen</span></h3><p data-i18n="sectorSubT">Sonstige Dienste</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="U"><h3><span data-i18n="cat_U">Private Haushalte mit Hauspersonal</span></h3><p data-i18n="sectorSubU">Haushalte</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
+      <div class="card" data-noga="V"><h3><span data-i18n="cat_V">Exterritoriale Organisationen</span></h3><p data-i18n="sectorSubV">Internationale Organisationen</p><label class="field-label" data-i18n="sectorSearchLabel">Beruf suchen</label><input type="text"></div>
       <div class="card" style="border: 2px solid var(--red); background: #fff8f7;" data-noga="ROVGO">
         <h3 data-i18n="catOther">Sonstiges & Individuelle Projekte</h3>
         <p data-i18n="sectorSubOther">Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z.</p>
-        <input data-i18n-placeholder="otherSectorSearch" placeholder="Beruf oder Projekt suchen…">
+        <label class="field-label" data-i18n="otherSectorSearchLabel">Beruf oder Projekt suchen</label><input type="text">
       </div>
     </div>
   </div>
@@ -896,9 +963,12 @@
 
   <div class="form-box ai-chat-box chat-box is-empty" id="aiChatSection" style="max-width:720px;">
     <div id="chatMessages" class="chat-messages is-empty"></div>
-    <div style="display:flex; gap:8px;">
-      <input type="text" id="chatInput" data-i18n-placeholder="chatPlaceholder" placeholder="z. B. Klempner in Bern…" style="flex:1;">
-      <button id="chatSend" class="btn-submit" data-i18n="send" style="width:auto; padding:0 20px;">Senden</button>
+    <div class="chat-field">
+      <label for="chatInput" data-i18n="chatLabel">Nachricht an den AI Agent</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="chatInput" style="flex:1;">
+        <button id="chatSend" class="btn-submit" data-i18n="send" style="width:auto; padding:0 20px;">Senden</button>
+      </div>
     </div>
   </div>
 
@@ -956,7 +1026,8 @@
             <input type="hidden" name="dialCode" value="CH">
             <button type="button" class="combo-toggle" aria-haspopup="listbox" aria-expanded="false">🇨🇭 +41</button>
             <div class="combo-panel" hidden>
-              <input type="search" class="combo-search" data-i18n-placeholder="searchDial" placeholder="Vorwahl suchen" autocomplete="off">
+              <label class="combo-search-label" data-i18n="comboSearchDialLabel">Vorwahl suchen</label>
+              <input type="search" class="combo-search" autocomplete="off">
               <div class="combo-list" role="listbox"></div>
             </div>
           </div>
@@ -984,11 +1055,11 @@
       </div>
       <div class="form-group">
         <label data-i18n="reviewFeedback">Dein Feedback oder Idee</label>
-        <textarea id="reviewFeedbackText" name="feedback" rows="3" data-i18n-placeholder="reviewPlaceholder" placeholder="Was können wir verbessern?"></textarea>
+        <textarea id="reviewFeedbackText" name="feedback" rows="3"></textarea>
       </div>
       <div class="form-group review-order-field">
         <label for="reviewOrderNumber" data-i18n="reviewOrderLabel">Auftragsnummer (optional)</label>
-        <input type="text" id="reviewOrderNumber" name="orderNumber" inputmode="numeric" data-i18n-placeholder="reviewOrderPlaceholder" placeholder="10001" autocomplete="off">
+        <input type="text" id="reviewOrderNumber" name="orderNumber" inputmode="numeric" autocomplete="off">
       </div>
       <button type="submit" class="btn-submit" data-i18n="send">Senden</button>
       <div class="confirmation" id="reviewConfirm">
@@ -1001,9 +1072,12 @@
   <div class="form-box" id="trackSection" style="max-width:640px;">
     <h2 style="text-align:center;" data-i18n="trackTitle">Auftrag verfolgen</h2>
     <p style="text-align:center; font-size:14px; margin-bottom:12px;" data-i18n="trackDesc">Gib deine Auftragsnummer ein.</p>
-    <div style="display:flex; gap:8px;">
-      <input type="text" id="trackInput" inputmode="numeric" pattern="[0-9]*" data-i18n-placeholder="trackPlaceholder" placeholder="10001" style="flex:1;" autocomplete="off">
-      <button id="trackBtn" class="btn-submit" style="width:auto; padding:0 18px;" data-i18n="trackBtn">Prüfen</button>
+    <div class="track-field">
+      <label for="trackInput" data-i18n="trackLabel">Auftragsnummer</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="trackInput" inputmode="numeric" pattern="[0-9]*" style="flex:1;" autocomplete="off">
+        <button id="trackBtn" class="btn-submit" style="width:auto; padding:0 18px;" data-i18n="trackBtn">Prüfen</button>
+      </div>
     </div>
     <div id="trackResult" style="margin-top:12px; text-align:center; font-weight:600;"></div>
     <div id="trackTimeline" class="track-timeline" aria-live="polite"></div>
@@ -1048,6 +1122,7 @@
     <div class="modal-card">
       <h2 id="paymentModalTitle" data-i18n="partner">Partner werden</h2>
       <div class="founder-banner founder-banner-modal" data-i18n="heroGruenderBanner">Gründer-Angebot: Die ersten 199 Anbieter (100 Firmen &amp; 99 Privatpersonen) starten 3 Monate komplett GRATIS (CHF 0.–) • 0% Provision!</div>
+      <p class="founder-spots-live founder-spots-live-modal" id="founderSpotsLiveModal" data-remaining="199">Noch 199 von 199 Gründerplätzen frei</p>
       <p class="geo-price" id="paymentGeoPrice">Ihr persönlicher Gründer-Tarif ab Monat 4 (monatlich kündbar): CHF 14.90 / Monat · CHF 99.00 / Jahr</p>
       <div class="payment-account-grid" id="paymentAccountType" role="group" aria-label="Kontotyp">
         <button type="button" class="payment-account-option is-active" data-account-type="private">
@@ -1087,14 +1162,14 @@
     </div>
   </div>
 
-  <script src="/countries.js" defer></script>
-  <script src="/i18n.js?v=20261228a" defer></script>
-  <script src="/pricingConfig.js?v=20261228a" defer></script>
-  <script src="/rovgo-homepage.js?v=20261228a" defer></script>
-  <script src="/rovgo-v4-final.js" defer></script>
-  <script src="/rovgo-v5-engine.js" defer></script>
-  <script src="/rovgo-v6-hypergrowth.js" defer></script>
-  <script src="/rovgo-v7-enterprise.js" defer></script>
-  <script src="/rovgo-engine.js?v=20261228a" defer></script>
+  <script src="/countries.js?v=20261228b" defer></script>
+  <script src="/i18n.js?v=20261228b" defer></script>
+  <script src="/pricingConfig.js?v=20261228b" defer></script>
+  <script src="/rovgo-homepage.js?v=20261228b" defer></script>
+  <script src="/rovgo-v4-final.js?v=20261228b" defer></script>
+  <script src="/rovgo-v5-engine.js?v=20261228b" defer></script>
+  <script src="/rovgo-v6-hypergrowth.js?v=20261228b" defer></script>
+  <script src="/rovgo-v7-enterprise.js?v=20261228b" defer></script>
+  <script src="/rovgo-engine.js?v=20261228b" defer></script>
 </body>
 </html>

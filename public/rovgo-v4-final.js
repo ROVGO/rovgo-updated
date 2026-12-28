@@ -38,7 +38,17 @@
       printReceipt: "Beleg drucken / als PDF speichern",
       micStart: "Spracheingabe starten",
       micStop: "Spracheingabe stoppen",
-      micUnsupported: "Spracheingabe wird in diesem Browser nicht unterstützt"
+      micUnsupported: "Spracheingabe wird in diesem Browser nicht unterstützt",
+      micDenied: "Mikrofonzugriff wurde verweigert. Bitte erlauben Sie das Mikrofon in den Browser-Einstellungen.",
+      micListening: "Aufnahme läuft…",
+      micError: "Spracheingabe ist gerade nicht möglich.",
+      aiAssist: "KI-Assistent",
+      aiAssistUndo: "Rückgängig",
+      aiAssistApplySector: "Sektor übernehmen",
+      aiAssistBusy: "Beschreibung wird strukturiert…",
+      aiAssistError: "Die Beschreibung konnte gerade nicht strukturiert werden.",
+      aiAssistEmpty: "Bitte zuerst eine Beschreibung eingeben oder einsprechen.",
+      aiAssistDone: "Beschreibung strukturiert."
     },
     en: {
       savingsTitle: "0% commission — you keep the full amount",
@@ -125,6 +135,8 @@
   }
 
   function t(key) {
+    var live = window.ROVGO_I18N && (window.ROVGO_I18N[currentLang()] || window.ROVGO_I18N.de);
+    if (live && live[key]) return live[key];
     var pack = I18N[currentLang()] || I18N.en;
     return pack[key] || I18N.en[key] || I18N.de[key] || key;
   }
@@ -173,6 +185,7 @@
       "#descInput.rovgo-has-mic, #chatInput.rovgo-has-mic, textarea.rovgo-has-mic, input.rovgo-has-mic {",
       "  padding-inline-end: 54px !important;",
       "}",
+      "#descInput.rovgo-has-assist { padding-inline-end: 14px !important; }",
       ".rovgo-mic-trigger {",
       "  position: absolute;",
       "  inset-inline-end: 8px;",
@@ -197,6 +210,36 @@
       "  line-height: 0;",
       "}",
       ".rovgo-mic-wrap.is-textarea .rovgo-mic-trigger { top: 10px; transform: none; }",
+      ".rovgo-desc-tools {",
+      "  display: flex;",
+      "  justify-content: flex-end;",
+      "  align-items: center;",
+      "  gap: 8px;",
+      "  margin-top: 8px;",
+      "}",
+      ".rovgo-desc-tools .rovgo-mic-trigger {",
+      "  position: static;",
+      "  transform: none;",
+      "  inset: auto;",
+      "}",
+      ".rovgo-ai-trigger {",
+      "  position: static;",
+      "  min-height: 38px !important;",
+      "  height: 38px;",
+      "  padding: 0 12px !important;",
+      "  border-radius: 999px !important;",
+      "  border: 1.5px solid #E05A50;",
+      "  background: #FFFFFF;",
+      "  color: #111111;",
+      "  font-size: 12px !important;",
+      "  font-weight: 800;",
+      "  line-height: 1;",
+      "  cursor: pointer;",
+      "  white-space: nowrap;",
+      "}",
+      ".rovgo-ai-trigger:hover { background: #fff5f4; }",
+      ".rovgo-ai-trigger:focus-visible { outline: 2px solid rgba(224,90,80,0.45); outline-offset: 2px; }",
+      ".rovgo-mic-status { min-height: 18px; margin-top: 6px; font-size: 13px; font-weight: 600; color: #9a3412; }",
       ".rovgo-mic-trigger:hover, .rovgo-mic-trigger.is-listening { background: #fff5f4; }",
       ".rovgo-mic-trigger.is-listening { box-shadow: 0 0 0 3px rgba(224,90,80,0.18); }",
       ".rovgo-mic-trigger:focus-visible { outline: 2px solid rgba(224,90,80,0.45); outline-offset: 2px; }",
@@ -361,6 +404,26 @@
     btn.textContent = t("printReceipt");
   }
 
+  function fieldStatusEl(field) {
+    var wrap = field && field.parentNode;
+    if (!wrap) return null;
+    var status = wrap.querySelector(".rovgo-mic-status");
+    if (!status) {
+      status = document.createElement("div");
+      status.className = "rovgo-mic-status";
+      status.setAttribute("aria-live", "polite");
+      wrap.appendChild(status);
+    }
+    return status;
+  }
+
+  function setFieldStatus(field, message) {
+    var status = fieldStatusEl(field);
+    if (status) status.textContent = message || "";
+    var assist = document.getElementById("descAssistStatus");
+    if (assist && field && field.id === "descInput") assist.textContent = message || "";
+  }
+
   function wrapWithMic(field) {
     if (!field || field.dataset.rovgoMic === "1") return;
     var parent = field.parentNode;
@@ -375,7 +438,21 @@
     btn.type = "button";
     btn.className = "rovgo-mic-trigger";
     btn.innerHTML = MIC_SVG;
-    wrap.appendChild(btn);
+    if (field.id === "descInput") {
+      field.classList.add("rovgo-has-assist");
+      var tools = document.createElement("div");
+      tools.className = "rovgo-desc-tools";
+      var aiBtn = document.createElement("button");
+      aiBtn.type = "button";
+      aiBtn.className = "rovgo-ai-trigger";
+      aiBtn.id = "descAiAssist";
+      tools.appendChild(aiBtn);
+      tools.appendChild(btn);
+      wrap.appendChild(tools);
+      bindAiAssist(field, aiBtn);
+    } else {
+      wrap.appendChild(btn);
+    }
     bindSpeech(field, btn);
   }
 
@@ -403,8 +480,15 @@
       btn.title = t("micUnsupported");
       btn.addEventListener("click", function (e) {
         e.preventDefault();
+        setFieldStatus(field, t("micUnsupported"));
       });
-      speechSessions.push({ refresh: function () { setListening(false); } });
+      speechSessions.push({
+        refresh: function () {
+          setListening(false);
+          btn.setAttribute("aria-label", t("micUnsupported"));
+          btn.title = t("micUnsupported");
+        }
+      });
       return;
     }
 
@@ -423,8 +507,23 @@
         field.dispatchEvent(new Event("input", { bubbles: true }));
       } catch (err) {}
     };
-    rec.onend = function () { setListening(false); };
-    rec.onerror = function () { setListening(false); };
+    rec.onend = function () {
+      setListening(false);
+      setFieldStatus(field, "");
+    };
+    rec.onerror = function (event) {
+      setListening(false);
+      var err = event && event.error ? String(event.error) : "";
+      if (err === "not-allowed" || err === "service-not-allowed") {
+        setFieldStatus(field, t("micDenied"));
+      } else if (err === "language-not-supported") {
+        setFieldStatus(field, t("micError"));
+      } else if (err && err !== "aborted" && err !== "no-speech") {
+        setFieldStatus(field, t("micError"));
+      } else {
+        setFieldStatus(field, "");
+      }
+    };
 
     btn.addEventListener("click", function (e) {
       e.preventDefault();
@@ -434,13 +533,16 @@
         if (listening) {
           rec.stop();
           setListening(false);
+          setFieldStatus(field, "");
         } else {
           rec.start();
           setListening(true);
+          setFieldStatus(field, t("micListening"));
         }
       } catch (err) {
         try { rec.stop(); } catch (stopErr) {}
         setListening(false);
+        setFieldStatus(field, t("micError"));
       }
     });
 
@@ -453,6 +555,103 @@
         try { rec.stop(); } catch (err) {}
         setListening(false);
       }
+    });
+  }
+
+  var lastAssistOriginal = "";
+  var lastSuggestedSector = "";
+
+  function localizeAiButton(btn) {
+    if (!btn) return;
+    btn.textContent = t("aiAssist");
+    btn.setAttribute("aria-label", t("aiAssist"));
+    btn.title = t("aiAssist");
+  }
+
+  function bindAiAssist(field, btn) {
+    localizeAiButton(btn);
+    var undoBtn = document.getElementById("descAssistUndo");
+    var sectorBtn = document.getElementById("descAssistSector");
+    var actions = document.getElementById("descAssistActions");
+
+    function showActions(showUndo, showSector) {
+      if (!actions) return;
+      actions.hidden = !(showUndo || showSector);
+      if (undoBtn) undoBtn.hidden = !showUndo;
+      if (sectorBtn) sectorBtn.hidden = !showSector;
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      var text = String(field.value || "").trim();
+      if (!text) {
+        setFieldStatus(field, t("aiAssistEmpty"));
+        return;
+      }
+      lastAssistOriginal = field.value;
+      setFieldStatus(field, t("aiAssistBusy"));
+      btn.disabled = true;
+      var countryEl = document.getElementById("countrySelect");
+      var plzEl = document.getElementById("plzInput");
+      var sectorEl = document.getElementById("sectorSelect");
+      fetch("/api/v1/ai-describe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          text: text,
+          lang: currentLang(),
+          country: countryEl ? countryEl.value : "",
+          plz: plzEl ? plzEl.value : "",
+          currentSector: sectorEl ? sectorEl.value : ""
+        })
+      }).then(function (res) {
+        return res.json().then(function (data) {
+          return { ok: res.ok, data: data };
+        });
+      }).then(function (result) {
+        btn.disabled = false;
+        if (!result.ok || !result.data || !result.data.text) {
+          setFieldStatus(field, t("aiAssistError"));
+          return;
+        }
+        field.value = result.data.text;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        lastSuggestedSector = result.data.suggestedSector || "";
+        var canApply = lastSuggestedSector && sectorEl && !sectorEl.value;
+        showActions(true, canApply);
+        setFieldStatus(field, t("aiAssistDone"));
+      }).catch(function () {
+        btn.disabled = false;
+        setFieldStatus(field, t("aiAssistError"));
+      });
+    });
+
+    if (undoBtn && undoBtn.dataset.bound !== "1") {
+      undoBtn.dataset.bound = "1";
+      undoBtn.addEventListener("click", function () {
+        if (!lastAssistOriginal) return;
+        field.value = lastAssistOriginal;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+        showActions(false, false);
+        setFieldStatus(field, "");
+      });
+    }
+    if (sectorBtn && sectorBtn.dataset.bound !== "1") {
+      sectorBtn.dataset.bound = "1";
+      sectorBtn.addEventListener("click", function () {
+        var sectorEl = document.getElementById("sectorSelect");
+        if (!sectorEl || !lastSuggestedSector) return;
+        sectorEl.value = lastSuggestedSector;
+        sectorEl.dispatchEvent(new Event("change", { bubbles: true }));
+        if (typeof window.setSelectedSector === "function") {
+          try { window.setSelectedSector(lastSuggestedSector); } catch (err) {}
+        }
+        sectorBtn.hidden = true;
+      });
+    }
+
+    speechSessions.push({
+      refresh: function () { localizeAiButton(btn); }
     });
   }
 

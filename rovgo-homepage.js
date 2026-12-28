@@ -1063,9 +1063,14 @@
         const key = el.dataset.i18nHtml;
         if (t[key] || translations.de[key]) el.innerHTML = t[key] || translations.de[key];
       });
-      document.querySelectorAll("[data-i18n-placeholder]").forEach(function(el) {
-        const key = el.dataset.i18nPlaceholder;
-        if (t[key] || translations.de[key]) el.placeholder = t[key] || translations.de[key];
+      document.querySelectorAll("input, textarea").forEach(function(el) {
+        if (el.placeholder) el.placeholder = "";
+        if (el.hasAttribute("placeholder")) el.removeAttribute("placeholder");
+        if (el.hasAttribute("data-i18n-placeholder")) el.removeAttribute("data-i18n-placeholder");
+      });
+      document.querySelectorAll("[data-i18n-aria]").forEach(function(el) {
+        const key = el.dataset.i18nAria;
+        if (t[key] || translations.de[key]) el.setAttribute("aria-label", t[key] || translations.de[key]);
       });
       document.querySelectorAll(".lang-bar button, #langPopup button").forEach(function(b) {
         b.classList.toggle("active", b.dataset.lang === lang);
@@ -1092,6 +1097,7 @@
       polishArabicFaqQuestions(lang);
       styleInlineRovgo(document.body);
       if (typeof syncTriCard === "function") syncTriCard();
+      if (typeof renderFounderSpots === "function") renderFounderSpots();
     }
 
     function polishArabicFaqQuestions(lang) {
@@ -2478,6 +2484,36 @@
       });
     }
 
+    let founderSpotsRemaining = 199;
+
+    function founderSpotsLabel(count) {
+      const template = tget("founderSpotsRemaining") || "Noch {n} von 199 Gründerplätzen frei";
+      return String(template).replace("{n}", String(count));
+    }
+
+    function renderFounderSpots() {
+      const text = founderSpotsLabel(founderSpotsRemaining);
+      ["founderSpotsLive", "founderSpotsLiveModal"].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.dataset.remaining = String(founderSpotsRemaining);
+        el.textContent = text;
+      });
+    }
+
+    function hydrateFounderSpots() {
+      renderFounderSpots();
+      if (typeof fetch !== "function") return;
+      fetch("/api/v1/founder-spots", { headers: { Accept: "application/json" } })
+        .then(function(res) { return res.ok ? res.json() : null; })
+        .then(function(data) {
+          if (!data || typeof data.total_remaining !== "number") return;
+          founderSpotsRemaining = Math.max(0, Math.min(199, Number(data.total_remaining)));
+          renderFounderSpots();
+        })
+        .catch(function() {});
+    }
+
     function refreshDynamicUi() {
       renderChatHistory();
       maybeRefreshAdvisorPrefill();
@@ -2696,7 +2732,4 @@
     populateLegalInfo(document);
     updateGeoPricing();
     applyUrlQueryParams();
-    if (!window.location.search) {
-      const cantonReady = document.getElementById("cantonInput");
-      if (cantonReady) cantonReady.focus({ preventScroll: true });
-    }
+    hydrateFounderSpots();

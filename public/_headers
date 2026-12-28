@@ -53,6 +53,12 @@
 /sitemap-local.xml
   Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
 
+/api/v1/founder-spots
+  Cache-Control: public, max-age=60, stale-while-revalidate=300
+
+/api/v1/pricing
+  Cache-Control: public, max-age=60, stale-while-revalidate=300
+
 /api/*
   Cache-Control: no-store
 
