@@ -71,16 +71,15 @@ describe('admin dashboard IndexNow button', () => {
 });
 
 describe('robots.txt sitemap-local listing', () => {
-  it('keeps root and public robots.txt byte-identical and lists all three sitemaps', () => {
+  it('keeps root and public robots.txt byte-identical and lists the master sitemap', () => {
     const root = readFileSync(join(ROOT, 'robots.txt'));
     const published = readFileSync(join(ROOT, 'public/robots.txt'));
     assert.equal(Buffer.compare(root, published), 0);
 
     const text = root.toString('utf8');
     assert.match(text, /^Sitemap: https:\/\/rovgo\.ch\/sitemap\.xml$/m);
-    assert.match(text, /^Sitemap: https:\/\/rovgo\.ch\/sitemap-cities\.xml$/m);
-    assert.match(text, /^Sitemap: https:\/\/rovgo\.ch\/sitemap-local\.xml$/m);
-    assert.equal((text.match(/^Sitemap:/gm) || []).length, 3);
+    assert.match(text, /^# AI Guide: https:\/\/rovgo\.ch\/llms\.txt$/m);
+    assert.equal((text.match(/^Sitemap:/gm) || []).length, 1);
   });
 });
 

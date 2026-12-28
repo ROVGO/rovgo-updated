@@ -82,7 +82,7 @@ describe('static fallbacks and legal owner', () => {
     assert.match(index, /\+41 79 903 14 99/);
     assert.match(index, /id="founderOfferBanner"/);
     assert.match(index, /id="paymentAccountType"/);
-    assert.match(index, /src="\/pricingConfig\.js\?v=20261226b"/);
+    assert.match(index, /src="\/pricingConfig\.js\?v=20261228a"/);
     assert.match(index, /Sofort anfragen/);
     assert.match(index, /id="quickRequestForm"/);
   });
@@ -91,7 +91,7 @@ describe('static fallbacks and legal owner', () => {
     for (const file of ['agb.html', 'impressum.html', 'datenschutz.html']) {
       const html = readFileSync(join(ROOT, file), 'utf8');
       assert.equal(html.includes('[wird nachgetragen]'), false, file);
-      assert.match(html, /Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz/);
+      assert.match(html, /Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz/);
       assert.match(html, /Rechtsform:<\/strong> Einzelunternehmen/);
       assert.equal(html.includes('Entwurf'), false, file);
       assert.equal(html.includes('In Eintragung – Utzenstorf, Bern'), false, file);
@@ -99,7 +99,7 @@ describe('static fallbacks and legal owner', () => {
     }
     const homepage = readFileSync(join(ROOT, 'rovgo-homepage.js'), 'utf8');
     assert.equal(homepage.includes('ownerName: "[wird nachgetragen]"'), false);
-    assert.match(homepage, /ownerName: "Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz"/);
+    assert.match(homepage, /ownerName: "Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz"/);
     assert.match(homepage, /info\.ownerName && info\.ownerName !== "\[wird nachgetragen\]"/);
     assert.equal(homepage.includes('tget("uidStatus")'), false);
     assert.match(homepage, /Inhaberin: Sara Ahmed/);

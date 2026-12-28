@@ -1,13 +1,14 @@
 {
-  "name": "ROVGO – Global AI Service Marketplace",
+  "name": "ROVGO – Schweizer Marktplatz & KI-Vermittlungsplattform",
   "short_name": "ROVGO",
-  "description": "Jede Branche. Jeder Beruf. Jedes Projekt. 0 % Provision – Erster Abschluss 100 % gratis.",
+  "description": "Jede Branche. Jeder Beruf. Jedes Projekt. 0 % Provision. Die ersten 199 Anbieter starten 3 Monate gratis.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFFFFF",
   "theme_color": "#E05A50",
-  "lang": "de",
+  "lang": "de-CH",
   "dir": "ltr",
+  "categories": ["business", "productivity", "shopping"],
   "icons": [
     {
       "src": "/icon-192.png",

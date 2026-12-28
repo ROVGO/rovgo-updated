@@ -1,4 +1,4 @@
-export const HQ = '3427 Utzenstorf, Kanton Bern, Switzerland';
+export const HQ = 'Koppigenstrasse 13, 3427 Utzenstorf, Kanton Bern, Switzerland';
 export const CONTACT_EMAIL = 'info@rovgo.ch';
 export const SITE_ORIGIN = 'https://rovgo.ch';
 export const TRACKING_START = 10001;

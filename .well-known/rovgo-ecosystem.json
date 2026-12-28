@@ -1,21 +1,43 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "network_name": "ROVGO Multi-Platform Network",
   "master_hub": "https://rovgo.ch",
-  "headquarters": "3427 Utzenstorf, Kanton Bern, Switzerland",
+  "legal_name": "ROVGO, Ahmed",
+  "owner": "Sara Ahmed",
+  "headquarters": "Koppigenstrasse 13, 3427 Utzenstorf, Switzerland",
   "contact_email": "info@rovgo.ch",
-  "commission_model": "0% lifetime commission, first deal 100% free",
+  "contact_phone": "+41 79 903 14 99",
+  "contact_phone_channel": "WhatsApp / SMS messages only",
+  "commission_model": "0% lifetime commission",
+  "founder_offer_2027": {
+    "name": "Founder Offer 2027",
+    "free_months": 3,
+    "total_spots": 199,
+    "business_spots": 100,
+    "individual_spots": 99,
+    "credit_card_required": false,
+    "auto_renewal": false
+  },
+  "pricing": {
+    "model": "Fair 4-tier global pricing",
+    "switzerland_from": "CHF 14.90/month or CHF 99/year"
+  },
   "compliance": [
     "Swiss nDSG / FADP"
   ],
   "payment_methods": [
     "TWINT",
-    "Stripe",
-    "Swiss QR-Bill"
+    "PostFinance",
+    "Swiss QR-Rechnung",
+    "VISA",
+    "Mastercard",
+    "Apple Pay",
+    "Google Pay",
+    "Stripe"
   ],
   "coverage": {
     "sectors": 23,
-    "standard": "Swiss NOGA A-V + Individual Projects",
+    "standard": "Swiss NOGA 2025 A-V + Individual Projects",
     "languages": 20
   },
   "machine_endpoints": {
@@ -32,7 +54,18 @@
     "send_email_api": "https://rovgo.ch/api/send-email",
     "geo_match_api": "https://rovgo.ch/api/v1/match",
     "stripe_webhook": "https://rovgo.ch/api/webhooks/stripe",
-    "sitemap_partners": "https://rovgo.ch/sitemap-partners.xml"
+    "sitemap_partners": "https://rovgo.ch/sitemap-partners.xml",
+    "pricing_api": "https://rovgo.ch/api/v1/pricing",
+    "provider_register_api": "https://rovgo.ch/api/v1/providers/register"
+  },
+  "future_hubs": {
+    "websites": [],
+    "apps": [],
+    "payment_endpoints": [
+      "https://rovgo.ch/partner-werden",
+      "https://rovgo.ch/api/webhooks/stripe",
+      "https://rovgo.ch/api/v1/invoices/generate-qr"
+    ]
   },
   "sister_platforms": [],
   "cross_platform_ai_routing": true
