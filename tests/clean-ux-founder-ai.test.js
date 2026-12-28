@@ -213,7 +213,7 @@ describe('Swiss verification badges, cache refresh, and mirrors', () => {
     assert.match(index, /id="founderSpotsLive"/);
     assert.match(index, /id="descAssistUndo"/);
     assert.match(read('rovgo-v4-final.js'), /rovgo-ai-trigger/);
-    assert.match(index, /\?v=20261228b/);
+    assert.match(index, /\?v=20261228c/);
 
     const pack = loadI18n();
     for (const lang of LANGS) {
@@ -223,10 +223,10 @@ describe('Swiss verification badges, cache refresh, and mirrors', () => {
     }
   });
 
-  it('ships rovgo-v11-clean-ux with network-first HTML/JS and byte-identical public mirrors', () => {
+  it('ships rovgo-v12-growth-engine with network-first HTML/JS and byte-identical public mirrors', () => {
     const sw = read('sw.js');
     assert.equal(sw, read('public/sw.js'));
-    assert.match(sw, /rovgo-v11-clean-ux/);
+    assert.match(sw, /rovgo-v12-growth-engine/);
     assert.match(sw, /self\.skipWaiting\(\)/);
     assert.match(sw, /self\.clients\.claim\(\)/);
     assert.match(sw, /rovgo-v/);

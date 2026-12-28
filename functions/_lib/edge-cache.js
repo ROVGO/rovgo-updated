@@ -145,6 +145,7 @@ export async function matchEdgeCache(request, env) {
 
 export function shouldStoreEdgeCache(request, response) {
   if (!isEdgeCacheableRequest(request) || !response) return false;
+  if (String(request.method || 'GET').toUpperCase() !== 'GET') return false;
   if (response.status !== 200) return false;
   if (response.headers.get('Set-Cookie')) return false;
   const cacheControl = String(response.headers.get('Cache-Control') || '').toLowerCase();
@@ -180,6 +181,14 @@ function isFounderReadPath(pathname) {
   return path === '/api/v1/founder-spots' || path === '/api/v1/pricing';
 }
 
+export const BADGE_CACHE_CONTROL =
+  'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800';
+
+function isBadgePath(pathname) {
+  const path = normalizePath(pathname).toLowerCase();
+  return path.startsWith('/api/v1/badge/') && path.endsWith('.svg');
+}
+
 export function applyEdgeCacheHeaders(request, headers) {
   let url;
   try {
@@ -200,6 +209,15 @@ export function applyEdgeCacheHeaders(request, headers) {
     && !hasPersonalQuery(url)
   ) {
     headers.set('Cache-Control', FOUNDER_READ_CACHE_CONTROL);
+    return headers;
+  }
+
+  if (
+    ['GET', 'HEAD'].includes(String(request.method || 'GET').toUpperCase())
+    && isBadgePath(url.pathname)
+    && !hasPersonalQuery(url)
+  ) {
+    headers.set('Cache-Control', BADGE_CACHE_CONTROL);
     return headers;
   }
 

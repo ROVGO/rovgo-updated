@@ -5,6 +5,7 @@ import { applySpamShield, validateSpamPhone } from './spam-shield.js';
 import {
   asTrimmedString,
   isValidEmail,
+  normalizeRecurrence,
   sanitizeLang,
   sanitizeLimited
 } from './platform.js';
@@ -75,6 +76,7 @@ export function validateQuickRequest(body = {}) {
       language,
       description,
       source: sanitizeLimited(body.source, 40, 'quick-request'),
+      recurrence: normalizeRecurrence(body.recurrence || body.frequency),
       status: 'received'
     }
   };

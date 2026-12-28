@@ -423,7 +423,8 @@ function requestInsertFields(record, trackingId) {
     source_platform: record.source_platform || 'rovgo',
     ecosystem_user_id: record.ecosystem_user_id || '',
     canton: asTrimmedString(record.canton),
-    status: record.status || 'received'
+    status: record.status || 'received',
+    recurrence: record.recurrence || 'once'
   };
 }
 
@@ -434,6 +435,45 @@ export async function insertRequest(env, record) {
 
   const trackingId = allocated.tracking_id;
   const fields = requestInsertFields(record, trackingId);
+
+  const recurrenceInsert = await safeRun(
+    env,
+    `INSERT INTO requests (
+      tracking_id, form_type, sector, category, postal_code, city, country,
+      customer_name, customer_email, customer_phone, language, lang, description,
+      source, source_platform, ecosystem_user_id, canton, status, recurrence
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      fields.trackingId,
+      fields.form_type,
+      fields.sector,
+      fields.category,
+      fields.postal_code,
+      fields.city,
+      fields.country,
+      fields.customer_name,
+      fields.customer_email,
+      fields.customer_phone,
+      fields.language,
+      fields.lang,
+      fields.description,
+      fields.source,
+      fields.source_platform,
+      fields.ecosystem_user_id,
+      fields.canton,
+      fields.status,
+      fields.recurrence
+    ]
+  );
+
+  if (recurrenceInsert.ok) {
+    return {
+      ok: true,
+      stored: true,
+      tracking_id: trackingId,
+      db_ready: true
+    };
+  }
 
   const fullInsert = await safeRun(
     env,
@@ -465,6 +505,15 @@ export async function insertRequest(env, record) {
   );
 
   if (fullInsert.ok) {
+    try {
+      await safeRun(
+        env,
+        `UPDATE requests SET recurrence = ? WHERE tracking_id = ?`,
+        [fields.recurrence, trackingId]
+      );
+    } catch {
+      // Older live schemas may not have recurrence yet.
+    }
     return {
       ok: true,
       stored: true,

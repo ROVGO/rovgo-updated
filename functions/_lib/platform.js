@@ -84,6 +84,15 @@ export function sanitizeLang(value) {
   return LANGUAGE_SET.has(lang) ? lang : 'de';
 }
 
+export function normalizeRecurrence(value) {
+  const raw = asTrimmedString(value).toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+  if (raw === 'weekly' || raw === 'wochentlich' || raw === 'woche' || raw === 'week') return 'weekly';
+  if (raw === 'monthly' || raw === 'monatlich' || raw === 'monat' || raw === 'month') return 'monthly';
+  return 'once';
+}
+
 export function resolveSector(value) {
   const raw = asTrimmedString(value);
   if (!raw) return null;

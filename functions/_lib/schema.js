@@ -4,7 +4,7 @@
 // schema_meta.schema_version is written only after a successful migration so
 // older live databases never skip needed column additions.
 
-export const SCHEMA_VERSION = '9';
+export const SCHEMA_VERSION = '10';
 
 export const SCHEMA_META_DDL = `CREATE TABLE IF NOT EXISTS schema_meta (
   key TEXT PRIMARY KEY,
@@ -72,7 +72,8 @@ export const CREATE_TABLE_STATEMENTS = [
   source TEXT DEFAULT 'web',
   source_platform TEXT DEFAULT 'rovgo',
   ecosystem_user_id TEXT,
-  canton TEXT
+  canton TEXT,
+  recurrence TEXT DEFAULT 'once'
 )`,
   `CREATE TABLE IF NOT EXISTS partners (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -160,6 +161,7 @@ export const CREATE_TABLE_STATEMENTS = [
   referred_partner_id INTEGER NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending',
   rewarded INTEGER NOT NULL DEFAULT 0,
+  bonus_months INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (referrer_partner_id) REFERENCES partners(id),
   FOREIGN KEY (referred_partner_id) REFERENCES partners(id)
@@ -329,6 +331,21 @@ export const CREATE_TABLE_STATEMENTS = [
   identity_type TEXT NOT NULL,
   reason TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`,
+  `CREATE TABLE IF NOT EXISTS reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  request_number TEXT NOT NULL,
+  partner_slug TEXT NOT NULL,
+  rating INTEGER NOT NULL,
+  comment TEXT,
+  author_initials TEXT,
+  approved INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(request_number, partner_slug)
+)`,
+  `CREATE TABLE IF NOT EXISTS owner_weekly_digests (
+  iso_week TEXT PRIMARY KEY,
+  sent_at TEXT NOT NULL DEFAULT (datetime('now'))
 )`
 ];
 
@@ -393,10 +410,13 @@ export const ALTER_STATEMENTS = [
   `ALTER TABLE partners ADD COLUMN suspended_until TEXT`,
   `ALTER TABLE partners ADD COLUMN banned INTEGER DEFAULT 0`,
   `ALTER TABLE outreach_leads ADD COLUMN nudge_sent_at TEXT`,
-  `ALTER TABLE outreach_leads ADD COLUMN nudge_token_hash TEXT`
+  `ALTER TABLE outreach_leads ADD COLUMN nudge_token_hash TEXT`,
+  `ALTER TABLE requests ADD COLUMN recurrence TEXT DEFAULT 'once'`,
+  `ALTER TABLE referrals ADD COLUMN bonus_months INTEGER NOT NULL DEFAULT 1`
 ];
 
 export const BACKFILL_STATEMENTS = [
+  `UPDATE requests SET recurrence = 'once' WHERE recurrence IS NULL OR recurrence = ''`,
   `UPDATE requests SET sector = category WHERE (sector IS NULL OR sector = '') AND category IS NOT NULL AND category != ''`,
   `UPDATE requests SET lang = language WHERE (lang IS NULL OR lang = '') AND language IS NOT NULL AND language != ''`,
   `UPDATE requests SET source_platform = 'rovgo' WHERE source_platform IS NULL OR source_platform = ''`,
@@ -477,7 +497,11 @@ export const INDEX_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_strike_reports_order ON strike_reports(order_tracking_id)`,
   `CREATE INDEX IF NOT EXISTS idx_banned_identities_hash ON banned_identities(identity_hash)`,
   `CREATE INDEX IF NOT EXISTS idx_partners_banned ON partners(banned)`,
-  `CREATE INDEX IF NOT EXISTS idx_outreach_leads_nudge ON outreach_leads(nudge_sent_at)`
+  `CREATE INDEX IF NOT EXISTS idx_outreach_leads_nudge ON outreach_leads(nudge_sent_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_requests_recurrence ON requests(recurrence)`,
+  `CREATE INDEX IF NOT EXISTS idx_reviews_slug ON reviews(partner_slug)`,
+  `CREATE INDEX IF NOT EXISTS idx_reviews_request ON reviews(request_number)`,
+  `CREATE INDEX IF NOT EXISTS idx_reviews_approved ON reviews(approved)`
 ];
 
 export const SCHEMA_STATEMENTS = [
@@ -523,5 +547,7 @@ export const REQUIRED_TABLES = [
   'retention_notices',
   'partner_weekly_digests',
   'strike_reports',
-  'banned_identities'
+  'banned_identities',
+  'reviews',
+  'owner_weekly_digests'
 ];

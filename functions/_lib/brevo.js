@@ -324,7 +324,7 @@ function textToHtml(text) {
   return escapeHtml(text).replace(/\n/g, '<br>');
 }
 
-export function buildCustomerEmail({ lang, formType, name, trackingId, description }) {
+export function buildCustomerEmail({ lang, formType, name, trackingId, description, recurrence }) {
   const language = sanitizeLang(lang);
   const copy = copyFor(language);
   const label = formLabel(formType, language);
@@ -332,12 +332,14 @@ export function buildCustomerEmail({ lang, formType, name, trackingId, descripti
   const safeName = asTrimmedString(name) || '';
   const greeting = safeName ? `${copy.hello} ${safeName},` : `${copy.hello},`;
   const subject = `ROVGO.CH · ${label} · ${trackingId}`;
+  const recurrenceLine = recurrence && recurrence !== 'once' ? `Wiederholung: ${recurrence}` : '';
   const text = [
     greeting,
     '',
     copy.thanks,
     `${copy.tracking}: ${trackingId}`,
     `${copy.trackLink}: ${track}`,
+    recurrenceLine,
     '',
     description ? String(description).slice(0, 2000) : '',
     '',
@@ -355,6 +357,7 @@ export function buildCustomerEmail({ lang, formType, name, trackingId, descripti
   <p>${escapeHtml(copy.thanks)}</p>
   <p><strong>${escapeHtml(copy.tracking)}:</strong> ${escapeHtml(trackingId)}</p>
   <p><a href="${escapeHtml(track)}">${escapeHtml(copy.trackLink)}</a></p>
+  ${recurrenceLine ? `<p>${escapeHtml(recurrenceLine)}</p>` : ''}
   ${description ? `<p>${textToHtml(String(description).slice(0, 2000))}</p>` : ''}
   <p>${escapeHtml(copy.privacy)}</p>
   <p>${escapeHtml(copy.questions)} <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
@@ -382,7 +385,8 @@ export function buildAdminEmail(record) {
     ['Ort', record.city || '-'],
     ['Land', record.country || '-'],
     ['Agent', record.agent_name || '-'],
-    ['Beschreibung', record.description || '-']
+    ['Beschreibung', record.description || '-'],
+    ['Wiederholung', record.recurrence || 'once']
   ];
   const text = rows.map(([label, value]) => `${label}: ${value}`).join('\n')
     + `\n\nTracking: ${trackingUrl(trackingId)}\n${SITE_ORIGIN}`;
@@ -441,7 +445,8 @@ export async function sendCustomerConfirmation(env, record) {
     formType: record.form_type,
     name: record.customer_name,
     trackingId: record.tracking_id,
-    description: record.description
+    description: record.description,
+    recurrence: record.recurrence || 'once'
   });
   return sendBrevoEmail(env, {
     sender: SENDER,

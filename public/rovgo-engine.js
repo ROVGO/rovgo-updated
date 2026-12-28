@@ -158,12 +158,52 @@
     if (hidden) hidden.value = iso;
   }
 
+  function sanitizeReferralCode(raw) {
+    return String(raw || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
+  }
+
+  function captureReferral() {
+    var params;
+    try { params = new URLSearchParams(root.location.search); } catch (err) { return ""; }
+    var incoming = sanitizeReferralCode(params.get("ref"));
+    var stored = "";
+    try { stored = sanitizeReferralCode(root.sessionStorage.getItem("rovgo_ref")); } catch (err) {}
+    var code = incoming || stored;
+    if (incoming) {
+      try { root.sessionStorage.setItem("rovgo_ref", incoming); } catch (err) {}
+    }
+    if (!code) return "";
+    var hidden = document.getElementById("rovgoReferredBy");
+    if (hidden && !hidden.value) hidden.value = code;
+    var partnerField = document.getElementById("referred_by");
+    if (partnerField && !partnerField.value) partnerField.value = code;
+    return code;
+  }
+
+  function attachReferralToSignup() {
+    var code = "";
+    try { code = sanitizeReferralCode(root.sessionStorage.getItem("rovgo_ref")); } catch (err) {}
+    if (!code) return;
+    var forms = document.querySelectorAll("#mainForm, #partnerForm, form[data-partner-signup]");
+    for (var i = 0; i < forms.length; i += 1) {
+      (function (form) {
+        if (form.getAttribute("data-ref-bound") === "1") return;
+        form.setAttribute("data-ref-bound", "1");
+        form.addEventListener("submit", function () {
+          var field = form.querySelector('[name="referred_by"], [name="ref"]');
+          if (field && !field.value) field.value = code;
+        }, true);
+      })(forms[i]);
+    }
+  }
+
   function prefillQuery() {
     var params;
     try { params = new URLSearchParams(root.location.search); } catch (err) { return; }
     var sector = resolveSector(params.get("sector"));
     var query = String(params.get("q") || "").trim();
     var country = String(params.get("country") || "").trim();
+    captureReferral();
     if (sector) selectSector(sector);
     if (query) {
       var desc = document.getElementById("descInput");
@@ -313,6 +353,7 @@
     hydrateCountrySelects();
     applyRouteState();
     prefillQuery();
+    attachReferralToSignup();
     decorateCountryUi();
     document.querySelectorAll(".lang-bar button, #langPopup button").forEach(function (button) {
       button.addEventListener("click", function () {
@@ -336,6 +377,7 @@
     resolveSector: resolveSector,
     validateUid: validateUid,
     parsePath: parsePath,
+    captureReferral: captureReferral,
     boot: boot
   };
   root.ROVGO_ENGINE = api;

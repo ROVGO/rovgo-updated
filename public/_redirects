@@ -91,6 +91,9 @@
 /herzensprojekt /index.html 200
 /herzensprojekt/ /index.html 200
 
+# Partner profile pages are served by Pages Functions at /p/<slug>.
+# Do not rewrite /p/* onto index.html.
+
 http://rovgo.ch/* https://rovgo.ch/:splat 301
 http://www.rovgo.ch/* https://rovgo.ch/:splat 301
 https://www.rovgo.ch/* https://rovgo.ch/:splat 301

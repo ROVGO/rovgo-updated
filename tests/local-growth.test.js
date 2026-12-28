@@ -82,7 +82,7 @@ describe('static fallbacks and legal owner', () => {
     assert.match(index, /\+41 79 903 14 99/);
     assert.match(index, /id="founderOfferBanner"/);
     assert.match(index, /id="paymentAccountType"/);
-    assert.match(index, /src="\/pricingConfig\.js\?v=20261228b"/);
+    assert.match(index, /src="\/pricingConfig\.js\?v=20261228c"/);
     assert.match(index, /Sofort anfragen/);
     assert.match(index, /id="quickRequestForm"/);
   });
