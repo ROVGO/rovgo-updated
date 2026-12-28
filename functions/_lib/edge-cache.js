@@ -209,14 +209,20 @@ export function applyEdgeCacheHeaders(request, headers) {
     return headers;
   }
 
-  if (hasPersonalQuery(url) || String(request.method || 'GET').toUpperCase() !== 'GET') {
+  if (hasPersonalQuery(url)) {
     headers.set('Cache-Control', NO_STORE_CACHE_CONTROL);
     return headers;
   }
 
-  if (isHomepagePath(url.pathname)) {
+  const method = String(request.method || 'GET').toUpperCase();
+  if (isHomepagePath(url.pathname) && (method === 'GET' || method === 'HEAD')) {
     headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
     headers.set('CDN-Cache-Control', 'no-store');
+    return headers;
+  }
+
+  if (method !== 'GET') {
+    headers.set('Cache-Control', NO_STORE_CACHE_CONTROL);
     return headers;
   }
 

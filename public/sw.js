@@ -1,5 +1,5 @@
 /* ROVGO PWA shell — strict network-first HTML/JS/CSS, never intercept form posts. */
-const CACHE = "rovgo-v14-ux-search";
+const CACHE = "rovgo-v15-clean-2tabs";
 const PRECACHE = ["/", "/index.html", "/manifest.json", "/icon-192.png", "/icon-512.png", "/icon.svg", "/favicon.svg", "/rovgo-v4-final.js", "/rovgo-v5-engine.js", "/rovgo-v6-hypergrowth.js", "/rovgo-v7-enterprise.js", "/rovgo-homepage.js", "/rovgo-engine.js", "/i18n.js", "/countries.js", "/pricingConfig.js", "/efz-eba-data.js"];
 
 self.addEventListener("install", function(event) {

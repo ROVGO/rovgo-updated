@@ -83,9 +83,11 @@ describe('static fallbacks and legal owner', () => {
     assert.match(index, /\+41 79 903 14 99/);
     assert.match(index, /id="founderOfferBanner"/);
     assert.match(index, /id="paymentAccountType"/);
-    assert.match(index, /src="\/pricingConfig\.js\?v=20261228e"/);
-    assert.match(index, /Sofort anfragen/);
-    assert.match(index, /id="quickRequestForm"/);
+    assert.match(index, /src="\/pricingConfig\.js\?v=20261228f"/);
+    assert.match(index, /data-tri-tab="anfrage"/);
+    assert.match(index, /data-tri-tab="kostenlos"/);
+    assert.equal(index.includes('data-tri-tab="schnell"'), false);
+    assert.equal(index.includes('id="quickRequestForm"'), false);
   });
 
   it('replaces every legal placeholder with the Swiss company details', () => {
