@@ -383,8 +383,8 @@ describe('cache refresh and standing rules', () => {
     const index = read('index.html');
     assert.equal(shouldStoreEdgeCache(new Request('https://rovgo.ch/', { method: 'HEAD' }), new Response('')), false);
     assert.equal(shouldStoreEdgeCache(new Request('https://rovgo.ch/'), new Response('<html></html>', { headers: { 'Cache-Control': 'public, max-age=60' } })), false);
-    assert.match(index, /\?v=20261228e/);
-    assert.match(read('sw.js'), /rovgo-v14-ux-search/);
+    assert.match(index, /\?v=20261228f/);
+    assert.match(read('sw.js'), /rovgo-v15-clean-2tabs/);
     assert.match(read('sw.js'), /self\.skipWaiting\(\)/);
     assert.match(read('sw.js'), /self\.clients\.claim\(\)/);
     assert.equal(read('sw.js'), read('public/sw.js'));

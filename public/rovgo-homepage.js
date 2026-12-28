@@ -2693,7 +2693,7 @@
 
     function renderFounderSpots() {
       const text = founderSpotsLabel(founderSpotsRemaining);
-      ["founderSpotsLive", "founderSpotsLiveModal"].forEach(function(id) {
+      ["founderSpotsLiveModal"].forEach(function(id) {
         const el = document.getElementById(id);
         if (!el) return;
         el.dataset.remaining = String(founderSpotsRemaining);
@@ -2867,7 +2867,7 @@
     }
 
 
-    var triActiveTab = "kostenlos";
+    var triActiveTab = "anfrage";
     function triText(key, fallback) {
       const t = translations[currentLang] || translations.de;
       return (t && t[key]) || (translations.de && translations.de[key]) || fallback;
@@ -2875,7 +2875,7 @@
     function syncTriCard() {
       const card = document.getElementById("partner");
       if (!card || !card.classList.contains("tri-card")) return;
-      const tab = triActiveTab || "kostenlos";
+      const tab = triActiveTab === "kostenlos" ? "kostenlos" : "anfrage";
       card.querySelectorAll("[data-tri-tab]").forEach(function(btn) {
         const on = btn.getAttribute("data-tri-tab") === tab;
         btn.setAttribute("aria-selected", on ? "true" : "false");
@@ -2883,33 +2883,28 @@
         btn.tabIndex = on ? 0 : -1;
       });
       const mainPanel = document.getElementById("triPanelMain");
-      const quickPanel = document.getElementById("triPanelQuick");
-      const quick = tab === "schnell";
       if (mainPanel) {
-        mainPanel.hidden = quick;
+        mainPanel.hidden = false;
         mainPanel.setAttribute("aria-labelledby", tab === "anfrage" ? "tabAnfrage" : "tabKostenlos");
       }
-      if (quickPanel) quickPanel.hidden = !quick;
       const subtitle = document.getElementById("triCardSubtitle");
       if (subtitle) {
-        subtitle.textContent = quick
-          ? triText("tabQuickSubtitle", "Kurze Anfrage mit Telefon oder E-Mail")
-          : (tab === "anfrage"
-            ? triText("tabRequestSubtitle", "Detaillierte Kundenanfrage inklusive wiederkehrendem Auftrag")
-            : triText("tabSignupSubtitle", "Anbieter-Anmeldung mit vollständigem Profil"));
+        subtitle.textContent = tab === "anfrage"
+          ? triText("tabRequestSubtitle", "Detaillierte Kundenanfrage inklusive wiederkehrendem Auftrag")
+          : triText("tabSignupSubtitle", "Anbieter-Anmeldung mit vollständigem Profil");
       }
-      const activeName = tab === "schnell" ? "Schnell anfragen" : (tab === "anfrage" ? "Anfrage senden" : "Kostenlos anmelden");
+      const activeName = tab === "anfrage" ? "Anfrage senden" : "Kostenlos anmelden";
       const hidden = document.getElementById("activeTabInput");
-      if (hidden && tab !== "schnell") { hidden.value = activeName; hidden.setAttribute("value", activeName); }
+      if (hidden) { hidden.value = activeName; hidden.setAttribute("value", activeName); }
       const submit = document.getElementById("mainFormSubmit");
-      if (submit && tab !== "schnell") {
+      if (submit) {
         submit.textContent = tab === "anfrage" ? triText("sendRequest", "Anfrage senden") : triText("tabFreeSubmit", "Jetzt kostenlos anmelden");
       }
       const recurrenceGroup = document.getElementById("recurrenceGroup");
       if (recurrenceGroup) recurrenceGroup.hidden = tab !== "anfrage";
     }
     function setTriTab(tab, focusTab) {
-      if (tab !== "kostenlos" && tab !== "schnell" && tab !== "anfrage") tab = "kostenlos";
+      if (tab !== "kostenlos" && tab !== "anfrage") tab = "anfrage";
       triActiveTab = tab; syncTriCard();
       if (focusTab) { const btn = document.querySelector('[data-tri-tab="' + tab + '"]'); if (btn) btn.focus(); }
     }
@@ -2921,7 +2916,7 @@
         if (btn) setTriTab(btn.getAttribute("data-tri-tab"), false);
       });
       list.addEventListener("keydown", function(e) {
-        const order = ["kostenlos", "schnell", "anfrage"];
+        const order = ["anfrage", "kostenlos"];
         const rtl = document.documentElement.dir === "rtl";
         let idx = order.indexOf(triActiveTab);
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {

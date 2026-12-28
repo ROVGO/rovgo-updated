@@ -49,8 +49,6 @@ describe('clean empty typing fields', () => {
     assert.equal(index.includes('placeholder='), false);
     assert.equal(index.includes('data-i18n-placeholder'), false);
     assert.match(index, /<label for="descInput"[^>]*data-i18n="descLabel"/);
-    assert.match(index, /<label for="quickRequestText"/);
-    assert.match(index, /<label for="quickRequestContact"/);
     assert.match(index, /<label for="mainSearch"/);
     assert.match(index, /<label for="chatInput"/);
     assert.match(index, /<label for="trackInput"/);
@@ -209,10 +207,11 @@ describe('Swiss verification badges, cache refresh, and mirrors', () => {
     assert.match(index, /Koppigenstrasse 13, 3427 Utzenstorf/);
     assert.match(index, /rovgo\.com/);
     assert.match(index, /\+41 79 903 14 99/);
-    assert.match(index, /id="founderSpotsLive"/);
+    assert.match(index, /id="founderSpotsLive" data-i18n="launchBadge">Offizieller Start: Januar 2027</);
+    assert.match(read('rovgo-homepage.js'), /\/api\/v1\/founder-spots/);
     assert.match(index, /id="descAssistUndo"/);
     assert.match(read('rovgo-v4-final.js'), /rovgo-ai-trigger/);
-    assert.match(index, /\?v=20261228e/);
+    assert.match(index, /\?v=20261228f/);
 
     const pack = loadI18n();
     for (const lang of LANGS) {
@@ -222,10 +221,10 @@ describe('Swiss verification badges, cache refresh, and mirrors', () => {
     }
   });
 
-  it('ships rovgo-v14-ux-search with network-first HTML/JS and byte-identical public mirrors', () => {
+  it('ships rovgo-v15-clean-2tabs with network-first HTML/JS and byte-identical public mirrors', () => {
     const sw = read('sw.js');
     assert.equal(sw, read('public/sw.js'));
-    assert.match(sw, /rovgo-v14-ux-search/);
+    assert.match(sw, /rovgo-v15-clean-2tabs/);
     assert.match(sw, /self\.skipWaiting\(\)/);
     assert.match(sw, /self\.clients\.claim\(\)/);
     assert.match(sw, /rovgo-v/);

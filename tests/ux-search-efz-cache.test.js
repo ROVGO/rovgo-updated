@@ -9,7 +9,7 @@ import { onRequest as middleware } from '../functions/_middleware.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['de', 'en', 'fr', 'it', 'es', 'ar', 'pt', 'tr', 'nl', 'pl', 'ru', 'uk', 'zh', 'ja', 'ko', 'hi', 'sv', 'el', 'sq', 'id'];
-const TOP9 = ['F', 'O', 'H', 'K', 'M', 'N', 'R', 'I', 'T'];
+const TOP9 = ['F', 'O', 'H', 'K', 'M', 'N', 'R', 'I', 'ROVGO'];
 const ALL23 = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'ROVGO'];
 const FORBIDDEN = /\b(competitor|comparis|ofri|homegate|local\.ch|tutti\.ch|ricardo|anibis)\b/i;
 
@@ -53,6 +53,7 @@ describe('top 9 sectors, human-first cards, and expandable remainder', () => {
     assert.match(index, /data-i18n="nogaLine_F">NOGA F · Baugewerbe \/ Bau</);
     assert.match(index, /data-i18n="human_O">Reinigung &amp; Hauswartung</);
     assert.match(index, /data-i18n="nogaLine_R">NOGA R · Gesundheits- und Sozialwesen</);
+    assert.match(index, /data-i18n="human_OTHER">Sonstiges &amp; Individuelle Projekte</);
     assert.match(index, /\.sector-grid \{ display: grid; grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
   });
 
@@ -103,7 +104,7 @@ describe('fast unified search and official EFZ/EBA professions', () => {
     assert.match(index, /id="mainSearchBtn"/);
     assert.match(index, /id="professionInput"/);
     assert.match(index, /id="preferEfzEba"/);
-    assert.match(index, /src="\/efz-eba-data\.js\?v=20261228e" defer/);
+    assert.match(index, /src="\/efz-eba-data\.js\?v=20261228f" defer/);
     assert.match(index, /Elektroinstallateur\/in EFZ/);
     assert.match(homepage, /runUnifiedSearch/);
     assert.match(homepage, /mainSearchBtn/);
@@ -125,6 +126,46 @@ describe('fast unified search and official EFZ/EBA professions', () => {
 });
 
 describe('form UX cleanup and zero repetition', () => {
+  it('keeps two top tabs, one launch badge, and the nDSG notice only in the footer', () => {
+    const index = read('index.html');
+    const homepage = read('rovgo-homepage.js');
+    assert.equal((index.match(/class="tri-tab(?: |")/g) || []).length, 2);
+    assert.match(index, /id="tabAnfrage"[\s\S]*Anfrage senden/);
+    assert.match(index, /id="tabKostenlos"[\s\S]*Kostenlos anmelden/);
+    assert.equal(index.includes('id="tabSchnell"'), false);
+    assert.equal(index.includes('Schnell anfragen'), false);
+    assert.match(index, /data-account="private"/);
+    assert.match(index, /data-account="company"/);
+    assert.match(index, /\.tri-tabs \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+    assert.match(homepage, /const order = \["anfrage", "kostenlos"\]/);
+    assert.equal((index.match(/data-i18n="launchBadge"/g) || []).length, 1);
+    assert.match(index, /id="founderSpotsLive" data-i18n="launchBadge">Offizieller Start: Januar 2027</);
+    assert.equal(index.includes('Noch 199 von 199 Gründerplätzen frei</p>\n    <div class="swiss-trust-strip"'), false);
+    assert.equal((index.match(/Noch 199 von 199 Gründerplätzen frei/g) || []).length, 1);
+    assert.match(homepage, /\["founderSpotsLiveModal"\]/);
+    assert.equal(homepage.includes('["founderSpotsLive", "founderSpotsLiveModal"]'), false);
+    assert.equal((index.match(/data-i18n="privacy"/g) || []).length, 1);
+    assert.match(index, /<footer>[\s\S]*data-i18n="privacy"/);
+    const pack = loadI18n();
+    assert.match(index, /class="btn-partner js-partner-cta" data-i18n="headerCta">Kostenlos anmelden</);
+    assert.match(index, /<footer>[\s\S]*data-i18n="partner">Partner werden</);
+    assert.equal(pack.de.headerCta, 'Kostenlos anmelden');
+    assert.equal(pack.en.headerCta, 'Free Sign-Up');
+    assert.equal(pack.ar.headerCta, 'اشتراك مجاني');
+    assert.equal(pack.de.partner, 'Partner werden');
+    for (const lang of LANGS) {
+      assert.ok(pack[lang].headerCta, `${lang}.headerCta`);
+    }
+    assert.equal(pack.de.launchBadge, 'Offizieller Start: Januar 2027');
+    assert.equal(pack.en.launchBadge, 'Official Launch: January 2027');
+    assert.equal(pack.ar.launchBadge, 'الافتتاح الرسمي: يناير 2027');
+    assert.equal(pack.fr.launchBadge, 'Lancement officiel : janvier 2027');
+    assert.equal(pack.it.launchBadge, 'Lancio ufficiale: gennaio 2027');
+    for (const lang of LANGS) {
+      assert.ok(pack[lang].launchBadge, `${lang}.launchBadge`);
+    }
+  });
+
   it('uses two account buttons, one globe, no Dorf field, and house number 13', () => {
     const index = read('index.html');
     const homepage = read('rovgo-homepage.js');
@@ -173,7 +214,7 @@ describe('footer, modal, standorte, cache, and mirrors', () => {
     const headers = read('_headers');
     assert.equal(sw, read('public/sw.js'));
     assert.equal(headers, read('public/_headers'));
-    assert.match(sw, /rovgo-v14-ux-search/);
+    assert.match(sw, /rovgo-v15-clean-2tabs/);
     assert.match(sw, /self\.skipWaiting\(\)/);
     assert.match(sw, /self\.clients\.claim\(\)/);
     assert.match(sw, /endsWith\("\.css"\)/);
@@ -199,5 +240,19 @@ describe('footer, modal, standorte, cache, and mirrors', () => {
     });
     assert.equal(home.headers.get('Cache-Control'), 'no-cache, no-store, must-revalidate');
     assert.equal(home.headers.get('CDN-Cache-Control'), 'no-store');
+
+    const homeHead = await middleware({
+      env: {},
+      request: new Request('https://rovgo.ch/', { method: 'HEAD' }),
+      next: async () => new Response(null, { status: 200 })
+    });
+    assert.equal(homeHead.headers.get('Cache-Control'), 'no-cache, no-store, must-revalidate');
+
+    const indexHtml = await middleware({
+      env: {},
+      request: new Request('https://rovgo.ch/index.html'),
+      next: async () => new Response('home', { status: 200 })
+    });
+    assert.equal(indexHtml.headers.get('Cache-Control'), 'no-cache, no-store, must-revalidate');
   });
 });

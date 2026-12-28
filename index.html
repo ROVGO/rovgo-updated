@@ -669,7 +669,7 @@
     .tri-accent { height: 5px; margin: 0 -18px 12px; background: #D52B1E; }
     .tri-tabs {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
       margin: 0 0 10px;
     }
@@ -780,14 +780,14 @@
           <button data-lang="hi">HI</button><button data-lang="sv">SV</button><button data-lang="el">EL</button><button data-lang="sq">SQ</button><button data-lang="id">ID</button>
         </div>
       </div>
-      <a href="#partner" class="btn-partner js-partner-cta" data-i18n="partner">Partner werden</a>
+      <a href="#partner" class="btn-partner js-partner-cta" data-i18n="headerCta">Kostenlos anmelden</a>
     </div>
   </header>
 
   <section class="tri-request" id="quickRequestSection" aria-label="Anfrage">
     <h1 class="tri-tagline" id="topTagline"><span class="tri-tagline-red" dir="ltr">ROVGO.</span> <span data-i18n="topTaglineBody">Schweizer Plattform für die Vernetzung von Unternehmen &amp; Privatpersonen mit Dienstleistern in allen Branchen, in Ihrer Stadt und weltweit, mit</span> <span class="tri-tagline-red" data-i18n="topTaglineZero">0 % Provision.</span></h1>
     <div class="founder-banner" id="founderOfferBanner" data-i18n="heroGruenderBanner">Gründer-Angebot: Die ersten 199 Anbieter (100 Firmen &amp; 99 Privatpersonen) starten 3 Monate komplett GRATIS (CHF 0.–) • 0% Provision!</div>
-    <p class="founder-spots-live" id="founderSpotsLive" data-remaining="199">Noch 199 von 199 Gründerplätzen frei</p>
+    <p class="founder-spots-live" id="founderSpotsLive" data-i18n="launchBadge">Offizieller Start: Januar 2027</p>
     <div class="swiss-trust-strip" id="swissTrustStrip" role="list" aria-label="Schweizer Vertrauensmerkmale" data-i18n-aria="trustStripLabel">
       <span class="swiss-trust-badge" role="listitem" data-i18n="trustVerified">Verifiziert</span>
       <span class="swiss-trust-badge" role="listitem" data-i18n="trustEfzEba">EFZ &amp; EBA</span>
@@ -796,12 +796,11 @@
     <div class="form-box tri-card" id="partner">
       <div class="tri-accent" aria-hidden="true"></div>
       <div class="tri-tabs" role="tablist" aria-label="Anfrage">
-        <button type="button" class="tri-tab is-active" role="tab" id="tabKostenlos" data-tri-tab="kostenlos" aria-controls="triPanelMain" aria-selected="true" tabindex="0" data-i18n="tabFreeSignup">Kostenlos anmelden</button>
-        <button type="button" class="tri-tab" role="tab" id="tabSchnell" data-tri-tab="schnell" aria-controls="triPanelQuick" aria-selected="false" tabindex="-1" data-i18n="quickTitle">Schnell anfragen</button>
-        <button type="button" class="tri-tab" role="tab" id="tabAnfrage" data-tri-tab="anfrage" aria-controls="triPanelMain" aria-selected="false" tabindex="-1" data-i18n="requestTitle">Anfrage senden</button>
+        <button type="button" class="tri-tab is-active" role="tab" id="tabAnfrage" data-tri-tab="anfrage" aria-controls="triPanelMain" aria-selected="true" tabindex="0" data-i18n="requestTitle">Anfrage senden</button>
+        <button type="button" class="tri-tab" role="tab" id="tabKostenlos" data-tri-tab="kostenlos" aria-controls="triPanelMain" aria-selected="false" tabindex="-1" data-i18n="tabFreeSignup">Kostenlos anmelden</button>
       </div>
-      <p class="tri-subtitle" id="triCardSubtitle" data-i18n="tabSignupSubtitle">Anbieter-Anmeldung mit vollständigem Profil</p>
-      <div class="tri-panel" role="tabpanel" id="triPanelMain" aria-labelledby="tabKostenlos">
+      <p class="tri-subtitle" id="triCardSubtitle" data-i18n="tabRequestSubtitle">Detaillierte Kundenanfrage inklusive wiederkehrendem Auftrag</p>
+      <div class="tri-panel" role="tabpanel" id="triPanelMain" aria-labelledby="tabAnfrage">
     <form id="mainForm" novalidate>
       <div class="form-alert" id="mainAlert"></div>
       <div class="desc-box">
@@ -814,7 +813,7 @@
         </div>
         <div class="suggestions" id="descSuggestions"></div>
       </div>
-      <div class="form-group" id="recurrenceGroup" hidden>
+      <div class="form-group" id="recurrenceGroup">
         <label for="recurrenceSelect" data-i18n="recurrenceLabel">Wiederkehrender Auftrag</label>
         <select id="recurrenceSelect" name="recurrence">
           <option value="once" data-i18n="recurrenceOnce" selected>einmalig</option>
@@ -915,35 +914,15 @@
         <div class="inline-field ch-only"><label data-i18n="canton">Kanton</label><input type="text" name="canton" id="cantonInput"></div>
         <div class="inline-field other-only" style="display:none;"><label data-i18n="region">Region / State</label><input type="text" name="region" id="regionInput"></div>
       </div>
-      <input type="hidden" name="active_tab" id="activeTabInput" value="Kostenlos anmelden">
+      <input type="hidden" name="active_tab" id="activeTabInput" value="Anfrage senden">
       <input type="hidden" name="rovgo_lead_priority" id="rovgoLeadPriority" value="">
       <input type="hidden" name="referred_by" id="rovgoReferredBy" value="">
       <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off">
-      <button type="submit" class="btn-submit" id="mainFormSubmit">Jetzt kostenlos anmelden</button>
+      <button type="submit" class="btn-submit" id="mainFormSubmit">Anfrage senden</button>
       <p class="form-trust-note" data-i18n="formTrustNote">Kostenlos &amp; unverbindlich · 0% Provision · nDSG-konform</p>
       <div class="confirmation" id="mainConfirm"></div>
     </form>
       </div>
-      <div class="tri-panel" role="tabpanel" id="triPanelQuick" aria-labelledby="tabSchnell" hidden>
-    <form class="quick-request-card" id="quickRequestForm" novalidate>
-      <div class="quick-request-row">
-        <div class="quick-field">
-          <label for="quickRequestText" data-i18n="quickRequestLabel">Ihre Anfrage</label>
-          <input type="text" id="quickRequestText" name="description" maxlength="500" required>
-        </div>
-        <div class="quick-field">
-          <label for="quickRequestContact" data-i18n="quickContactLabel">Telefon oder E-Mail</label>
-          <input type="text" id="quickRequestContact" name="contact" required>
-        </div>
-        <button type="submit" data-i18n="quickSubmit">Sofort anfragen</button>
-      </div>
-      <p class="form-trust-note" data-i18n="formTrustNote">Kostenlos &amp; unverbindlich · 0% Provision · nDSG-konform</p>
-      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off">
-      <div class="form-alert" id="quickRequestAlert"></div>
-      <div class="confirmation" id="quickRequestConfirm"></div>
-    </form>
-      </div>
-      <p class="privacy-note" data-i18n="privacy">Ihre Angaben werden gemäss dem Schweizer Datenschutzgesetz (nDSG) vertraulich verarbeitet und ausschliesslich an passende Dienstleister zur Angebotserstellung weitergeleitet. ROVGO agiert als unabhängige Vermittlungsplattform; Verträge und Leistungen kommen direkt zwischen Auftraggeber und Anbieter zustande. Für ein dauerhaft hohes Qualitäts- und Vertrauensniveau setzen wir auf verlässliche Zusammenarbeit und behalten uns vor, unsere Plattform-Funktionen, Fairness-Richtlinien sowie zukünftige Paket- und Preismodelle laufend im Sinne einer starken Partnerschaft weiterzuentwickeln.</p>
     </div>
   </section>
 
@@ -995,15 +974,19 @@
         <h3><span data-i18n="human_I">Gastronomie, Hotel &amp; Events</span></h3>
         <p class="noga-official" data-i18n="nogaLine_I">NOGA I · Gastgewerbe / Beherbergung und Gastronomie</p>
       </div>
-      <div class="card" data-noga="T" tabindex="0" role="button">
-        <h3><span data-i18n="human_T">Persönliche Services &amp; Alltag</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_T">NOGA T · Erbringung von sonstigen Dienstleistungen</p>
+      <div class="card" data-noga="ROVGO" tabindex="0" role="button" style="border: 2px solid var(--red); background: #fff8f7;">
+        <h3><span data-i18n="human_OTHER">Sonstiges &amp; Individuelle Projekte</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_OTHER">Individuelle Projekte</p>
       </div>
     </div>
     <div class="sectors-toggle-wrap">
       <button type="button" class="sectors-toggle" id="sectorsToggle" aria-expanded="false" aria-controls="sectorsMore" data-i18n="sectorsShowAll">Alle 23 Branchen anzeigen (+14)</button>
     </div>
     <div class="sector-grid sectors-more" id="sectorsMore" hidden>
+      <div class="card" data-noga="T" tabindex="0" role="button">
+        <h3><span data-i18n="human_T">Persönliche Services &amp; Alltag</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_T">NOGA T · Erbringung von sonstigen Dienstleistungen</p>
+      </div>
       <div class="card" data-noga="A" tabindex="0" role="button">
         <h3><span data-i18n="human_A">Landwirtschaft, Garten &amp; Forst</span></h3>
         <p class="noga-official" data-i18n="nogaLine_A">NOGA A · Land- und Forstwirtschaft, Fischerei</p>
@@ -1055,10 +1038,6 @@
       <div class="card" data-noga="V" tabindex="0" role="button">
         <h3><span data-i18n="human_V">Internationale Organisationen</span></h3>
         <p class="noga-official" data-i18n="nogaLine_V">NOGA V · Exterritoriale Organisationen</p>
-      </div>
-      <div class="card" data-noga="ROVGO" tabindex="0" role="button" style="border: 2px solid var(--red); background: #fff8f7;">
-        <h3><span data-i18n="human_OTHER">Sonstiges &amp; Individuelle Projekte</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_OTHER">Individuelle Projekte</p>
       </div>
     </div>
   </div>
@@ -1113,7 +1092,6 @@
       <div class="form-group"><label data-i18n="message">Kurze Nachricht</label><textarea name="message" rows="3" required></textarea></div>
       <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off">
       <button type="submit" class="btn-submit" data-i18n="send">Senden</button>
-      <p class="privacy-note" data-i18n="privacy">Ihre Angaben werden gemäss dem Schweizer Datenschutzgesetz (nDSG) vertraulich verarbeitet und ausschliesslich an passende Dienstleister zur Angebotserstellung weitergeleitet. ROVGO agiert als unabhängige Vermittlungsplattform; Verträge und Leistungen kommen direkt zwischen Auftraggeber und Anbieter zustande. Für ein dauerhaft hohes Qualitäts- und Vertrauensniveau setzen wir auf verlässliche Zusammenarbeit und behalten uns vor, unsere Plattform-Funktionen, Fairness-Richtlinien sowie zukünftige Paket- und Preismodelle laufend im Sinne einer starken Partnerschaft weiterzuentwickeln.</p>
       <div class="confirmation" id="herzensConfirm"></div>
     </form>
   </div>
@@ -1236,15 +1214,15 @@
     </div>
   </div>
 
-  <script src="/countries.js?v=20261228e" defer></script>
-  <script src="/i18n.js?v=20261228e" defer></script>
-  <script src="/pricingConfig.js?v=20261228e" defer></script>
-  <script src="/efz-eba-data.js?v=20261228e" defer></script>
-  <script src="/rovgo-homepage.js?v=20261228e" defer></script>
-  <script src="/rovgo-v4-final.js?v=20261228e" defer></script>
-  <script src="/rovgo-v5-engine.js?v=20261228e" defer></script>
-  <script src="/rovgo-v6-hypergrowth.js?v=20261228e" defer></script>
-  <script src="/rovgo-v7-enterprise.js?v=20261228e" defer></script>
-  <script src="/rovgo-engine.js?v=20261228e" defer></script>
+  <script src="/countries.js?v=20261228f" defer></script>
+  <script src="/i18n.js?v=20261228f" defer></script>
+  <script src="/pricingConfig.js?v=20261228f" defer></script>
+  <script src="/efz-eba-data.js?v=20261228f" defer></script>
+  <script src="/rovgo-homepage.js?v=20261228f" defer></script>
+  <script src="/rovgo-v4-final.js?v=20261228f" defer></script>
+  <script src="/rovgo-v5-engine.js?v=20261228f" defer></script>
+  <script src="/rovgo-v6-hypergrowth.js?v=20261228f" defer></script>
+  <script src="/rovgo-v7-enterprise.js?v=20261228f" defer></script>
+  <script src="/rovgo-engine.js?v=20261228f" defer></script>
 </body>
 </html>

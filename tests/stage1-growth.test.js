@@ -62,8 +62,10 @@ describe('feature 1 diplomatic privacy notice', () => {
   it('uses the exact German fallback and 20 translated i18n strings', () => {
     const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
     assert.equal(index.includes(NOTICE_DE), true);
-    assert.match(index, /id="quickRequestSection"[\s\S]*data-i18n="privacy"/);
+    assert.equal((index.match(/data-i18n="privacy"/g) || []).length, 1);
     assert.match(index, /<footer>[\s\S]*data-i18n="privacy"/);
+    assert.equal(index.split('<footer>')[0].includes('data-i18n="privacy"'), false);
+    assert.match(index, /data-i18n="formTrustNote">Kostenlos &amp; unverbindlich · 0% Provision · nDSG-konform</);
 
     const i18n = readFileSync(join(ROOT, 'i18n.js'), 'utf8');
     assert.equal(i18n, readFileSync(join(ROOT, 'public/i18n.js'), 'utf8'));
