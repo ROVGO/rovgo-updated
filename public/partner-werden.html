@@ -601,7 +601,9 @@
       }
     });
 
-    const incomingRef = (params.get("ref") || cookieValue("rovgo_ref") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
+    let sessionRef = "";
+    try { sessionRef = sessionStorage.getItem("rovgo_ref") || ""; } catch (err) {}
+    const incomingRef = (params.get("ref") || sessionRef || cookieValue("rovgo_ref") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
     if (incomingRef) document.getElementById("referred_by").value = incomingRef;
     applyLang(lang);
 

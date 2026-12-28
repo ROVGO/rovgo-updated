@@ -62,6 +62,7 @@ export async function onRequestPost(context) {
     status: created.status,
     form_type: validation.record.form_type,
     email_dispatched: created.email_dispatched,
-    stored: created.stored
+    stored: created.stored,
+    recurrence: created.recurrence || validation.record.recurrence || 'once'
   });
 }

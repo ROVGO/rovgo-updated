@@ -1491,7 +1491,8 @@
         postalCode: (form.querySelector('[name="postal_code"]') || {}).value || "",
         activeTab: (form.querySelector('[name="active_tab"]') || {}).value || "Kostenlos anmelden",
         leadPriority: (form.querySelector('[name="rovgo_lead_priority"]') || {}).value || "",
-        referredBy: (form.querySelector('[name="referred_by"]') || {}).value || ""
+        referredBy: (form.querySelector('[name="referred_by"]') || {}).value || "",
+        recurrence: (form.querySelector('[name="recurrence"]') || {}).value || "once"
       };
     }
 
@@ -1587,11 +1588,12 @@
         "Aktiver Tab: " + (order.activeTab || "-"),
         "Sektor: " + (order.sectorTitle || order.sector || "-"),
         "Beschreibung: " + order.description,
-        "Lead-Priorität: " + (order.leadPriority || "-")
+        "Lead-Priorität: " + (order.leadPriority || "-"),
+        "Wiederholung: " + (order.recurrence || "once")
       ];
       let storedReferral = "";
       try {
-        storedReferral = String(localStorage.getItem("rovgo_referred_by") || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
+        storedReferral = String(sessionStorage.getItem("rovgo_ref") || localStorage.getItem("rovgo_referred_by") || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
       } catch (err) {}
       const referredBy = String(
         order.referredBy
@@ -1650,7 +1652,8 @@
         canton: order.canton || "",
         country: order.countryIso || "CH",
         language: currentLang || "de",
-        source: "homepage"
+        source: "homepage",
+        recurrence: order.recurrence || "once"
       };
       if (!payload.customer_email || !payload.customer_name) return;
       await fetch("/api/send-email", {
@@ -1677,7 +1680,9 @@
         language: currentLang || "de",
         source: tab,
         active_tab: tab,
-        honeypot: ""
+        honeypot: "",
+        recurrence: order.recurrence || "once",
+        referred_by: order.referredBy || ""
       };
       try {
         fetch("/api/v1/requests", {
@@ -2700,6 +2705,8 @@
       if (submit && tab !== "schnell") {
         submit.textContent = tab === "anfrage" ? triText("sendRequest", "Anfrage senden") : triText("tabFreeSubmit", "Jetzt kostenlos anmelden");
       }
+      const recurrenceGroup = document.getElementById("recurrenceGroup");
+      if (recurrenceGroup) recurrenceGroup.hidden = tab !== "anfrage";
     }
     function setTriTab(tab, focusTab) {
       if (tab !== "kostenlos" && tab !== "schnell" && tab !== "anfrage") tab = "kostenlos";

@@ -157,11 +157,20 @@ async function recordPendingReferral(env, referrer, referredPartner) {
 
   const inserted = await safeRun(
     env,
-    `INSERT INTO referrals (referrer_partner_id, referred_partner_id, status, rewarded)
-     VALUES (?, ?, 'pending', 0)`,
+    `INSERT INTO referrals (referrer_partner_id, referred_partner_id, status, rewarded, bonus_months)
+     VALUES (?, ?, 'pending', 0, 1)`,
     [referrer.id, referredPartner.id]
   );
-  return { recorded: Boolean(inserted.ok) };
+  if (!inserted.ok) {
+    const fallback = await safeRun(
+      env,
+      `INSERT INTO referrals (referrer_partner_id, referred_partner_id, status, rewarded)
+       VALUES (?, ?, 'pending', 0)`,
+      [referrer.id, referredPartner.id]
+    );
+    return { recorded: Boolean(fallback.ok), bonus_months: fallback.ok ? 1 : 0 };
+  }
+  return { recorded: true, bonus_months: 1 };
 }
 
 function paymentLink29() {

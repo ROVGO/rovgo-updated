@@ -18,7 +18,7 @@ export async function onRequestGet() {
     description: 'Create a ROVGO customer request through the shared intake, spam shield, and dual-routing pipeline.',
     required_fields: ['description', 'customer_name'],
     contact_rule: 'Provide customer_email and/or customer_phone.',
-    optional_fields: ['city', 'postal_code', 'sector', 'language']
+    optional_fields: ['city', 'postal_code', 'sector', 'language', 'recurrence']
   });
 }
 

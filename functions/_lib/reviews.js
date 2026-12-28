@@ -1,5 +1,5 @@
 import { safeAll, safeFirst, safeRun } from './db.js';
-import { asTrimmedString, buildRepeatRequestUrl, isValidEmail, sanitizeLimited } from './platform.js';
+import { TRACKING_START, asTrimmedString, buildRepeatRequestUrl, isValidEmail, sanitizeLimited } from './platform.js';
 import { hmacSha256Hex, constantTimeEqual } from './crypto.js';
 import { partnerSessionSecret } from './partner-auth.js';
 
@@ -45,25 +45,57 @@ export async function partnerReviewStats(env, partnerSlug) {
      LIMIT 50`,
     [slug]
   );
-  const reviews = listed.ok ? listed.rows : [];
-  const count = totals.ok && totals.row ? Number(totals.row.review_count || 0) : reviews.length;
-  const rawAverage = totals.ok && totals.row && totals.row.average_rating != null
-    ? Number(totals.row.average_rating)
-    : null;
+  const publicListed = await safeAll(
+    env,
+    `SELECT rating, comment, author_initials, request_number, created_at, approved
+     FROM reviews
+     WHERE partner_slug = ? AND approved = 1
+     ORDER BY created_at DESC
+     LIMIT 50`,
+    [slug]
+  );
+  const seen = new Set();
+  const reviews = [];
+  for (const row of listed.ok ? listed.rows : []) {
+    const key = String(row.order_tracking_id || '');
+    if (key) seen.add(key);
+    reviews.push({
+      rating: Number(row.rating),
+      comment: row.comment || '',
+      reviewer_display_name: row.reviewer_display_name || '',
+      created_at: row.created_at,
+      badge: 'Verifizierter Abschluss'
+    });
+  }
+  for (const row of publicListed.ok ? publicListed.rows : []) {
+    const key = String(row.request_number || '');
+    if (key && seen.has(key)) continue;
+    if (key) seen.add(key);
+    reviews.push({
+      rating: Number(row.rating),
+      comment: row.comment || '',
+      reviewer_display_name: row.author_initials || '',
+      created_at: row.created_at,
+      badge: 'Verifizierter Abschluss'
+    });
+  }
+  const verifiedCount = totals.ok && totals.row ? Number(totals.row.review_count || 0) : (listed.ok ? listed.rows.length : 0);
+  const publicCount = publicListed.ok ? publicListed.rows.length : 0;
+  const count = Math.max(reviews.length, verifiedCount, publicCount);
+  const ratingSum = reviews.reduce((sum, row) => sum + (Number(row.rating) || 0), 0);
+  const rawAverage = count && reviews.length
+    ? ratingSum / reviews.length
+    : (totals.ok && totals.row && totals.row.average_rating != null ? Number(totals.row.average_rating) : null);
   const average = count && Number.isFinite(rawAverage)
     ? Math.round(rawAverage * 10) / 10
     : null;
   return {
     average_rating: average,
     review_count: count,
+    ratingValue: average,
+    reviewCount: count,
     badge: count ? 'Verifizierter Abschluss' : null,
-    reviews: reviews.map((row) => ({
-      rating: Number(row.rating),
-      comment: row.comment || '',
-      reviewer_display_name: row.reviewer_display_name || '',
-      created_at: row.created_at,
-      badge: 'Verifizierter Abschluss'
-    }))
+    reviews
   };
 }
 
@@ -174,9 +206,85 @@ export async function createVerifiedReview(env, body) {
   };
 }
 
+export async function createPublicVerifiedReview(env, body) {
+  const requestNumber = sanitizeLimited(body.requestNumber || body.request_number || body.order_tracking_id, 32, '');
+  const partnerSlug = sanitizeLimited(body.partnerSlug || body.partner_slug || body.partner, 80, '');
+  const rating = Number(body.rating);
+  const comment = sanitizeReviewComment(body.comment);
+  const authorInitials = sanitizeLimited(body.authorInitials || body.author_initials, 8, '')
+    .replace(/[^A-Za-zÀ-ÿ.\s-]/g, '')
+    .slice(0, 8);
+  const numeric = Number(requestNumber);
+
+  if (!requestNumber || !Number.isInteger(numeric) || numeric < TRACKING_START) {
+    return { ok: false, status: 400, error: 'requestNumber must be a sequential order number of 10001 or higher' };
+  }
+  if (!partnerSlug) return { ok: false, status: 400, error: 'partnerSlug is required' };
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return { ok: false, status: 400, error: 'rating must be an integer from 1 to 5' };
+  }
+
+  const request = await safeFirst(
+    env,
+    `SELECT tracking_id, sector, category, city, lang, language FROM requests WHERE tracking_id = ? LIMIT 1`,
+    [String(numeric)]
+  );
+  if (!request.ok) {
+    return { ok: false, status: 503, error: 'Reviews store is unavailable' };
+  }
+  if (!request.row) {
+    return { ok: false, status: 404, error: 'Auftragsnummer not found' };
+  }
+
+  const partner = await safeFirst(
+    env,
+    `SELECT id, slug, email, company_name FROM partners WHERE slug = ? LIMIT 1`,
+    [partnerSlug]
+  );
+  if (!partner.ok || !partner.row) {
+    return { ok: false, status: 404, error: 'Partner not found' };
+  }
+
+  const inserted = await safeRun(
+    env,
+    `INSERT INTO reviews (
+      request_number, partner_slug, rating, comment, author_initials, approved
+    ) VALUES (?, ?, ?, ?, ?, 1)`,
+    [String(numeric), partner.row.slug, rating, comment, authorInitials]
+  );
+  if (!inserted.ok) {
+    return { ok: false, status: 409, error: 'A verified review already exists for this order and partner' };
+  }
+
+  await safeRun(
+    env,
+    `INSERT OR IGNORE INTO verified_reviews (
+      order_tracking_id, partner_email, partner_slug, rating, comment, reviewer_display_name, verified
+    ) VALUES (?, ?, ?, ?, ?, ?, 1)`,
+    [String(numeric), partner.row.email, partner.row.slug, rating, comment, authorInitials || 'Kunde']
+  );
+
+  const stats = await partnerReviewStats(env, partner.row.slug);
+  return {
+    ok: true,
+    status: 201,
+    review: {
+      requestNumber: String(numeric),
+      partnerSlug: partner.row.slug,
+      rating,
+      comment,
+      authorInitials,
+      approved: 1
+    },
+    ratingValue: stats.ratingValue,
+    reviewCount: stats.reviewCount,
+    stats
+  };
+}
+
 export async function listVerifiedReviews(env, partnerSlug) {
   const slug = asTrimmedString(partnerSlug);
-  if (!slug) return { ok: false, status: 400, error: 'partner_slug is required' };
+  if (!slug) return { ok: false, status: 400, error: 'partner is required' };
   const partner = await safeFirst(
     env,
     `SELECT slug, company_name, city, sector FROM partners WHERE slug = ? LIMIT 1`,
@@ -186,12 +294,15 @@ export async function listVerifiedReviews(env, partnerSlug) {
   return {
     ok: true,
     status: 200,
+    partner: slug,
     partner_slug: slug,
-    company_name: partner.row ? partner.row.company_name : '',
+    company_name: partner.ok && partner.row ? partner.row.company_name : '',
     badge: stats.badge,
     average_rating: stats.average_rating,
     review_count: stats.review_count,
+    ratingValue: stats.ratingValue,
+    reviewCount: stats.reviewCount,
     reviews: stats.reviews,
-    json_ld: aggregateRatingJsonLd(partner.row || { slug, company_name: slug }, stats)
+    json_ld: aggregateRatingJsonLd((partner.ok && partner.row) || { slug, company_name: slug }, stats)
   };
 }

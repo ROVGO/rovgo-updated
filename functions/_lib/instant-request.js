@@ -4,6 +4,7 @@ import { applySpamShield, validateSpamPhone } from './spam-shield.js';
 import {
   asTrimmedString,
   isValidEmail,
+  normalizeRecurrence,
   sanitizeLang,
   sanitizeLimited
 } from './platform.js';
@@ -82,6 +83,7 @@ export function validateInstantRequest(body = {}) {
       language: sanitizeLang(body.language || body.lang),
       description,
       source: sanitizeLimited(body.source, 40, 'instant-request'),
+      recurrence: normalizeRecurrence(body.recurrence || body.frequency),
       status: 'received'
     }
   };
@@ -124,7 +126,8 @@ export async function submitInstantRequest(env, body, runtime = {}) {
       sector: validation.record.sector,
       city: validation.record.city,
       postal_code: validation.record.postal_code,
-      email_dispatched: created.email_dispatched
+      email_dispatched: created.email_dispatched,
+      recurrence: created.recurrence || validation.record.recurrence || 'once'
     }
   };
 }

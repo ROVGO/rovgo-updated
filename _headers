@@ -59,6 +59,10 @@
 /api/v1/pricing
   Cache-Control: public, max-age=60, stale-while-revalidate=300
 
+/api/v1/badge/*
+  Cache-Control: public, max-age=300, s-maxage=86400, stale-while-revalidate=604800
+  Access-Control-Allow-Origin: *
+
 /api/*
   Cache-Control: no-store
 

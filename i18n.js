@@ -1,5 +1,5 @@
 window.ROVGO_I18N = {
-  de: {
+  "de": {
     "title": "Jede Branche. Jeder Beruf.<br>Jedes Projekt. Von A bis Z.",
     "sub1": "Direkt verbinden. Fair abschliessen – für Kunden & Anbieter weltweit.",
     "sub2": "3 Monate gratis für die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen) – danach faires Abo ohne Provision.",
@@ -265,9 +265,13 @@ window.ROVGO_I18N = {
     "trustVerified": "Verifiziert",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID-geprüft",
-    "trustStripLabel": "Schweizer Vertrauensmerkmale"
+    "trustStripLabel": "Schweizer Vertrauensmerkmale",
+    "recurrenceLabel": "Wiederkehrender Auftrag",
+    "recurrenceOnce": "einmalig",
+    "recurrenceWeekly": "wöchentlich",
+    "recurrenceMonthly": "monatlich"
   },
-  en: {
+  "en": {
     "title": "Every sector. Every profession.<br>Every project. From A to Z.",
     "sub1": "Connect directly. Close fairly – for customers & providers worldwide.",
     "sub2": "3 months free for the first 199 providers (100 businesses & 99 individuals) – then a fair subscription without commission.",
@@ -533,9 +537,13 @@ window.ROVGO_I18N = {
     "trustVerified": "Verified",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID-checked",
-    "trustStripLabel": "Swiss trust marks"
+    "trustStripLabel": "Swiss trust marks",
+    "recurrenceLabel": "Recurring request",
+    "recurrenceOnce": "one-time",
+    "recurrenceWeekly": "weekly",
+    "recurrenceMonthly": "monthly"
   },
-  fr: {
+  "fr": {
     "title": "Chaque secteur. Chaque métier.<br>Chaque projet. De A à Z.",
     "sub1": "Connecter directement. Conclure équitablement – pour clients et prestataires dans le monde.",
     "sub2": "3 mois gratuits pour les 199 premiers prestataires (100 entreprises et 99 particuliers) – ensuite un abonnement équitable sans commission.",
@@ -801,9 +809,13 @@ window.ROVGO_I18N = {
     "trustVerified": "Vérifié",
     "trustEfzEba": "CFC & AFP",
     "trustUid": "IDE vérifié",
-    "trustStripLabel": "Marques de confiance suisses"
+    "trustStripLabel": "Marques de confiance suisses",
+    "recurrenceLabel": "Demande récurrente",
+    "recurrenceOnce": "unique",
+    "recurrenceWeekly": "hebdomadaire",
+    "recurrenceMonthly": "mensuelle"
   },
-  it: {
+  "it": {
     "title": "Ogni settore. Ogni professione.<br>Ogni progetto. Dalla A alla Z.",
     "sub1": "Collegarsi direttamente. Chiudere in modo equo – per clienti e fornitori nel mondo.",
     "sub2": "3 mesi gratis per i primi 199 fornitori (100 aziende e 99 privati) – poi un abbonamento equo senza commissione.",
@@ -1069,9 +1081,13 @@ window.ROVGO_I18N = {
     "trustVerified": "Verificato",
     "trustEfzEba": "AFC & CFP",
     "trustUid": "IDI verificato",
-    "trustStripLabel": "Marchi di fiducia svizzeri"
+    "trustStripLabel": "Marchi di fiducia svizzeri",
+    "recurrenceLabel": "Richiesta ricorrente",
+    "recurrenceOnce": "una tantum",
+    "recurrenceWeekly": "settimanale",
+    "recurrenceMonthly": "mensile"
   },
-  es: {
+  "es": {
     "title": "Cada sector. Cada profesión.<br>Cada proyecto. De la A a la Z.",
     "sub1": "Conectar directamente. Cerrar con justicia – para clientes y proveedores en todo el mundo.",
     "sub2": "3 meses gratis para los primeros 199 proveedores (100 empresas y 99 particulares) – después una suscripción justa sin comisión.",
@@ -1337,9 +1353,13 @@ window.ROVGO_I18N = {
     "trustVerified": "Verificado",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID comprobado",
-    "trustStripLabel": "Sellos de confianza suizos"
+    "trustStripLabel": "Sellos de confianza suizos",
+    "recurrenceLabel": "Solicitud recurrente",
+    "recurrenceOnce": "única",
+    "recurrenceWeekly": "semanal",
+    "recurrenceMonthly": "mensual"
   },
-  ar: {
+  "ar": {
     "title": "كل قطاع. كل مهنة.<br>كل مشروع. من الألف للياء.",
     "sub1": "تواصل مباشر. إغلاق عادل – للعملاء والمقدمين في كل العالم.",
     "sub2": "3 أشهر مجاناً لأول 199 مشتركاً (100 شركة و99 فرداً) – بعد كده اشتراك عادل بدون عمولة.",
@@ -1605,9 +1625,13 @@ window.ROVGO_I18N = {
     "trustVerified": "موثّق",
     "trustEfzEba": "EFZ و EBA",
     "trustUid": "UID مدقّق",
-    "trustStripLabel": "شارات الثقة السويسرية"
+    "trustStripLabel": "شارات الثقة السويسرية",
+    "recurrenceLabel": "طلب متكرر",
+    "recurrenceOnce": "مرة واحدة",
+    "recurrenceWeekly": "أسبوعي",
+    "recurrenceMonthly": "شهري"
   },
-  pt: {
+  "pt": {
     "title": "Cada setor. Cada profissão.<br>Cada projeto. De A a Z.",
     "sub1": "Ligar diretamente. Fechar com justiça – para clientes e prestadores no mundo.",
     "sub2": "3 meses grátis para os primeiros 199 prestadores (100 empresas e 99 particulares) – depois uma assinatura justa sem comissão.",
@@ -1873,9 +1897,13 @@ window.ROVGO_I18N = {
     "trustVerified": "Verificado",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID verificado",
-    "trustStripLabel": "Selos de confiança suíços"
+    "trustStripLabel": "Selos de confiança suíços",
+    "recurrenceLabel": "Pedido recorrente",
+    "recurrenceOnce": "único",
+    "recurrenceWeekly": "semanal",
+    "recurrenceMonthly": "mensal"
   },
-  tr: {
+  "tr": {
     "title": "Her sektör. Her meslek.<br>Her proje. A’dan Z’ye.",
     "sub1": "Doğrudan bağlanın. Adil kapatın – dünya çapında müşteriler ve sağlayıcılar için.",
     "sub2": "İlk 199 sağlayıcı (100 işletme ve 99 birey) için 3 ay ücretsiz – ardından komisyonsuz adil abonelik.",
@@ -2141,9 +2169,13 @@ window.ROVGO_I18N = {
     "trustVerified": "Doğrulandı",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID kontrol edildi",
-    "trustStripLabel": "İsviçre güven işaretleri"
+    "trustStripLabel": "İsviçre güven işaretleri",
+    "recurrenceLabel": "Yinelenen talep",
+    "recurrenceOnce": "bir kez",
+    "recurrenceWeekly": "haftalık",
+    "recurrenceMonthly": "aylık"
   },
-  nl: {
+  "nl": {
     "title": "Elke sector. Elk beroep.<br>Elk project. Van A tot Z.",
     "sub1": "Direct verbinden. Eerlijk afronden – voor klanten en aanbieders wereldwijd.",
     "sub2": "3 maanden gratis voor de eerste 199 aanbieders (100 bedrijven en 99 particulieren) – daarna een eerlijk abonnement zonder commissie.",
@@ -2409,9 +2441,13 @@ window.ROVGO_I18N = {
     "trustVerified": "Geverifieerd",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID-gecontroleerd",
-    "trustStripLabel": "Zwitserse vertrouwenskenmerken"
+    "trustStripLabel": "Zwitserse vertrouwenskenmerken",
+    "recurrenceLabel": "Terugkerende aanvraag",
+    "recurrenceOnce": "eenmalig",
+    "recurrenceWeekly": "wekelijks",
+    "recurrenceMonthly": "maandelijks"
   },
-  pl: {
+  "pl": {
     "title": "Każda branża. Każdy zawód.<br>Każdy projekt. Od A do Z.",
     "sub1": "Łącz się bezpośrednio. Zamykaj uczciwie – dla klientów i wykonawców na świecie.",
     "sub2": "3 miesiące za darmo dla pierwszych 199 dostawców (100 firm i 99 osób prywatnych) – potem uczciwy abonament bez prowizji.",
@@ -2677,9 +2713,13 @@ window.ROVGO_I18N = {
     "trustVerified": "Zweryfikowano",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID sprawdzony",
-    "trustStripLabel": "Szwajcarskie oznaczenia zaufania"
+    "trustStripLabel": "Szwajcarskie oznaczenia zaufania",
+    "recurrenceLabel": "Zlecenie cykliczne",
+    "recurrenceOnce": "jednorazowo",
+    "recurrenceWeekly": "co tydzień",
+    "recurrenceMonthly": "co miesiąc"
   },
-  ru: {
+  "ru": {
     "title": "Каждая отрасль. Каждая профессия.<br>Каждый проект. От А до Я.",
     "sub1": "Связывайтесь напрямую. Заключайте честно — для клиентов и исполнителей по всему миру.",
     "sub2": "3 месяца бесплатно для первых 199 исполнителей (100 компаний и 99 частных лиц) — затем честная подписка без комиссии.",
@@ -2945,9 +2985,13 @@ window.ROVGO_I18N = {
     "trustVerified": "Проверено",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID проверен",
-    "trustStripLabel": "Швейцарские знаки доверия"
+    "trustStripLabel": "Швейцарские знаки доверия",
+    "recurrenceLabel": "Повторяющийся заказ",
+    "recurrenceOnce": "разово",
+    "recurrenceWeekly": "еженедельно",
+    "recurrenceMonthly": "ежемесячно"
   },
-  uk: {
+  "uk": {
     "title": "Кожна галузь. Кожна професія.<br>Кожен проєкт. Від А до Я.",
     "sub1": "З’єднуйтесь напряму. Укладайте чесно — для клієнтів і виконавців у світі.",
     "sub2": "3 місяці безкоштовно для перших 199 виконавців (100 компаній і 99 приватних осіб) — далі чесна підписка без комісії.",
@@ -3213,9 +3257,13 @@ window.ROVGO_I18N = {
     "trustVerified": "Перевірено",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID перевірено",
-    "trustStripLabel": "Швейцарські знаки довіри"
+    "trustStripLabel": "Швейцарські знаки довіри",
+    "recurrenceLabel": "Повторюване замовлення",
+    "recurrenceOnce": "разово",
+    "recurrenceWeekly": "щотижня",
+    "recurrenceMonthly": "щомісяця"
   },
-  zh: {
+  "zh": {
     "title": "每个行业。每个职业。<br>每个项目。从 A 到 Z。",
     "sub1": "直接连接。公平成交——面向全球客户与服务方。",
     "sub2": "前 199 位服务商（100 家企业与 99 位个人）可免费使用 3 个月——之后为无佣金的公平订阅。",
@@ -3481,9 +3529,13 @@ window.ROVGO_I18N = {
     "trustVerified": "已验证",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID 已核验",
-    "trustStripLabel": "瑞士信任标识"
+    "trustStripLabel": "瑞士信任标识",
+    "recurrenceLabel": "重复服务请求",
+    "recurrenceOnce": "一次性",
+    "recurrenceWeekly": "每周",
+    "recurrenceMonthly": "每月"
   },
-  ja: {
+  "ja": {
     "title": "すべての業界。すべての職業。<br>すべての案件。AからZまで。",
     "sub1": "直接つながる。公正に成約する。世界中の依頼者と提供者へ。",
     "sub2": "最初の199名の提供者（企業100・個人99）は3か月無料。その後は手数料なしの公正なサブスク。",
@@ -3749,9 +3801,13 @@ window.ROVGO_I18N = {
     "trustVerified": "確認済み",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID確認済み",
-    "trustStripLabel": "スイスの信頼マーク"
+    "trustStripLabel": "スイスの信頼マーク",
+    "recurrenceLabel": "定期依頼",
+    "recurrenceOnce": "1回のみ",
+    "recurrenceWeekly": "毎週",
+    "recurrenceMonthly": "毎月"
   },
-  ko: {
+  "ko": {
     "title": "모든 업종. 모든 직업.<br>모든 프로젝트. A부터 Z까지.",
     "sub1": "직접 연결하고 공정하게 성사합니다. 전 세계 고객과 제공자를 위해.",
     "sub2": "첫 199명 제공자(기업 100곳 및 개인 99명)는 3개월 무료 – 이후 수수료 없는 공정한 구독.",
@@ -4017,9 +4073,13 @@ window.ROVGO_I18N = {
     "trustVerified": "인증됨",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID 확인됨",
-    "trustStripLabel": "스위스 신뢰 표시"
+    "trustStripLabel": "스위스 신뢰 표시",
+    "recurrenceLabel": "반복 요청",
+    "recurrenceOnce": "일회성",
+    "recurrenceWeekly": "매주",
+    "recurrenceMonthly": "매월"
   },
-  hi: {
+  "hi": {
     "title": "हर क्षेत्र। हर पेशा।<br>हर परियोजना। A से Z तक।",
     "sub1": "सीधे जुड़ें। निष्पक्ष रूप से पूरा करें – दुनिया भर के ग्राहकों और प्रदाताओं के लिए।",
     "sub2": "पहले 199 प्रदाताओं (100 व्यवसाय और 99 व्यक्ति) के लिए 3 महीने मुफ़्त – उसके बाद बिना कमीशन की निष्पक्ष सदस्यता।",
@@ -4285,9 +4345,13 @@ window.ROVGO_I18N = {
     "trustVerified": "सत्यापित",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID जाँचा गया",
-    "trustStripLabel": "स्विस विश्वास चिह्न"
+    "trustStripLabel": "स्विस विश्वास चिह्न",
+    "recurrenceLabel": "आवर्ती अनुरोध",
+    "recurrenceOnce": "एक बार",
+    "recurrenceWeekly": "साप्ताहिक",
+    "recurrenceMonthly": "मासिक"
   },
-  sv: {
+  "sv": {
     "title": "Varje bransch. Varje yrke.<br>Varje projekt. Från A till Z.",
     "sub1": "Koppla ihop direkt. Avsluta rättvist – för kunder och leverantörer världen över.",
     "sub2": "3 månader gratis för de första 199 leverantörerna (100 företag och 99 privatpersoner) – därefter ett rättvist abonnemang utan provision.",
@@ -4553,9 +4617,13 @@ window.ROVGO_I18N = {
     "trustVerified": "Verifierad",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID-kontrollerad",
-    "trustStripLabel": "Schweiziska förtroendemärken"
+    "trustStripLabel": "Schweiziska förtroendemärken",
+    "recurrenceLabel": "Återkommande uppdrag",
+    "recurrenceOnce": "engång",
+    "recurrenceWeekly": "varje vecka",
+    "recurrenceMonthly": "varje månad"
   },
-  el: {
+  "el": {
     "title": "Κάθε κλάδος. Κάθε επάγγελμα.<br>Κάθε έργο. Από το Α έως το Ω.",
     "sub1": "Άμεση σύνδεση. Δίκαιη ολοκλήρωση – για πελάτες και παρόχους παγκοσμίως.",
     "sub2": "3 μήνες δωρεάν για τους πρώτους 199 παρόχους (100 επιχειρήσεις και 99 ιδιώτες) – μετά δίκαιη συνδρομή χωρίς προμήθεια.",
@@ -4821,9 +4889,13 @@ window.ROVGO_I18N = {
     "trustVerified": "Επαληθευμένο",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID ελεγμένο",
-    "trustStripLabel": "Ελβετικά σήματα εμπιστοσύνης"
+    "trustStripLabel": "Ελβετικά σήματα εμπιστοσύνης",
+    "recurrenceLabel": "Επαναλαμβανόμενο αίτημα",
+    "recurrenceOnce": "εφάπαξ",
+    "recurrenceWeekly": "εβδομαδιαία",
+    "recurrenceMonthly": "μηνιαία"
   },
-  sq: {
+  "sq": {
     "title": "Çdo sektor. Çdo profesion.<br>Çdo projekt. Nga A në Z.",
     "sub1": "Lidhu drejtpërdrejt. Mbyll me drejtësi – për klientë dhe ofrues në mbarë botën.",
     "sub2": "3 muaj falas për 199 ofruesit e parë (100 biznese dhe 99 individë) – pastaj abonim i drejtë pa komision.",
@@ -5089,9 +5161,13 @@ window.ROVGO_I18N = {
     "trustVerified": "I verifikuar",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID e kontrolluar",
-    "trustStripLabel": "Shenjat zvicerane të besimit"
+    "trustStripLabel": "Shenjat zvicerane të besimit",
+    "recurrenceLabel": "Kërkesë e përsëritur",
+    "recurrenceOnce": "një herë",
+    "recurrenceWeekly": "javore",
+    "recurrenceMonthly": "mujore"
   },
-  id: {
+  "id": {
     "title": "Setiap sektor. Setiap profesi.<br>Setiap proyek. Dari A sampai Z.",
     "sub1": "Terhubung langsung. Tutup dengan adil – untuk pelanggan dan penyedia di seluruh dunia.",
     "sub2": "3 bulan gratis untuk 199 penyedia pertama (100 bisnis dan 99 individu) – lalu langganan adil tanpa komisi.",
@@ -5357,6 +5433,10 @@ window.ROVGO_I18N = {
     "trustVerified": "Terverifikasi",
     "trustEfzEba": "EFZ & EBA",
     "trustUid": "UID diperiksa",
-    "trustStripLabel": "Tanda kepercayaan Swiss"
+    "trustStripLabel": "Tanda kepercayaan Swiss",
+    "recurrenceLabel": "Permintaan berulang",
+    "recurrenceOnce": "sekali",
+    "recurrenceWeekly": "mingguan",
+    "recurrenceMonthly": "bulanan"
   }
 };

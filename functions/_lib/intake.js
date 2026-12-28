@@ -6,6 +6,7 @@ import {
   asTrimmedString,
   isValidEmail,
   resolveSector,
+  normalizeRecurrence,
   sanitizeLang,
   sanitizeLimited,
   trackingUrl
@@ -55,6 +56,7 @@ export function validateIntake(body, options = {}) {
   const form_type = normalizeFormType(body.form_type || body.type);
   const agent_name = sanitizeLimited(body.agent_name, 80, '');
   const company_name = sanitizeLimited(body.company_name || body.company, 160, '');
+  const recurrence = normalizeRecurrence(body.recurrence || body.frequency || body.wiederholung);
 
   if (!customer_name || customer_name.length < 2) errors.push('customer_name is required');
   if (!isValidEmail(customer_email)) errors.push('customer_email must be a valid email address');
@@ -85,6 +87,7 @@ export function validateIntake(body, options = {}) {
       source: sanitizeLimited(body.source, 40, options.source || 'web'),
       agent_name,
       company_name,
+      recurrence,
       status: 'received'
     }
   };
@@ -153,6 +156,7 @@ export async function persistAndNotify(env, record, runtime = {}) {
     db_ready: stored.db_ready,
     email_dispatched: mail.email_dispatched,
     customer_email_sent: mail.customer_email_sent,
-    admin_email_sent: mail.admin_email_sent
+    admin_email_sent: mail.admin_email_sent,
+    recurrence: record.recurrence || 'once'
   };
 }

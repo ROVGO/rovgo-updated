@@ -4,7 +4,14 @@ import { ensureSchemaForEnv, hasDb, safeAll, safeFirst, safeRun } from './db.js'
 import { partnerReviewStats } from './reviews.js';
 import { CONTACT_EMAIL, SITE_ORIGIN, asTrimmedString, isValidEmail } from './platform.js';
 
-const ALL_TASKS = ['appointment_reminders', 'renewal_hook', 'weekly_digest', 'leads_nudge'];
+const ALL_TASKS = [
+  'appointment_reminders',
+  'renewal_hook',
+  'weekly_digest',
+  'leads_nudge',
+  'trial_reminder',
+  'owner_weekly_digest'
+];
 const LAWFUL_BASES = new Set(['opt_in', 'existing_relationship']);
 
 function isoWeek(date = new Date()) {
@@ -22,21 +29,68 @@ function hoursUntil(iso, now = Date.now()) {
   return (parsed - now) / 36e5;
 }
 
-async function sendMail(env, { to, name, subject, text, html, dryRun }) {
-  if (dryRun) return { ok: true, dry_run: true };
-  if (!isValidEmail(to)) return { ok: false, skipped: true };
+function mailConfigured(env) {
+  const brevo = env && env.BREVO_API_KEY ? String(env.BREVO_API_KEY).trim() : '';
+  const resend = env && env.RESEND_API_KEY ? String(env.RESEND_API_KEY).trim() : '';
+  return Boolean(brevo || resend);
+}
+
+async function sendResendEmail(env, { to, subject, text, html }) {
+  const apiKey = env && env.RESEND_API_KEY ? String(env.RESEND_API_KEY).trim() : '';
+  if (!apiKey) return { ok: false, skipped: true, reason: 'RESEND_API_KEY missing' };
   try {
-    return await sendBrevoEmail(env, {
-      sender: { name: 'ROVGO.CH', email: CONTACT_EMAIL },
-      to: [{ email: to, name: name || undefined }],
-      replyTo: { email: CONTACT_EMAIL, name: 'ROVGO.CH' },
-      subject,
-      textContent: text,
-      htmlContent: html || `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>`
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: 'ROVGO <info@rovgo.ch>',
+        to: [to],
+        subject,
+        html: html || `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>`,
+        text
+      })
     });
+    return { ok: response.ok, status: response.status };
   } catch {
     return { ok: false };
   }
+}
+
+async function sendMail(env, { to, name, subject, text, html, dryRun }) {
+  if (dryRun) return { ok: true, dry_run: true };
+  if (!isValidEmail(to)) return { ok: false, skipped: true };
+  if (!mailConfigured(env)) return { ok: false, skipped: true, reason: 'mail_key_missing' };
+  try {
+    if (env && env.BREVO_API_KEY) {
+      const brevo = await sendBrevoEmail(env, {
+        sender: { name: 'ROVGO.CH', email: CONTACT_EMAIL },
+        to: [{ email: to, name: name || undefined }],
+        replyTo: { email: CONTACT_EMAIL, name: 'ROVGO.CH' },
+        subject,
+        textContent: text,
+        htmlContent: html || `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>`
+      });
+      if (brevo && brevo.ok) return brevo;
+    }
+    return await sendResendEmail(env, { to, subject, text, html });
+  } catch {
+    return { ok: false };
+  }
+}
+
+function zurichClock(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Zurich',
+    weekday: 'short',
+    hour: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(date);
+  const weekday = (parts.find((part) => part.type === 'weekday') || {}).value || '';
+  const hour = Number((parts.find((part) => part.type === 'hour') || {}).value);
+  return { weekday, hour };
 }
 
 function formatSlot(iso) {
@@ -299,6 +353,165 @@ export async function runLeadsNudge(env, { dryRun = false, now = Date.now() } = 
   return { ok: true, task: 'leads_nudge', processed: results.length, results };
 }
 
+export async function runTrialReminder(env, { dryRun = false, now = Date.now() } = {}) {
+  const listed = await safeAll(
+    env,
+    `SELECT * FROM partners
+     WHERE status = 'active'
+       AND subscription_free_until IS NOT NULL
+       AND subscription_free_until != ''`
+  );
+  const results = [];
+  const windowStart = now + 25 * 24 * 60 * 60 * 1000;
+  const windowEnd = now + 35 * 24 * 60 * 60 * 1000;
+  for (const partner of listed.rows || []) {
+    const until = Date.parse(partner.subscription_free_until);
+    if (!Number.isFinite(until) || until < windowStart || until > windowEnd) continue;
+    const created = Date.parse(partner.created_at);
+    if (Number.isFinite(created) && until - created < 80 * 24 * 60 * 60 * 1000) continue;
+    const periodKey = String(partner.subscription_free_until).slice(0, 10);
+    const existing = await safeFirst(
+      env,
+      `SELECT id FROM retention_notices WHERE partner_id = ? AND notice_type = 'trial_reminder_30d' AND period_key = ? LIMIT 1`,
+      [partner.id, periodKey]
+    );
+    if (existing.ok && existing.row) continue;
+
+    const matches = await safeFirst(
+      env,
+      `SELECT COUNT(*) AS total FROM matches WHERE partner_id = ?`,
+      [partner.id]
+    );
+    const matchCount = matches.ok && matches.row ? Number(matches.row.total || 0) : 0;
+    const text = [
+      `Guten Tag ${partner.contact_name || partner.company_name},`,
+      '',
+      `Ihre 90-tägige ROVGO Gründer-Testphase endet am ${periodKey}, in rund 30 Tagen.`,
+      `Sie haben bisher ${matchCount} Anfragen auf ROVGO erhalten.`,
+      'ROVGO verrechnet 0% Provision. Der volle Auftragswert bleibt bei Ihnen.',
+      'Verlängerung per Stripe, TWINT oder Swiss QR-Rechnung:',
+      'https://rovgo.ch/partner/portal',
+      '',
+      'Freundliche Grüsse',
+      'ROVGO.CH Team · Koppigenstrasse 13, 3427 Utzenstorf'
+    ].join('\n');
+
+    if (!dryRun && mailConfigured(env)) {
+      await sendMail(env, {
+        to: partner.email,
+        name: partner.company_name,
+        subject: 'ROVGO.CH · Ihre Gründer-Testphase endet in rund 30 Tagen',
+        text,
+        dryRun
+      });
+      await safeRun(
+        env,
+        `INSERT OR IGNORE INTO retention_notices (partner_id, notice_type, period_key) VALUES (?, 'trial_reminder_30d', ?)`,
+        [partner.id, periodKey]
+      );
+    } else if (!dryRun && !mailConfigured(env)) {
+      console.log(JSON.stringify({
+        event: 'trial_reminder_skipped',
+        reason: 'mail_key_missing',
+        partner_id: partner.id
+      }));
+    }
+    results.push({
+      partner_id: partner.id,
+      requests: matchCount,
+      commission: '0%',
+      dry_run: dryRun || !mailConfigured(env)
+    });
+  }
+  if (!results.length) {
+    console.log(JSON.stringify({ event: 'trial_reminder', dry_run: true, eligible: 0 }));
+  }
+  return { ok: true, task: 'trial_reminder', processed: results.length, results };
+}
+
+async function countRows(env, sql, params = []) {
+  const row = await safeFirst(env, sql, params);
+  return row.ok && row.row ? Number(row.row.total || 0) : 0;
+}
+
+export async function runOwnerWeeklyDigest(env, { dryRun = false, force = false, now = new Date() } = {}) {
+  const clock = zurichClock(now);
+  if (!force && (clock.weekday !== 'Mon' || clock.hour !== 8)) {
+    return { ok: true, task: 'owner_weekly_digest', skipped: true, reason: 'not_monday_0800_cet', processed: 0, results: [] };
+  }
+  const week = isoWeek(now);
+  const existing = await safeFirst(
+    env,
+    `SELECT iso_week FROM owner_weekly_digests WHERE iso_week = ? LIMIT 1`,
+    [week]
+  );
+  if (existing.ok && existing.row && !force) {
+    return { ok: true, task: 'owner_weekly_digest', skipped: true, reason: 'already_sent', processed: 0, results: [] };
+  }
+
+  const requestsBySector = await safeAll(
+    env,
+    `SELECT COALESCE(NULLIF(sector, ''), category, 'general') AS sector, COUNT(*) AS total
+     FROM requests GROUP BY 1 ORDER BY total DESC LIMIT 23`
+  );
+  const requestsByCanton = await safeAll(
+    env,
+    `SELECT COALESCE(NULLIF(canton, ''), 'unbekannt') AS canton, COUNT(*) AS total
+     FROM requests GROUP BY 1 ORDER BY total DESC LIMIT 26`
+  );
+  const newPartners = await countRows(env, `SELECT COUNT(*) AS total FROM partners WHERE created_at >= datetime('now', '-7 day')`);
+  const referrals = await countRows(env, `SELECT COUNT(*) AS total FROM referrals WHERE created_at >= datetime('now', '-7 day')`);
+  const reviews = await countRows(env, `SELECT COUNT(*) AS total FROM verified_reviews WHERE created_at >= datetime('now', '-7 day')`);
+  const publicReviews = await countRows(env, `SELECT COUNT(*) AS total FROM reviews WHERE created_at >= datetime('now', '-7 day')`);
+  const requestTotal = await countRows(env, `SELECT COUNT(*) AS total FROM requests WHERE created_at >= datetime('now', '-7 day')`);
+
+  const sectorLines = (requestsBySector.ok ? requestsBySector.rows : [])
+    .map((row) => `${row.sector}: ${row.total}`);
+  const cantonLines = (requestsByCanton.ok ? requestsByCanton.rows : [])
+    .map((row) => `${row.canton}: ${row.total}`);
+  const text = [
+    `ROVGO Wochenübersicht ${week}`,
+    '',
+    `Anfragen letzte 7 Tage: ${requestTotal}`,
+    `Neue Partner: ${newPartners}`,
+    `Empfehlungen: ${referrals}`,
+    `Verifizierte Bewertungen: ${reviews + publicReviews}`,
+    '',
+    'Anfragen nach Sektor:',
+    ...(sectorLines.length ? sectorLines : ['keine']),
+    '',
+    'Anfragen nach Kanton:',
+    ...(cantonLines.length ? cantonLines : ['keine']),
+    '',
+    'ROVGO.CH · Koppigenstrasse 13, 3427 Utzenstorf'
+  ].join('\n');
+
+  const metrics = {
+    iso_week: week,
+    requests_7d: requestTotal,
+    new_partners_7d: newPartners,
+    referrals_7d: referrals,
+    verified_reviews_7d: reviews + publicReviews,
+    by_sector: requestsBySector.ok ? requestsBySector.rows : [],
+    by_canton: requestsByCanton.ok ? requestsByCanton.rows : []
+  };
+
+  if (!dryRun && mailConfigured(env)) {
+    await sendMail(env, {
+      to: CONTACT_EMAIL,
+      name: 'ROVGO.CH',
+      subject: `ROVGO.CH · Wochenübersicht ${week}`,
+      text,
+      dryRun
+    });
+    await safeRun(env, `INSERT OR IGNORE INTO owner_weekly_digests (iso_week) VALUES (?)`, [week]);
+  } else if (!mailConfigured(env)) {
+    console.log(JSON.stringify({ event: 'owner_weekly_digest', skipped: true, reason: 'mail_key_missing', iso_week: week }));
+  }
+
+  return { ok: true, task: 'owner_weekly_digest', processed: 1, metrics, dry_run: dryRun || !mailConfigured(env) };
+}
+
 export async function runCronTasks(env, body = {}) {
   await ensureSchemaForEnv(env);
   if (!hasDb(env)) return { ok: false, status: 503, error: 'D1 is not available' };
@@ -307,6 +520,7 @@ export async function runCronTasks(env, body = {}) {
     ? body.tasks.map((item) => asTrimmedString(item)).filter((item) => ALL_TASKS.includes(item))
     : ALL_TASKS.slice();
   const forceWeekly = Array.isArray(body && body.tasks) && body.tasks.includes('weekly_digest');
+  const forceOwnerDigest = Array.isArray(body && body.tasks) && body.tasks.includes('owner_weekly_digest');
   const output = { ok: true, dry_run: dryRun, tasks: {} };
   if (requested.includes('appointment_reminders')) {
     output.tasks.appointment_reminders = await runAppointmentReminders(env, { dryRun });
@@ -319,6 +533,12 @@ export async function runCronTasks(env, body = {}) {
   }
   if (requested.includes('leads_nudge')) {
     output.tasks.leads_nudge = await runLeadsNudge(env, { dryRun });
+  }
+  if (requested.includes('trial_reminder')) {
+    output.tasks.trial_reminder = await runTrialReminder(env, { dryRun });
+  }
+  if (requested.includes('owner_weekly_digest')) {
+    output.tasks.owner_weekly_digest = await runOwnerWeeklyDigest(env, { dryRun, force: forceOwnerDigest });
   }
   return output;
 }

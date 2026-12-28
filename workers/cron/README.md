@@ -25,7 +25,7 @@ npx wrangler deploy --config workers/cron/wrangler.toml
 curl -X POST https://rovgo.ch/api/v1/cron/run \
   -H "Authorization: Bearer $CRON_SECRET" \
   -H "Content-Type: application/json" \
-  -d '{"dry_run":true,"tasks":["appointment_reminders","renewal_hook","weekly_digest","leads_nudge"]}'
+  -d '{"dry_run":true,"tasks":["appointment_reminders","renewal_hook","weekly_digest","leads_nudge","trial_reminder","owner_weekly_digest"]}'
 ```
 
 The endpoint fails closed with `503` if neither secret is configured, rejects query-string secrets with `400`, and requires `Authorization: Bearer <secret>`.

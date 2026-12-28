@@ -147,7 +147,7 @@ describe('SEO, AI-commerce, address, and engine upgrade', () => {
       assert.match(index, new RegExp(`hreflang="${lang}" href="https://rovgo\\.ch/${lang}/"`));
     }
     assert.match(index, /hreflang="x-default" href="https:\/\/rovgo\.ch\/"/);
-    assert.match(index, /src="\/rovgo-engine\.js\?v=20261228b"/);
+    assert.match(index, /src="\/rovgo-engine\.js\?v=20261228c"/);
     assert.equal(index.includes('{{'), false);
     assert.equal(/\b(CHE-XXX|TODO_ADDRESS|ADDRESS_LINE)\b/.test(index), false);
 
@@ -196,7 +196,7 @@ describe('SEO, AI-commerce, address, and engine upgrade', () => {
     assert.match(read('rovgo-engine.js'), /data-ch-isco-19/);
     assert.match(read('rovgo-engine.js'), /ROVGO_ENGINE_COUNTRIES/);
     assert.match(read('rovgo-engine.js'), /🌍/);
-    assert.match(read('sw.js'), /rovgo-v11-clean-ux/);
+    assert.match(read('sw.js'), /rovgo-v12-growth-engine/);
     assert.match(read('sw.js'), /\/rovgo-engine\.js/);
     assert.equal(read('sw.js'), read('public/sw.js'));
     assert.equal(FORBIDDEN.test(read('rovgo-engine.js')), false);

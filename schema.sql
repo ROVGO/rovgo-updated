@@ -71,7 +71,8 @@ CREATE TABLE IF NOT EXISTS requests (
   source TEXT DEFAULT 'web',
   source_platform TEXT DEFAULT 'rovgo',
   ecosystem_user_id TEXT,
-  canton TEXT
+  canton TEXT,
+  recurrence TEXT DEFAULT 'once'
 );
 
 CREATE TABLE IF NOT EXISTS partners (
@@ -164,6 +165,7 @@ CREATE TABLE IF NOT EXISTS referrals (
   referred_partner_id INTEGER NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending',
   rewarded INTEGER NOT NULL DEFAULT 0,
+  bonus_months INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (referrer_partner_id) REFERENCES partners(id),
   FOREIGN KEY (referred_partner_id) REFERENCES partners(id)
@@ -423,12 +425,37 @@ CREATE INDEX IF NOT EXISTS idx_strike_reports_status ON strike_reports(status);
 CREATE INDEX IF NOT EXISTS idx_strike_reports_order ON strike_reports(order_tracking_id);
 CREATE INDEX IF NOT EXISTS idx_banned_identities_hash ON banned_identities(identity_hash);
 CREATE INDEX IF NOT EXISTS idx_partners_banned ON partners(banned);
+CREATE TABLE IF NOT EXISTS reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  request_number TEXT NOT NULL,
+  partner_slug TEXT NOT NULL,
+  rating INTEGER NOT NULL,
+  comment TEXT,
+  author_initials TEXT,
+  approved INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(request_number, partner_slug)
+);
+
+CREATE TABLE IF NOT EXISTS owner_weekly_digests (
+  iso_week TEXT PRIMARY KEY,
+  sent_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_outreach_leads_nudge ON outreach_leads(nudge_sent_at);
+CREATE INDEX IF NOT EXISTS idx_requests_recurrence ON requests(recurrence);
+CREATE INDEX IF NOT EXISTS idx_reviews_slug ON reviews(partner_slug);
+CREATE INDEX IF NOT EXISTS idx_reviews_request ON reviews(request_number);
+CREATE INDEX IF NOT EXISTS idx_reviews_approved ON reviews(approved);
 
 INSERT OR IGNORE INTO pricing_config (tier, price_chf, currency) VALUES
   ('tier1', 29, 'CHF'),
   ('tier2', 14, 'CHF'),
   ('tier3', 7, 'CHF');
+
+-- Live databases receive additive columns through application ensureSchema():
+-- ALTER TABLE requests ADD COLUMN recurrence TEXT DEFAULT 'once'
+-- ALTER TABLE referrals ADD COLUMN bonus_months INTEGER NOT NULL DEFAULT 1
 
 -- Tracking IDs start at 10001. sqlite_sequence is created on the first AUTOINCREMENT insert.
 -- Application code also assigns tracking_id = max(10000, current max) + 1.
