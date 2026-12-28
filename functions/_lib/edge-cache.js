@@ -172,6 +172,14 @@ export async function putEdgeCache(request, response, env) {
   }
 }
 
+export const FOUNDER_READ_CACHE_CONTROL =
+  'public, max-age=60, stale-while-revalidate=300';
+
+function isFounderReadPath(pathname) {
+  const path = normalizePath(pathname).toLowerCase();
+  return path === '/api/v1/founder-spots' || path === '/api/v1/pricing';
+}
+
 export function applyEdgeCacheHeaders(request, headers) {
   let url;
   try {
@@ -183,6 +191,15 @@ export function applyEdgeCacheHeaders(request, headers) {
 
   if (isEdgeCacheableRequest(request)) {
     headers.set('Cache-Control', STATIC_CACHE_CONTROL);
+    return headers;
+  }
+
+  if (
+    String(request.method || 'GET').toUpperCase() === 'GET'
+    && isFounderReadPath(url.pathname)
+    && !hasPersonalQuery(url)
+  ) {
+    headers.set('Cache-Control', FOUNDER_READ_CACHE_CONTROL);
     return headers;
   }
 
