@@ -1,6 +1,6 @@
 /* ROVGO PWA shell — cache static assets, never intercept form posts. */
-const CACHE = "rovgo-v9-founder-199";
-const PRECACHE = ["/", "/index.html", "/manifest.json", "/icon-192.png", "/icon-512.png", "/icon.svg", "/favicon.svg", "/rovgo-v4-final.js", "/rovgo-v5-engine.js", "/rovgo-v6-hypergrowth.js", "/rovgo-v7-enterprise.js", "/rovgo-homepage.js", "/i18n.js", "/countries.js", "/pricingConfig.js"];
+const CACHE = "rovgo-v10-seo-engine";
+const PRECACHE = ["/", "/index.html", "/manifest.json", "/icon-192.png", "/icon-512.png", "/icon.svg", "/favicon.svg", "/rovgo-v4-final.js", "/rovgo-v5-engine.js", "/rovgo-v6-hypergrowth.js", "/rovgo-v7-enterprise.js", "/rovgo-homepage.js", "/rovgo-engine.js", "/i18n.js", "/countries.js", "/pricingConfig.js"];
 
 self.addEventListener("install", function(event) {
   event.waitUntil(

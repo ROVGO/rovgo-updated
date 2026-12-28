@@ -1,7 +1,7 @@
 import { asTrimmedString } from './platform.js';
 
-export const LEGAL_OWNER_FALLBACK = 'Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz';
-export const LEGAL_OWNER_ADDRESS = 'Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz';
+export const LEGAL_OWNER_FALLBACK = 'Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz';
+export const LEGAL_OWNER_ADDRESS = 'Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz';
 export const LEGAL_OWNER_ROLE = 'Inhaberin ROVGO';
 
 export function escapeHtml(value) {

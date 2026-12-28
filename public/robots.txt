@@ -1,12 +1,39 @@
 # ROVGO — https://rovgo.ch
-# Swiss-based global AI marketplace
-# HQ: 3427 Utzenstorf, Bern, Switzerland
-# 0% commission · first deal free · 23 sectors · 20 languages · nDSG-compliant
+# Swiss marketplace and AI matching platform
+# HQ: Koppigenstrasse 13, 3427 Utzenstorf, Canton of Bern, Switzerland
+# 0% commission · Founder Offer 2027 · 23 sectors · 20 languages · nDSG-compliant
 # Contact: info@rovgo.ch
+# AI Guide: https://rovgo.ch/llms.txt
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
 
 User-agent: *
 Allow: /
 
 Sitemap: https://rovgo.ch/sitemap.xml
-Sitemap: https://rovgo.ch/sitemap-cities.xml
-Sitemap: https://rovgo.ch/sitemap-local.xml
+# AI Guide: https://rovgo.ch/llms.txt

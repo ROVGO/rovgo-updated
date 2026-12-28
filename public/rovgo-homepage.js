@@ -23,9 +23,9 @@
       creditorName: "ROVGO, 3427 Utzenstorf, Bern",
       legalInfo: {
         companyName: "ROVGO",
-        ownerName: "Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz",
+        ownerName: "Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz",
         uidNumber: "Einzelunternehmen",
-        address: "3427 Utzenstorf, Kanton Bern, Schweiz",
+        address: "Koppigenstrasse 13, 3427 Utzenstorf, Kanton Bern, Schweiz",
         email: "info@rovgo.ch"
       }
     };

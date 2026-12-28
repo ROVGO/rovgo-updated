@@ -79,24 +79,24 @@ describe('feature 1 diplomatic privacy notice', () => {
 
 describe('feature 2 legal owner name', () => {
   it('escapes LEGAL_OWNER_NAME and keeps the clean fallback when unset', async () => {
-    assert.equal(renderLegalOwnerLine({}), 'Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz');
+    assert.equal(renderLegalOwnerLine({}), 'Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz');
     assert.equal(
       renderLegalOwnerLine({ LEGAL_OWNER_NAME: 'SARA AHMED' }),
-      'SARA AHMED, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz'
+      'SARA AHMED, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz'
     );
     assert.equal(
       renderLegalOwnerLine({ LEGAL_OWNER_NAME: 'Inhaberin: SARA AHMED' }),
-      'SARA AHMED, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz'
+      'SARA AHMED, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz'
     );
     const escaped = renderLegalOwnerLine({ LEGAL_OWNER_NAME: 'Ada <script>alert(1)</script> Owner' });
-    assert.match(escaped, /Ada &lt;script&gt;alert\(1\)&lt;\/script&gt; Owner, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz/);
+    assert.match(escaped, /Ada &lt;script&gt;alert\(1\)&lt;\/script&gt; Owner, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz/);
     assert.equal(escaped.includes('<script>'), false);
     assert.equal(escaped.includes('Inhaber:'), false);
     assert.equal(escaped.includes('Verantwortliche Person:'), false);
 
     const html = readFileSync(join(ROOT, 'impressum.html'), 'utf8');
     const injected = injectLegalOwner(html, { LEGAL_OWNER_NAME: 'Max Muster' });
-    assert.match(injected, /Max Muster, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz/);
+    assert.match(injected, /Max Muster, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz/);
     assert.match(injected, /<!--email_off-->info@rovgo\.ch<!--\/email_off-->/);
     assert.equal(injected.includes('Inhaber: Max Muster'), false);
 
@@ -115,7 +115,7 @@ describe('feature 2 legal owner name', () => {
     const html = readFileSync(join(ROOT, 'agb.html'), 'utf8');
     const owner = 'Pat $& Owner $1';
     const injected = injectLegalOwner(html, { LEGAL_OWNER_NAME: owner });
-    assert.match(injected, /Pat \$&amp; Owner \$1, Inhaberin ROVGO, Koppigenstrasse, 3427 Utzenstorf, Bern, Schweiz/);
+    assert.match(injected, /Pat \$&amp; Owner \$1, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz/);
     assert.equal(injected.includes('data-legal-owner'), true);
     assert.ok(injected.length > html.length);
 

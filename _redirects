@@ -1,5 +1,6 @@
 # Serve machine-readable and well-known files directly with HTTP 200.
 # These rules stay ahead of any later SPA fallback so agents never receive index.html.
+# Status 200 lets Cloudflare Pages serve real static files first.
 /llms.txt /llms.txt 200
 /llms-full.txt /llms-full.txt 200
 /.well-known/ai-plugin.json /.well-known/ai-plugin.json 200
@@ -14,11 +15,81 @@
 /rovgo-v6-hypergrowth.js /rovgo-v6-hypergrowth.js 200
 /rovgo-v7-enterprise.js /rovgo-v7-enterprise.js 200
 /rovgo-homepage.js /rovgo-homepage.js 200
+/rovgo-engine.js /rovgo-engine.js 200
+/sitemap.xml /sitemap.xml 200
 /sitemap-cities.xml /sitemap-cities.xml 200
 /sitemap-core.xml /sitemap-core.xml 200
+/sitemap-languages.xml /sitemap-languages.xml 200
+/sitemap-sectors.xml /sitemap-sectors.xml 200
 /sitemap-local.xml /sitemap-local.xml 200
+/robots.txt /robots.txt 200
 /cacfd2a5091778bde712875d6f581230.txt /cacfd2a5091778bde712875d6f581230.txt 200
 /BingSiteAuth.xml /BingSiteAuth.xml 200
+
+# Clean language and sector routes. Real static files, /api/*, and /.well-known/*
+# continue to win because these rewrites use status 200.
+/de /index.html 200
+/de/ /index.html 200
+/de/* /index.html 200
+/en /index.html 200
+/en/ /index.html 200
+/en/* /index.html 200
+/fr /index.html 200
+/fr/ /index.html 200
+/fr/* /index.html 200
+/it /index.html 200
+/it/ /index.html 200
+/it/* /index.html 200
+/es /index.html 200
+/es/ /index.html 200
+/es/* /index.html 200
+/ar /index.html 200
+/ar/ /index.html 200
+/ar/* /index.html 200
+/pt /index.html 200
+/pt/ /index.html 200
+/pt/* /index.html 200
+/tr /index.html 200
+/tr/ /index.html 200
+/tr/* /index.html 200
+/nl /index.html 200
+/nl/ /index.html 200
+/nl/* /index.html 200
+/pl /index.html 200
+/pl/ /index.html 200
+/pl/* /index.html 200
+/ru /index.html 200
+/ru/ /index.html 200
+/ru/* /index.html 200
+/uk /index.html 200
+/uk/ /index.html 200
+/uk/* /index.html 200
+/zh /index.html 200
+/zh/ /index.html 200
+/zh/* /index.html 200
+/ja /index.html 200
+/ja/ /index.html 200
+/ja/* /index.html 200
+/ko /index.html 200
+/ko/ /index.html 200
+/ko/* /index.html 200
+/hi /index.html 200
+/hi/ /index.html 200
+/hi/* /index.html 200
+/sv /index.html 200
+/sv/ /index.html 200
+/sv/* /index.html 200
+/el /index.html 200
+/el/ /index.html 200
+/el/* /index.html 200
+/sq /index.html 200
+/sq/ /index.html 200
+/sq/* /index.html 200
+/id /index.html 200
+/id/ /index.html 200
+/id/* /index.html 200
+/herzensprojekt /index.html 200
+/herzensprojekt/ /index.html 200
 
 http://rovgo.ch/* https://rovgo.ch/:splat 301
 http://www.rovgo.ch/* https://rovgo.ch/:splat 301
