@@ -961,7 +961,14 @@
     function syncDialFromCountry() {
       const countrySelect = document.getElementById("countrySelect");
       const dialCombo = document.getElementById("dialCodeCombo");
+      const dialHidden = document.getElementById("dialCodeSelect");
+      const prefix = document.getElementById("phonePrefix");
       if (countrySelect && dialCombo) setComboValue(dialCombo, countrySelect.value, false);
+      if (countrySelect && dialHidden) dialHidden.value = countrySelect.value || "CH";
+      if (prefix) {
+        const country = countryByIso((countrySelect && countrySelect.value) || "CH");
+        prefix.textContent = country && country.dial ? country.dial : "+41";
+      }
       syncRegionFields();
     }
 
@@ -1084,10 +1091,12 @@
         if (t[key] || translations.de[key]) el.innerHTML = t[key] || translations.de[key];
       });
       document.querySelectorAll("input, textarea").forEach(function(el) {
+        if (el.id === "mainSearch") return;
         if (el.placeholder) el.placeholder = "";
         if (el.hasAttribute("placeholder")) el.removeAttribute("placeholder");
         if (el.hasAttribute("data-i18n-placeholder")) el.removeAttribute("data-i18n-placeholder");
       });
+      startSearchPlaceholderRotation();
       document.querySelectorAll("[data-i18n-aria]").forEach(function(el) {
         const key = el.dataset.i18nAria;
         if (t[key] || translations.de[key]) el.setAttribute("aria-label", t[key] || translations.de[key]);
@@ -1324,9 +1333,39 @@
           if (profession) profession.value = "";
           jumpToRequestForm();
         }
-        card.addEventListener("click", activate);
+        card.addEventListener("click", function(e) {
+          if (e.target.closest(".sector-chip")) return;
+          activate();
+        });
         card.addEventListener("keydown", function(e) {
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
+        });
+        card.querySelectorAll(".sector-chip").forEach(function(chip) {
+          chip.addEventListener("click", function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const code = card.getAttribute("data-noga");
+            if (chip.classList.contains("sector-chip-more")) {
+              expandSectors(true);
+              const search = document.getElementById("mainSearch");
+              const sector = efzApi() && efzApi().SECTORS
+                ? (efzApi().SECTORS.find(function(item) { return (item.noga === "OTHER" ? "ROVGO" : item.noga) === code; }) || {})
+                : {};
+              const query = sector.human || sector.official || "";
+              if (search) {
+                search.value = query;
+                search.focus();
+              }
+              if (query) runUnifiedSearch(query, false);
+              const sectors = document.getElementById("sectorsSection");
+              if (sectors) sectors.scrollIntoView({ behavior: "smooth", block: "start" });
+              return;
+            }
+            setSelectedSector(code);
+            const profession = document.getElementById("professionInput");
+            if (profession) profession.value = chip.getAttribute("data-profession") || chip.textContent || "";
+            jumpToRequestForm();
+          });
         });
       });
     }
@@ -1667,7 +1706,7 @@
         postalCode: (form.querySelector('[name="postal_code"]') || {}).value || "",
         profession: (form.querySelector('[name="profession"]') || {}).value || "",
         preferEfzEba: Boolean((form.querySelector('[name="preferEfzEba"]') || {}).checked),
-        activeTab: (form.querySelector('[name="active_tab"]') || {}).value || "Kostenlos anmelden",
+        activeTab: (form.querySelector('[name="active_tab"]') || {}).value || "Anmeldung",
         leadPriority: (form.querySelector('[name="rovgo_lead_priority"]') || {}).value || "",
         referredBy: (form.querySelector('[name="referred_by"]') || {}).value || "",
         recurrence: (form.querySelector('[name="recurrence"]') || {}).value || "once"
@@ -1706,6 +1745,7 @@
       const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       form.querySelectorAll("input, textarea, select").forEach(function(field) {
         if (field.name === "accountType") {
+          if (triActiveTab !== "anmeldung") return;
           const accountValue = (field.value || "").trim();
           if (!accountValue) {
             const toggle = document.querySelector(".account-toggle");
@@ -1824,6 +1864,22 @@
       if (emailStatus === "sent") extra = "<br><br>" + tget("emailSent");
       else if (emailStatus === "failed") extra = "<br><br>" + tget("emailError");
       el.innerHTML = "<strong>" + tget("confirmTitle") + "</strong><br><br>" + tget("confirmText") + "<br><br><strong>" + tget("refNumber") + ": " + ref + "</strong>" + extra;
+      if (el.id === "mainConfirm") {
+        const trackBtn = document.createElement("button");
+        trackBtn.type = "button";
+        trackBtn.className = "btn-secondary";
+        trackBtn.id = "confirmTrackBtn";
+        trackBtn.textContent = tget("trackTitle");
+        trackBtn.addEventListener("click", function() {
+          const track = document.getElementById("trackInput");
+          if (track) track.value = String(ref);
+          const section = document.getElementById("trackSection");
+          if (section) section.scrollIntoView({ behavior: "smooth", block: "start" });
+          if (typeof runTrackLookup === "function") runTrackLookup(true);
+        });
+        el.appendChild(document.createElement("br"));
+        el.appendChild(trackBtn);
+      }
       el.style.display = "block";
       styleInlineRovgo(el);
     }
@@ -1861,7 +1917,7 @@
       if (!order || order.type === "herzensprojekt") return;
       const honeypot = ((document.querySelector('#mainForm input[name="honeypot"]') || {}).value || "").trim();
       if (honeypot) return;
-      const tab = order.activeTab === "Anfrage senden" ? "Anfrage senden" : "Kostenlos anmelden";
+      const tab = order.activeTab === "Anfrage senden" ? "Anfrage senden" : "Anmeldung";
       const payload = {
         description: [order.description || "", order.profession ? ("Beruf: " + order.profession) : "", order.preferEfzEba ? "Bevorzugt mit EFZ / EBA" : ""].filter(Boolean).join("\n"),
         sector: order.sector || "",
@@ -2238,6 +2294,7 @@
         timeline.classList.remove("open");
         timeline.replaceChildren();
       }
+      setTrackActionsVisible(false);
       if (!num) {
         lastTrackedOrder = null;
         lastTrackedNumber = "";
@@ -2259,6 +2316,7 @@
         res.textContent = tget("detailStatus") + ": " + statusLabel + " · " + (order.reference || num);
         res.style.color = "#16a34a";
         renderTrackTimeline(order, num);
+        setTrackActionsVisible(true);
       } else if (showEmptyError || num.length >= 5) {
         lastTrackedOrder = null;
         lastTrackedNumber = "";
@@ -2739,6 +2797,13 @@
       chatInput.value = "";
       appendAiReply(item, chatHistory.length - 1);
       chatMessages.scrollTop = chatMessages.scrollHeight;
+      const code = matchAiSector(text);
+      if (code) setSelectedSector(code);
+      const hits = searchCatalog(text, { limit: 1 });
+      const profession = document.getElementById("professionInput");
+      if (profession && hits[0] && hits[0].type === "profession") profession.value = hits[0].title;
+      const desc = document.getElementById("descInput");
+      if (desc) desc.value = text;
     });
     chatInput.addEventListener("keypress", function(e) { if (e.key === "Enter") document.getElementById("chatSend").click(); });
 
@@ -2875,7 +2940,7 @@
     function syncTriCard() {
       const card = document.getElementById("partner");
       if (!card || !card.classList.contains("tri-card")) return;
-      const tab = triActiveTab === "kostenlos" ? "kostenlos" : "anfrage";
+      const tab = triActiveTab === "anmeldung" ? "anmeldung" : "anfrage";
       card.querySelectorAll("[data-tri-tab]").forEach(function(btn) {
         const on = btn.getAttribute("data-tri-tab") === tab;
         btn.setAttribute("aria-selected", on ? "true" : "false");
@@ -2885,26 +2950,28 @@
       const mainPanel = document.getElementById("triPanelMain");
       if (mainPanel) {
         mainPanel.hidden = false;
-        mainPanel.setAttribute("aria-labelledby", tab === "anfrage" ? "tabAnfrage" : "tabKostenlos");
+        mainPanel.setAttribute("aria-labelledby", tab === "anfrage" ? "tabAnfrage" : "tabAnmeldung");
       }
       const subtitle = document.getElementById("triCardSubtitle");
       if (subtitle) {
         subtitle.textContent = tab === "anfrage"
-          ? triText("tabRequestSubtitle", "Detaillierte Kundenanfrage inklusive wiederkehrendem Auftrag")
-          : triText("tabSignupSubtitle", "Anbieter-Anmeldung mit vollständigem Profil");
+          ? triText("tabRequestSubtitle", "Beschreiben Sie den Auftrag. Wir leiten ihn an passende Anbieter weiter.")
+          : triText("tabSignupSubtitle", "Ihr Anbieterprofil");
       }
-      const activeName = tab === "anfrage" ? "Anfrage senden" : "Kostenlos anmelden";
+      const activeName = tab === "anfrage" ? "Anfrage senden" : "Anmeldung";
       const hidden = document.getElementById("activeTabInput");
       if (hidden) { hidden.value = activeName; hidden.setAttribute("value", activeName); }
       const submit = document.getElementById("mainFormSubmit");
       if (submit) {
-        submit.textContent = tab === "anfrage" ? triText("sendRequest", "Anfrage senden") : triText("tabFreeSubmit", "Jetzt kostenlos anmelden");
+        submit.textContent = tab === "anfrage" ? triText("sendRequest", "Anfrage senden") : triText("tabFreeSubmit", "Anmeldung");
       }
       const recurrenceGroup = document.getElementById("recurrenceGroup");
       if (recurrenceGroup) recurrenceGroup.hidden = tab !== "anfrage";
+      const accountBlock = document.getElementById("accountTypeBlock");
+      if (accountBlock) accountBlock.hidden = tab !== "anmeldung";
     }
     function setTriTab(tab, focusTab) {
-      if (tab !== "kostenlos" && tab !== "anfrage") tab = "anfrage";
+      if (tab !== "anmeldung" && tab !== "anfrage") tab = "anfrage";
       triActiveTab = tab; syncTriCard();
       if (focusTab) { const btn = document.querySelector('[data-tri-tab="' + tab + '"]'); if (btn) btn.focus(); }
     }
@@ -2916,7 +2983,7 @@
         if (btn) setTriTab(btn.getAttribute("data-tri-tab"), false);
       });
       list.addEventListener("keydown", function(e) {
-        const order = ["anfrage", "kostenlos"];
+        const order = ["anfrage", "anmeldung"];
         const rtl = document.documentElement.dir === "rtl";
         let idx = order.indexOf(triActiveTab);
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
@@ -2929,6 +2996,82 @@
       syncTriCard();
     }
     setupTriCard();
+
+    function setTrackActionsVisible(on) {
+      const box = document.getElementById("trackActions");
+      if (box) box.classList.toggle("is-visible", !!on);
+      const legacyPrint = document.getElementById("rovgo-print-receipt");
+      if (legacyPrint) legacyPrint.hidden = !on;
+    }
+    const trackPrintBtn = document.getElementById("trackPrintBtn");
+    if (trackPrintBtn) trackPrintBtn.addEventListener("click", function() {
+      try { window.print(); } catch (err) {}
+    });
+    const trackShareBtn = document.getElementById("trackShareBtn");
+    if (trackShareBtn) trackShareBtn.addEventListener("click", function() {
+      const ref = lastTrackedNumber || (lastTrackedOrder && lastTrackedOrder.reference) || "";
+      if (!ref) return;
+      const payload = trackingShareUrl(ref);
+      if (navigator.share) {
+        navigator.share({ title: "ROVGO", text: String(ref), url: payload }).catch(function() {
+          copyTextSafe(payload);
+        });
+      } else {
+        copyTextSafe(payload);
+      }
+    });
+
+    let searchPlaceholderTimer = 0;
+    let searchPlaceholderIndex = 0;
+    function startSearchPlaceholderRotation() {
+      const input = document.getElementById("mainSearch");
+      if (!input) return;
+      const keys = ["searchPh1", "searchPh2", "searchPh3"];
+      function tick() {
+        if (document.activeElement === input || String(input.value || "").trim()) return;
+        const key = keys[searchPlaceholderIndex % keys.length];
+        input.setAttribute("placeholder", tget(key) || "z. B. Maler …");
+        searchPlaceholderIndex += 1;
+      }
+      tick();
+      if (searchPlaceholderTimer) window.clearInterval(searchPlaceholderTimer);
+      searchPlaceholderTimer = window.setInterval(tick, 2800);
+    }
+
+    function renderFooterSocial() {
+      const host = document.getElementById("footerSocial");
+      if (!host) return;
+      const list = Array.isArray(window.ROVGO_SOCIAL) ? window.ROVGO_SOCIAL.filter(function(item) {
+        return item && item.href;
+      }) : [];
+      host.replaceChildren();
+      if (!list.length) {
+        for (let i = 0; i < 3; i += 1) {
+          const slot = document.createElement("span");
+          slot.setAttribute("aria-hidden", "true");
+          host.appendChild(slot);
+        }
+        return;
+      }
+      list.forEach(function(item) {
+        const link = document.createElement("a");
+        link.href = item.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = item.label || item.href;
+        host.appendChild(link);
+      });
+    }
+    renderFooterSocial();
+
+    const headerSignupCta = document.getElementById("headerSignupCta");
+    if (headerSignupCta) {
+      headerSignupCta.addEventListener("click", function(e) {
+        e.preventDefault();
+        setTriTab("anmeldung", false);
+        jumpToRequestForm();
+      });
+    }
 
     window.ROVGO_runUnifiedSearch = runUnifiedSearch;
     applyLang("de");

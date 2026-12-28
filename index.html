@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z.</title>
-  <meta name="description" content="ROVGO – Schweizer & globaler Marktplatz für Menschen & KI. 20 Sprachen, 0% Provision, 3 Monate gratis für die ersten 199 Anbieter, nDSG-konform." />
+  <meta name="description" content="ROVGO – Schweizer Marktplatz für Menschen und KI. 20 Sprachen, 23 Branchen (NOGA), nDSG-konform, Sitz in Utzenstorf BE." />
   <link rel="canonical" href="https://rovgo.ch/" />
   <link rel="alternate" type="text/plain" href="https://rovgo.ch/llms.txt" title="ROVGO AI Guide" />
   <link rel="alternate" hreflang="de" href="https://rovgo.ch/de/" />
@@ -31,13 +31,14 @@
   <link rel="alternate" hreflang="x-default" href="https://rovgo.ch/" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/rovgo-ds.css?v=20261228g" />
   <meta name="theme-color" content="#E05A50" />
   <meta name="msvalidate.01" content="2A8FB52AA7B700126FCED928B83D4268" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="ROVGO" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <meta property="og:title" content="ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z." />
-  <meta property="og:description" content="Schweizer & globaler Marktplatz für Menschen & KI. 0% Provision, 3 Monate gratis für die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen), danach faires 4-Stufen-Abo (CH/LI CHF 14.90 / 29.–). nDSG-konform. Koppigenstrasse 13, 3427 Utzenstorf, Bern." />
+  <meta property="og:description" content="Schweizer Marktplatz für Menschen und KI. 23 Branchen (NOGA), rund 85 Berufe (EFZ / EBA), nDSG-konform. Koppigenstrasse 13, 3427 Utzenstorf, Bern." />
   <meta property="og:url" content="https://rovgo.ch/" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://rovgo.ch/og-image.png" />
@@ -47,7 +48,7 @@
   <meta property="og:site_name" content="ROVGO" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z." />
-  <meta name="twitter:description" content="Schweizer & globaler Marktplatz für Menschen & KI. 0% Provision, 3 Monate gratis für die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen), danach faires 4-Stufen-Abo (CH/LI CHF 14.90 / 29.–). nDSG-konform." />
+  <meta name="twitter:description" content="Schweizer Marktplatz für Menschen und KI. 23 Branchen (NOGA), rund 85 Berufe (EFZ / EBA), nDSG-konform." />
   <meta name="twitter:image" content="https://rovgo.ch/og-image.png" />
 
   <script type="application/ld+json">
@@ -80,6 +81,7 @@
         "knowsAbout": ["NOGA 2025", "CH-ISCO-19", "EFZ", "EBA", "UID", "nDSG"],
         "knowsLanguage": ["de","en","fr","it","es","ar","pt","tr","nl","pl","ru","uk","zh","ja","ko","hi","sv","el","sq","id"],
         "areaServed": "Worldwide",
+        "sameAs": [],
         "identifier": {
           "@type": "PropertyValue",
           "propertyID": "Rechtsform",
@@ -239,531 +241,12 @@
     ]
   }
   </script>
-
-  <style>
-    :root {
-      --red: #E05A50;
-      --red-dark: #c94b42;
-      --hero: #111111;
-      --bg: #f6f6f4;
-      --white: #ffffff;
-      --text: #1c1f23;
-      --muted: #646c73;
-      --border: #dfe3e8;
-      --dark: #181a1f;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    html, body { max-width: 100%; overflow-x: hidden; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; }
-    body[dir="rtl"] { font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
-    .logo, .rovgo-brand, .rovgo-inline { direction: ltr; unicode-bidi: isolate; }
-    .rovgo-brand { display: inline-flex; align-items: baseline; gap: 3px; font-weight: 900; color: var(--red) !important; letter-spacing: 0.4px; text-decoration: none; }
-    .rovgo-square { display: inline-block; width: 7px; height: 7px; background: var(--red); border-radius: 1.5px; }
-    .rovgo-inline { font-weight: 800; color: #E05A50; letter-spacing: 0.3px; }
-    input, select, textarea {
-      background-color: #ffffff !important;
-      background: #ffffff !important;
-      border: 1px solid #cbd5e1 !important;
-      border-radius: 8px !important;
-      padding: 11px 14px !important;
-      color: #1e293b !important;
-      font-size: 14px;
-      width: 100%;
-      box-sizing: border-box;
-      caret-color: #E05A50;
-      transition: border-color 0.12s ease, box-shadow 0.12s ease;
-    }
-    input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]):focus,
-    textarea:focus, select:focus {
-      outline: none;
-      border-color: #E05A50 !important;
-      box-shadow: 0 0 0 3px rgba(224, 90, 80, 0.18);
-      caret-color: #E05A50;
-    }
-    .field-label, .form-group label, .inline-field label, .desc-box label, .quick-field label, .search-field label, .chat-field label, .track-field label, .card .field-label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 6px;
-      font-size: 14px;
-      color: #111111;
-    }
-    .quick-field, .search-field, .chat-field, .track-field { display: flex; flex-direction: column; flex: 1 1 180px; min-width: 0; }
-    .combo-search-label { display: block; padding: 8px 12px 0; font-size: 12px; font-weight: 700; color: #374151; }
-    .swiss-trust-strip {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
-      max-width: 1000px; margin: 0 auto 14px; padding: 0 12px;
-    }
-    .swiss-trust-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 12px; border-radius: 999px;
-      border: 1px solid #86efac; background: #f0fdf4; color: #15803d;
-      font-size: 13px; font-weight: 700; line-height: 1.3;
-    }
-    .swiss-trust-badge::before {
-      content: ""; width: 8px; height: 8px; border-radius: 50%; background: #16a34a; flex: 0 0 auto;
-    }
-    .founder-spots-live {
-      min-height: 22px; margin: -6px auto 12px; max-width: 1000px; padding: 0 12px;
-      text-align: center; font-size: 13px; font-weight: 700; color: #9a3412; line-height: 1.45;
-    }
-    .founder-spots-live-modal { margin: 0 0 12px; max-width: none; padding: 0; }
-    .desc-assist-status { min-height: 18px; margin-top: 8px; font-size: 13px; font-weight: 600; color: #374151; }
-    .desc-assist-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .desc-assist-actions[hidden] { display: none !important; }
-    .desc-undo-btn, .desc-sector-pill {
-      min-height: 36px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
-      border: 1.5px solid #D52B1E; background: #fff; color: #111; font-weight: 700; font-size: 13px;
-    }
-    .desc-sector-pill { border-color: #16a34a; color: #15803d; background: #f0fdf4; }
-    input[type="radio"], input[type="checkbox"] {
-      width: auto !important;
-      padding: 0 !important;
-      margin: 0;
-      accent-color: var(--red);
-    }
-    .choice-row { display: flex; gap: 20px; margin-top: 6px; flex-wrap: wrap; }
-    .choice-row label { display: inline-flex !important; align-items: center; gap: 6px; margin: 0; font-weight: 500; }
-    input.field-error, select.field-error, textarea.field-error {
-      border-color: #dc2626 !important;
-      box-shadow: 0 0 0 3px rgba(220,38,38,0.12);
-    }
-    header { position: sticky; top: 0; z-index: 100; background: rgba(246,246,244,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(0,0,0,0.06); padding: 14px 32px; }
-    .header-inner { max-width: 1240px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-    .header-logo { font-size: 26px; }
-    .lang-bar { display: flex; align-items: center; gap: 6px; background: #fff; padding: 6px 14px; border-radius: 30px; border: 1px solid var(--border); font-size: 12.5px; font-weight: 700; position: relative; }
-    .lang-bar button { background: none; border: none; cursor: pointer; color: var(--muted); font-weight: 700; padding: 3px 8px; border-radius: 12px; font-size: 12px; }
-    .lang-bar button.active { background: var(--red); color: #fff; }
-    .btn-partner { background: var(--red); color: #fff; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; border: none; cursor: pointer; }
-    .btn-partner:hover { background: var(--red-dark); }
-    .quick-request { max-width: 880px; margin: 18px auto 0; padding: 0 20px; }
-    .quick-request-card { background: #fff; border: 2px solid var(--red); border-radius: 14px; padding: 16px; box-shadow: 0 10px 25px rgba(224,90,80,0.08); }
-    .quick-request-card h2 { margin: 0 0 8px; font-size: 18px; color: var(--red); text-align: start; }
-    .quick-request-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .quick-request-row input { flex: 1 1 180px; min-height: 44px; }
-    .quick-request-row button { background: var(--red); color: #fff; border: none; min-height: 44px; padding: 0 18px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-    .quick-request .privacy-note { text-align: start; }
-    .quick-request .hp { position: absolute; left: -9999px; }
-    [dir="rtl"] .quick-request-card, [dir="rtl"] .quick-request-card h2, [dir="rtl"] .quick-request .privacy-note { text-align: start; }
-    @media (max-width: 640px) { .quick-request-row { flex-direction: column; } .quick-request-row button { width: 100%; } }
-    .hero { max-width: 880px; margin: 48px auto 36px; padding: 0 20px; text-align: center; }
-    .hero-badge { display: inline-block; color: var(--red); background: rgba(224,90,80,0.08); border: 1px solid rgba(224,90,80,0.25); padding: 5px 15px; border-radius: 20px; font-size: 12.5px; font-weight: 700; margin-bottom: 16px; }
-    .hero .hero-title { font-size: clamp(28px, 5vw, 44px); font-weight: 800; line-height: 1.18; margin-bottom: 14px; color: #111111; }
-    .hero p { font-size: 15.5px; color: var(--muted); margin-bottom: 6px; }
-    .main-search { max-width: 720px; margin: 26px auto 0; display: flex; gap: 8px; background: #fff; padding: 6px; border-radius: 12px; border: 2px solid var(--red); box-shadow: 0 10px 25px rgba(224,90,80,0.08); position: relative; }
-    .main-search input { border: none !important; box-shadow: none !important; padding: 10px 14px !important; font-size: 15px; }
-    .main-search button { background: var(--red); color: #fff; border: none; padding: 0 26px; min-height: 44px; border-radius: 8px; font-weight: 700; font-size: 15px; cursor: pointer; }
-    .search-suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; margin-top: 4px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); display: none; z-index: 10; max-height: 200px; overflow-y: auto; }
-    .search-suggestions div { padding: 10px 14px; cursor: pointer; }
-    .search-suggestions div:hover { background: #fef2f2; }
-    .section-wrap { max-width: 1240px; margin: 40px auto; padding: 0 24px; }
-    .grid-4, .sector-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .card { background: #ffffff; border: 1px solid #e6ebf0; border-radius: 12px; padding: 18px 16px; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s; cursor: pointer; }
-    .card:hover, .card:focus-visible { transform: translateY(-2px); border-color: #f0b8b3; background: #fffafa; box-shadow: 0 8px 20px rgba(224,90,80,0.08); outline: none; }
-    .card h3 { font-size: 16px; margin-bottom: 6px; color: #E05A50; font-weight: 800; line-height: 1.3; }
-    .card .noga-official { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.4; }
-    .card p { font-size: 13px; color: var(--muted); margin-bottom: 0; }
-    .sectors-more { margin-top: 16px; }
-    .sectors-more[hidden] { display: none !important; }
-    .sectors-toggle-wrap { display: flex; justify-content: center; margin-top: 16px; }
-    .sectors-toggle, .cities-toggle {
-      min-height: 44px; padding: 10px 16px; border-radius: 999px; cursor: pointer;
-      border: 1.5px solid #E05A50; background: #fff; color: #111; font-weight: 700; font-size: 14px;
-    }
-    .account-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .account-toggle-btn {
-      min-height: 44px; border-radius: 10px; border: 1.5px solid #374151; background: #fff;
-      color: #111; font-weight: 700; cursor: pointer;
-    }
-    .account-toggle-btn.is-active { border-color: #E05A50; background: #fff5f4; box-shadow: inset 0 -3px 0 #E05A50; }
-    .form-trust-note { margin: 10px 0 0; text-align: center; font-size: 13px; font-weight: 700; color: #065f46; }
-    .search-status { max-width: 720px; margin: 10px auto 0; font-size: 13px; font-weight: 700; color: #9a3412; min-height: 18px; }
-    .profession-suggest { position: relative; }
-    .profession-suggest .suggestions { position: absolute; left: 0; right: 0; z-index: 12; }
-    .ai-banner { background: #FFFFFF; color: #111111; border: 1px solid #E05A50; border-radius: 12px; padding: 20px 18px 16px; text-align: center; margin: 28px auto 10px; max-width: 900px; }
-    .ai-banner h2 { font-size: 22px; margin-bottom: 6px; color: #E05A50; }
-    .ai-banner p { opacity: 1; color: #111111; margin-bottom: 12px; font-size: 15px; }
-    .ai-banner button { background: var(--red); color: #fff; border: none; padding: 9px 18px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
-    .ai-banner button:hover { background: var(--red-dark); }
-    .ai-chat-box { margin-top: 8px !important; }
-    .form-box { max-width: 720px; margin: 40px auto; background: #ffffff !important; border: 1px solid #cbd5e1; border-radius: 14px; padding: 30px; }
-    .form-box.chat-box { padding: 16px 20px; transition: padding 0.28s ease; }
-    .form-box.chat-box.has-messages { padding: 30px; }
-    .chat-messages {
-      height: 420px; overflow-y: auto; background: #fafafa; border-radius: 8px;
-      padding: 12px; margin-bottom: 12px; border: 1px solid #e5e7eb;
-      transition: height 0.28s ease, padding 0.28s ease, margin 0.28s ease, opacity 0.28s ease;
-    }
-    .chat-box.is-empty .chat-messages,
-    .chat-messages.is-empty {
-      display: none; height: 0; min-height: 0; margin: 0; padding: 0; border: 0; overflow: hidden;
-    }
-    .form-box h2 { color: #E05A50; }
-    #faqSection details, #faqSection summary, #faqSection p { unicode-bidi: isolate; }
-    [dir="rtl"] #faqSection,
-    [dir="rtl"] #faqSection details,
-    [dir="rtl"] #faqSection summary,
-    [dir="rtl"] #faqSection h2,
-    [dir="rtl"] #faqSection p { direction: rtl; text-align: start; }
-    #faqSection summary .rovgo-inline,
-    #faqSection summary .latin-isolate { direction: ltr; unicode-bidi: isolate; }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
-    .desc-box { border: 1px solid #d7dee6; background: #fbfcfd; border-radius: 12px; padding: 16px; margin-bottom: 24px; }
-    .inline-field { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-    .inline-field label { flex: 0 0 148px; margin: 0; font-weight: 600; font-size: 14px; }
-    .inline-field input { flex: 1; min-width: 0; }
-    .phone-row { display: flex; gap: 8px; align-items: stretch; }
-    .phone-row select, .phone-row .combo { flex: 0 0 168px; width: 168px; }
-    .phone-row input { flex: 1; min-width: 0; }
-    .combo { position: relative; width: 100%; }
-    .combo-toggle { width: 100%; min-height: 44px; text-align: start; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 11px 14px; color: #1e293b; font-size: 14px; cursor: pointer; }
-    .combo-toggle:focus { outline: 2px solid rgba(224,90,80,0.35); outline-offset: 1px; }
-    .combo-panel { display: none; position: absolute; z-index: 50; inset-inline: 0; top: calc(100% + 4px); background: #fff; border: 1px solid #dfe3e8; border-radius: 10px; box-shadow: 0 10px 24px rgba(0,0,0,0.12); overflow: hidden; }
-    .combo.open .combo-panel { display: flex; flex-direction: column; }
-    .combo-search { border-radius: 0 !important; border: 0 !important; border-bottom: 1px solid #e5e7eb !important; box-shadow: none !important; }
-    .combo-list { max-height: 240px; overflow-y: auto; }
-    .combo-option { padding: 9px 12px; cursor: pointer; font-size: 14px; text-align: start; }
-    .combo-option:hover, .combo-option.active, .combo-option[aria-selected="true"] { background: #fef2f2; }
-    .company-fields { display: none; }
-    .company-fields.open { display: block; }
-    .pay-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pay-badges, .pay-secure-icons { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-    .pay-svg { display: block; height: 22px; width: auto; }
-    @media (min-width: 768px) {
-      .pay-line { flex-wrap: nowrap; gap: 6px; }
-      .pay-badges, .pay-secure-icons { flex-wrap: nowrap; flex-shrink: 0; gap: 3px; }
-      .pay-line .pay-svg, .pay-secure-line .pay-svg { height: 18px; }
-      .pay-line > [data-i18n], .pay-secure-line > [data-i18n] { white-space: nowrap; font-size: 13.5px; }
-    }
-    .pay-secure-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
-    .form-alert { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 10px; padding: 12px 14px; margin: 0 0 14px; font-size: 14px; }
-    .form-alert.open { display: block; }
-    .suggestions { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; margin-top: 6px; max-height: 160px; overflow-y: auto; display: none; }
-    .suggestions div { padding: 8px 12px; cursor: pointer; }
-    .suggestions div:hover { background: #fef2f2; }
-    .btn-submit { width: 100%; background: var(--red); color: #fff; border: none; padding: 13px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 8px; }
-    .privacy-note { font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center; }
-    footer .privacy-note { color: #d1d5db; max-width: 860px; margin: 18px auto 0; line-height: 1.55; }
-    .confirmation { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 16px; margin-top: 16px; display: none; }
-    textarea.ai-highlight {
-      border-color: #E05A50 !important;
-      box-shadow: 0 0 0 3px rgba(224,90,80,0.18) !important;
-    }
-    .ai-msg-row { margin: 8px 0; }
-    .ai-msg-row.user { text-align: end; }
-    .ai-msg-row.agent { text-align: start; }
-    .ai-user-bubble {
-      background: var(--red); color: #fff; padding: 10px 14px; border-radius: 16px;
-      display: inline-block; max-width: 86%; text-align: start;
-    }
-    .ai-reply-card {
-      background: #fff; border: 1px solid #E05A50; border-radius: 12px;
-      padding: 12px 14px; display: inline-block; max-width: 96%; text-align: start;
-    }
-    .ai-reply-card h4 { color: #E05A50; font-size: 14px; margin: 0 0 6px; }
-    .ai-reply-card p { font-size: 14px; color: #1c1f23; margin: 0 0 8px; }
-    .ai-qualify {
-      display: inline-block; background: rgba(224,90,80,0.08); border: 1px solid rgba(224,90,80,0.25);
-      color: #9a3412; border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 700; margin: 4px 0 10px;
-    }
-    .ai-form-btn {
-      background: var(--red); color: #fff; border: none; border-radius: 8px;
-      padding: 8px 12px; font-weight: 700; font-size: 13px; cursor: pointer;
-    }
-    .ai-analysis-card {
-      background: #fff; border: 1px solid #E05A50; border-radius: 12px;
-      padding: 14px 14px 12px; display: inline-block; max-width: 96%; text-align: start;
-      box-shadow: 0 8px 18px rgba(224,90,80,0.08);
-    }
-    .ai-analysis-card h4 { color: #E05A50; font-size: 14px; margin: 0 0 8px; }
-    .ai-analysis-card .ai-sector-line { font-size: 14px; font-weight: 700; color: #1c1f23; margin: 0 0 8px; }
-    .ai-analysis-card .ai-summary-label { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 4px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .ai-analysis-card p { font-size: 14px; color: #1c1f23; margin: 0 0 8px; }
-    .ai-analysis-card .ai-form-btn { width: 100%; padding: 10px 12px; }
-    .ai-analysis-card .ai-qualify { display: inline-block; }
-    .ai-followup {
-      font-size: 14px; font-weight: 700; color: #1c1f23; margin: 4px 0 8px;
-    }
-    .ai-quick-replies {
-      display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; justify-content: flex-start;
-    }
-    .ai-quick-btn {
-      appearance: none; -webkit-appearance: none;
-      background: #ffffff; color: #1c1f23;
-      border: 1px solid #E05A50; border-radius: 999px;
-      padding: 7px 12px; min-height: 34px; width: auto;
-      font-size: 13px; font-weight: 700; line-height: 1.2;
-      cursor: pointer; box-shadow: none;
-    }
-    .ai-quick-btn:hover,
-    .ai-quick-btn:focus-visible {
-      background: #ffffff; color: #1c1f23; border-color: #E05A50;
-      box-shadow: 0 0 0 3px rgba(224,90,80,0.16); outline: none;
-    }
-    .ai-quick-btn.is-selected,
-    .ai-quick-btn.is-selected:hover,
-    .ai-quick-btn.is-selected:focus-visible {
-      background: #E05A50; color: #ffffff; border-color: #E05A50;
-      box-shadow: 0 0 0 3px rgba(224,90,80,0.18);
-    }
-    .ai-advisor-confirm {
-      display: none; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
-      border-radius: 8px; padding: 8px 10px; font-size: 13px; font-weight: 700; margin: 2px 0 6px;
-    }
-    .ai-advisor-confirm.is-visible { display: block; }
-    .ai-advisor-hint { font-size: 12px; color: var(--muted); margin: 0; }
-    [dir="rtl"] .ai-analysis-card,
-    [dir="rtl"] .ai-followup,
-    [dir="rtl"] .ai-quick-replies,
-    [dir="rtl"] .ai-advisor-confirm,
-    [dir="rtl"] .ai-advisor-hint { direction: rtl; text-align: start; }
-    .partner-upsell {
-      background: #FFFFFF; border: 1px solid #E05A50; border-radius: 12px;
-      padding: 18px 16px; margin-top: 14px; text-align: start;
-    }
-    .partner-upsell h3 { color: #E05A50; font-size: 18px; margin: 0 0 8px; }
-    .partner-upsell p, .partner-upsell li { font-size: 14px; color: #1c1f23; }
-    .partner-upsell ul { margin: 8px 0 12px 18px; }
-    .partner-upsell .upsell-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
-    .partner-upsell .btn-submit { margin-top: 4px; }
-    .geo-price { font-size: 18px; font-weight: 800; color: #E05A50; margin: 6px 0 8px; line-height: 1.4; }
-    .payment-tier-wrap { margin: 0 0 10px; }
-    .payment-tier-wrap label { display: block; font-size: 13px; font-weight: 700; color: #374151; margin: 0 0 6px; }
-    .payment-tier-wrap select { width: 100%; max-width: 100%; }
-    .geo-tiers { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-    .geo-free { font-weight: 700; color: #9a3412; margin-bottom: 10px; }
-    .payment-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
-    .founder-banner { margin: 0 auto 14px; max-width: 1000px; padding: 10px 14px; text-align: center; background: #fff7ed; color: #9a3412; border: 1px solid #fdba74; border-radius: 12px; font-size: 14px; font-weight: 700; line-height: 1.45; }
-    html[dir="rtl"] .founder-banner, [dir="rtl"] .founder-banner { text-align: center; }
-    .founder-banner-modal { margin: 0 0 12px; max-width: none; }
-    .payment-account-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 10px; }
-    .payment-account-option { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 10px; background: #fff; cursor: pointer; text-align: start; }
-    .payment-account-option.is-active { border-color: #E05A50; background: #fff5f4; }
-    .payment-account-option strong { font-size: 13px; color: #111827; }
-    .payment-account-option span { font-size: 12px; color: #4b5563; font-weight: 500; }
-    .founder-guarantee { font-size: 13px; color: #065f46; background: #ecfdf5; border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; }
-    .payment-contact-line { font-size: 13px; }
-    .payment-herzens-link { display: inline-block; margin: 4px 0 10px; font-size: 13px; font-weight: 700; color: #9a3412; }
-    @media (max-width:640px) {
-      .founder-banner { font-size: 13px; padding: 9px 10px; margin-bottom: 10px; }
-      .payment-account-grid { grid-template-columns: 1fr; }
-      .geo-price { font-size: 16px; }
-    }
-    .stars { display: flex; gap: 6px; font-size: 24px; cursor: pointer; }
-    .stars span { color: #ddd; }
-    .stars span.active { color: #f59e0b; }
-    .review-order-field { margin-bottom: 12px; }
-    .review-order-field label { font-weight: 500; font-size: 13px; color: var(--muted); }
-    .review-order-field input { max-width: 220px; }
-    .verified-review-pill {
-      display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
-      padding: 4px 10px; border-radius: 999px; border: 1px solid #86efac;
-      background: #f0fdf4; color: #166534; font-size: 13px; font-weight: 600;
-    }
-    .verified-review-pill[hidden] { display: none; }
-    @media (max-width: 768px) {
-      .review-order-field input { max-width: 100%; }
-    }
-    footer { background: var(--dark); color: #9ca3af; padding: 48px 24px 32px; margin-top: 60px; text-align: center; }
-    .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 18px; font-size: 13.5px; margin-bottom: 18px; }
-    .footer-links a { color: #e5e7eb; text-decoration: none; }
-    .footer-links a:hover { color: var(--red); }
-    .pay-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
-    .pay-pill { background: #232730; border: 1px solid #323744; color: #f3f4f6; padding: 4px 11px; border-radius: 6px; font-size: 12px; }
-    .mobile-sticky { display: none; }
-    .track-details { margin-top: 12px; text-align: start; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; display: none; }
-    .track-details.open { display: block; }
-    .track-details p { font-size: 14px; margin-bottom: 6px; font-weight: 500; }
-    .track-timeline { margin-top: 14px; text-align: start; background: #fff; border: 1px solid #E05A50; border-radius: 12px; padding: 14px; display: none; }
-    .track-timeline.open { display: block; }
-    .track-timeline h3 { color: #E05A50; font-size: 16px; margin: 0 0 12px; }
-    .track-steps { list-style: none; margin: 0; padding: 0; }
-    .track-step { display: flex; gap: 12px; position: relative; padding-bottom: 16px; }
-    .track-step:last-child { padding-bottom: 0; }
-    .track-step:not(:last-child)::before {
-      content: ""; position: absolute; inset-inline-start: 13px; top: 28px; bottom: 0; width: 2px; background: #f0b8b3;
-    }
-    .track-step-dot {
-      flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #f0b8b3;
-      background: #fff; color: #9a3412; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center;
-    }
-    .track-step.done .track-step-dot { background: #16a34a; border-color: #16a34a; color: #fff; }
-    .track-step.active .track-step-dot { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 0 0 4px rgba(224,90,80,0.16); }
-    .track-step.next .track-step-dot { background: #fff7ed; }
-    .track-step-body strong { display: block; font-size: 14px; color: #1c1f23; }
-    .track-step-body span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .track-copy-btn {
-      margin-top: 12px; width: 100%; background: #fff; color: var(--red); border: 1px solid #f0b8b3;
-      border-radius: 8px; padding: 10px 12px; font-weight: 700; font-size: 13px; cursor: pointer;
-    }
-    .track-copy-btn:hover { background: #fff8f7; }
-    .track-copy-feedback { display: none; margin-top: 8px; font-size: 13px; font-weight: 700; color: #16a34a; text-align: center; }
-    .track-copy-feedback.show { display: block; }
-    @media (max-width: 1024px) {
-      .section-wrap { padding: 0 16px; }
-      .hero .hero-title { font-size: clamp(26px, 4.5vw, 40px); }
-      .grid-4, .sector-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    @media (max-width: 820px) {
-      .grid-4, .sector-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 768px) {
-      .grid-4, .sector-grid { grid-template-columns: 1fr; }
-      .account-toggle { grid-template-columns: 1fr; }
-      .form-box { margin: 20px 12px; padding: 20px; }
-      .form-box.chat-box { padding: 16px 20px; }
-      .form-box.chat-box.has-messages { padding: 20px; }
-      .ai-banner { margin: 16px 12px 8px; }
-      .header-inner { flex-wrap: wrap; }
-      body { padding-bottom: 84px; }
-      .mobile-sticky {
-        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 250;
-        gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-        background: rgba(255,255,255,0.96); border-top: 1px solid #e5e7eb; box-shadow: 0 -8px 20px rgba(0,0,0,0.06);
-      }
-      .mobile-sticky button { flex: 1; border: none; border-radius: 8px; padding: 12px 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
-      .mobile-sticky .sticky-start { background: var(--red); color: #fff; }
-      .mobile-sticky .sticky-track { background: #fff; color: var(--red); border: 1px solid #f0b8b3; }
-      .inline-field { flex-direction: column; align-items: stretch; gap: 6px; }
-      .inline-field label { flex: none; }
-      .phone-row { flex-direction: column; }
-      .phone-row select, .phone-row .combo { width: 100%; flex: none; }
-      .pay-line, .pay-secure-line { align-items: flex-start; }
-    }
-    @media (max-width: 640px) {
-      .header-inner { flex-direction: column; gap: 10px; }
-      .main-search { flex-direction: column; }
-      .main-search button { width: 100%; padding: 12px 16px; }
-    }
-    .modal-overlay { position: fixed; inset: 0; background: rgba(15,18,22,0.55); display: none; align-items: center; justify-content: center; z-index: 400; padding: 16px; }
-    .modal-overlay.open { display: flex; }
-    .modal-card { background: #fff; border-radius: 14px; max-width: 760px; width: 100%; max-height: 88vh; overflow: auto; padding: 24px 22px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.18); }
-    .modal-card h2 { font-size: 22px; margin-bottom: 10px; color: #E05A50; }
-    .modal-card h3 { font-size: 16px; margin: 16px 0 6px; }
-    .modal-card p, .modal-card li { font-size: 14px; color: #374151; margin-bottom: 8px; }
-    .modal-card ul { margin: 0 0 10px 18px; }
-    .modal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-    .modal-actions a, .modal-actions button { border: 1px solid var(--border); background: #fff; color: var(--text); padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 13px; cursor: pointer; }
-    .modal-actions .btn-partner { background: var(--red); color: #fff; border-color: var(--red); }
-    .modal-actions .btn-partner:hover { background: var(--red-dark); border-color: var(--red-dark); }
-    .legal-note { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
-    @media (max-width: 390px) {
-      .pay-svg { height: 20px; }
-      .combo-panel { max-width: 100%; }
-    }
-
-    /* 3-in-1 request card: scoped palette, does not restyle the rest of the homepage */
-    .tri-request { max-width: 980px; margin: 14px auto 6px; padding: 0 16px; }
-    .tri-card.form-box {
-      max-width: 980px;
-      margin: 0 auto;
-      background: #FFFFFF !important;
-      color: #111111;
-      border: 1.5px solid #D52B1E;
-      border-radius: 16px;
-      padding: 0 18px 14px;
-      box-shadow: 0 10px 28px rgba(17, 17, 17, 0.06);
-      overflow: hidden;
-      scroll-margin-top: 12px;
-    }
-    .tri-accent { height: 5px; margin: 0 -18px 12px; background: #D52B1E; }
-    .tri-tabs {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin: 0 0 10px;
-    }
-    .tri-tab {
-      appearance: none;
-      background: #FFFFFF;
-      color: #111111;
-      border: 1.5px solid #D52B1E;
-      border-radius: 10px;
-      min-height: 44px;
-      padding: 8px 8px;
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.25;
-      cursor: pointer;
-      text-align: center;
-    }
-    .tri-tab.is-active {
-      background: #FEF2F2;
-      color: #111111;
-      border-color: #D52B1E;
-      box-shadow: inset 0 -3px 0 #D52B1E;
-    }
-    .tri-tab:focus-visible { outline: 2px solid #D52B1E; outline-offset: 2px; }
-    .tri-subtitle { margin: 0 0 12px; text-align: center; color: #111111; font-size: 14px; font-weight: 600; line-height: 1.4; }
-    .tri-card label, .tri-card .tri-tab, .tri-card .tri-subtitle, .tri-card .privacy-note, .tri-card .choice-row label { color: #111111 !important; }
-    .tri-card .rovgo-inline { color: #111111 !important; }
-    .tri-card input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),
-    .tri-card select, .tri-card textarea, .tri-card .combo-toggle {
-      border: 1.5px solid #374151 !important;
-      color: #111111 !important;
-      background: #FFFFFF !important;
-    }
-    .tri-card input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]):focus,
-    .tri-card select:focus, .tri-card textarea:focus, .tri-card .combo-toggle:focus {
-      outline: none;
-      border-color: #E05A50 !important;
-      box-shadow: 0 0 0 3px rgba(224, 90, 80, 0.18);
-      caret-color: #E05A50;
-    }
-    .tri-card .desc-box { border: 1.5px solid #374151; background: #FFFFFF; padding: 10px 12px; margin-bottom: 10px; }
-    .tri-card .form-group { margin-bottom: 10px; }
-    .tri-card #mainForm { display: grid; grid-template-columns: 1fr; gap: 0 14px; }
-    .tri-card #mainForm > .form-alert, .tri-card #mainForm > .desc-box, .tri-card #mainForm > .company-fields,
-    .tri-card #mainForm > #addressFields, .tri-card #mainForm > .btn-submit, .tri-card #mainForm > .form-trust-note, .tri-card #mainForm > .confirmation { grid-column: 1 / -1; }
-    .tri-card #addressFields { display: grid; grid-template-columns: 1fr; gap: 0 14px; }
-    .tri-card .inline-field { margin-bottom: 10px; }
-    .tri-card .inline-field label { color: #111111 !important; }
-    .tri-card .btn-submit, .tri-card #quickRequestForm button[type="submit"], .tri-card .partner-upsell .btn-submit {
-      background: #FFFFFF !important; color: #111111 !important; border: 1.5px solid #D52B1E !important; font-weight: 800; box-shadow: none;
-    }
-    .tri-card .btn-submit:hover, .tri-card #quickRequestForm button[type="submit"]:hover, .tri-card .partner-upsell .btn-submit:hover {
-      background: #FEE2E2 !important; color: #111111 !important;
-    }
-    .tri-card .quick-request-card { background: #FFFFFF; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
-    .tri-card .quick-request-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
-    .tri-card .quick-request-row input { flex: 1 1 180px; min-height: 44px; }
-    .tri-card .quick-request-row button { min-height: 44px; padding: 0 18px; border-radius: 8px; cursor: pointer; font-weight: 800; }
-    .tri-card .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-    .tri-card .privacy-note { color: #111111 !important; text-align: start; margin-top: 12px; line-height: 1.5; }
-    .tri-card .rovgo-mic-trigger { border-color: #D52B1E !important; color: #111111 !important; background: #FFFFFF !important; }
-    .tri-panel[hidden] { display: none !important; }
-    [dir="rtl"] .tri-card, [dir="rtl"] .tri-card .privacy-note { text-align: start; }
-    [dir="rtl"] .tri-subtitle { text-align: center; }
-    @media (min-width: 768px) {
-      .tri-card #mainForm { grid-template-columns: 1fr 1fr; }
-      .tri-card #addressFields { grid-template-columns: 1fr 1fr; }
-      .tri-card .inline-field { flex-direction: column; align-items: stretch; gap: 6px; }
-      .tri-card .inline-field label { flex: none; }
-      .tri-card.form-box { padding: 0 20px 16px; }
-      .tri-accent { margin-inline: -20px; }
-    }
-    @media (max-width: 640px) {
-      .tri-request { padding: 0 10px; margin-top: 10px; }
-      .tri-card.form-box { padding: 0 12px 12px; margin: 0; }
-      .tri-accent { margin-inline: -12px; }
-      .tri-tabs { gap: 6px; }
-      .tri-tab { font-size: 12px; padding: 7px 4px; min-height: 46px; }
-      .tri-subtitle { font-size: 13px; }
-      .tri-card .quick-request-row { flex-direction: column; }
-      .tri-card .quick-request-row button { width: 100%; }
-    }
-  
-  .tri-tagline{margin:0 auto 16px;max-width:1000px;padding:0 12px;text-align:center;color:#1f2937;font-size:26px;font-weight:700;line-height:1.4;}
-  html[dir="rtl"] .tri-tagline,[dir="rtl"] .tri-tagline{line-height:1.5;}
-  .tri-tagline-red{color:#E60000;}
-  .tri-tagline .rovgo-inline{color:#E60000;}
-  @media (max-width:640px){.tri-tagline{font-size:19px;margin-bottom:12px;line-height:1.42;}}
-</style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","@id":"https://rovgo.ch/#noga-efz-eba","name":"ROVGO NOGA 2025 sectors and official EFZ / EBA occupations","numberOfItems":23,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Occupation","name":"Land- und Forstwirtschaft, Fischerei","occupationalCategory":"NOGA A","skills":"Landwirt/in EFZ; Gemüsegärtner/in EFZ; Gärtner/in EFZ; Forstwart/in EFZ; Florist/in EFZ; Agrarpraktiker/in EBA"}},{"@type":"ListItem","position":2,"item":{"@type":"Occupation","name":"Bergbau und Gewinnung von Steinen und Erden","occupationalCategory":"NOGA B","skills":"Steinmetz/in EFZ; Baumaschinenmechaniker/in EFZ"}},{"@type":"ListItem","position":3,"item":{"@type":"Occupation","name":"Verarbeitendes Gewerbe / Herstellung von Waren","occupationalCategory":"NOGA C","skills":"Schreiner/in EFZ; Schreinerpraktiker/in EBA; Polymechaniker/in EFZ; Produktionsmechaniker/in EFZ; Anlagen- und Apparatebauer/in EFZ; Zeichner/in EFZ"}},{"@type":"ListItem","position":4,"item":{"@type":"Occupation","name":"Energieversorgung","occupationalCategory":"NOGA D","skills":"Netzelektriker/in EFZ; Solarinstallateur/in EFZ; Elektroplaner/in EFZ"}},{"@type":"ListItem","position":5,"item":{"@type":"Occupation","name":"Wasserversorgung; Abwasser- und Abfallentsorgung","occupationalCategory":"NOGA E","skills":"Recyclist/in EFZ"}},{"@type":"ListItem","position":6,"item":{"@type":"Occupation","name":"Baugewerbe / Bau","occupationalCategory":"NOGA F","skills":"Elektroinstallateur/in EFZ; Maurer/in EFZ; Sanitärinstallateur/in EFZ; Heizungsinstallateur/in EFZ; Maler/in EFZ; Gipser/in-Trockenbauer/in EFZ; Dachdecker/in EFZ; Zimmermann/Zimmerin EFZ; Plattenleger/in EFZ; Strassenbauer/in EFZ; Gebäudetechnikplaner/in Heizung EFZ; Abdichter/in EFZ; Haustechnikpraktiker/in EBA; Malerpraktiker/in EBA; Maurerpraktiker/in EBA"}},{"@type":"ListItem","position":7,"item":{"@type":"Occupation","name":"Handel","occupationalCategory":"NOGA G","skills":"Detailhandelsfachmann/-frau EFZ; Detailhandelsassistent/in EBA; Drogist/in EFZ"}},{"@type":"ListItem","position":8,"item":{"@type":"Occupation","name":"Verkehr und Lagerei","occupationalCategory":"NOGA H","skills":"Logistiker/in EFZ; Logistiker/in EBA; Strassentransportfachmann/-frau EFZ; Umzug / Transport; Kaufmann/-frau öffentlicher Verkehr EFZ"}},{"@type":"ListItem","position":9,"item":{"@type":"Occupation","name":"Gastgewerbe / Beherbergung und Gastronomie","occupationalCategory":"NOGA I","skills":"Koch/Köchin EFZ; Küchenangestellte/r EBA; Restaurationsfachmann/-frau EFZ; Restaurationsangestellte/r EBA; Hotelfachmann/-frau EFZ; Hotellerieangestellte/r EBA; Bäcker/in-Konditor/in EFZ; Event / Bankett"}},{"@type":"ListItem","position":10,"item":{"@type":"Occupation","name":"Verlagswesen, Rundfunk sowie Medieninhalte","occupationalCategory":"NOGA J","skills":"Mediamatiker/in EFZ; Interactive Media Designer/in EFZ"}},{"@type":"ListItem","position":11,"item":{"@type":"Occupation","name":"Telekommunikation, Softwareentwicklung, IT-Beratung","occupationalCategory":"NOGA K","skills":"Informatiker/in EFZ; ICT-Fachmann/-frau EFZ; Entwickler/in digitales Business EFZ"}},{"@type":"ListItem","position":12,"item":{"@type":"Occupation","name":"Finanz- und Versicherungsdienstleistungen","occupationalCategory":"NOGA L","skills":"Kaufmann/-frau EFZ; Büroassistent/in EBA; Kaufmann/-frau EFZ Treuhand; Kaufmann/-frau EFZ Versicherung"}},{"@type":"ListItem","position":13,"item":{"@type":"Occupation","name":"Grundstücks- und Wohnungswesen","occupationalCategory":"NOGA M","skills":"Kaufmann/-frau EFZ Immobilien; Immobilienbewirtschaftung"}},{"@type":"ListItem","position":14,"item":{"@type":"Occupation","name":"Wissenschaftliche und technische Dienstleistungen","occupationalCategory":"NOGA N","skills":"Laborant/in EFZ; Zeichner/in EFZ Architektur; Geomatiker/in EFZ"}},{"@type":"ListItem","position":15,"item":{"@type":"Occupation","name":"Sonstige wirtschaftliche Dienstleistungen","occupationalCategory":"NOGA O","skills":"Fachmann/-frau Betriebsunterhalt EFZ; Gebäudereiniger/in EFZ; Unterhaltspraktiker/in EBA; Fachmann/-frau für Sicherheit und Bewachung"}},{"@type":"ListItem","position":16,"item":{"@type":"Occupation","name":"Öffentliche Verwaltung, Verteidigung; Sozialversicherung","occupationalCategory":"NOGA P","skills":"Fachmann/-frau Information und Dokumentation EFZ"}},{"@type":"ListItem","position":17,"item":{"@type":"Occupation","name":"Erziehung und Unterricht","occupationalCategory":"NOGA Q","skills":"Fachfrau/-mann Betreuung EFZ Kinder"}},{"@type":"ListItem","position":18,"item":{"@type":"Occupation","name":"Gesundheits- und Sozialwesen","occupationalCategory":"NOGA R","skills":"Fachfrau/-mann Gesundheit EFZ; Assistent/in Gesundheit und Soziales EBA; Fachfrau/-mann Betreuung EFZ; Medizinische/r Praxisassistent/in EFZ; Dentalassistent/in EFZ; Pharma-Assistent/in EFZ"}},{"@type":"ListItem","position":19,"item":{"@type":"Occupation","name":"Kunst, Sport und Erholung","occupationalCategory":"NOGA S","skills":"Fachmann/-frau Bewegungs- und Gesundheitsförderung EFZ"}},{"@type":"ListItem","position":20,"item":{"@type":"Occupation","name":"Erbringung von sonstigen Dienstleistungen","occupationalCategory":"NOGA T","skills":"Coiffeur/Coiffeuse EFZ; Coiffeur/Coiffeuse EBA; Kosmetiker/in EFZ; Automobil-Mechatroniker/in EFZ; Automobil-Fachmann/-frau EFZ; Automobil-Assistent/in EBA"}},{"@type":"ListItem","position":21,"item":{"@type":"Occupation","name":"Private Haushalte mit Hauspersonal","occupationalCategory":"NOGA U","skills":"Fachfrau/-mann Hauswirtschaft EFZ; Hauswirtschaftspraktiker/in EBA"}},{"@type":"ListItem","position":22,"item":{"@type":"Occupation","name":"Exterritoriale Organisationen","occupationalCategory":"NOGA V","skills":""}},{"@type":"ListItem","position":23,"item":{"@type":"Occupation","name":"Sonstiges & Individuelle Projekte","occupationalCategory":"NOGA Sonstiges","skills":"Individuelles Projekt"}}]}</script>
 </head>
 <body>
   <header>
     <div class="header-inner">
-      <a href="#" class="logo rovgo-brand header-logo">ROVGO<span class="rovgo-square"></span></a>
+      <a href="#" class="logo rovgo-brand header-logo" dir="ltr">ROVGO<span class="rovgo-square"></span></a>
       <div class="lang-bar">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E05A50" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         <button class="active" data-lang="de">DE</button>
@@ -773,44 +256,207 @@
         <button data-lang="es">ES</button>
         <button data-lang="ar">AR</button>
         <button id="moreLangBtn">+14</button>
-        <div id="langPopup" style="display:none; position:absolute; top:110%; left:50%; transform:translateX(-50%); background:#fff; border:1px solid #eee; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,0.12); padding:0.75rem; z-index:20; width:320px; grid-template-columns:repeat(5,1fr); gap:0.4rem;">
+        <div id="langPopup">
           <button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="fr">FR</button><button data-lang="it">IT</button><button data-lang="es">ES</button>
           <button data-lang="ar">AR</button><button data-lang="pt">PT</button><button data-lang="tr">TR</button><button data-lang="nl">NL</button><button data-lang="pl">PL</button>
           <button data-lang="ru">RU</button><button data-lang="uk">UK</button><button data-lang="zh">ZH</button><button data-lang="ja">JA</button><button data-lang="ko">KO</button>
           <button data-lang="hi">HI</button><button data-lang="sv">SV</button><button data-lang="el">EL</button><button data-lang="sq">SQ</button><button data-lang="id">ID</button>
         </div>
       </div>
-      <a href="#partner" class="btn-partner js-partner-cta" data-i18n="headerCta">Kostenlos anmelden</a>
+      <a href="#partner" class="btn-partner" id="headerSignupCta" data-i18n="headerCta">Anmeldung</a>
     </div>
   </header>
 
-  <section class="tri-request" id="quickRequestSection" aria-label="Anfrage">
-    <h1 class="tri-tagline" id="topTagline"><span class="tri-tagline-red" dir="ltr">ROVGO.</span> <span data-i18n="topTaglineBody">Schweizer Plattform für die Vernetzung von Unternehmen &amp; Privatpersonen mit Dienstleistern in allen Branchen, in Ihrer Stadt und weltweit, mit</span> <span class="tri-tagline-red" data-i18n="topTaglineZero">0 % Provision.</span></h1>
-    <div class="founder-banner" id="founderOfferBanner" data-i18n="heroGruenderBanner">Gründer-Angebot: Die ersten 199 Anbieter (100 Firmen &amp; 99 Privatpersonen) starten 3 Monate komplett GRATIS (CHF 0.–) • 0% Provision!</div>
+  <section class="hero" id="heroSection">
+    <h1 class="tri-tagline" id="topTagline"><span class="tri-tagline-red hero-brand" dir="ltr">ROVGO.</span> <span data-i18n="topTaglineBody">Schweizer Plattform für die Vernetzung von Unternehmen &amp; Privatpersonen mit Dienstleistern in allen Branchen, in Ihrer Stadt und weltweit, mit</span> <span class="tri-tagline-red" data-i18n="topTaglineZero">0 % Provision.</span></h1>
+    <h2 class="hero-title" data-i18n-html="title">Jede Branche. Jeder Beruf.<br>Jedes Projekt. Von A bis Z.</h2>
+    <p class="hero-count" data-i18n="heroCountLine">23 Branchen (NOGA) · rund 85 Berufe (EFZ / EBA) · von A bis Z</p>
+    <p data-i18n="sub1">Direkt verbinden. Fair abschliessen – für Kunden und Anbieter weltweit.</p>
     <p class="founder-spots-live" id="founderSpotsLive" data-i18n="launchBadge">Offizieller Start: Januar 2027</p>
     <div class="swiss-trust-strip" id="swissTrustStrip" role="list" aria-label="Schweizer Vertrauensmerkmale" data-i18n-aria="trustStripLabel">
-      <span class="swiss-trust-badge" role="listitem" data-i18n="trustVerified">Verifiziert</span>
-      <span class="swiss-trust-badge" role="listitem" data-i18n="trustEfzEba">EFZ &amp; EBA</span>
-      <span class="swiss-trust-badge" role="listitem" data-i18n="trustUid">UID-geprüft</span>
+      <span class="swiss-trust-badge" role="listitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V7l8-4z"/></svg><span data-i18n="trustVerified">Schweizer Plattform · Utzenstorf BE</span></span>
+      <span class="swiss-trust-badge" role="listitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5h16v14H4zm4-4h8M8 11h8"/></svg><span data-i18n="trustEfzEba">EFZ &amp; EBA Berufe</span></span>
+      <span class="swiss-trust-badge" role="listitem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M8 12l2.5 2.5L16 9"/></svg><span data-i18n="trustUid">nDSG-konform</span></span>
     </div>
+    <div class="search-field">
+      <label for="mainSearch" data-i18n="searchLabel">Suche nach Beruf oder Projekt</label>
+    </div>
+    <div class="main-search">
+      <input type="text" id="mainSearch" autocomplete="off" placeholder="z. B. Maler …">
+      <button type="button" id="mainSearchBtn" data-i18n="searchBtn">Suchen</button>
+      <div class="search-suggestions" id="mainSuggestions"></div>
+    </div>
+    <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
+  </section>
+
+  <div class="section-wrap" id="sectorsSection">
+    <div class="sector-grid grid-4" id="categories">
+      <div class="card" data-noga="F" tabindex="0" role="button">
+        <h3><span data-i18n="human_F">Baugewerbe &amp; Handwerk</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_F">NOGA F · Baugewerbe / Bau</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Elektroinstallateur/in EFZ">Elektroinstallateur/in EFZ</button><button type="button" class="sector-chip" data-profession="Maurer/in EFZ">Maurer/in EFZ</button><button type="button" class="sector-chip" data-profession="Sanitärinstallateur/in EFZ">Sanitärinstallateur/in EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="O" tabindex="0" role="button">
+        <h3><span data-i18n="human_O">Reinigung &amp; Hauswartung</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_O">NOGA O · Sonstige wirtschaftliche Dienstleistungen</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Fachmann/-frau Betriebsunterhalt EFZ">Fachmann/-frau Betriebsunterhalt EFZ</button><button type="button" class="sector-chip" data-profession="Gebäudereiniger/in EFZ">Gebäudereiniger/in EFZ</button><button type="button" class="sector-chip" data-profession="Unterhaltspraktiker/in EBA">Unterhaltspraktiker/in EBA</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="H" tabindex="0" role="button">
+        <h3><span data-i18n="human_H">Umzug, Transport &amp; Logistik</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_H">NOGA H · Verkehr und Lagerei</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Logistiker/in EFZ">Logistiker/in EFZ</button><button type="button" class="sector-chip" data-profession="Logistiker/in EBA">Logistiker/in EBA</button><button type="button" class="sector-chip" data-profession="Strassentransportfachmann/-frau EFZ">Strassentransportfachmann/-frau EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="K" tabindex="0" role="button">
+        <h3><span data-i18n="human_K">IT, Software &amp; Telekom</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_K">NOGA K · Telekommunikation, Softwareentwicklung, IT-Beratung</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Informatiker/in EFZ">Informatiker/in EFZ</button><button type="button" class="sector-chip" data-profession="ICT-Fachmann/-frau EFZ">ICT-Fachmann/-frau EFZ</button><button type="button" class="sector-chip" data-profession="Entwickler/in digitales Business EFZ">Entwickler/in digitales Business EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="M" tabindex="0" role="button">
+        <h3><span data-i18n="human_M">Immobilien &amp; Verwaltung</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_M">NOGA M · Grundstücks- und Wohnungswesen</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Kaufmann/-frau EFZ Immobilien">Kaufmann/-frau EFZ Immobilien</button><button type="button" class="sector-chip" data-profession="Immobilienbewirtschaftung">Immobilienbewirtschaftung</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="N" tabindex="0" role="button">
+        <h3><span data-i18n="human_N">Beratung, Treuhand &amp; Recht</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_N">NOGA N · Wissenschaftliche und technische Dienstleistungen</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Laborant/in EFZ">Laborant/in EFZ</button><button type="button" class="sector-chip" data-profession="Zeichner/in EFZ Architektur">Zeichner/in EFZ Architektur</button><button type="button" class="sector-chip" data-profession="Geomatiker/in EFZ">Geomatiker/in EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="R" tabindex="0" role="button">
+        <h3><span data-i18n="human_R">Gesundheit &amp; Pflege</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_R">NOGA R · Gesundheits- und Sozialwesen</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Fachfrau/-mann Gesundheit EFZ">Fachfrau/-mann Gesundheit EFZ</button><button type="button" class="sector-chip" data-profession="Assistent/in Gesundheit und Soziales EBA">Assistent/in Gesundheit und Soziales EBA</button><button type="button" class="sector-chip" data-profession="Fachfrau/-mann Betreuung EFZ">Fachfrau/-mann Betreuung EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="I" tabindex="0" role="button">
+        <h3><span data-i18n="human_I">Gastronomie, Hotel &amp; Events</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_I">NOGA I · Gastgewerbe / Beherbergung und Gastronomie</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Koch/Köchin EFZ">Koch/Köchin EFZ</button><button type="button" class="sector-chip" data-profession="Küchenangestellte/r EBA">Küchenangestellte/r EBA</button><button type="button" class="sector-chip" data-profession="Restaurationsfachmann/-frau EFZ">Restaurationsfachmann/-frau EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="ROVGO" tabindex="0" role="button" style="border: 1px solid #E05A50;">
+        <h3><span data-i18n="human_OTHER">Sonstiges &amp; Individuelle Projekte</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_OTHER">Individuelle Projekte</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Individuelles Projekt">Individuelles Projekt</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+    </div>
+    <div class="sectors-toggle-wrap">
+      <button type="button" class="sectors-toggle" id="sectorsToggle" aria-expanded="false" aria-controls="sectorsMore" data-i18n="sectorsShowAll">Alle 23 Branchen anzeigen (+14)</button>
+    </div>
+    <div class="sector-grid sectors-more" id="sectorsMore" hidden>
+      <div class="card" data-noga="T" tabindex="0" role="button">
+        <h3><span data-i18n="human_T">Persönliche Services &amp; Alltag</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_T">NOGA T · Erbringung von sonstigen Dienstleistungen</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Coiffeur/Coiffeuse EFZ">Coiffeur/Coiffeuse EFZ</button><button type="button" class="sector-chip" data-profession="Coiffeur/Coiffeuse EBA">Coiffeur/Coiffeuse EBA</button><button type="button" class="sector-chip" data-profession="Kosmetiker/in EFZ">Kosmetiker/in EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="A" tabindex="0" role="button">
+        <h3><span data-i18n="human_A">Landwirtschaft, Garten &amp; Forst</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_A">NOGA A · Land- und Forstwirtschaft, Fischerei</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Landwirt/in EFZ">Landwirt/in EFZ</button><button type="button" class="sector-chip" data-profession="Gemüsegärtner/in EFZ">Gemüsegärtner/in EFZ</button><button type="button" class="sector-chip" data-profession="Gärtner/in EFZ">Gärtner/in EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="B" tabindex="0" role="button">
+        <h3><span data-i18n="human_B">Bergbau &amp; Rohstoffe</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_B">NOGA B · Bergbau und Gewinnung von Steinen und Erden</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Steinmetz/in EFZ">Steinmetz/in EFZ</button><button type="button" class="sector-chip" data-profession="Baumaschinenmechaniker/in EFZ">Baumaschinenmechaniker/in EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="C" tabindex="0" role="button">
+        <h3><span data-i18n="human_C">Industrie, Holz &amp; Produktion</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_C">NOGA C · Verarbeitendes Gewerbe / Herstellung von Waren</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Schreiner/in EFZ">Schreiner/in EFZ</button><button type="button" class="sector-chip" data-profession="Schreinerpraktiker/in EBA">Schreinerpraktiker/in EBA</button><button type="button" class="sector-chip" data-profession="Polymechaniker/in EFZ">Polymechaniker/in EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="D" tabindex="0" role="button">
+        <h3><span data-i18n="human_D">Energie, Solar &amp; Stromnetz</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_D">NOGA D · Energieversorgung</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Netzelektriker/in EFZ">Netzelektriker/in EFZ</button><button type="button" class="sector-chip" data-profession="Solarinstallateur/in EFZ">Solarinstallateur/in EFZ</button><button type="button" class="sector-chip" data-profession="Elektroplaner/in EFZ">Elektroplaner/in EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="E" tabindex="0" role="button">
+        <h3><span data-i18n="human_E">Wasser, Recycling &amp; Entsorgung</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_E">NOGA E · Wasserversorgung; Abwasser- und Abfallentsorgung</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Recyclist/in EFZ">Recyclist/in EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="G" tabindex="0" role="button">
+        <h3><span data-i18n="human_G">Handel &amp; Verkauf</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_G">NOGA G · Handel</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Detailhandelsfachmann/-frau EFZ">Detailhandelsfachmann/-frau EFZ</button><button type="button" class="sector-chip" data-profession="Detailhandelsassistent/in EBA">Detailhandelsassistent/in EBA</button><button type="button" class="sector-chip" data-profession="Drogist/in EFZ">Drogist/in EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="J" tabindex="0" role="button">
+        <h3><span data-i18n="human_J">Medien, Design &amp; Publishing</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_J">NOGA J · Verlagswesen, Rundfunk sowie Medieninhalte</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Mediamatiker/in EFZ">Mediamatiker/in EFZ</button><button type="button" class="sector-chip" data-profession="Interactive Media Designer/in EFZ">Interactive Media Designer/in EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="L" tabindex="0" role="button">
+        <h3><span data-i18n="human_L">Finanzen, Treuhand &amp; Versicherung</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_L">NOGA L · Finanz- und Versicherungsdienstleistungen</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Kaufmann/-frau EFZ">Kaufmann/-frau EFZ</button><button type="button" class="sector-chip" data-profession="Büroassistent/in EBA">Büroassistent/in EBA</button><button type="button" class="sector-chip" data-profession="Kaufmann/-frau EFZ Treuhand">Kaufmann/-frau EFZ Treuhand</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="P" tabindex="0" role="button">
+        <h3><span data-i18n="human_P">Verwaltung &amp; Sozialversicherung</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_P">NOGA P · Öffentliche Verwaltung, Verteidigung; Sozialversicherung</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Fachmann/-frau Information und Dokumentation EFZ">Fachmann/-frau Information und Dokumentation EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="Q" tabindex="0" role="button">
+        <h3><span data-i18n="human_Q">Bildung, Schule &amp; Kurse</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_Q">NOGA Q · Erziehung und Unterricht</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Fachfrau/-mann Betreuung EFZ Kinder">Fachfrau/-mann Betreuung EFZ Kinder</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="S" tabindex="0" role="button">
+        <h3><span data-i18n="human_S">Kunst, Sport &amp; Freizeit</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_S">NOGA S · Kunst, Sport und Erholung</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Fachmann/-frau Bewegungs- und Gesundheitsförderung EFZ">Fachmann/-frau Bewegungs- und Gesundheitsförderung EFZ</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="U" tabindex="0" role="button">
+        <h3><span data-i18n="human_U">Haushalt &amp; Betreuung zu Hause</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_U">NOGA U · Private Haushalte mit Hauspersonal</p>
+        <div class="sector-chips"><button type="button" class="sector-chip" data-profession="Fachfrau/-mann Hauswirtschaft EFZ">Fachfrau/-mann Hauswirtschaft EFZ</button><button type="button" class="sector-chip" data-profession="Hauswirtschaftspraktiker/in EBA">Hauswirtschaftspraktiker/in EBA</button><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+      <div class="card" data-noga="V" tabindex="0" role="button">
+        <h3><span data-i18n="human_V">Internationale Organisationen</span></h3>
+        <p class="noga-official" data-i18n="nogaLine_V">NOGA V · Exterritoriale Organisationen</p>
+        <div class="sector-chips"><button type="button" class="sector-chip sector-chip-more" data-i18n="sectorMoreChip">… und mehr</button></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="rovgo-ai" id="aiChatSection" aria-labelledby="rovgoAiTitle">
+    <h2 id="rovgoAiTitle"><span class="rovgo-ai-brand" dir="ltr">ROVGO A<span aria-hidden="true">i</span><span class="ai-dot" aria-hidden="true"></span></span><span class="visually-hidden">Ai</span></h2>
+    <p data-i18n="aiLead">Beschreiben Sie Ihr Projekt. ROVGO Ai übernimmt Sektor, Beruf und Beschreibung.</p>
+    <div id="chatMessages" class="chat-messages is-empty"></div>
+    <div class="ai-row">
+      <div class="chat-field ai-field">
+        <label for="chatInput" data-i18n="chatLabel">Projekt beschreiben</label>
+        <input type="text" id="chatInput" autocomplete="off">
+      </div>
+      <button type="button" id="chatSend" class="btn-primary" data-i18n="aiApply">Übernehmen</button>
+    </div>
+    <div class="desc-assist-status" id="descAssistStatus" aria-live="polite"></div>
+    <div class="desc-assist-actions" id="descAssistActions" hidden>
+      <button type="button" class="desc-undo-btn btn-secondary" id="descAssistUndo" data-i18n="aiAssistUndo">Rückgängig</button>
+      <button type="button" class="desc-sector-pill btn-secondary" id="descAssistSector" hidden data-i18n="aiAssistApplySector">Sektor übernehmen</button>
+    </div>
+  </section>
+
+  <section class="tri-request" id="quickRequestSection" aria-label="Anfrage">
     <div class="form-box tri-card" id="partner">
-      <div class="tri-accent" aria-hidden="true"></div>
       <div class="tri-tabs" role="tablist" aria-label="Anfrage">
         <button type="button" class="tri-tab is-active" role="tab" id="tabAnfrage" data-tri-tab="anfrage" aria-controls="triPanelMain" aria-selected="true" tabindex="0" data-i18n="requestTitle">Anfrage senden</button>
-        <button type="button" class="tri-tab" role="tab" id="tabKostenlos" data-tri-tab="kostenlos" aria-controls="triPanelMain" aria-selected="false" tabindex="-1" data-i18n="tabFreeSignup">Kostenlos anmelden</button>
+        <button type="button" class="tri-tab" role="tab" id="tabAnmeldung" data-tri-tab="anmeldung" aria-controls="triPanelMain" aria-selected="false" tabindex="-1" data-i18n="tabFreeSignup">Anmeldung</button>
       </div>
-      <p class="tri-subtitle" id="triCardSubtitle" data-i18n="tabRequestSubtitle">Detaillierte Kundenanfrage inklusive wiederkehrendem Auftrag</p>
+      <p class="tri-subtitle" id="triCardSubtitle" data-i18n="tabRequestSubtitle">Beschreiben Sie den Auftrag. Wir leiten ihn an passende Anbieter weiter.</p>
       <div class="tri-panel" role="tabpanel" id="triPanelMain" aria-labelledby="tabAnfrage">
-    <form id="mainForm" novalidate>
-      <div class="form-alert" id="mainAlert"></div>
-      <div class="desc-box">
+    <form id="mainForm" class="form-grid" novalidate>
+      <div class="form-alert span-2" id="mainAlert"></div>
+      <div class="account-block span-2" id="accountTypeBlock" hidden>
+        <span class="field-label" id="accountTypeLabel" data-i18n="accountType">Art des Kontos</span>
+        <input type="hidden" name="accountType" id="accountTypeSelect" value="">
+        <div class="account-toggle" role="group" aria-labelledby="accountTypeLabel">
+          <button type="button" class="account-toggle-btn" data-account="private" data-i18n="private">Privatperson</button>
+          <button type="button" class="account-toggle-btn" data-account="company" data-i18n="company">Unternehmen</button>
+        </div>
+      </div>
+      <div class="company-fields span-2" id="companyFields">
+        <div class="form-group"><label for="companyNameInput" data-i18n="companyName">Firmenname</label><input type="text" name="companyName" id="companyNameInput"></div>
+        <div class="form-group"><label for="uidInput" data-i18n="uid">UID / Handelsregister</label><input type="text" name="uid" id="uidInput"></div>
+      </div>
+      <div class="desc-box span-2">
         <label for="descInput" data-i18n="descLabel">Beschreibung der Anfrage / gewünschte Dienstleistung</label>
         <textarea id="descInput" name="description" rows="4" required></textarea>
-        <div class="desc-assist-status" id="descAssistStatus" aria-live="polite"></div>
-        <div class="desc-assist-actions" id="descAssistActions" hidden>
-          <button type="button" class="desc-undo-btn" id="descAssistUndo" data-i18n="aiAssistUndo">Rückgängig</button>
-          <button type="button" class="desc-sector-pill" id="descAssistSector" hidden data-i18n="aiAssistApplySector">Sektor übernehmen</button>
-        </div>
         <div class="suggestions" id="descSuggestions"></div>
       </div>
       <div class="form-group" id="recurrenceGroup">
@@ -821,16 +467,8 @@
           <option value="monthly" data-i18n="recurrenceMonthly">monatlich</option>
         </select>
       </div>
-      <div class="form-group profession-suggest">
-        <label for="professionInput" data-i18n="professionLabel">Beruf (EFZ / EBA)</label>
-        <input type="text" id="professionInput" name="profession" autocomplete="off">
-        <div class="suggestions" id="professionSuggestions"></div>
-      </div>
       <div class="form-group">
-        <label class="choice-row"><input type="checkbox" name="preferEfzEba" id="preferEfzEba" value="1"> <span data-i18n="preferEfzEba">Bevorzugt mit EFZ / EBA</span></label>
-      </div>
-      <div class="form-group">
-        <label data-i18n="sectorLabel">Sektor</label>
+        <label for="sectorSelect" data-i18n="sectorLabel">Sektor</label>
         <select name="sector" id="sectorSelect">
           <option value="" data-i18n="selectSector">Sektor wählen</option>
           <option value="A" data-i18n="cat_A">Land- und Forstwirtschaft, Fischerei</option>
@@ -858,21 +496,20 @@
           <option value="ROVGO" data-i18n="catOther">Sonstiges &amp; Individuelle Projekte</option>
         </select>
       </div>
-      <div class="form-group"><label data-i18n="name">Name</label><input type="text" name="name" required></div>
-      <div class="form-group"><label data-i18n="email">E-Mail</label><input type="email" name="email" required></div>
+      <div class="form-group profession-suggest">
+        <label for="professionInput" data-i18n="professionLabel">Beruf (EFZ / EBA)</label>
+        <input type="text" id="professionInput" name="profession" autocomplete="off">
+        <div class="suggestions" id="professionSuggestions"></div>
+        <label class="choice-row prefer-row"><input type="checkbox" name="preferEfzEba" id="preferEfzEba" value="1"> <span data-i18n="preferEfzEba">Bevorzugt mit EFZ / EBA</span></label>
+      </div>
+      <div class="form-group"><label for="nameInput" data-i18n="name">Name</label><input type="text" name="name" id="nameInput" required></div>
+      <div class="form-group"><label for="emailInput" data-i18n="email">E-Mail</label><input type="email" name="email" id="emailInput" required></div>
       <div class="form-group">
-        <label data-i18n="phone">Telefon (erforderlich)</label>
-        <div class="phone-row">
-          <div class="combo" data-combo="dial" data-sync-country="true" id="dialCodeCombo">
-            <input type="hidden" name="dialCode" id="dialCodeSelect" value="CH">
-            <button type="button" class="combo-toggle" aria-haspopup="listbox" aria-expanded="false">🇨🇭 +41</button>
-            <div class="combo-panel" hidden>
-              <label class="combo-search-label" data-i18n="comboSearchDialLabel">Vorwahl suchen</label>
-              <input type="search" class="combo-search" autocomplete="off">
-              <div class="combo-list" role="listbox"></div>
-            </div>
-          </div>
-          <input type="tel" name="phone" required>
+        <label for="phoneInput" data-i18n="phone">Telefon *</label>
+        <div class="phone-one">
+          <span class="phone-prefix" id="phonePrefix">+41</span>
+          <input type="hidden" name="dialCode" id="dialCodeSelect" value="CH">
+          <input type="tel" name="phone" id="phoneInput" required>
         </div>
       </div>
       <div class="form-group">
@@ -881,18 +518,6 @@
           <label><input type="radio" name="contact" value="email" checked> E-Mail</label>
           <label><input type="radio" name="contact" value="whatsapp"> WhatsApp</label>
         </div>
-      </div>
-      <div class="form-group">
-        <span class="field-label" id="accountTypeLabel" data-i18n="accountType">Art des Kontos</span>
-        <input type="hidden" name="accountType" id="accountTypeSelect" value="">
-        <div class="account-toggle" role="group" aria-labelledby="accountTypeLabel">
-          <button type="button" class="account-toggle-btn" data-account="private" data-i18n="private">Privatperson</button>
-          <button type="button" class="account-toggle-btn" data-account="company" data-i18n="company">Unternehmen</button>
-        </div>
-      </div>
-      <div class="company-fields" id="companyFields">
-        <div class="form-group"><label data-i18n="companyName">Firmenname</label><input type="text" name="companyName"></div>
-        <div class="form-group"><label data-i18n="uid">UID / Handelsregister</label><input type="text" name="uid"></div>
       </div>
       <div class="form-group">
         <label data-i18n="country">Land</label>
@@ -906,163 +531,35 @@
           </div>
         </div>
       </div>
-      <div id="addressFields">
-        <div class="inline-field"><label for="plzInput" data-i18n="plz">PLZ</label><input type="text" name="postal_code" id="plzInput" inputmode="text" autocomplete="postal-code" maxlength="16"></div>
-        <div class="inline-field"><label for="cityInput" data-i18n="cityOrTown">Ort / Stadt</label><input type="text" name="city" id="cityInput"></div>
-        <div class="inline-field"><label data-i18n="streetOptional">Strasse (optional)</label><input type="text" name="street"></div>
-        <div class="inline-field"><label data-i18n="number">Nr.</label><input type="text" name="number"></div>
-        <div class="inline-field ch-only"><label data-i18n="canton">Kanton</label><input type="text" name="canton" id="cantonInput"></div>
-        <div class="inline-field other-only" style="display:none;"><label data-i18n="region">Region / State</label><input type="text" name="region" id="regionInput"></div>
+      <div class="form-group"><label for="plzInput" data-i18n="plz">PLZ</label><input type="text" name="postal_code" id="plzInput" inputmode="text" autocomplete="postal-code" maxlength="16"></div>
+      <div class="form-group"><label for="cityInput" data-i18n="cityOrTown">Ort / Stadt</label><input type="text" name="city" id="cityInput"></div>
+      <div class="form-group">
+        <label data-i18n="streetAndNumber">Strasse + Nr.</label>
+        <div class="pair-street">
+          <input type="text" name="street" id="streetInput" aria-label="Strasse">
+          <input type="text" name="number" id="numberInput" aria-label="Nr.">
+        </div>
       </div>
+      <div class="form-group ch-only"><label for="cantonInput" data-i18n="canton">Kanton</label><input type="text" name="canton" id="cantonInput"></div>
+      <div class="form-group other-only" style="display:none;"><label for="regionInput" data-i18n="region">Region / State</label><input type="text" name="region" id="regionInput"></div>
       <input type="hidden" name="active_tab" id="activeTabInput" value="Anfrage senden">
       <input type="hidden" name="rovgo_lead_priority" id="rovgoLeadPriority" value="">
       <input type="hidden" name="referred_by" id="rovgoReferredBy" value="">
-      <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off">
-      <button type="submit" class="btn-submit" id="mainFormSubmit">Anfrage senden</button>
-      <p class="form-trust-note" data-i18n="formTrustNote">Kostenlos &amp; unverbindlich · 0% Provision · nDSG-konform</p>
-      <div class="confirmation" id="mainConfirm"></div>
+      <input type="text" name="honeypot" class="hp" tabindex="-1" autocomplete="off">
+      <div class="form-actions span-2">
+        <button type="submit" class="btn-submit btn-primary" id="mainFormSubmit">Anfrage senden</button>
+      </div>
+      <div class="confirmation span-2" id="mainConfirm"></div>
     </form>
       </div>
     </div>
   </section>
 
-  <section class="hero">
-    <h2 class="hero-title" data-i18n-html="title">Jede Branche. Jeder Beruf.<br>Jedes Projekt. Von A bis Z.</h2>
-    <p data-i18n="sub1">Direkt verbinden. Fair abschliessen – für Kunden & Anbieter weltweit.</p>
-    <div class="search-field" style="max-width:720px;margin:18px auto 0;">
-      <label for="mainSearch" data-i18n="searchLabel">Suche nach Beruf oder Projekt</label>
-    </div>
-    <div class="main-search">
-      <input type="text" id="mainSearch" autocomplete="off">
-      <button type="button" id="mainSearchBtn" data-i18n="searchBtn">Suchen</button>
-      <div class="search-suggestions" id="mainSuggestions"></div>
-    </div>
-    <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
-  </section>
-
-  <div class="section-wrap">
-    <div class="sector-grid grid-4" id="categories">
-      <div class="card" data-noga="F" tabindex="0" role="button">
-        <h3><span data-i18n="human_F">Baugewerbe &amp; Handwerk</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_F">NOGA F · Baugewerbe / Bau</p>
-      </div>
-      <div class="card" data-noga="O" tabindex="0" role="button">
-        <h3><span data-i18n="human_O">Reinigung &amp; Hauswartung</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_O">NOGA O · Sonstige wirtschaftliche Dienstleistungen</p>
-      </div>
-      <div class="card" data-noga="H" tabindex="0" role="button">
-        <h3><span data-i18n="human_H">Umzug, Transport &amp; Logistik</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_H">NOGA H · Verkehr und Lagerei</p>
-      </div>
-      <div class="card" data-noga="K" tabindex="0" role="button">
-        <h3><span data-i18n="human_K">IT, Software &amp; Telekom</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_K">NOGA K · Telekommunikation, Softwareentwicklung, IT-Beratung</p>
-      </div>
-      <div class="card" data-noga="M" tabindex="0" role="button">
-        <h3><span data-i18n="human_M">Immobilien &amp; Verwaltung</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_M">NOGA M · Grundstücks- und Wohnungswesen</p>
-      </div>
-      <div class="card" data-noga="N" tabindex="0" role="button">
-        <h3><span data-i18n="human_N">Beratung, Treuhand &amp; Recht</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_N">NOGA N · Wissenschaftliche und technische Dienstleistungen</p>
-      </div>
-      <div class="card" data-noga="R" tabindex="0" role="button">
-        <h3><span data-i18n="human_R">Gesundheit &amp; Pflege</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_R">NOGA R · Gesundheits- und Sozialwesen</p>
-      </div>
-      <div class="card" data-noga="I" tabindex="0" role="button">
-        <h3><span data-i18n="human_I">Gastronomie, Hotel &amp; Events</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_I">NOGA I · Gastgewerbe / Beherbergung und Gastronomie</p>
-      </div>
-      <div class="card" data-noga="ROVGO" tabindex="0" role="button" style="border: 2px solid var(--red); background: #fff8f7;">
-        <h3><span data-i18n="human_OTHER">Sonstiges &amp; Individuelle Projekte</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_OTHER">Individuelle Projekte</p>
-      </div>
-    </div>
-    <div class="sectors-toggle-wrap">
-      <button type="button" class="sectors-toggle" id="sectorsToggle" aria-expanded="false" aria-controls="sectorsMore" data-i18n="sectorsShowAll">Alle 23 Branchen anzeigen (+14)</button>
-    </div>
-    <div class="sector-grid sectors-more" id="sectorsMore" hidden>
-      <div class="card" data-noga="T" tabindex="0" role="button">
-        <h3><span data-i18n="human_T">Persönliche Services &amp; Alltag</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_T">NOGA T · Erbringung von sonstigen Dienstleistungen</p>
-      </div>
-      <div class="card" data-noga="A" tabindex="0" role="button">
-        <h3><span data-i18n="human_A">Landwirtschaft, Garten &amp; Forst</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_A">NOGA A · Land- und Forstwirtschaft, Fischerei</p>
-      </div>
-      <div class="card" data-noga="B" tabindex="0" role="button">
-        <h3><span data-i18n="human_B">Bergbau &amp; Rohstoffe</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_B">NOGA B · Bergbau und Gewinnung von Steinen und Erden</p>
-      </div>
-      <div class="card" data-noga="C" tabindex="0" role="button">
-        <h3><span data-i18n="human_C">Industrie, Holz &amp; Produktion</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_C">NOGA C · Verarbeitendes Gewerbe / Herstellung von Waren</p>
-      </div>
-      <div class="card" data-noga="D" tabindex="0" role="button">
-        <h3><span data-i18n="human_D">Energie, Solar &amp; Stromnetz</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_D">NOGA D · Energieversorgung</p>
-      </div>
-      <div class="card" data-noga="E" tabindex="0" role="button">
-        <h3><span data-i18n="human_E">Wasser, Recycling &amp; Entsorgung</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_E">NOGA E · Wasserversorgung; Abwasser- und Abfallentsorgung</p>
-      </div>
-      <div class="card" data-noga="G" tabindex="0" role="button">
-        <h3><span data-i18n="human_G">Handel &amp; Verkauf</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_G">NOGA G · Handel</p>
-      </div>
-      <div class="card" data-noga="J" tabindex="0" role="button">
-        <h3><span data-i18n="human_J">Medien, Design &amp; Publishing</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_J">NOGA J · Verlagswesen, Rundfunk sowie Medieninhalte</p>
-      </div>
-      <div class="card" data-noga="L" tabindex="0" role="button">
-        <h3><span data-i18n="human_L">Finanzen, Treuhand &amp; Versicherung</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_L">NOGA L · Finanz- und Versicherungsdienstleistungen</p>
-      </div>
-      <div class="card" data-noga="P" tabindex="0" role="button">
-        <h3><span data-i18n="human_P">Verwaltung &amp; Sozialversicherung</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_P">NOGA P · Öffentliche Verwaltung, Verteidigung; Sozialversicherung</p>
-      </div>
-      <div class="card" data-noga="Q" tabindex="0" role="button">
-        <h3><span data-i18n="human_Q">Bildung, Schule &amp; Kurse</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_Q">NOGA Q · Erziehung und Unterricht</p>
-      </div>
-      <div class="card" data-noga="S" tabindex="0" role="button">
-        <h3><span data-i18n="human_S">Kunst, Sport &amp; Freizeit</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_S">NOGA S · Kunst, Sport und Erholung</p>
-      </div>
-      <div class="card" data-noga="U" tabindex="0" role="button">
-        <h3><span data-i18n="human_U">Haushalt &amp; Betreuung zu Hause</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_U">NOGA U · Private Haushalte mit Hauspersonal</p>
-      </div>
-      <div class="card" data-noga="V" tabindex="0" role="button">
-        <h3><span data-i18n="human_V">Internationale Organisationen</span></h3>
-        <p class="noga-official" data-i18n="nogaLine_V">NOGA V · Exterritoriale Organisationen</p>
-      </div>
-    </div>
-  </div>
-  <div class="ai-banner">
-    <h2 data-i18n="aiTitle">ROVGO AI Agent</h2>
-    <p data-i18n="ai">Der Agent findet passende Anbieter für dich.</p>
-    <button data-i18n="aiBtn" onclick="document.getElementById('aiChatSection').scrollIntoView({behavior:'smooth'})">AI-Anfrage starten</button>
-  </div>
-
-  <div class="form-box ai-chat-box chat-box is-empty" id="aiChatSection" style="max-width:720px;">
-    <div id="chatMessages" class="chat-messages is-empty"></div>
-    <div class="chat-field">
-      <label for="chatInput" data-i18n="chatLabel">Nachricht an den AI Agent</label>
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="chatInput" style="flex:1;">
-        <button id="chatSend" class="btn-submit" data-i18n="send" style="width:auto; padding:0 20px;">Senden</button>
-      </div>
-    </div>
-  </div>
-
   <div class="section-wrap" id="faqSection" style="max-width: 800px;">
     <div class="form-box">
       <h2 data-i18n="faqTitle">Häufige Fragen</h2>
-      <details open><summary data-i18n="faq1q">Wie funktioniert ROVGO?</summary><p data-i18n="faq1a">Anfrage stellen → Angebote vergleichen → Fair abschließen. 0% Provision.</p></details>
-      <details><summary data-i18n="faq2q">Was kostet es?</summary><p data-i18n="faq2a">Anfragen stellen ist für Auftraggeber kostenlos. Die ersten 199 Anbieter (100 Firmen &amp; 99 Privatpersonen) erhalten 3 Monate gratis bei 0 % Provision – ohne Kreditkarte und ohne automatische Verlängerung.</p></details>
+      <details open><summary data-i18n="faq1q">Wie funktioniert ROVGO?</summary><p data-i18n="faq1a">Anfrage stellen, Angebote vergleichen und fair abschliessen.</p></details>
+      <details><summary data-i18n="faq2q">Was kostet es?</summary><p data-i18n="faq2a">Auftraggeber senden Anfragen ohne Gebühr. Anbieter nutzen ein faires Abo nach Land und Kontotyp, zum Beispiel CH/LI CHF 14.90 privat / CHF 29.– Firma.</p></details>
       <details><summary data-i18n="faq3q">Ist es nDSG-konform?</summary><p data-i18n="faq3a">Ja. Datenminimierung und Schweizer Datenschutzstandards.</p></details>
     </div>
   </div>
@@ -1075,7 +572,7 @@
       <div class="form-group"><label data-i18n="name">Name</label><input type="text" name="name" required></div>
       <div class="form-group"><label data-i18n="email">E-Mail</label><input type="email" name="email" required></div>
       <div class="form-group">
-        <label data-i18n="phone">Telefon (erforderlich)</label>
+        <label data-i18n="phoneHerzens">Telefon (erforderlich)</label>
         <div class="phone-row">
           <div class="combo" data-combo="dial" data-sync-country="false">
             <input type="hidden" name="dialCode" value="CH">
@@ -1090,15 +587,15 @@
         </div>
       </div>
       <div class="form-group"><label data-i18n="message">Kurze Nachricht</label><textarea name="message" rows="3" required></textarea></div>
-      <input type="text" name="honeypot" style="display:none" tabindex="-1" autocomplete="off">
-      <button type="submit" class="btn-submit" data-i18n="send">Senden</button>
+      <input type="text" name="honeypot" class="hp" tabindex="-1" autocomplete="off">
+      <div class="form-actions"><button type="submit" class="btn-submit btn-primary" data-i18n="send">Senden</button></div>
       <div class="confirmation" id="herzensConfirm"></div>
     </form>
   </div>
 
   <div class="form-box">
-    <h2 style="text-align:center;" data-i18n="reviewTitle">Deine Meinung / Partnerschaft</h2>
-    <p style="text-align:center; color:var(--muted); margin-bottom:1rem;" data-i18n="reviewDesc">Hilf uns, ROVGO besser zu machen.</p>
+    <h2 style="text-align:center;" data-i18n="reviewTitle">Ihre Meinung</h2>
+    <p style="text-align:center; color:var(--muted); margin-bottom:1rem;" data-i18n="reviewDesc">Helfen Sie uns, ROVGO besser zu machen.</p>
     <form id="reviewForm">
       <div class="form-group">
         <label data-i18n="reviewRating">Bewertung</label>
@@ -1108,16 +605,16 @@
         <input type="hidden" id="ratingValue" value="0">
       </div>
       <div class="form-group">
-        <label data-i18n="reviewFeedback">Dein Feedback oder Idee</label>
+        <label for="reviewFeedbackText" data-i18n="reviewFeedback">Ihr Feedback oder Ihre Idee</label>
         <textarea id="reviewFeedbackText" name="feedback" rows="3"></textarea>
       </div>
       <div class="form-group review-order-field">
         <label for="reviewOrderNumber" data-i18n="reviewOrderLabel">Auftragsnummer (optional)</label>
         <input type="text" id="reviewOrderNumber" name="orderNumber" inputmode="numeric" autocomplete="off">
       </div>
-      <button type="submit" class="btn-submit" data-i18n="send">Senden</button>
+      <div class="form-actions"><button type="submit" class="btn-submit btn-primary" data-i18n="send">Senden</button></div>
       <div class="confirmation" id="reviewConfirm">
-        <span id="reviewThanksText" data-i18n="reviewThanks">Danke! Deine Meinung stärkt die Partnerschaft.</span>
+        <span id="reviewThanksText" data-i18n="reviewThanks">Danke. Ihre Meinung hilft uns weiter.</span>
         <div id="reviewVerifiedBadge" class="verified-review-pill" hidden></div>
       </div>
     </form>
@@ -1125,39 +622,47 @@
 
   <div class="form-box" id="trackSection" style="max-width:640px;">
     <h2 style="text-align:center;" data-i18n="trackTitle">Auftrag verfolgen</h2>
-    <p style="text-align:center; font-size:14px; margin-bottom:12px;" data-i18n="trackDesc">Gib deine Auftragsnummer ein.</p>
-    <div class="track-field">
-      <label for="trackInput" data-i18n="trackLabel">Auftragsnummer</label>
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="trackInput" inputmode="numeric" pattern="[0-9]*" style="flex:1;" autocomplete="off">
-        <button id="trackBtn" class="btn-submit" style="width:auto; padding:0 18px;" data-i18n="trackBtn">Prüfen</button>
+    <p style="text-align:center; font-size:14px; margin-bottom:12px;" data-i18n="trackDesc">Geben Sie Ihre Auftragsnummer ein.</p>
+    <div class="track-row">
+      <div class="track-field">
+        <label for="trackInput" data-i18n="trackLabel">Auftragsnummer</label>
+        <input type="text" id="trackInput" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
       </div>
+      <button id="trackBtn" class="btn-submit btn-primary" data-i18n="trackBtn">Prüfen</button>
     </div>
     <div id="trackResult" style="margin-top:12px; text-align:center; font-weight:600;"></div>
     <div id="trackTimeline" class="track-timeline" aria-live="polite"></div>
     <div id="trackDetails" class="track-details"></div>
+    <div class="track-actions" id="trackActions">
+      <button type="button" class="btn-secondary" id="trackPrintBtn" data-i18n="trackPrint">Beleg drucken / PDF</button>
+      <button type="button" class="btn-secondary" id="trackShareBtn" data-i18n="trackShare">teilen</button>
+    </div>
   </div>
 
   <footer>
     <div class="footer-links">
       <a href="#partner" class="js-partner-cta" data-i18n="partner">Partner werden</a> •
-      <a href="#">Dienstleistungen</a> •
-      <a href="#">KI-Serviceberater</a> •
+      <a href="#sectorsSection" data-i18n="footerServices">Dienstleistungen</a> •
+      <a href="#aiChatSection">ROVGO Ai</a> •
       <a href="/impressum" data-legal="impressum">Impressum</a> •
       <a href="/datenschutz" data-legal="datenschutz">Datenschutz (nDSG)</a> •
       <a href="/agb" data-legal="agb">AGB</a>
     </div>
+    <div class="whatsapp-wrap">
+      <a class="whatsapp-link btn-secondary" id="whatsappChat" href="https://wa.me/41799031499?text=Guten%20Tag%2C%20ich%20habe%20eine%20Frage%20zu%20ROVGO." target="_blank" rel="noopener noreferrer" data-i18n="whatsappCta">WhatsApp</a>
+    </div>
+    <div class="footer-social" id="footerSocial" aria-label="Social Media"></div>
     <div class="pay-row">
       <span class="pay-pill">TWINT</span><span class="pay-pill">PostFinance</span><span class="pay-pill">VISA</span>
       <span class="pay-pill">Mastercard</span><span class="pay-pill">Apple Pay</span><span class="pay-pill">Stripe</span>
     </div>
-    <div style="margin-bottom: 12px;">🌐 20 Sprachen · Weltweit verfügbar</div>
-    <div><span class="rovgo-brand" style="font-size:1.1rem;">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span> · Koppigenstrasse 13, 3427 Utzenstorf, Schweiz<br>rovgo.ch · rovgo.com<br>© <span class="rovgo-brand">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span> Alle Rechte vorbehalten.</div>
+    <div style="margin-bottom: 12px;">20 Sprachen · Weltweit verfügbar</div>
+    <div><span class="rovgo-brand" dir="ltr" style="font-size:1.1rem;">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span> · Koppigenstrasse 13, 3427 Utzenstorf, Schweiz<br>rovgo.ch · rovgo.com<br>WhatsApp / SMS: +41 79 903 14 99<br>© <span class="rovgo-brand" dir="ltr">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span> Alle Rechte vorbehalten.</div>
     <p class="privacy-note" data-i18n="privacy">Ihre Angaben werden gemäss dem Schweizer Datenschutzgesetz (nDSG) vertraulich verarbeitet und ausschliesslich an passende Dienstleister zur Angebotserstellung weitergeleitet. ROVGO agiert als unabhängige Vermittlungsplattform; Verträge und Leistungen kommen direkt zwischen Auftraggeber und Anbieter zustande. Für ein dauerhaft hohes Qualitäts- und Vertrauensniveau setzen wir auf verlässliche Zusammenarbeit und behalten uns vor, unsere Plattform-Funktionen, Fairness-Richtlinien sowie zukünftige Paket- und Preismodelle laufend im Sinne einer starken Partnerschaft weiterzuentwickeln.</p>
   </footer>
 
   <div class="mobile-sticky" id="mobileSticky">
-    <button type="button" class="sticky-start" id="stickyStart" data-i18n="startRequest">Anfrage starten</button>
+    <button type="button" class="sticky-start" id="stickyStart" data-i18n="startRequest">Anfrage senden</button>
     <button type="button" class="sticky-track" id="stickyTrack" data-i18n="trackTitle">Auftrag verfolgen</button>
   </div>
 
@@ -1174,9 +679,7 @@
 
   <div class="modal-overlay" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
     <div class="modal-card">
-      <h2 id="paymentModalTitle" data-i18n="partner">Partner werden</h2>
-      <div class="founder-banner founder-banner-modal" data-i18n="heroGruenderBanner">Gründer-Angebot: Die ersten 199 Anbieter (100 Firmen &amp; 99 Privatpersonen) starten 3 Monate komplett GRATIS (CHF 0.–) • 0% Provision!</div>
-      <p class="founder-spots-live founder-spots-live-modal" id="founderSpotsLiveModal" data-remaining="199">Noch 199 von 199 Gründerplätzen frei</p>
+      <h2 id="paymentModalTitle" data-i18n="pricingTitle">Anmeldung &amp; Tarife</h2>
       <p class="geo-price" id="paymentGeoPrice">Ihr persönlicher Gründer-Tarif ab Monat 4 (monatlich kündbar): CHF 14.90 / Monat · CHF 99.00 / Jahr</p>
       <div class="payment-account-grid" id="paymentAccountType" role="group" aria-label="Kontotyp">
         <button type="button" class="payment-account-option is-active" data-account-type="private">
@@ -1198,9 +701,7 @@
         </select>
       </div>
       <p class="geo-tiers" id="paymentGeoTiers" data-i18n="geoTiersSummary">Faire Preise nach Land &amp; Kontotyp: Schweiz (Privat CHF 14.90 / Firmen CHF 29.–), EU/Golf/USA (Privat EUR 7.90 / Firmen EUR 14.90), Schwellenländer (Privat USD 3.90 / Firmen USD 7.90), Entwicklungsländer (Privat USD 1.90 / Firmen USD 3.90) – jeweils 0% Provision.</p>
-      <p class="geo-free" data-i18n="geoFirstFree">3 Monate gratis (erste 199 Anbieter) • 0 % Provision</p>
-      <p class="founder-guarantee" data-i18n="founderGuaranteeNote">100% Fair &amp; Sicher: Das 3-Monats-Gründerangebot endet automatisch nach 90 Tagen. Keine versteckten Kosten, keine Kreditkarte nötig.</p>
-      <p data-i18n="paymentModalIntro">ROVGO arbeitet mit 0% Provision. Die ersten 199 Anbieter (100 Firmen &amp; 99 Privatpersonen) erhalten 3 Monate gratis. Danach gilt ein faires 4-Stufen-Abo nach Land und Kontotyp, ohne Provision.</p>
+      <p data-i18n="paymentModalIntro">Die ersten 199 Anbieter (100 Firmen &amp; 99 Privatpersonen) nutzen das Gründer-Angebot für 3 Monate. Danach gilt ein faires 4-Stufen-Abo nach Land und Kontotyp.</p>
       <div class="payment-badges" id="paymentModalBadges" aria-hidden="true">
         <svg class="pay-svg" viewBox="0 0 72 24" role="img" aria-label="TWINT"><rect width="72" height="24" rx="4" fill="#000"/><text x="36" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">TWINT</text></svg>
         <svg class="pay-svg" viewBox="0 0 62 24" role="img" aria-label="Stripe"><rect width="62" height="24" rx="4" fill="#635BFF"/><text x="31" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">Stripe</text></svg>
@@ -1208,21 +709,25 @@
       <p data-i18n="paymentModalHint">Zahlen Sie das Partner-Pro-Abo sicher mit TWINT, Karte und weiteren Stripe-Methoden.</p>
       <button type="button" id="rovgo-qr-bill-btn" aria-haspopup="dialog" aria-controls="rovgo-qrbill-modal">Swiss QR-Rechnung</button>
       <div class="modal-actions">
-        <a class="btn-partner" id="paymentModalLink" href="https://buy.stripe.com/00w7sKdmP117eaB5HJ9R601" target="_blank" rel="noopener noreferrer">Jetzt 3 Monate gratis starten (0.–) – Keine automatische Verlängerung</a>
+        <a class="btn-partner btn-primary" id="paymentModalLink" href="https://buy.stripe.com/00w7sKdmP117eaB5HJ9R601" target="_blank" rel="noopener noreferrer" data-i18n="paymentCtaLive">Konto eröffnen</a>
         <button type="button" id="paymentModalClose" data-i18n="closeModal">Schliessen</button>
       </div>
     </div>
   </div>
 
-  <script src="/countries.js?v=20261228f" defer></script>
-  <script src="/i18n.js?v=20261228f" defer></script>
-  <script src="/pricingConfig.js?v=20261228f" defer></script>
-  <script src="/efz-eba-data.js?v=20261228f" defer></script>
-  <script src="/rovgo-homepage.js?v=20261228f" defer></script>
-  <script src="/rovgo-v4-final.js?v=20261228f" defer></script>
-  <script src="/rovgo-v5-engine.js?v=20261228f" defer></script>
-  <script src="/rovgo-v6-hypergrowth.js?v=20261228f" defer></script>
-  <script src="/rovgo-v7-enterprise.js?v=20261228f" defer></script>
-  <script src="/rovgo-engine.js?v=20261228f" defer></script>
+  <script>
+    window.ROVGO_SOCIAL = [];
+    window.ROVGO_PHONE_E164 = "41799031499";
+  </script>
+  <script src="/countries.js?v=20261228g" defer></script>
+  <script src="/i18n.js?v=20261228g" defer></script>
+  <script src="/pricingConfig.js?v=20261228g" defer></script>
+  <script src="/efz-eba-data.js?v=20261228g" defer></script>
+  <script src="/rovgo-homepage.js?v=20261228g" defer></script>
+  <script src="/rovgo-v4-final.js?v=20261228g" defer></script>
+  <script src="/rovgo-v5-engine.js?v=20261228g" defer></script>
+  <script src="/rovgo-v6-hypergrowth.js?v=20261228g" defer></script>
+  <script src="/rovgo-v7-enterprise.js?v=20261228g" defer></script>
+  <script src="/rovgo-engine.js?v=20261228g" defer></script>
 </body>
 </html>

@@ -46,20 +46,21 @@ afterEach(() => {
 describe('clean empty typing fields', () => {
   it('keeps homepage text inputs and textareas empty, labelled, and free of placeholders', () => {
     const index = read('index.html');
-    assert.equal(index.includes('placeholder='), false);
     assert.equal(index.includes('data-i18n-placeholder'), false);
+    assert.match(index, /id="mainSearch"[^>]*placeholder=/);
     assert.match(index, /<label for="descInput"[^>]*data-i18n="descLabel"/);
     assert.match(index, /<label for="mainSearch"/);
     assert.match(index, /<label for="chatInput"/);
     assert.match(index, /<label for="trackInput"/);
     assert.match(index, /data-i18n="companyName"/);
-    assert.match(index, /caret-color:\s*#E05A50/);
-    assert.match(index, /box-shadow:\s*0 0 0 3px rgba\(224, 90, 80, 0\.18\)/);
+    assert.match(read('rovgo-ds.css'), /caret-color:\s*#E05A50/);
+    assert.match(read('rovgo-ds.css'), /box-shadow:\s*0 0 0 3px rgba\(224, 90, 80, 0\.18\)/);
     assert.equal(index.includes('cantonReady.focus'), false);
 
     const homepage = read('rovgo-homepage.js');
     assert.equal(homepage.includes('el.placeholder = t[key]'), false);
     assert.match(homepage, /removeAttribute\("placeholder"\)/);
+    assert.match(homepage, /startSearchPlaceholderRotation/);
     assert.equal(homepage.includes('cantonReady.focus'), false);
     assert.equal(homepage, read('public/rovgo-homepage.js'));
   });
@@ -71,14 +72,15 @@ describe('clean empty typing fields', () => {
       for (const key of [
         'quickRequestLabel', 'quickContactLabel', 'searchLabel', 'chatLabel', 'trackLabel',
         'sectorSearchLabel', 'aiAssist', 'aiAssistUndo', 'aiAssistApplySector',
-        'micDenied', 'trustVerified', 'trustEfzEba', 'trustUid', 'founderSpotsRemaining'
+        'micDenied', 'trustVerified', 'trustEfzEba', 'trustUid', 'founderSpotsRemaining',
+        'heroCountLine', 'searchPh1', 'pricingTitle', 'tabFreeSignup'
       ]) {
         assert.ok(pack[lang][key], `${lang}.${key}`);
       }
     }
-    assert.equal(pack.de.aiAssist, 'KI-Assistent');
-    assert.equal(pack.en.aiAssist, 'AI Rewrite');
-    assert.equal(pack.ar.aiAssist, 'مساعد الذكاء الاصطناعي');
+    assert.equal(pack.de.aiAssist, 'ROVGO Ai');
+    assert.equal(pack.en.aiAssist, 'ROVGO Ai');
+    assert.equal(pack.ar.aiAssist, 'ROVGO Ai');
   });
 });
 
@@ -199,11 +201,11 @@ describe('Swiss verification badges, cache refresh, and mirrors', () => {
   it('renders localized trust badges and keeps public identity details intact', () => {
     const index = read('index.html');
     assert.match(index, /id="swissTrustStrip"/);
-    assert.match(index, /data-i18n="trustVerified">Verifiziert</);
-    assert.match(index, /data-i18n="trustEfzEba">EFZ &amp; EBA</);
-    assert.match(index, /data-i18n="trustUid">UID-geprüft</);
-    assert.match(index, /#16a34a/);
-    assert.match(index, /#15803d/);
+    assert.match(index, /data-i18n="trustVerified">Schweizer Plattform · Utzenstorf BE</);
+    assert.match(index, /data-i18n="trustEfzEba">EFZ &amp; EBA Berufe</);
+    assert.match(index, /data-i18n="trustUid">nDSG-konform</);
+    assert.match(read('rovgo-ds.css'), /#E05A50/);
+    assert.match(read('rovgo-ds.css'), /#E60000/);
     assert.match(index, /Koppigenstrasse 13, 3427 Utzenstorf/);
     assert.match(index, /rovgo\.com/);
     assert.match(index, /\+41 79 903 14 99/);
@@ -211,7 +213,7 @@ describe('Swiss verification badges, cache refresh, and mirrors', () => {
     assert.match(read('rovgo-homepage.js'), /\/api\/v1\/founder-spots/);
     assert.match(index, /id="descAssistUndo"/);
     assert.match(read('rovgo-v4-final.js'), /rovgo-ai-trigger/);
-    assert.match(index, /\?v=20261228f/);
+    assert.match(index, /\?v=20261228g/);
 
     const pack = loadI18n();
     for (const lang of LANGS) {
@@ -221,10 +223,10 @@ describe('Swiss verification badges, cache refresh, and mirrors', () => {
     }
   });
 
-  it('ships rovgo-v15-clean-2tabs with network-first HTML/JS and byte-identical public mirrors', () => {
+  it('ships rovgo-v16-homepage-ds with network-first HTML/JS and byte-identical public mirrors', () => {
     const sw = read('sw.js');
     assert.equal(sw, read('public/sw.js'));
-    assert.match(sw, /rovgo-v15-clean-2tabs/);
+    assert.match(sw, /rovgo-v16-homepage-ds/);
     assert.match(sw, /self\.skipWaiting\(\)/);
     assert.match(sw, /self\.clients\.claim\(\)/);
     assert.match(sw, /rovgo-v/);
