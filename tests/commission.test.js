@@ -320,7 +320,7 @@ describe('commission fees', () => {
     void lateDeal;
   });
 
-  it('fails closed without STRIPE_SECRET_KEY and lets admin set a custom rate', async () => {
+  it('skips new commission without STRIPE_SECRET_KEY and keeps pending commission deals fail-closed', async () => {
     const env = createEnv();
     await ensureSchema(env.DB);
     await seedPartner(env.DB, {
@@ -344,8 +344,42 @@ describe('commission fees', () => {
       .bind(await (await import('../functions/_lib/match-token.js')).hashMatchToken(token), match.id)
       .run();
     const accepted = await acceptSofortMatch(env, token, { price_chf: 200 });
-    assert.equal(accepted.ok, false);
-    assert.equal(accepted.reason, 'stripe_key');
+    assert.equal(accepted.ok, true);
+    assert.equal(accepted.gated, true);
+    const gated = await env.DB.prepare(`SELECT status FROM deals WHERE request_id = ?`).bind(request.id).first();
+    assert.equal(gated.status, 'awaiting_subscription');
+
+    const keyed = createEnv({ STRIPE_SECRET_KEY: 'sk_test_commission' });
+    await ensureSchema(keyed.DB);
+    await seedPartner(keyed.DB, {
+      slug: 'pending-elektro',
+      company_name: 'Pending Elektro',
+      email: 'pending@example.com',
+      earning_model: 'commission',
+      receive_requests: 1
+    });
+    const pendingRequest = await seedRequest(keyed.DB, { tracking_id: '11015', matching_mode: 'sofortauftrag' });
+    await runGeoMatch(keyed, pendingRequest, { notify: false });
+    const pendingMatch = await keyed.DB.prepare(`SELECT * FROM matches WHERE request_id = ?`).bind(pendingRequest.id).first();
+    const pendingToken = await mintMatchToken(keyed.MATCH_TOKEN_SECRET, {
+      purpose: TOKEN_PURPOSES.ACCEPT,
+      match_id: pendingMatch.id,
+      request_id: pendingRequest.id,
+      partner_id: pendingMatch.partner_id,
+      exp: Math.floor(Date.now() / 1000) + 3600
+    });
+    await keyed.DB.prepare(`UPDATE matches SET token_hash = ? WHERE id = ?`)
+      .bind(await (await import('../functions/_lib/match-token.js')).hashMatchToken(pendingToken), pendingMatch.id)
+      .run();
+    await acceptSofortMatch(keyed, pendingToken, { price_chf: 200 });
+    const pendingDeal = await keyed.DB.prepare(`SELECT * FROM deals WHERE request_id = ?`).bind(pendingRequest.id).first();
+    assert.equal(pendingDeal.status, 'awaiting_commission');
+    delete keyed.STRIPE_SECRET_KEY;
+    const { createCommissionCheckout } = await import('../functions/_lib/commission.js');
+    const checkout = await createCommissionCheckout(keyed, pendingDeal, 'customer', 'tok');
+    assert.equal(checkout.ok, false);
+    const stillPending = await keyed.DB.prepare(`SELECT status FROM deals WHERE id = ?`).bind(pendingDeal.id).first();
+    assert.equal(stillPending.status, 'awaiting_commission');
 
     const adminEnv = createEnv({ OUTREACH_ADMIN_KEY: 'admin-secret', STRIPE_SECRET_KEY: 'sk_test' });
     await ensureSchema(adminEnv.DB);

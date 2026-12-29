@@ -61,7 +61,8 @@ import { scheduleInstantAlerts } from './instant-alerts.js';
 import {
   ACTIVE_DEAL_STATUS_SQL,
   isSubscriptionOnlySector,
-  normalizeEarningModel
+  normalizeEarningModel,
+  stripeSecret
 } from './earning-models.js';
 
 function lastInsertId(result) {
@@ -618,7 +619,8 @@ export async function completeDealIfSubscribed(env, request, partner, offer, mod
   }
 
   const partnerNeedsSubscription = !isActiveSubscriber(partner) && (
-    isSubscriptionOnlySector(request.sector || request.category)
+    !stripeSecret(env)
+    || isSubscriptionOnlySector(request.sector || request.category)
     || normalizeEarningModel(partner.earning_model) !== 'commission'
   );
 
@@ -883,7 +885,7 @@ export async function listCustomerOffers(env, token) {
   );
   const { commissionMinorFromBasis, formatFee, majorToMinor, partnerRatePercent } = await import('./earning-models.js');
   const { customerOwesCommission } = await import('./commission.js');
-  const customerPays = await customerOwesCommission(env, request, { lock: false });
+  const customerPays = Boolean(stripeSecret(env)) && await customerOwesCommission(env, request, { lock: false });
   const rows = [];
   for (const offer of offers.rows || []) {
     if (!customerPays) {

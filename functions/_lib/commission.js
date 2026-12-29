@@ -218,10 +218,10 @@ export async function holdForCommission(env, deal, request, partner) {
 }
 
 export async function prepareCommissionDeal(env, { request, partner, offer, extras = {} }) {
+  if (!stripeSecret(env)) return { needed: false };
   const customerPays = await customerOwesCommission(env, request);
   const partnerPays = await partnerOnCommission(partner, request);
   if (!customerPays && !partnerPays) return { needed: false };
-  if (!stripeSecret(env)) return { needed: true, ok: false, status: 503, reason: 'stripe_key' };
 
   const basis = dealBasis(offer, request, extras);
   if (!basis.ok) return { needed: true, ok: false, status: 400, reason: basis.reason };
