@@ -1115,7 +1115,7 @@ const TASK_PROFESSIONS = [
   { id: "gaertner-efz", words: ["garten", "rasen", "hecke", "jardin", "giardino", "garden", "lawn", "hedge", "حديقة", "بستاني"] },
   { id: "treuhand-kaufmann", words: ["steuererklarung", "steuer", "treuhand", "declaration", "impots", "dichiarazione", "tasse", "tax return", "taxes", "accounting", "ضريبة", "اقرار ضريبي", "محاسبة"] },
   { id: "informatiker-efz", words: ["website", "webseite", "homepage", "site web", "sito web", "software", "informatik", "موقع", "برمجة"] },
-  { id: "automobil-mechatroniker-efz", words: ["autoreparatur", "autowerkstatt", "werkstatt", "voiture", "mecanicien", "meccanico", "car repair", "mechanic", "vehicle repair", "سيارة", "ميكانيك"] }
+  { id: "automobil-mechatroniker-efz", words: ["autoreparatur", "autowerkstatt", "werkstatt", "voiture", "mecanicien", "meccanico", "car repair", "mechanic", "vehicle repair", "mia auto", "panne auto", "سيارة", "ميكانيك"] }
 ];
 
 export function suggestProfessionFromText(text, sector) {

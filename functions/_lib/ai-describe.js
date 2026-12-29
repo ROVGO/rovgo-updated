@@ -5,8 +5,8 @@ import { LANGUAGES, LANGUAGE_SET, SECTORS, asTrimmedString, sanitizeLang, saniti
 
 export const AI_DESCRIBE_MAX_CHARS = 2000;
 export const AI_DESCRIBE_TIMEOUT_MS = 12000;
-export const AI_DESCRIBE_MODEL = '@cf/google/gemma-4-26b-a4b-it';
-export const AI_DESCRIBE_FALLBACK_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast';
+export const AI_DESCRIBE_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast';
+export const AI_DESCRIBE_FALLBACK_MODEL = '@cf/google/gemma-4-26b-a4b-it';
 // gemma-4-26b: about 9,091 neurons/M input and 27,273 neurons/M output.
 // A catalog prompt is roughly 2,200 input + 180 output tokens, about 25 neurons.
 // 280 calls stay near 7,000 neurons, inside the 10,000 free daily allocation.
@@ -146,6 +146,8 @@ function parseAiPayload(result) {
   const choice = result.choices && result.choices[0] && result.choices[0].message
     ? result.choices[0].message.content
     : '';
+  if (choice && typeof choice === 'object') return choice;
+  if (result.response && typeof result.response === 'object') return result.response;
   const text = asTrimmedString(
     choice
     || (typeof result.response === 'string' ? result.response : '')
@@ -153,9 +155,11 @@ function parseAiPayload(result) {
     || result.text
     || ''
   );
-  if (result.response && typeof result.response === 'object' && !text) return result.response;
   if (!text) return null;
-  return extractJsonObject(text) || { description: text };
+  const parsed = extractJsonObject(text);
+  if (parsed) return parsed;
+  if (text.startsWith('{')) return null;
+  return { description: text };
 }
 
 function utcDayKey(now = Date.now()) {
@@ -220,7 +224,11 @@ function assembleDescription(parsed, payload) {
     location = location || asTrimmedString(locationMatch ? locationMatch[1] : '');
     timing = timing || asTrimmedString(timingMatch ? timingMatch[1] : '');
   }
-  if (!location) location = [payload.plz, payload.country].filter(Boolean).join(', ');
+  if (scope.startsWith('{')) return '';
+  const hinted = [payload.plz, payload.country].filter(Boolean).join(', ');
+  if (hinted && (!location || (payload.plz && !location.includes(payload.plz)))) location = hinted;
+  if (!extractTiming(payload.text)) timing = '';
+  if (timing.length > 80) timing = '';
   const lines = [];
   if (scope) lines.push(`${labels.scope}: ${scope}`);
   if (location) lines.push(`${labels.location}: ${location}`);
@@ -229,9 +237,11 @@ function assembleDescription(parsed, payload) {
 }
 
 function resolveAiProfession(raw, text, sectorKey) {
+  const local = suggestProfessionFromText(text, '');
+  if (local) return local;
   const direct = resolveProfession(raw);
-  if (direct && (!sectorKey || direct.noga === sectorKey || direct.id === 'individuelle-projekte')) return direct;
-  return suggestProfessionFromText(text, sectorKey) || direct || null;
+  if (direct && (!sectorKey || sectorKey === 'ROVGO' || direct.noga === sectorKey || direct.id === 'individuelle-projekte')) return direct;
+  return suggestProfessionFromText(text, sectorKey) || null;
 }
 
 async function rewriteWithWorkersAi(env, payload) {
@@ -244,7 +254,8 @@ async function rewriteWithWorkersAi(env, payload) {
     'Structure one customer service request. Return JSON only.',
     'Keep every original detail. Do not invent facts, prices, or profession ids.',
     `Write scope, location, and timing in ${languageName}.`,
-    'scope is the work itself. location is the place. timing is when or special requirements. Use an empty string when a field was not given.',
+    'scope is the work itself, in one short sentence. location is the place. timing is when or special requirements.',
+    'Do not invent phone numbers, dates, prices, or requirements. Use an empty string when a field was not given.',
     `sector must be one of these keys: ${sectorCatalog}.`,
     'profession must be the catalog id of the trade that would normally do this job.',
     'Examples: painting a room -> maler-efz; a leaking tap -> sanitaerinstallateur-efz; a broken socket -> elektroinstallateur-efz.',
@@ -261,7 +272,7 @@ async function rewriteWithWorkersAi(env, payload) {
       { role: 'system', content: `You extract structured Swiss service requests. Write customer-facing fields in ${languageName}. Reply with JSON only.` },
       { role: 'user', content: prompt }
     ],
-    max_tokens: 400,
+    max_tokens: 280,
     temperature: 0,
     response_format: {
       type: 'json_schema',
@@ -280,7 +291,7 @@ async function rewriteWithWorkersAi(env, payload) {
   };
 
   let result = null;
-  for (const model of [AI_DESCRIBE_MODEL, AI_DESCRIBE_FALLBACK_MODEL]) {
+  for (const model of [AI_DESCRIBE_FALLBACK_MODEL, AI_DESCRIBE_MODEL]) {
     try {
       result = await Promise.race([
         env.AI.run(model, requestBody),
@@ -298,9 +309,10 @@ async function rewriteWithWorkersAi(env, payload) {
   const sector = SECTORS.find((item) => item.key === asTrimmedString(parsed.sector).toUpperCase())
     || SECTORS.find((item) => item.key === asTrimmedString(parsed.sector));
   const profession = resolveAiProfession(parsed.profession, payload.text, sector ? sector.key : '');
+  const professionSector = profession ? SECTORS.find((item) => item.key === profession.noga) : null;
   return {
     description: description.slice(0, AI_DESCRIBE_MAX_CHARS + 400),
-    sector: sector || null,
+    sector: professionSector || sector || null,
     profession
   };
 }
