@@ -196,7 +196,7 @@ describe('SEO, AI-commerce, address, and engine upgrade', () => {
     assert.match(read('rovgo-engine.js'), /data-ch-isco-19/);
     assert.match(read('rovgo-engine.js'), /ROVGO_ENGINE_COUNTRIES/);
     assert.match(read('rovgo-engine.js'), /🌍/);
-    assert.match(read('sw.js'), /rovgo-v23-pwa/);
+    assert.match(read('sw.js'), /rovgo-v24-pwa/);
     assert.match(read('sw.js'), /\/rovgo-engine\.js/);
     assert.equal(read('sw.js'), read('public/sw.js'));
     assert.equal(FORBIDDEN.test(read('rovgo-engine.js')), false);

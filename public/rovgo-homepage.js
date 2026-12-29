@@ -1108,7 +1108,6 @@
       currentLang = lang;
       const t = translations[lang] || translations.de;
       document.querySelectorAll("[data-i18n]").forEach(function(el) {
-        if (el.classList.contains("rovgo-mark") || el.querySelector(".rovgo-mark")) return;
         const key = el.dataset.i18n;
         if (t[key] || translations.de[key]) el.textContent = t[key] || translations.de[key];
       });

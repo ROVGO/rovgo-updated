@@ -28,7 +28,6 @@
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.body.dir = document.documentElement.dir;
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
-      if (el.classList.contains("rovgo-mark") || el.querySelector(".rovgo-mark")) return;
       var key = el.getAttribute("data-i18n");
       if (t[key]) el.textContent = t[key];
     });
