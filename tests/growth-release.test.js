@@ -60,13 +60,7 @@ describe('batched growth release', () => {
     const invented = await describeRequest({
       AI: {
         run: async () => ({
-          choices: [{ message: { content: JSON.stringify({
-            sector: 'F',
-            profession: 'Chief Happiness Officer',
-            scope: 'Wasserhahn tropft in der Küche',
-            location: '',
-            timing: ''
-          }) } }]
+          response: 'Chief Happiness Officer|F|-|-'
         })
       }
     }, { text: 'Mein Wasserhahn in der Küche tropft', lang: 'de' });
@@ -91,13 +85,7 @@ describe('batched growth release', () => {
     const kept = await describeRequest({
       AI: {
         run: async () => ({
-          choices: [{ message: { content: JSON.stringify({
-            sector: 'F',
-            profession: 'maler-efz',
-            scope: 'rewritten scope',
-            location: 'Flur',
-            timing: 'next week'
-          }) } }]
+          response: 'maler-efz|C|Flur|next week'
         })
       }
     }, { text: 'Please paint the Flur next week', lang: 'en', country: 'CH', plz: '3011' });
@@ -105,17 +93,12 @@ describe('batched growth release', () => {
     assert.match(kept.text, /^Scope: Please paint the Flur next week$/m);
     assert.match(kept.text, /Location \/ PLZ: Flur, 3011, CH/);
     assert.match(kept.text, /Timing \/ Requirements: next week/);
+    assert.equal(kept.suggestedSector, 'F');
 
     const dropped = await describeRequest({
       AI: {
         run: async () => ({
-          choices: [{ message: { content: JSON.stringify({
-            sector: 'K',
-            profession: 'informatiker-efz',
-            scope: 'تصليح موقع',
-            location: 'الموقع',
-            timing: 'غدا'
-          }) } }]
+          response: 'informatiker-efz|K|الموقع|غدا'
         })
       }
     }, { text: 'محتاج حد يعمل لي موقع لمطعم صغير', lang: 'ar' });
@@ -127,13 +110,7 @@ describe('batched growth release', () => {
     const french = await describeRequest({
       AI: {
         run: async () => ({
-          choices: [{ message: { content: JSON.stringify({
-            sector: 'F',
-            profession: 'sanitaerinstallateur-efz',
-            scope: 'fuite',
-            location: 'Genève',
-            timing: 'samedi'
-          }) } }]
+          response: 'sanitaerinstallateur-efz|F|Genève|samedi'
         })
       }
     }, { text: 'Le robinet fuit à Genève samedi', lang: 'fr' });
@@ -144,17 +121,13 @@ describe('batched growth release', () => {
     const trusted = await describeRequest({
       AI: {
         run: async () => ({
-          choices: [{ message: { content: JSON.stringify({
-            sector: 'J',
-            profession: 'mediamatiker-efz',
-            location: '',
-            timing: ''
-          }) } }]
+          response: 'mediamatiker-efz|J|-|I need a new website for my shop'
         })
       }
     }, { text: 'I need a new website for my shop', lang: 'en' });
-    assert.equal(trusted.suggestedProfession, 'Informatiker/in EFZ');
-    assert.equal(trusted.suggestedSector, 'K');
+    assert.equal(trusted.suggestedProfession, 'Mediamatiker/in EFZ');
+    assert.equal(trusted.suggestedSector, 'J');
+    assert.equal(trusted.text.includes('Timing'), false);
   });
 
   it('stores a hashed per-IP counter before the global AI counter', async () => {
@@ -167,12 +140,7 @@ describe('batched growth release', () => {
       DB: env.DB,
       AI: {
         run: async () => ({
-          choices: [{ message: { content: JSON.stringify({
-            sector: 'F',
-            profession: 'maler-efz',
-            location: '',
-            timing: ''
-          }) } }]
+          response: 'maler-efz|F|-|-'
         })
       }
     }, { text: 'Paint the room', lang: 'en' }, request);

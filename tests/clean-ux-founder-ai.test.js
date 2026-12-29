@@ -131,14 +131,14 @@ describe('AI describe endpoint', () => {
 
     const ai = await describeRequest({
       AI: {
-        run: async () => ({ choices: [{ message: { content: JSON.stringify({ sector: 'F', profession: 'elektroinstallateur-efz', scope: 'Replace a socket', location: 'Bern 3011', timing: 'tomorrow' }) } }] })
+        run: async () => ({ response: 'elektroinstallateur-efz|F|Bern|tomorrow' })
       }
     }, { text: 'Need an electrician in Bern 3011 tomorrow', lang: 'en', country: 'CH', plz: '3011' });
     assert.equal(ai.ok, true);
     assert.equal(ai.source, 'workers-ai');
     assert.equal(ai.suggestedSector, 'F');
     assert.equal(ai.suggestedProfession, 'Elektroinstallateur/in EFZ');
-    assert.equal(ai.text, 'Scope: Need an electrician in Bern 3011 tomorrow\nLocation / PLZ: Bern 3011, CH\nTiming / Requirements: tomorrow');
+    assert.equal(ai.text, 'Scope: Need an electrician in Bern 3011 tomorrow\nLocation / PLZ: Bern, 3011, CH\nTiming / Requirements: tomorrow');
   });
 });
 

@@ -5,25 +5,15 @@ import { PROFESSIONS, resolveProfession, suggestProfessionFromText } from './pro
 import { LANGUAGES, LANGUAGE_SET, SECTORS, asTrimmedString, sanitizeLang, sanitizeLimited } from './platform.js';
 
 export const AI_DESCRIBE_MAX_CHARS = 2000;
-export const AI_DESCRIBE_TIMEOUT_MS = 12000;
+export const AI_DESCRIBE_TIMEOUT_MS = 10000;
 export const AI_DESCRIBE_MODEL = '@cf/google/gemma-4-26b-a4b-it';
-export const AI_DESCRIBE_FALLBACK_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast';
-// gemma-4-26b: about 9,091 neurons/M input and 27,273 neurons/M output.
-// A catalog prompt is roughly 2,200 input + 180 output tokens, about 25 neurons.
-// 280 calls stay near 7,000 neurons, inside the 10,000 free daily allocation.
-export const AI_DESCRIBE_DAILY_CAP = 280;
+export const AI_DESCRIBE_FALLBACK_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+export const AI_DESCRIBE_DAILY_CAP = 800;
 export const AI_DESCRIBE_IP_DAILY_CAP = 20;
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS = 12;
 const memoryStore = globalThis.__rovgoAiDescribeRateLimit || (globalThis.__rovgoAiDescribeRateLimit = new Map());
-
-const LANGUAGE_NAMES = {
-  de: 'German', en: 'English', fr: 'French', it: 'Italian', es: 'Spanish', ar: 'Arabic',
-  pt: 'Portuguese', tr: 'Turkish', nl: 'Dutch', pl: 'Polish', ru: 'Russian', uk: 'Ukrainian',
-  zh: 'Chinese', ja: 'Japanese', ko: 'Korean', hi: 'Hindi', sv: 'Swedish', el: 'Greek',
-  sq: 'Albanian', id: 'Indonesian'
-};
 
 const COPY = {
   de: { scope: 'Umfang', location: 'Ort / PLZ', timing: 'Zeitpunkt / Anforderungen', country: 'Land' },
@@ -129,54 +119,28 @@ export function formatDescribeFallback({ text, lang, country, plz, currentSector
   };
 }
 
-function extractJsonObject(text) {
-  const raw = asTrimmedString(text);
-  if (!raw) return null;
-  try { return JSON.parse(raw); } catch { /* continue */ }
-  const start = raw.indexOf('{');
-  const end = raw.lastIndexOf('}');
-  if (start >= 0 && end > start) {
-    try { return JSON.parse(raw.slice(start, end + 1)); } catch { return null; }
-  }
-  return null;
-}
-
-function parseAiPayload(result) {
-  if (!result) return null;
-  if (typeof result === 'string') return extractJsonObject(result) || { description: result };
+function readModelText(result) {
+  if (!result) return '';
+  if (typeof result === 'string') return result;
   const choice = result.choices && result.choices[0] && result.choices[0].message
     ? result.choices[0].message.content
     : '';
-  if (choice && typeof choice === 'object') return choice;
-  if (result.response && typeof result.response === 'object') return result.response;
-  const text = asTrimmedString(
-    choice
-    || (typeof result.response === 'string' ? result.response : '')
-    || result.result
-    || result.text
-    || ''
-  );
-  if (!text) return null;
-  const parsed = extractJsonObject(text);
-  if (parsed) return parsed;
-  if (text.includes('{')) {
-    const pick = (key) => {
-      const match = text.match(new RegExp(`"${key}"\\s*:\\s*"((?:\\\\.|[^"\\\\])*)"`));
-      return match ? match[1] : '';
-    };
-    const scope = pick('scope');
-    if (scope) {
-      return {
-        sector: pick('sector'),
-        profession: pick('profession'),
-        scope,
-        location: pick('location'),
-        timing: pick('timing')
-      };
-    }
-    return null;
-  }
-  return { description: text };
+  const text = result.response ?? choice ?? '';
+  return typeof text === 'string' ? text : '';
+}
+
+function parsePipeLine(result) {
+  const text = readModelText(result);
+  const line = String(text).split(/\r?\n/).map((item) => item.trim()).find((item) => item.includes('|'));
+  if (!line) return null;
+  const parts = line.split('|').map((item) => item.trim());
+  const clean = (value) => (!value || value === '-' ? '' : value);
+  return {
+    profession: clean(parts[0]),
+    sector: clean(parts[1]),
+    location: clean(parts[2]),
+    timing: clean(parts[3])
+  };
 }
 
 function utcDayKey(now = Date.now()) {
@@ -260,7 +224,9 @@ function assembleDescription(parsed, payload) {
     if (!location) location = hint;
     else if (!occursInText(hint, location)) location = `${location}, ${hint}`;
   }
-  const timing = timingSupported(parsed.timing, payload.text) ? asTrimmedString(parsed.timing) : '';
+  let timing = timingSupported(parsed.timing, payload.text) ? asTrimmedString(parsed.timing) : '';
+  const timingWords = timing.split(/\s+/).filter(Boolean);
+  if (timingWords.length > 5 || timing.toLowerCase() === asTrimmedString(payload.text).toLowerCase()) timing = '';
   const lines = [];
   if (scope) lines.push(`${labels.scope}: ${scope}`);
   if (location) lines.push(`${labels.location}: ${location}`);
@@ -268,89 +234,64 @@ function assembleDescription(parsed, payload) {
   return lines.join('\n');
 }
 
-function resolveAiProfession(raw, text, sectorKey) {
-  const local = suggestProfessionFromText(text, '');
-  if (local) return local;
+function resolveAiProfession(raw, text) {
   const direct = resolveProfession(raw);
-  if (direct && direct.id === 'individuelle-projekte') {
-    return suggestProfessionFromText(text, sectorKey) || direct;
-  }
-  if (direct && (!sectorKey || sectorKey === 'ROVGO' || direct.noga === sectorKey || direct.id === 'individuelle-projekte')) return direct;
-  return suggestProfessionFromText(text, sectorKey) || null;
+  if (direct) return direct;
+  return suggestProfessionFromText(text, '') || null;
 }
+
+const AI_PROFESSION_IDS = PROFESSIONS
+  .filter((job) => !/eba|praktiker|individuelle/.test(job.id))
+  .map((job) => job.id)
+  .join(', ');
+const AI_SECTOR_LINE = SECTORS
+  .map((sector) => `${sector.key}=${String(sector.name).split(/[;,(]/)[0].trim()}`)
+  .join('; ');
+const AI_DESCRIBE_SYS = [
+  'Classify a customer service request written in any language or dialect. Reply with ONE line only: profession|sector|location|timing',
+  'Focus on the WORK to be done, not on the customer\'s industry. profession = one id from the list or "-". sector = one NOGA key. location = city copied verbatim or "-". timing = when it should happen, copied verbatim, or "-".',
+  `Professions: ${AI_PROFESSION_IDS}`,
+  `Sectors: ${AI_SECTOR_LINE}`
+].join('\n');
 
 async function rewriteWithWorkersAi(env, payload) {
   if (!env || !env.AI || typeof env.AI.run !== 'function') return null;
-  const languageName = LANGUAGE_NAMES[payload.lang] || 'German';
-  const sectorCatalog = SECTORS.map((sector) => `${sector.key}: ${sector.name}`).join('; ');
-  const professionCatalog = PROFESSIONS.map((job) => `${job.id} = ${job.noga} ${job.title}`).join('; ');
-  const professionIds = PROFESSIONS.map((job) => job.id).concat(['']);
-  const prompt = [
-    'Structure one customer service request. Return JSON only.',
-    'Keep every original detail. Do not invent facts, prices, or profession ids.',
-    `Write location and timing in ${languageName}.`,
-    'location must be only a city, town, area, or postal code copied from the notes.',
-    'timing must be copied from the notes. Use an empty string when location or timing was not stated.',
-    'Do not invent places, dates, phone numbers, prices, or requirements.',
-    `sector must be one of these keys: ${sectorCatalog}.`,
-    'profession must be the catalog id of the trade that would normally do this job.',
-    'Examples: painting a room -> maler-efz; a leaking tap -> sanitaerinstallateur-efz; a broken socket -> elektroinstallateur-efz.',
-    'Leave profession empty only when no listed trade fits.',
-    `Catalog: ${professionCatalog}`,
-    payload.country ? `Country: ${payload.country}` : '',
-    payload.plz ? `Postal code: ${payload.plz}` : '',
-    'Notes:',
-    payload.text
-  ].filter(Boolean).join('\n');
-
-  const requestBody = {
-    messages: [
-      { role: 'system', content: `You extract structured Swiss service requests. Write customer-facing fields in ${languageName}. Reply with JSON only.` },
-      { role: 'user', content: prompt }
-    ],
-    max_tokens: 500,
-    temperature: 0,
-    response_format: {
-      type: 'json_schema',
-      json_schema: {
-        type: 'object',
-        properties: {
-          sector: { type: 'string' },
-          profession: { type: 'string', enum: professionIds },
-          location: { type: 'string' },
-          timing: { type: 'string' }
-        },
-        required: ['sector', 'profession', 'location', 'timing']
-      }
-    }
-  };
-
-  let result = null;
   const deadline = Date.now() + AI_DESCRIBE_TIMEOUT_MS;
+  let parsed = null;
   for (const model of [AI_DESCRIBE_MODEL, AI_DESCRIBE_FALLBACK_MODEL]) {
     const remaining = deadline - Date.now();
     if (remaining < 400) break;
+    const budget = model === AI_DESCRIBE_MODEL ? Math.min(6000, remaining) : remaining;
+    const body = {
+      messages: [
+        { role: 'system', content: AI_DESCRIBE_SYS },
+        { role: 'user', content: payload.text }
+      ],
+      max_tokens: 60,
+      temperature: 0
+    };
+    if (model === AI_DESCRIBE_MODEL) body.chat_template_kwargs = { enable_thinking: false };
     try {
-      result = await Promise.race([
-        env.AI.run(model, requestBody),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), remaining))
+      const result = await Promise.race([
+        env.AI.run(model, body),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), budget))
       ]);
-      if (parseAiPayload(result)) break;
+      parsed = parsePipeLine(result);
+      if (parsed) break;
     } catch {
-      result = null;
+      parsed = null;
     }
   }
-  const parsed = parseAiPayload(result);
   if (!parsed) return null;
   const description = assembleDescription(parsed, payload);
   if (!description || description.length < 8) return null;
-  const sector = SECTORS.find((item) => item.key === asTrimmedString(parsed.sector).toUpperCase())
+  const profession = resolveAiProfession(parsed.profession, payload.text);
+  const modelSector = SECTORS.find((item) => item.key === asTrimmedString(parsed.sector).toUpperCase())
     || SECTORS.find((item) => item.key === asTrimmedString(parsed.sector));
-  const profession = resolveAiProfession(parsed.profession, payload.text, sector ? sector.key : '');
   const professionSector = profession ? SECTORS.find((item) => item.key === profession.noga) : null;
   return {
     description: description.slice(0, AI_DESCRIBE_MAX_CHARS + 400),
-    sector: professionSector || sector || null,
+    sector: professionSector || modelSector || null,
     profession
   };
 }
