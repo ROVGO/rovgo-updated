@@ -120,7 +120,7 @@ h1 .rovgo-mark, h2 .rovgo-mark, .rovgo-sheet-card h2 .rovgo-mark,
 }
 .rovgo-app-nav .rovgo-mark,
 .rovgo-app-nav .rovgo-mark-name,
-.rovgo-app-nav .rovgo-mark-suffix { color: inherit; }
+.rovgo-app-nav .rovgo-mark-suffix { color: #E60000; }
 
 /* Inputs. #7d8791 is darker than #9aa3ad so the 1.5px edge stays at least 3:1
    against the field fill, the white card, and the page background. */

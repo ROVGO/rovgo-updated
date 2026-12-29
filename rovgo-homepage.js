@@ -852,7 +852,7 @@
       while (walker.nextNode()) nodes.push(walker.currentNode);
       nodes.forEach(function(node) {
         const source = node.nodeValue;
-        const pattern = /ROVGO(?![A-Za-z])(?:\.|[ \u00a0]+([A-Za-z][A-Za-z0-9+]*))?/g;
+        const pattern = /ROVGO(?![A-Za-z])(?:\.|[ \u00a0]+([A-Z][A-Za-z0-9+]*))?/g;
         let last = 0;
         let match;
         const frag = document.createDocumentFragment();
