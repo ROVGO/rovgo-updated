@@ -669,7 +669,7 @@ export function buildSwissInvoiceEmail({ partner, invoice }) {
     `Leistung: Partner-Pro ${invoice.tier_label}`,
     `Betrag: ${invoice.amount_chf} ${invoice.currency}`,
     `Zahlungsart: ${invoice.payment_method}`,
-    '0% Provision im Abo oder 2.5% pro Auftrag, lebenslang.',
+    '0% Provision im Abo oder 5% pro Auftrag ohne Abo, lebenslang.',
     '',
     'ROVGO, 3427 Utzenstorf, Kanton Bern, Switzerland',
     `GOLD PARTNER PROGRAM: ${referralLink}`,
@@ -740,7 +740,7 @@ export function buildCheckoutReminderEmail({ name, amountChf, paymentLink, iban,
     `IBAN: ${iban}`,
     `Betrag: ${amountChf} CHF`,
     '',
-    'Der erste Abschluss bleibt 100% gratis. Danach gilt 0% Provision im Abo oder 2.5% pro Auftrag.',
+    'Der erste Abschluss bleibt 100% gratis. Danach gilt 0% Provision im Abo oder 5% pro Auftrag ohne Abo.',
     '',
     COPY.de.signoff,
     COPY.de.team
@@ -753,7 +753,7 @@ export function buildCheckoutReminderEmail({ name, amountChf, paymentLink, iban,
      ${escapeHtml(creditor)}<br>
      IBAN: ${escapeHtml(iban)}<br>
      Betrag: ${escapeHtml(amountChf)} CHF</p>
-  <p>Der erste Abschluss bleibt 100% gratis. Danach gilt 0% Provision im Abo oder 2.5% pro Auftrag.</p>
+  <p>Der erste Abschluss bleibt 100% gratis. Danach gilt 0% Provision im Abo oder 5% pro Auftrag ohne Abo.</p>
   ${swissFooterHtml()}
   `);
   return { subject, text, html };
@@ -782,7 +782,7 @@ export function buildPartnerProReminderEmail({ partner, paymentLink, amountChf }
     '',
     'Sie haben Ihren ersten ROVGO-Abschluss erfolgreich abgeschlossen. Dieser erste Abschluss ist 100% gratis.',
     `Wenn Sie weitere Anfragen erhalten möchten, können Sie Partner-Pro für ${amountChf} CHF pro Monat aktivieren.`,
-    'Es gilt weiterhin 0% Provision im Abo oder 2.5% pro Auftrag.',
+    'Es gilt weiterhin 0% Provision im Abo oder 5% pro Auftrag ohne Abo.',
     paymentLink,
     '',
     COPY.de.signoff,
@@ -791,7 +791,7 @@ export function buildPartnerProReminderEmail({ partner, paymentLink, amountChf }
   const html = wrapHtml('de', `
   <p>Guten Tag ${escapeHtml(name)},</p>
   <p>Sie haben Ihren ersten ROVGO-Abschluss erfolgreich abgeschlossen. Dieser erste Abschluss ist 100% gratis.</p>
-  <p>Wenn Sie weitere Anfragen erhalten möchten, können Sie Partner-Pro für ${escapeHtml(amountChf)} CHF pro Monat aktivieren. Es gilt weiterhin 0% Provision im Abo oder 2.5% pro Auftrag.</p>
+  <p>Wenn Sie weitere Anfragen erhalten möchten, können Sie Partner-Pro für ${escapeHtml(amountChf)} CHF pro Monat aktivieren. Es gilt weiterhin 0% Provision im Abo oder 5% pro Auftrag ohne Abo.</p>
   <p><a href="${escapeHtml(paymentLink)}">Partner-Pro aktivieren</a></p>
   ${swissFooterHtml()}
   `);

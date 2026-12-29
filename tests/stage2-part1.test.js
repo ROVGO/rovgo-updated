@@ -389,7 +389,7 @@ describe('QR flyer and Leistungsnachweis', () => {
     assert.equal(flyer.status, 200);
     assert.equal(flyer.headers.get('Cache-Control'), 'no-store');
     assert.match(flyerHtml, /Flyer IT GmbH/);
-    assert.match(flyerHtml, /0% Provision im Abo oder 2.5% pro Auftrag/);
+    assert.match(flyerHtml, /0% Provision im Abo oder 5% pro Auftrag ohne Abo/);
     assert.match(flyerHtml, /https:\/\/rovgo\.ch\/\?partner=flyer-it/);
     assert.match(flyerHtml, /<svg /);
 

@@ -14,7 +14,7 @@ export async function onRequestGet() {
     ok: true,
     endpoint: 'https://rovgo.ch/api/v1/treuhaender/register',
     methods: ['GET', 'POST', 'OPTIONS'],
-    description: 'Register a Swiss Treuhand or advisory firm and receive a TH- referral code. After 3 referred companies activate, the account receives 90 free days and 0% commission with a subscription or 2.5% per job.'
+    description: 'Register a Swiss Treuhand or advisory firm and receive a TH- referral code. After 3 referred companies activate, the account receives 90 free days and 0% commission for subscribers, or 5% per job without a subscription.'
   });
 }
 

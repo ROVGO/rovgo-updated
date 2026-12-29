@@ -38,7 +38,7 @@ export function renderQrFlyer(partner) {
     <div class="brand">ROVGO.</div>
     <h1>${escapeHtml(partner.company_name)}</h1>
     <p>${escapeHtml(place || 'Schweiz')}</p>
-    <p class="callout">0% Provision im Abo oder 2.5% pro Auftrag · Direkt-Offerte über ROVGO</p>
+    <p class="callout">0% Provision im Abo oder 5% pro Auftrag ohne Abo · Direkt-Offerte über ROVGO</p>
     <div class="qr">${svg}</div>
     <p>Scannen für eine direkte Anfrage:<br>${escapeHtml(url)}</p>
     <p class="no-print"><button onclick="window.print()">Drucken / PDF</button></p>

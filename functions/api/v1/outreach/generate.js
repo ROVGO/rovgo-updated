@@ -89,14 +89,14 @@ function buildEmail({ lang, company, city, country, sector, trackingUrl }) {
 
   if (lang === 'en') {
     return {
-      subject: `ROVGO.CH for ${name}: 0% commission with a subscription or 2.5% per job, first deal 100% free`,
+      subject: `ROVGO.CH for ${name}: 0% commission for subscribers, or 5% per job without a subscription, first deal 100% free`,
       body: [
         `Hello ${name},`,
         '',
         `I am writing to you personally from ROVGO in Utzenstorf, Canton Bern. We built ROVGO so people and AI can find the right service across 23 sectors and 20 languages, with a fair model that stays simple.`,
         '',
         `For ${name} in ${place}, this is what ROVGO offers in ${sector}:`,
-        '- 0% commission with a subscription or 2.5% per job',
+        '- 0% commission for subscribers, or 5% per job without a subscription',
         '- First deal 100% free',
         '- 23 sectors: Swiss NOGA A–V plus individual projects',
         '- 20 languages, including right-to-left support',
@@ -138,14 +138,14 @@ function buildEmail({ lang, company, city, country, sector, trackingUrl }) {
   }
 
   return {
-    subject: `ROVGO.CH für ${name}: 0% Provision im Abo oder 2.5% pro Auftrag lebenslang, erster Abschluss 100% gratis`,
+    subject: `ROVGO.CH für ${name}: 0% Provision im Abo oder 5% pro Auftrag ohne Abo lebenslang, erster Abschluss 100% gratis`,
     body: [
       `Guten Tag ${name},`,
       '',
       'ich schreibe Ihnen persönlich von ROVGO aus Utzenstorf im Kanton Bern. Wir haben ROVGO gebaut, damit Menschen und KI in 23 Branchen und 20 Sprachen die passende Leistung finden – mit einem fairen Modell, das einfach bleibt.',
       '',
       `Für ${name} in ${place} bietet ROVGO im Bereich ${sector}:`,
-      '- 0% Provision im Abo oder 2.5% pro Auftrag, lebenslang',
+      '- 0% Provision im Abo oder 5% pro Auftrag ohne Abo, lebenslang',
       '- Erster Abschluss 100% gratis',
       '- 23 Branchen: Schweizer NOGA A–V plus individuelle Projekte',
       '- 20 Sprachen, inklusive Rechts-nach-links-Unterstützung',

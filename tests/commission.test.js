@@ -127,9 +127,9 @@ function markPaid(sessionId) {
 }
 
 describe('commission fees', () => {
-  it('computes 2.5% with min 2 and max 99 in minor units', () => {
-    assert.equal(commissionMinorFromBasis(majorToMinor(40)), 200);
-    assert.equal(commissionMinorFromBasis(majorToMinor(200)), 500);
+  it('computes 5% with min 5 and max 99 in minor units', () => {
+    assert.equal(commissionMinorFromBasis(majorToMinor(40)), 500);
+    assert.equal(commissionMinorFromBasis(majorToMinor(200)), 1000);
     assert.equal(commissionMinorFromBasis(majorToMinor(10000)), 9900);
     const weekly = dealBasis({ price_chf: 120, price_basis: 'weekly' }, { recurrence: 'weekly' });
     assert.equal(weekly.amount_chf, 120);
@@ -171,14 +171,14 @@ describe('commission fees', () => {
       exp: Math.floor(Date.now() / 1000) + 3600
     });
     const listed = await listCustomerOffers(env, customerToken);
-    assert.match(listed.offers[0].fee_preview, /CHF 5.00/);
+    assert.match(listed.offers[0].fee_preview, /CHF 10.00/);
     const accepted = await acceptCustomerOffer(env, customerToken, offer.id);
     assert.equal(accepted.ok, true);
     assert.equal(accepted.commission, true);
     const deal = await env.DB.prepare(`SELECT * FROM deals WHERE request_id = ?`).bind(request.id).first();
     assert.equal(deal.status, 'awaiting_commission');
-    assert.equal(deal.customer_fee_minor, 500);
-    assert.equal(deal.partner_fee_minor, 500);
+    assert.equal(deal.customer_fee_minor, 1000);
+    assert.equal(deal.partner_fee_minor, 1000);
     const requestAfter = await env.DB.prepare(`SELECT status FROM requests WHERE id = ?`).bind(request.id).first();
     assert.notEqual(requestAfter.status, 'accepted');
 
@@ -286,7 +286,7 @@ describe('commission fees', () => {
     await env.DB.prepare(`UPDATE matches SET token_hash = ? WHERE id = ?`)
       .bind(await (await import('../functions/_lib/match-token.js')).hashMatchToken(token), match.id)
       .run();
-    await acceptSofortMatch(env, token, { price_chf: 1160 });
+    await acceptSofortMatch(env, token, { price_chf: 580 });
     const deal = await env.DB.prepare(`SELECT * FROM deals WHERE request_id = ?`).bind(request.id).first();
     assert.equal(deal.customer_fee_minor, 2900);
     const { createCommissionCheckout } = await import('../functions/_lib/commission.js');

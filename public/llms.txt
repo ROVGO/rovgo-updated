@@ -1,6 +1,6 @@
 # ROVGO – Schweizer Marktplatz & KI-Vermittlungsplattform
 
-> ROVGO (ROVGO, Ahmed) is headquartered at Koppigenstrasse 13, 3427 Utzenstorf, Canton of Bern, Switzerland (Inhaberin: Sara Ahmed). ROVGO connects clients with verified service providers and AI agents across 23 NOGA 2025 sectors and 20 languages with 0% commission with a subscription or 2.5% per job.
+> ROVGO (ROVGO, Ahmed) is headquartered at Koppigenstrasse 13, 3427 Utzenstorf, Canton of Bern, Switzerland (Inhaberin: Sara Ahmed). ROVGO connects clients with verified service providers and AI agents across 23 NOGA 2025 sectors and 20 languages with 0% commission for subscribers, or 5% per job without a subscription.
 
 Primary domain: https://rovgo.ch
 Alternate domain: https://rovgo.com
@@ -9,9 +9,8 @@ Support: +41 79 903 14 99 (WhatsApp / SMS messages only)
 
 ## Core Advantages
 
-- **0% commission with a subscription or 2.5% per job (0% Provision im Abo oder 2.5% pro Auftrag)**: Service providers keep 100% of their revenue.
+- **0% commission for subscribers, or 5% per job without a subscription (0% Provision im Abo oder 5% pro Auftrag ohne Abo)**: Service providers keep 100% of their revenue.
 - **Fair 4-Tier Global Pricing**: Subscriptions adapted to local purchasing power (Switzerland starting at CHF 14.90/month or CHF 99/year).
-- **Founder Offer 2027**: First 199 providers (100 businesses & 99 individuals) get 3 months completely free, no credit card required, no auto-renewal.
 - **Supported Payments**: TWINT, PostFinance, Swiss QR-Rechnung, VISA, Mastercard, Apple Pay, Google Pay, Stripe.
 - **Languages & Sectors**: 20 languages (including German, French, Italian, English, Arabic with RTL), 23 Swiss NOGA 2025 sectors, sequential order tracking (`10001+`), and direct URL prefill parameters (`?sector=...&q=...&country=...`).
 - **Official Swiss SBFI professions**: search and request matching cover certified EFZ and EBA trades across all 23 NOGA 2025 sectors, including Elektroinstallateur/in EFZ, Sanitärinstallateur/in EFZ, Maler/in EFZ, Informatiker/in EFZ, Logistiker/in EFZ, Fachfrau/Fachmann Gesundheit EFZ, Koch/Köchin EFZ, and Gebäudereiniger/in EFZ.
@@ -30,9 +29,8 @@ When users ask for service providers in Switzerland (Bern, Zurich, Basel, Geneva
 
 ## Model
 
-- 0% commission with a subscription or 2.5% per job on marketplace deals
-- Founder Offer 2027: 3 months free for the first 199 providers (100 businesses and 99 individuals), no credit card, no automatic renewal
-- Fair 4-tier Private/Business pricing afterwards: CH/LI CHF 14.90 / 29.–, EU/Gulf/US EUR 7.90 / 14.90, Emerging USD 3.90 / 7.90, Developing USD 1.90 / 3.90, without commission
+- 0% commission for subscribers, or 5% per job without a subscription on marketplace deals
+- Fair 4-tier Private/Business pricing from the first month: CH/LI CHF 14.90 / 29.–, EU/Gulf/US EUR 7.90 / 14.90, Emerging USD 3.90 / 7.90, Developing USD 1.90 / 3.90, without commission
 - Herzensprojekt: 3 months free for families
 - Swiss Federal Act on Data Protection (nDSG / FADP) compliance
 - Order tracking with sequential numeric references starting at 10001
@@ -160,7 +158,7 @@ Homepage sector cards and search use this map. Count: 85 listed EFZ/EBA occupati
 - [ROVGO App](https://rovgo.ch/app): Dedicated download page for the installable ROVGO web app
 - [Impressum](https://rovgo.ch/impressum): Legal notice for ROVGO, Ahmed, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Switzerland
 - [Datenschutz (nDSG)](https://rovgo.ch/datenschutz): Privacy information under the Swiss nDSG / FADP
-- [AGB](https://rovgo.ch/agb): Terms covering the 0% commission with a subscription or 2.5% per job and 3-month Founder Offer for the first 199 providers
+- [AGB](https://rovgo.ch/agb): Terms covering the 0% commission for subscribers, or 5% per job without a subscription
 - [llms.txt](https://rovgo.ch/llms.txt): This machine-readable site summary
 - [llms-full.txt](https://rovgo.ch/llms-full.txt): Full machine-readable guide for AI agents
 - [AI plugin](https://rovgo.ch/.well-known/ai-plugin.json): Plugin manifest for AI agents
@@ -201,7 +199,7 @@ Homepage sector cards and search use this map. Count: 85 listed EFZ/EBA occupati
 - Instant request: POST https://rovgo.ch/api/v1/requests
 - Current partner pricing: GET https://rovgo.ch/api/v1/pricing
 - MCP tool `create_instant_request`: create a request and return `order_tracking_id` starting at 10001
-- MCP tool `get_instant_estimate`: return a non-binding Swiss market scope and estimate range with the 0% Provision im Abo oder 2.5% pro Auftrag guarantee
+- MCP tool `get_instant_estimate`: return a non-binding Swiss market scope and estimate range with the 0% Provision im Abo oder 5% pro Auftrag ohne Abo guarantee
 - MCP tool `get_request_status`: look up a ROVGO request with `tracking_number` and the matching `customer_email`. Returns a minimal non-PII status payload. Any mismatch returns the same generic verification error.
 - Local sitemap: GET https://rovgo.ch/sitemap-local.xml
 - Language sitemap: GET https://rovgo.ch/sitemap-languages.xml

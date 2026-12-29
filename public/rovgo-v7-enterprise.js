@@ -49,14 +49,14 @@
       qrBillBtn: "Swiss QR-Rechnung",
       qrBillPrint: "Drucken / Als PDF speichern",
       qrBillClose: "Schliessen",
-      liveTrustPulse: "Swiss Quality (3427 Utzenstorf) • 23 Branchen • 20 Sprachen • 0% Provision im Abo oder 2.5% pro Auftrag"
+      liveTrustPulse: "Swiss Quality (3427 Utzenstorf) • 23 Branchen • 20 Sprachen • 0% Provision im Abo oder 5% pro Auftrag ohne Abo"
     },
     en: {
       cityGridHeading: "ROVGO. Locations",
       qrBillBtn: "Swiss QR-Bill",
       qrBillPrint: "Print / Save as PDF",
       qrBillClose: "Close",
-      liveTrustPulse: "Swiss Quality (3427 Utzenstorf) • 23 sectors • 20 languages • 0% commission with a subscription or 2.5% per job"
+      liveTrustPulse: "Swiss Quality (3427 Utzenstorf) • 23 sectors • 20 languages • 0% commission for subscribers, or 5% per job without a subscription"
     },
     ar: {
       cityGridHeading: "مواقع ROVGO.",
@@ -202,10 +202,10 @@
     var sectorTitle = seoState.sectorTitle || "";
     if (sectorTitle) {
       document.title = "ROVGO. – " + sectorTitle + " in " + city;
-      setMetaDescription("ROVGO. vermittelt " + sectorTitle + " in " + city + ". 0% Provision im Abo oder 2.5% pro Auftrag, 20 Sprachen, Swiss Quality aus 3427 Utzenstorf.");
+      setMetaDescription("ROVGO. vermittelt " + sectorTitle + " in " + city + ". 0% Provision im Abo oder 5% pro Auftrag ohne Abo, 20 Sprachen, Swiss Quality aus 3427 Utzenstorf.");
     } else {
       document.title = "ROVGO. – Dienstleistungen in " + city;
-      setMetaDescription("ROVGO. verbindet Kundinnen, Kunden und Anbieter in " + city + ". 0% Provision im Abo oder 2.5% pro Auftrag, 20 Sprachen, Swiss Quality aus 3427 Utzenstorf.");
+      setMetaDescription("ROVGO. verbindet Kundinnen, Kunden und Anbieter in " + city + ". 0% Provision im Abo oder 5% pro Auftrag ohne Abo, 20 Sprachen, Swiss Quality aus 3427 Utzenstorf.");
     }
   }
 

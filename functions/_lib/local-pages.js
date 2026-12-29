@@ -142,11 +142,11 @@ const COPY = {
     ogLocale: 'de_CH',
     country: 'Schweiz',
     title: (service, city) => `${service.name} in ${city.name} | ROVGO`,
-    description: (service, city) => `${service.name} in ${city.name} (${city.canton}) über ROVGO anfragen. 0% Provision im Abo oder 2.5% pro Auftrag, erster Abschluss gratis. Für Menschen und KI.`,
+    description: (service, city) => `${service.name} in ${city.name} (${city.canton}) über ROVGO anfragen. 0% Provision im Abo oder 5% pro Auftrag ohne Abo, erster Abschluss gratis. Für Menschen und KI.`,
     query: (service, city) => `${service.query} in ${city.name}`,
     heading: (service, city) => `${service.name} in ${city.name}`,
-    intro: (service, city) => `Finden Sie ${service.name} in ${city.name} über ROVGO. Stellen Sie Ihre Anfrage in einem Satz. Der ROVGO AI Agent ordnet Sektor und Ort zu. Es gilt <strong>0% Provision im Abo oder 2.5% pro Auftrag</strong>. Der erste Abschluss ist <strong>100% gratis</strong>.`,
-    price: 'Partner-Preise: 0% Provision im Abo oder 2.5% pro Auftrag · erster Abschluss gratis · danach 29 / 14 / 7 CHF je nach Land',
+    intro: (service, city) => `Finden Sie ${service.name} in ${city.name} über ROVGO. Stellen Sie Ihre Anfrage in einem Satz. Der ROVGO AI Agent ordnet Sektor und Ort zu. Es gilt <strong>0% Provision im Abo oder 5% pro Auftrag ohne Abo</strong>. Der erste Abschluss ist <strong>100% gratis</strong>.`,
+    price: 'Partner-Preise: 0% Provision im Abo oder 5% pro Auftrag ohne Abo · erster Abschluss gratis · danach 29 / 14 / 7 CHF je nach Land',
     formLabel: (city) => `Was brauchen Sie in ${city.name}?`,
     contactPlaceholder: 'Telefon oder E-Mail',
     submit: 'Sofort anfragen',
@@ -164,7 +164,7 @@ const COPY = {
     sending: 'Anfrage wird gesendet…',
     sendError: 'Die Anfrage konnte nicht gesendet werden.',
     thanks: 'Danke. Ihre Auftragsnummer: ',
-    offer: '0% Provision im Abo oder 2.5% pro Auftrag. Erster Abschluss 100% gratis.',
+    offer: '0% Provision im Abo oder 5% pro Auftrag ohne Abo. Erster Abschluss 100% gratis.',
     faqs: (service, city) => ([
       {
         q: `Wie frage ich ${service.name} in ${city.name} an?`,
@@ -172,7 +172,7 @@ const COPY = {
       },
       {
         q: 'Was kostet ROVGO für Kundinnen und Kunden?',
-        a: 'Die Anfrage ist kostenlos. Es gilt 0% Provision im Abo oder 2.5% pro Auftrag lebenslang. Der erste Abschluss ist gratis.'
+        a: 'Die Anfrage ist kostenlos. Es gilt 0% Provision im Abo oder 5% pro Auftrag ohne Abo lebenslang. Der erste Abschluss ist gratis.'
       },
       {
         q: 'Welche Branchen deckt ROVGO ab?',
@@ -186,11 +186,11 @@ const COPY = {
     ogLocale: 'fr_CH',
     country: 'Suisse',
     title: (service, city) => `${service.name} à ${city.name} | ROVGO`,
-    description: (service, city) => `Demandez ${service.name} à ${city.name} (${city.canton}) via ROVGO. 0 % de commission avec l’abonnement ou 2,5 % par mandat, premier contrat gratuit. Qualité suisse.`,
+    description: (service, city) => `Demandez ${service.name} à ${city.name} (${city.canton}) via ROVGO. 0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement, premier contrat gratuit. Qualité suisse.`,
     query: (service, city) => `${service.query} à ${city.name}`,
     heading: (service, city) => `${service.name} à ${city.name}`,
-    intro: (service, city) => `Trouvez ${service.name} à ${city.name} avec ROVGO. Décrivez votre besoin en une phrase. L'agent IA ROVGO associe le secteur et le lieu. <strong>0 % de commission avec l’abonnement ou 2,5 % par mandat</strong> à vie. Le premier contrat est <strong>100% gratuit</strong>.`,
-    price: 'Tarifs partenaires : 0 % de commission avec l’abonnement ou 2,5 % par mandat · premier contrat gratuit · ensuite 29 / 14 / 7 CHF selon le pays',
+    intro: (service, city) => `Trouvez ${service.name} à ${city.name} avec ROVGO. Décrivez votre besoin en une phrase. L'agent IA ROVGO associe le secteur et le lieu. <strong>0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement</strong> à vie. Le premier contrat est <strong>100% gratuit</strong>.`,
+    price: 'Tarifs partenaires : 0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement · premier contrat gratuit · ensuite 29 / 14 / 7 CHF selon le pays',
     formLabel: (city) => `De quoi avez-vous besoin à ${city.name} ?`,
     contactPlaceholder: 'Téléphone ou e-mail',
     submit: 'Demander maintenant',
@@ -208,7 +208,7 @@ const COPY = {
     sending: 'Envoi de la demande…',
     sendError: "La demande n'a pas pu être envoyée.",
     thanks: 'Merci. Votre numéro de dossier : ',
-    offer: '0 % de commission avec l’abonnement ou 2,5 % par mandat. Premier contrat 100% gratuit.',
+    offer: '0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement. Premier contrat 100% gratuit.',
     faqs: (service, city) => ([
       {
         q: `Comment demander ${service.name} à ${city.name} ?`,
@@ -216,7 +216,7 @@ const COPY = {
       },
       {
         q: 'Combien coûte ROVGO pour les clients ?',
-        a: 'La demande est gratuite. 0 % de commission avec l’abonnement ou 2,5 % par mandat. Le premier contrat est gratuit.'
+        a: 'La demande est gratuite. 0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement. Le premier contrat est gratuit.'
       },
       {
         q: 'Quels secteurs ROVGO couvre-t-il ?',
@@ -230,11 +230,11 @@ const COPY = {
     ogLocale: 'it_CH',
     country: 'Svizzera',
     title: (service, city) => `${service.name} a ${city.name} | ROVGO`,
-    description: (service, city) => `Richiedi ${service.name} a ${city.name} (${city.canton}) tramite ROVGO. 0% di commissione con l’abbonamento o 2,5% per incarico con l’abbonamento o 2,5% per incarico, primo incarico gratuito. Qualità svizzera.`,
+    description: (service, city) => `Richiedi ${service.name} a ${city.name} (${city.canton}) tramite ROVGO. 0% di commissione per gli abbonati, o 5% per incarico senza abbonamento, primo incarico gratuito. Qualità svizzera.`,
     query: (service, city) => `${service.query} a ${city.name}`,
     heading: (service, city) => `${service.name} a ${city.name}`,
-    intro: (service, city) => `Trova ${service.name} a ${city.name} con ROVGO. Descrivi la richiesta in una frase. L'agente IA di ROVGO abbina settore e luogo. Vale lo <strong>0% di commissione con l’abbonamento o 2,5% per incarico con l’abbonamento o 2,5% per incarico</strong> a vita. Il primo incarico è <strong>100% gratuito</strong>.`,
-    price: 'Prezzi partner: 0% di commissione con l’abbonamento o 2,5% per incarico con l’abbonamento o 2,5% per incarico · primo incarico gratuito · poi 29 / 14 / 7 CHF a seconda del Paese',
+    intro: (service, city) => `Trova ${service.name} a ${city.name} con ROVGO. Descrivi la richiesta in una frase. L'agente IA di ROVGO abbina settore e luogo. Vale lo <strong>0% di commissione per gli abbonati, o 5% per incarico senza abbonamento</strong> a vita. Il primo incarico è <strong>100% gratuito</strong>.`,
+    price: 'Prezzi partner: 0% di commissione per gli abbonati, o 5% per incarico senza abbonamento · primo incarico gratuito · poi 29 / 14 / 7 CHF a seconda del Paese',
     formLabel: (city) => `Di cosa hai bisogno a ${city.name}?`,
     contactPlaceholder: 'Telefono o e-mail',
     submit: 'Richiedi subito',
@@ -252,7 +252,7 @@ const COPY = {
     sending: 'Invio della richiesta…',
     sendError: 'Non è stato possibile inviare la richiesta.',
     thanks: 'Grazie. Il tuo numero di pratica: ',
-    offer: '0% di commissione con l’abbonamento o 2,5% per incarico con l’abbonamento o 2,5% per incarico. Primo incarico 100% gratuito.',
+    offer: '0% di commissione per gli abbonati, o 5% per incarico senza abbonamento. Primo incarico 100% gratuito.',
     faqs: (service, city) => ([
       {
         q: `Come richiedo ${service.name} a ${city.name}?`,
@@ -260,7 +260,7 @@ const COPY = {
       },
       {
         q: 'Quanto costa ROVGO per i clienti?',
-        a: "La richiesta è gratuita. 0% di commissione con l’abbonamento o 2,5% per incarico. Il primo incarico è gratuito."
+        a: "La richiesta è gratuita. 0% di commissione per gli abbonati, o 5% per incarico senza abbonamento. Il primo incarico è gratuito."
       },
       {
         q: 'Quali settori copre ROVGO?',

@@ -8,16 +8,7 @@
   "contact_email": "info@rovgo.ch",
   "contact_phone": "+41 79 903 14 99",
   "contact_phone_channel": "WhatsApp / SMS messages only",
-  "commission_model": "0% lifetime commission",
-  "founder_offer_2027": {
-    "name": "Founder Offer 2027",
-    "free_months": 3,
-    "total_spots": 199,
-    "business_spots": 100,
-    "individual_spots": 99,
-    "credit_card_required": false,
-    "auto_renewal": false
-  },
+  "commission_model": "0% commission for subscribers, or 5% per job without a subscription",
   "pricing": {
     "model": "Fair 4-tier global pricing",
     "switzerland_from": "CHF 14.90/month or CHF 99/year"

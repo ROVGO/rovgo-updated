@@ -113,7 +113,7 @@ export function buildOutreachEmail({ lead, request, registerUrl, unsubscribeHref
     '',
     `auf ROVGO.CH gibt es eine neue Anfrage: ${service} in ${city}.`,
     'Die Kundendaten bleiben geschützt, bis Ihr Unternehmen registriert ist.',
-    'Der erste Abschluss ist 100% gratis. Es gilt 0% Provision im Abo oder 2.5% pro Auftrag.',
+    'Der erste Abschluss ist 100% gratis. Es gilt 0% Provision im Abo oder 5% pro Auftrag ohne Abo.',
     '',
     'Jetzt registrieren und die Anfrage öffnen:',
     registerUrl,
@@ -129,7 +129,7 @@ export function buildOutreachEmail({ lead, request, registerUrl, unsubscribeHref
 <body style="font-family:Arial,Helvetica,sans-serif;line-height:1.5;color:#1a1a1a;">
   <p>Guten Tag ${escapeHtml(company)},</p>
   <p>auf ROVGO.CH gibt es eine neue Anfrage: <strong>${escapeHtml(service)}</strong> in <strong>${escapeHtml(city)}</strong>.</p>
-  <p>Die Kundendaten bleiben geschützt, bis Ihr Unternehmen registriert ist. Der erste Abschluss ist 100% gratis. Es gilt 0% Provision im Abo oder 2.5% pro Auftrag.</p>
+  <p>Die Kundendaten bleiben geschützt, bis Ihr Unternehmen registriert ist. Der erste Abschluss ist 100% gratis. Es gilt 0% Provision im Abo oder 5% pro Auftrag ohne Abo.</p>
   <p><a href="${escapeHtml(registerUrl)}" style="display:inline-block;background:#D52B1E;color:#fff;padding:10px 16px;text-decoration:none;border-radius:4px;">Jetzt registrieren</a></p>
   <p>Sie erhalten diese Nachricht, weil eine Rechtsgrundlage für die Kontaktaufnahme hinterlegt ist.</p>
   <p><a href="${escapeHtml(unsubscribeHref)}">Abmelden / Unsubscribe</a></p>

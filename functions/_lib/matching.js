@@ -405,8 +405,8 @@ function confirmationHtml({ request, partner, lang }) {
     <p><strong>${de ? 'Ort' : 'Location'}:</strong> ${escapeHtml([request.postal_code, request.city].filter(Boolean).join(' ') || '-')}</p>
     <p><strong>${de ? 'Beschreibung' : 'Description'}:</strong><br>${escapeHtml(request.description || '-')}</p>
     <p class="muted">${de
-      ? 'ROVGO arbeitet mit 0% Provision im Abo oder 2.5% pro Auftrag. Der erste Abschluss ist gratis. Datenbearbeitung nach Schweizer nDSG / FADP.'
-      : 'ROVGO charges 0% commission with a subscription or 2.5% per job. The first deal is free. Data is processed under Swiss nDSG / FADP.'}</p>
+      ? 'ROVGO arbeitet mit 0% Provision im Abo oder 5% pro Auftrag ohne Abo. Der erste Abschluss ist gratis. Datenbearbeitung nach Schweizer nDSG / FADP.'
+      : 'ROVGO charges 0% commission for subscribers, or 5% per job without a subscription. The first deal is free. Data is processed under Swiss nDSG / FADP.'}</p>
     <p><a href="https://rovgo.ch/">rovgo.ch</a> · <a href="mailto:info@rovgo.ch">info@rovgo.ch</a></p>
   `;
   return htmlPage({

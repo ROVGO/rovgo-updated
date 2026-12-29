@@ -269,7 +269,7 @@ export async function createCommissionCheckout(env, deal, side, token) {
     }
   }
   const email = side === 'customer' ? deal.customer_email : deal.partner_email;
-  const expiresAt = Math.max(deadlineUnix(deal), Math.floor(Date.now() / 1000) + 30 * 60);
+  const expiresAt = Math.max(deadlineUnix(deal), Math.floor(Date.now() / 1000) + 35 * 60);
   const returnToken = token || await mintSideToken(env, deal, { id: deal.request_id }, side);
   const created = await stripeForm(env, 'checkout/sessions', {
     mode: 'payment',

@@ -174,7 +174,7 @@ export async function renderPartnerProfilePage(env, partner) {
 
   const html = pageShell({
     title: `${name} · Verifiziert auf ROVGO`,
-    description: `${name} ist ein verifizierter ROVGO Partner in ${place}. 0% Provision im Abo oder 2.5% pro Auftrag.`,
+    description: `${name} ist ein verifizierter ROVGO Partner in ${place}. 0% Provision im Abo oder 5% pro Auftrag ohne Abo.`,
     canonical,
     jsonLd,
     body: `<div class="card">

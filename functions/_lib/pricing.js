@@ -10,7 +10,7 @@ export const DEFAULT_TIER_PRICES = {
 export const DEFAULT_CURRENCY = 'CHF';
 
 export const FOUNDER_OFFER = {
-  enabled: true,
+  enabled: false,
   free_months: 3,
   free_days: 90,
   total_spots: 199,

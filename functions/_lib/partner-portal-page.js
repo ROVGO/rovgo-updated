@@ -97,7 +97,7 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
           <label for="earningModel">Vergütungsmodell</label>
           <select id="earningModel">
             <option value="subscription">Abo ohne Provision</option>
-            <option value="commission">2.5% Provision pro Auftrag</option>
+            <option value="commission">5% Provision pro Auftrag</option>
           </select>
           <p><button type="submit">Profil speichern</button></p>
           <p class="ok hidden" id="profileOk"></p>

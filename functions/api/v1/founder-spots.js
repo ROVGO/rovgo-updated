@@ -18,8 +18,8 @@ export async function onRequestGet(context) {
       private_claimed: 0,
       business_remaining: 100,
       private_remaining: 99,
-      total_remaining: 199,
-      live: true
+      total_remaining: 0,
+      live: false
     }, 200, { 'Cache-Control': FOUNDER_SPOTS_CACHE_CONTROL });
   }
 }

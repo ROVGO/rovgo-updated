@@ -91,7 +91,7 @@
                     },
                     "commission": {
                       "type": "string",
-                      "example": "0% lifetime (3 months free for the first 199 providers)"
+                      "example": "0% commission for subscribers, or 5% per job without a subscription"
                     },
                     "compliance": {
                       "type": "string",

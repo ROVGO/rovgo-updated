@@ -274,7 +274,7 @@ export async function registerProvider(env, body) {
       company_name, email, phone, category, city, country, is_founding_member,
       slug, contact_name, sector, postal_code, tier, status, subscription_status,
       referral_code, referred_by, source_platform, partner_role, locked_price, locked_currency, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, 'free', 'pending', 'free', ?, ?, 'rovgo', 'provider', ?, ?, datetime('now'))`,
+    ) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 'free', 'pending', 'free', ?, ?, 'rovgo', 'provider', ?, ?, datetime('now'))`,
     [
       record.company_name,
       record.email,

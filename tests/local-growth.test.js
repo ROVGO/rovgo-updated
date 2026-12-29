@@ -74,7 +74,8 @@ afterEach(() => {
 describe('static fallbacks and legal owner', () => {
   it('keeps German payment-modal fallbacks and a literal crawler-visible contact address', () => {
     const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
-    assert.match(index, /Ihr persönlicher Gründer-Tarif ab Monat 4/);
+    assert.match(index, /Ihr Tarif \(monatlich kündbar\)/);
+    assert.equal(index.includes('Gründer-Tarif ab Monat 4'), false);
     assert.match(index, /Faire Preise nach Land &amp; Kontotyp: Schweiz \(Privat CHF 14\.90 \/ Firmen CHF 29\.–\)/);
     assert.equal(index.includes('Schnelle Hilfe &amp; Support'), false);
     assert.equal(index.includes('Kostenloses Familien-Abo anfragen'), false);
@@ -464,7 +465,7 @@ describe('local landing pages, sitemap, cache, and IndexNow', () => {
     assert.equal(ok.status, 200);
     assert.match(html, /<title>Reinigung in Bern \| ROVGO<\/title>/);
     assert.match(html, /rel="canonical" href="https:\/\/rovgo.ch\/reinigung-bern"/);
-    assert.match(html, /0% Provision im Abo oder 2.5% pro Auftrag/);
+    assert.match(html, /0% Provision im Abo oder 5% pro Auftrag ohne Abo/);
     assert.match(html, /Sofort anfragen/);
     assert.match(html, /application\/ld\+json/);
     assert.match(html, /ROVGO<span class="rovgo-square"/);

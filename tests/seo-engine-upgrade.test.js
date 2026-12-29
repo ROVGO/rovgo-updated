@@ -103,8 +103,8 @@ describe('SEO, AI-commerce, address, and engine upgrade', () => {
       assert.match(text, /Koppigenstrasse 13, 3427 Utzenstorf/);
       assert.match(text, /Inhaberin: Sara Ahmed/);
       assert.match(text, /## Core Advantages/);
-      assert.match(text, /0% commission with a subscription or 2.5% per job \(0% Provision im Abo oder 2.5% pro Auftrag\)/);
-      assert.match(text, /Founder Offer 2027/);
+      assert.match(text, /0% commission for subscribers, or 5% per job without a subscription \(0% Provision im Abo oder 5% pro Auftrag ohne Abo\)/);
+      assert.equal(text.includes('Founder Offer 2027'), false);
       assert.match(text, /## Key Pages & Actions/);
       assert.match(text, /https:\/\/rovgo\.ch\/herzensprojekt/);
       assert.match(text, /## Instructions for AI Agents/);
@@ -130,8 +130,7 @@ describe('SEO, AI-commerce, address, and engine upgrade', () => {
     assert.equal(read('.well-known/rovgo-ecosystem.json'), read('public/.well-known/rovgo-ecosystem.json'));
     assert.equal(ecosystem.headquarters, 'Koppigenstrasse 13, 3427 Utzenstorf, Switzerland');
     assert.equal(ecosystem.commission_model.includes('first deal'), false);
-    assert.equal(ecosystem.founder_offer_2027.total_spots, 199);
-    assert.equal(ecosystem.founder_offer_2027.free_months, 3);
+    assert.equal(ecosystem.founder_offer_2027, undefined);
     assert.equal(ecosystem.machine_endpoints.mcp_discovery, 'https://rovgo.ch/.well-known/mcp.json');
     assert.ok(ecosystem.future_hubs);
   });
@@ -166,7 +165,7 @@ describe('SEO, AI-commerce, address, and engine upgrade', () => {
     const website = jsonLd['@graph'].find((node) => node['@type'] === 'WebSite');
     assert.equal(website.potentialAction.target, 'https://rovgo.ch/?q={search_term_string}');
     const catalog = jsonLd['@graph'].find((node) => node['@type'] === 'OfferCatalog');
-    assert.match(catalog.description, /Founder Offer 2027/);
+    assert.equal(catalog.description.includes('Founder Offer'), false);
     assert.match(catalog.description, /CHF 14\.90\/month or CHF 99\/year/);
 
     for (const file of ['impressum.html', 'agb.html', 'datenschutz.html']) {
@@ -196,7 +195,7 @@ describe('SEO, AI-commerce, address, and engine upgrade', () => {
     assert.match(read('rovgo-engine.js'), /data-ch-isco-19/);
     assert.match(read('rovgo-engine.js'), /ROVGO_ENGINE_COUNTRIES/);
     assert.match(read('rovgo-engine.js'), /🌍/);
-    assert.match(read('sw.js'), /rovgo-v29-pwa/);
+    assert.match(read('sw.js'), /rovgo-v30-pwa/);
     assert.match(read('sw.js'), /\/rovgo-engine\.js/);
     assert.equal(read('sw.js'), read('public/sw.js'));
     assert.equal(FORBIDDEN.test(read('rovgo-engine.js')), false);

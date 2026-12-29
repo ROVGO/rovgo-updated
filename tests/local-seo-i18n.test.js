@@ -47,7 +47,7 @@ describe('multilingual local SEO pages', () => {
       assert.equal(response.status, 200, path);
       assert.match(html, /<html lang="de">/);
       assert.match(html, new RegExp(`rel="canonical" href="https://rovgo.ch/${slug}"`));
-      assert.match(html, /0% Provision im Abo oder 2.5% pro Auftrag/);
+      assert.match(html, /0% Provision im Abo oder 5% pro Auftrag ohne Abo/);
       assert.match(html, /Sofort anfragen/);
       assert.match(html, /Erster Abschluss|erster Abschluss/);
       assert.equal(FORBIDDEN.test(html), false, path);
@@ -67,12 +67,12 @@ describe('multilingual local SEO pages', () => {
 
   it('serves native French Romandie pages with lang, canonical, JSON-LD, and cache headers', async () => {
     const samples = [
-      ['nettoyage-geneve', 'Nettoyage', 'Genève', 'Demander maintenant', '0 % de commission avec l’abonnement ou 2,5 % par mandat', 'Premier contrat'],
-      ['demenagement-lausanne', 'Déménagement', 'Lausanne', 'Demander maintenant', '0 % de commission avec l’abonnement ou 2,5 % par mandat', 'premier contrat'],
-      ['electricien-fribourg', 'Électricien', 'Fribourg', 'Demander maintenant', '0 % de commission avec l’abonnement ou 2,5 % par mandat', 'premier contrat'],
-      ['plombier-neuchatel', 'Sanitaire / Plombier', 'Neuchâtel', 'Demander maintenant', '0 % de commission avec l’abonnement ou 2,5 % par mandat', 'premier contrat'],
-      ['peintre-sion', 'Peintre', 'Sion', 'Demander maintenant', '0 % de commission avec l’abonnement ou 2,5 % par mandat', 'premier contrat'],
-      ['fiduciaire-bienne', 'Fiduciaire', 'Bienne', 'Demander maintenant', '0 % de commission avec l’abonnement ou 2,5 % par mandat', 'premier contrat']
+      ['nettoyage-geneve', 'Nettoyage', 'Genève', 'Demander maintenant', '0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement', 'Premier contrat'],
+      ['demenagement-lausanne', 'Déménagement', 'Lausanne', 'Demander maintenant', '0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement', 'premier contrat'],
+      ['electricien-fribourg', 'Électricien', 'Fribourg', 'Demander maintenant', '0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement', 'premier contrat'],
+      ['plombier-neuchatel', 'Sanitaire / Plombier', 'Neuchâtel', 'Demander maintenant', '0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement', 'premier contrat'],
+      ['peintre-sion', 'Peintre', 'Sion', 'Demander maintenant', '0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement', 'premier contrat'],
+      ['fiduciaire-bienne', 'Fiduciaire', 'Bienne', 'Demander maintenant', '0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement', 'premier contrat']
     ];
 
     for (const [slug, service, city, cta, commission, firstDeal] of samples) {
@@ -120,7 +120,7 @@ describe('multilingual local SEO pages', () => {
       assert.match(html, new RegExp(service));
       assert.match(html, new RegExp(city));
       assert.match(html, /Richiedi subito/);
-      assert.match(html, /0% di commissione con l’abbonamento o 2,5% per incarico/);
+      assert.match(html, /0% di commissione per gli abbonati, o 5% per incarico senza abbonamento/);
       assert.match(html, /[Pp]rimo incarico/);
       assert.match(html, /partner-werden\?lang=it/);
       assert.match(html, /lang=it/);

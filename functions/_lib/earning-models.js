@@ -1,7 +1,7 @@
 import { resolveSector, asTrimmedString } from './platform.js';
 
-export const COMMISSION_PERCENT = 2.5;
-export const COMMISSION_MIN_MINOR = 200;
+export const COMMISSION_PERCENT = 5;
+export const COMMISSION_MIN_MINOR = 500;
 export const COMMISSION_MAX_MINOR = 9900;
 export const MODEL_LOCK_DAYS = 30;
 export const COMMISSION_PAY_HOURS = 1;

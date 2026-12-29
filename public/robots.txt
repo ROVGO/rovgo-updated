@@ -1,7 +1,7 @@
 # ROVGO — https://rovgo.ch
 # Swiss marketplace and AI matching platform
 # HQ: Koppigenstrasse 13, 3427 Utzenstorf, Canton of Bern, Switzerland
-# 0% commission with a subscription or 2.5% per job · Founder Offer 2027 · 23 sectors · 20 languages · nDSG-compliant
+# 0% commission for subscribers, or 5% per job without a subscription ·  · 23 sectors · 20 languages · nDSG-compliant
 # Contact: info@rovgo.ch
 # AI Guide: https://rovgo.ch/llms.txt
 
