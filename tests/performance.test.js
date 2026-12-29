@@ -515,7 +515,7 @@ describe('homepage global bindings', () => {
     const homepage = readFileSync(join(ROOT, 'rovgo-homepage.js'), 'utf8');
     assert.equal(homepage, readFileSync(join(ROOT, 'public/rovgo-homepage.js'), 'utf8'));
     assert.equal(index.includes('bootRovgoHomepage'), false);
-    assert.match(index, /<script src="\/countries\.js\?v=20261228g" defer><\/script>\s*<script src="\/i18n\.js\?v=20261228g" defer><\/script>\s*<script src="\/pricingConfig\.js\?v=20261228g" defer><\/script>\s*<script src="\/efz-eba-data\.js\?v=20261228g" defer><\/script>\s*<script src="\/rovgo-homepage\.js\?v=20261229j" defer><\/script>\s*<script src="\/rovgo-v4-final\.js\?v=20261229h" defer><\/script>/);
+    assert.match(index, /<script src="\/countries\.js\?v=20261228g" defer><\/script>\s*<script src="\/i18n\.js\?v=20261228g" defer><\/script>\s*<script src="\/pricingConfig\.js\?v=20261228g" defer><\/script>\s*<script src="\/efz-eba-data\.js\?v=20261228g" defer><\/script>\s*<script src="\/rovgo-homepage\.js\?v=20261229k" defer><\/script>\s*<script src="\/rovgo-v4-final\.js\?v=20261229k" defer><\/script>/);
     assert.match(homepage, /^\s*const ROVGO_CONFIG = \{/m);
     for (const name of [
       'resolveSectorParam',
@@ -652,6 +652,6 @@ describe('AI discovery registration path', () => {
     assert.match(index, /countries\.js\?v=20261228g" defer/);
     assert.match(index, /i18n\.js\?v=20261228g" defer/);
     assert.match(index, /pricingConfig\.js\?v=20261228g" defer/);
-    assert.match(index, /rovgo-homepage\.js\?v=20261229j" defer/);
+    assert.match(index, /rovgo-homepage\.js\?v=20261229k" defer/);
   });
 });

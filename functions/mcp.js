@@ -1,24 +1,18 @@
-import { persistAndNotify, validateIntake } from './_lib/intake.js';
-import { ensureSchemaForEnv, hasDb, safeFirst, searchActivePartners } from './_lib/db.js';
-import { buildInstantEstimate } from './_lib/estimates.js';
+import { consentGiven, createAgentRequest } from './_lib/agent-write.js';
 import { submitInstantRequest } from './_lib/instant-request.js';
-import { applySpamShield } from './_lib/spam-shield.js';
-import { constantTimeEqual } from './_lib/crypto.js';
+import { describeRequest } from './_lib/ai-describe.js';
+import { ensureSchemaForEnv, searchActivePartners } from './_lib/db.js';
+import { buildInstantEstimate } from './_lib/estimates.js';
+import { searchProfessions } from './_lib/professions.js';
+import { lookupRequestStatus, REQUEST_STATUS_ERROR } from './_lib/request-status.js';
+import { SECTORS } from './_lib/platform.js';
 import {
-  asTrimmedString,
-  buildRepeatRequestUrl,
-  isValidEmail,
   jsonResponse,
   optionsResponse,
   platformInfo,
   resolveSector,
-  sanitizeLang,
   sanitizeLimited
 } from './_lib/platform.js';
-
-const REQUEST_STATUS_ERROR = 'Request not found or verification email does not match';
-const DUMMY_STATUS_EMAIL = 'missing-request@invalid.invalid';
-const APPOINTMENT_STATUSES = new Set(['proposed', 'confirmed', 'completed']);
 
 const PROTOCOL_VERSION = '2024-11-05';
 const SERVER_INFO = {
@@ -34,6 +28,34 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {},
+      additionalProperties: false
+    }
+  },
+  {
+    name: 'search_catalog',
+    description: 'Search the 23 NOGA sectors and official Swiss EFZ/EBA professions. Profession titles are never invented.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string' },
+        sector: { type: 'string' },
+        limit: { type: 'integer', minimum: 1, maximum: 25 }
+      },
+      additionalProperties: false
+    }
+  },
+  {
+    name: 'suggest_request',
+    description: 'Turn free text into a NOGA sector, an official EFZ/EBA profession when one matches exactly, and a clear description.',
+    inputSchema: {
+      type: 'object',
+      required: ['text'],
+      properties: {
+        text: { type: 'string' },
+        lang: { type: 'string' },
+        country: { type: 'string' },
+        postal_code: { type: 'string' }
+      },
       additionalProperties: false
     }
   },
@@ -57,7 +79,7 @@ const TOOLS = [
     description: 'Create a ROVGO customer request, allocate a tracking ID starting at 10001, and send confirmation emails when Brevo is configured.',
     inputSchema: {
       type: 'object',
-      required: ['sector', 'customer_name', 'customer_email', 'description'],
+      required: ['sector', 'customer_name', 'customer_email', 'description', 'consent'],
       properties: {
         sector: { type: 'string' },
         postal_code: { type: 'string' },
@@ -66,7 +88,10 @@ const TOOLS = [
         customer_email: { type: 'string' },
         customer_phone: { type: 'string' },
         description: { type: 'string' },
-        language: { type: 'string' }
+        language: { type: 'string' },
+        profession: { type: 'string', description: 'Official EFZ or EBA title only.' },
+        consent: { type: 'boolean', description: 'Must be true. The human authorised sharing contact data.' },
+        idempotency_key: { type: 'string' }
       },
       additionalProperties: false
     }
@@ -128,111 +153,11 @@ const TOOLS = [
   }
 ];
 
-function normalizeTrackingNumber(value) {
-  const raw = asTrimmedString(value).toUpperCase().replace(/\s+/g, '');
-  if (!raw) return '';
-  const stripped = raw.replace(/^ROVGO-/, '').replace(/^ROV-/, '');
-  if (/^[0-9]{4,12}$/.test(stripped)) return stripped;
-  return '';
-}
-
-function requestStageLabel(status) {
-  const value = asTrimmedString(status).toLowerCase();
-  if (value === 'received' || value === 'open') return 'received';
-  if (value === 'matching') return 'matching';
-  if (value === 'accepted') return 'accepted';
-  if (value === 'completed') return 'completed';
-  return value || 'received';
-}
-
-function appointmentStage(status) {
-  const value = asTrimmedString(status).toLowerCase();
-  return APPOINTMENT_STATUSES.has(value) ? value : 'none';
-}
-
 function statusToolError(message) {
   return {
     isError: true,
     ...toolText({ ok: false, error: message })
   };
-}
-
-async function lookupRequestStatus(input, env) {
-  const trackingNumber = normalizeTrackingNumber(input.tracking_number);
-  const customerEmail = asTrimmedString(input.customer_email).toLowerCase();
-  if (!trackingNumber || !isValidEmail(customerEmail)) {
-    return statusToolError('tracking_number and a valid customer_email are required');
-  }
-  if (!hasDb(env)) {
-    return statusToolError('Database is unavailable');
-  }
-
-  await ensureSchemaForEnv(env);
-  const found = await safeFirst(
-    env,
-    `SELECT id, tracking_id, customer_email, status, sector, category, city, created_at, lang, language
-     FROM requests
-     WHERE tracking_id = ? OR tracking_id = ?
-     LIMIT 1`,
-    [trackingNumber, `ROV-${trackingNumber}`]
-  );
-  if (!found.ok) {
-    return statusToolError('Database is unavailable');
-  }
-
-  const storedEmail = found.row
-    ? asTrimmedString(found.row.customer_email).toLowerCase()
-    : DUMMY_STATUS_EMAIL;
-  const emailMatches = await constantTimeEqual(customerEmail, storedEmail || DUMMY_STATUS_EMAIL);
-  if (!found.row || !emailMatches) {
-    return statusToolError(REQUEST_STATUS_ERROR);
-  }
-
-  const requestId = Number(found.row.id);
-  const trackingId = asTrimmedString(found.row.tracking_id) || trackingNumber;
-  const sector = asTrimmedString(found.row.sector || found.row.category);
-  const city = asTrimmedString(found.row.city);
-  const lang = sanitizeLang(found.row.lang || found.row.language);
-
-  const matchCount = await safeFirst(
-    env,
-    `SELECT COUNT(*) AS total FROM matches WHERE request_id = ?`,
-    [requestId]
-  );
-  const appointment = await safeFirst(
-    env,
-    `SELECT status FROM appointments
-     WHERE order_tracking_id = ? OR order_tracking_id = ?
-     ORDER BY id DESC
-     LIMIT 1`,
-    [trackingId, trackingNumber]
-  );
-  const certificate = await safeFirst(
-    env,
-    `SELECT verification_code FROM work_certificates
-     WHERE order_tracking_id = ? OR order_tracking_id = ?
-     ORDER BY id DESC
-     LIMIT 1`,
-    [trackingId, trackingNumber]
-  );
-
-  const payload = {
-    ok: true,
-    tracking_number: trackingId,
-    status: requestStageLabel(found.row.status),
-    sector,
-    created_at: found.row.created_at || '',
-    matched_partners_count: matchCount.ok && matchCount.row ? Number(matchCount.row.total) || 0 : 0,
-    appointment_status: appointment.ok && appointment.row
-      ? appointmentStage(appointment.row.status)
-      : 'none',
-    repeat_request_url: buildRepeatRequestUrl({ sector, city, lang })
-  };
-  if (city) payload.city = city;
-  if (certificate.ok && certificate.row && certificate.row.verification_code) {
-    payload.certificate_code = certificate.row.verification_code;
-  }
-  return toolText(payload);
 }
 
 function rpcResult(id, result) {
@@ -264,6 +189,46 @@ async function callTool(name, args, env, runtime = {}) {
     return toolText(platformInfo());
   }
 
+  if (name === 'search_catalog') {
+    const query = sanitizeLimited(input.query || input.q, 80, '');
+    const sector = resolveSector(input.sector);
+    const sectorKey = sector && SECTORS.some((item) => item.key === sector.key) ? sector.key : '';
+    const q = query.toLowerCase();
+    return toolText({
+      ok: true,
+      sectors: SECTORS.filter((item) => {
+        if (!q) return true;
+        return [item.key, item.name, ...(item.aliases || [])].join(' ').toLowerCase().includes(q);
+      }).map((item) => ({ key: item.key, name: item.name })),
+      professions: searchProfessions(query, sectorKey, input.limit).map((job) => ({
+        id: job.id,
+        title: job.title,
+        noga: job.noga,
+        cert: job.cert
+      }))
+    });
+  }
+
+  if (name === 'suggest_request') {
+    const result = await describeRequest(env, {
+      text: input.text,
+      lang: input.lang || input.language,
+      country: input.country,
+      plz: input.postal_code || input.plz
+    });
+    if (!result.ok) return statusToolError(result.error);
+    return toolText({
+      ok: true,
+      text: result.text,
+      lang: result.lang,
+      source: result.source,
+      suggestedSector: result.suggestedSector,
+      suggestedSectorName: result.suggestedSectorName,
+      suggestedProfession: result.suggestedProfession || '',
+      suggestedProfessionId: result.suggestedProfessionId || ''
+    });
+  }
+
   if (name === 'search_services') {
     await ensureSchemaForEnv(env);
     const sector = resolveSector(input.sector);
@@ -292,45 +257,30 @@ async function callTool(name, args, env, runtime = {}) {
   }
 
   if (name === 'create_booking_request') {
-    const validation = validateIntake(input, {
-      source: 'mcp',
-      requireSector: true,
-      requireLocation: true,
-      requireDescription: true
-    });
-    if (!validation.ok) {
-      return {
-        isError: true,
-        ...toolText({ ok: false, errors: validation.errors })
-      };
-    }
     await ensureSchemaForEnv(env);
-    const shielded = await applySpamShield(env, runtime.request, validation.record);
-    if (!shielded.ok) {
+    const created = await createAgentRequest(env, input, runtime, { source: 'mcp' });
+    if (!created.ok) {
       return {
         isError: true,
-        ...toolText({ ok: false, errors: shielded.errors, retry_after: shielded.retry_after })
-      };
-    }
-    const created = await persistAndNotify(env, validation.record, runtime);
-    if (created.ok === false) {
-      return {
-        isError: true,
-        ...toolText({ ok: false, error: created.error || 'Request cannot be processed' })
+        ...toolText({ ok: false, error: created.error, errors: created.errors, retry_after: created.retry_after })
       };
     }
     return toolText({
       ok: true,
       tracking_id: created.tracking_id,
       tracking_url: created.tracking_url,
-      status: created.status,
+      status: created.request_status || 'received',
       email_dispatched: created.email_dispatched,
       stored: created.stored,
+      replayed: Boolean(created.replayed),
       confirmation: `ROVGO.CH received the request. Tracking ID ${created.tracking_id}.`
     });
   }
 
   if (name === 'create_instant_request') {
+    if (!consentGiven(input)) {
+      return statusToolError('consent is required: the human must authorise sharing contact data');
+    }
     await ensureSchemaForEnv(env);
     const created = await submitInstantRequest(env, { ...input, source: 'mcp-instant' }, runtime);
     if (!created.ok) {
@@ -363,7 +313,9 @@ async function callTool(name, args, env, runtime = {}) {
   }
 
   if (name === 'get_request_status') {
-    return lookupRequestStatus(input, env);
+    const result = await lookupRequestStatus(input, env);
+    if (!result.ok) return statusToolError(result.error || REQUEST_STATUS_ERROR);
+    return toolText(result);
   }
 
   return null;

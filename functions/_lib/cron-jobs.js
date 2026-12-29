@@ -2,6 +2,7 @@ import { sendBrevoEmail, escapeHtml } from './brevo.js';
 import { randomToken, sha256Hex } from './crypto.js';
 import { ensureSchemaForEnv, hasDb, safeAll, safeFirst, safeRun } from './db.js';
 import { partnerReviewStats } from './reviews.js';
+import { runSlowRequestEscalation } from './escalate.js';
 import { CONTACT_EMAIL, SITE_ORIGIN, asTrimmedString, isValidEmail } from './platform.js';
 
 const ALL_TASKS = [
@@ -10,7 +11,8 @@ const ALL_TASKS = [
   'weekly_digest',
   'leads_nudge',
   'trial_reminder',
-  'owner_weekly_digest'
+  'owner_weekly_digest',
+  'escalate_slow_requests'
 ];
 const LAWFUL_BASES = new Set(['opt_in', 'existing_relationship']);
 
@@ -539,6 +541,9 @@ export async function runCronTasks(env, body = {}) {
   }
   if (requested.includes('owner_weekly_digest')) {
     output.tasks.owner_weekly_digest = await runOwnerWeeklyDigest(env, { dryRun, force: forceOwnerDigest });
+  }
+  if (requested.includes('escalate_slow_requests')) {
+    output.tasks.escalate_slow_requests = await runSlowRequestEscalation(env, { dryRun });
   }
   return output;
 }

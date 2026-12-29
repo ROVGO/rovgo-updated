@@ -147,7 +147,7 @@
       "get": {
         "operationId": "mcpDiscoveryManifest",
         "summary": "MCP discovery manifest",
-        "description": "Official MCP discovery document for https://rovgo.ch/mcp, including get_platform_info, search_services, create_booking_request, create_instant_request, get_instant_estimate, and get_request_status.",
+        "description": "Official MCP discovery document for https://rovgo.ch/mcp, including search_catalog, suggest_request, get_platform_info, search_services, create_booking_request, create_instant_request, get_instant_estimate, and get_request_status.",
         "responses": {
           "200": {
             "description": "MCP server card and tool listing"
@@ -210,7 +210,7 @@
       "post": {
         "operationId": "mcpJsonRpc",
         "summary": "MCP JSON-RPC 2.0 endpoint",
-        "description": "Supports initialize, notifications/initialized, ping, tools/list, and tools/call for get_platform_info, search_services, create_booking_request, create_instant_request, get_instant_estimate, and get_request_status.",
+        "description": "Supports initialize, notifications/initialized, ping, tools/list, and tools/call for search_catalog, suggest_request, get_platform_info, search_services, create_booking_request, create_instant_request, get_instant_estimate, and get_request_status. Writes require consent.",
         "requestBody": {
           "required": true,
           "content": {
@@ -228,6 +228,54 @@
           "429": {
             "description": "Rate limited"
           }
+        }
+      }
+    },
+    "/api/v1/catalog": {
+      "get": {
+        "operationId": "searchCatalog",
+        "summary": "Search NOGA sectors and official EFZ/EBA professions",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string", "maxLength": 80 } },
+          { "name": "sector", "in": "query", "schema": { "type": "string", "maxLength": 80 } }
+        ],
+        "responses": { "200": { "description": "Matching sectors and official professions" } }
+      }
+    },
+    "/api/v1/track": {
+      "post": {
+        "operationId": "trackRequest",
+        "summary": "Track a request with tracking number and customer email",
+        "description": "Returns a non-PII status payload. A tracking number without the matching email returns the same generic error.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tracking_number", "customer_email"],
+                "properties": {
+                  "tracking_number": { "type": "string" },
+                  "customer_email": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Non-PII status" },
+          "404": { "description": "Request not found or verification email does not match" }
+        }
+      }
+    },
+    "/api/v1/ai-describe": {
+      "post": {
+        "operationId": "describeRequest",
+        "summary": "Structure a request and suggest a NOGA sector and official EFZ/EBA profession",
+        "responses": {
+          "200": { "description": "Structured description" },
+          "400": { "description": "Invalid input" },
+          "429": { "description": "Per-IP rate limit" }
         }
       }
     },
@@ -254,7 +302,8 @@
                   "sector",
                   "customer_name",
                   "customer_email",
-                  "description"
+                  "description",
+                  "consent"
                 ],
                 "properties": {
                   "sector": {

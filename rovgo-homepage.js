@@ -852,7 +852,7 @@
       while (walker.nextNode()) nodes.push(walker.currentNode);
       nodes.forEach(function(node) {
         const source = node.nodeValue;
-        const pattern = /ROVGO(?![A-Za-z])(?:\.|[ \u00a0]+([A-Z][A-Za-z0-9+]*))?/g;
+        const pattern = /ROVGO(?![A-Za-z])(?:\.+|[ \u00a0]+([A-Z][A-Za-z0-9+]*))?/g;
         let last = 0;
         let match;
         const frag = document.createDocumentFragment();
@@ -886,6 +886,9 @@
             frag.appendChild(brand);
           }
           last = match.index + match[0].length;
+          if (!match[1]) {
+            while (source.charAt(last) === ".") last += 1;
+          }
         }
         if (!changed) return;
         if (last < source.length) frag.appendChild(document.createTextNode(source.slice(last)));

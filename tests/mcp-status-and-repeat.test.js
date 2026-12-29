@@ -93,18 +93,20 @@ describe('MCP get_request_status', () => {
     const names = body.result.tools.map((tool) => tool.name);
     assert.deepEqual(names, [
       'get_platform_info',
+      'search_catalog',
+      'suggest_request',
       'search_services',
       'create_booking_request',
       'create_instant_request',
       'get_instant_estimate',
       'get_request_status'
     ]);
-    assert.equal(names.length, 6);
+    assert.equal(names.length, 8);
 
     const discovery = await mcpGet();
     const discoveryBody = await discovery.json();
-    assert.equal(discoveryBody.tools.length, 6);
-    assert.equal(discoveryBody.tools[5].name, 'get_request_status');
+    assert.equal(discoveryBody.tools.length, 8);
+    assert.equal(discoveryBody.tools[7].name, 'get_request_status');
   });
 
   it('returns only safe status fields when tracking number and email match', async () => {
@@ -206,13 +208,13 @@ describe('MCP get_request_status', () => {
 });
 
 describe('MCP discovery manifests', () => {
-  it('keeps mcp.json files byte-identical with all 6 tools', () => {
+  it('keeps mcp.json files byte-identical with all 8 tools', () => {
     const root = readFileSync(join(ROOT, '.well-known/mcp.json'));
     const published = readFileSync(join(ROOT, 'public/.well-known/mcp.json'));
     assert.equal(Buffer.compare(root, published), 0);
     const mcp = JSON.parse(root.toString('utf8'));
-    assert.equal(mcp.tools.length, 6);
-    assert.equal(mcp.tools[5].name, 'get_request_status');
+    assert.equal(mcp.tools.length, 8);
+    assert.equal(mcp.tools[7].name, 'get_request_status');
     assert.equal(
       readFileSync(join(ROOT, 'openapi.json'), 'utf8'),
       readFileSync(join(ROOT, 'public/openapi.json'), 'utf8')

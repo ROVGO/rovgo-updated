@@ -63,6 +63,8 @@ export async function onRequestPost(context) {
     source: result.source,
     suggestedSector: result.suggestedSector,
     suggestedSectorName: result.suggestedSectorName,
-    sectorConfidence: result.sectorConfidence
+    sectorConfidence: result.sectorConfidence,
+    suggestedProfession: result.suggestedProfession || '',
+    suggestedProfessionId: result.suggestedProfessionId || ''
   }, 200, { 'Cache-Control': 'no-store' });
 }

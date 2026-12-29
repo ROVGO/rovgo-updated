@@ -54,7 +54,7 @@
     while (walker.nextNode()) nodes.push(walker.currentNode);
     nodes.forEach(function (node) {
       var source = node.nodeValue;
-      var pattern = /ROVGO(?![A-Za-z])(?:\.|[ \u00a0]+([A-Z][A-Za-z0-9+]*))?/g;
+      var pattern = /ROVGO(?![A-Za-z])(?:\.+|[ \u00a0]+([A-Z][A-Za-z0-9+]*))?/g;
       var last = 0;
       var match;
       var frag = document.createDocumentFragment();
@@ -88,6 +88,9 @@
           frag.appendChild(brand);
         }
         last = match.index + match[0].length;
+        if (!match[1]) {
+          while (source.charAt(last) === ".") last += 1;
+        }
       }
       if (!changed) return;
       if (last < source.length) frag.appendChild(document.createTextNode(source.slice(last)));

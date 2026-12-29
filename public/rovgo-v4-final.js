@@ -348,7 +348,7 @@
     if (!el) return;
     el.innerHTML = "";
     var value = String(text || "");
-    var parts = value.split("ROVGO.");
+    var parts = value.split(/ROVGO\.+/);
     if (parts.length === 1) {
       el.textContent = value;
       return;
@@ -363,7 +363,7 @@
     square.setAttribute("aria-hidden", "true");
     brand.appendChild(square);
     el.appendChild(brand);
-    if (parts[1]) el.appendChild(document.createTextNode(parts[1]));
+    if (parts[1]) el.appendChild(document.createTextNode(parts[1].replace(/^\.+/, "")));
   }
 
   function localizeSavingsCard() {
@@ -611,6 +611,11 @@
         field.value = result.data.text;
         field.dispatchEvent(new Event("input", { bubbles: true }));
         lastSuggestedSector = result.data.suggestedSector || "";
+        var professionEl = document.getElementById("professionInput");
+        if (professionEl && !String(professionEl.value || "").trim() && result.data.suggestedProfession) {
+          professionEl.value = result.data.suggestedProfession;
+          professionEl.dispatchEvent(new Event("input", { bubbles: true }));
+        }
         var canApply = lastSuggestedSector && sectorEl && !sectorEl.value;
         showActions(true, canApply);
         setFieldStatus(field, t("aiAssistDone"));

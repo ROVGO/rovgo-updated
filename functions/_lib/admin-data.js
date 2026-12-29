@@ -98,17 +98,45 @@ export async function collectAdminAnalytics(env) {
     }
   }
 
+  const paidPartners = (partners.rows || []).filter((row) => isActiveSubscriber(row)).length;
+  const sourceRows = await safeAll(
+    env,
+    `SELECT date(created_at) AS day,
+            CASE
+              WHEN source LIKE 'ai-agent%' OR source LIKE 'mcp%' OR source = 'agent' THEN 'agent'
+              ELSE 'web'
+            END AS channel,
+            COUNT(*) AS total
+     FROM requests
+     WHERE created_at >= datetime('now', '-30 day')
+     GROUP BY 1, 2
+     ORDER BY 1 ASC`
+  );
+  const webRequests = await countSql(
+    env,
+    `SELECT COUNT(*) AS total FROM requests
+     WHERE source IS NULL OR (source NOT LIKE 'ai-agent%' AND source NOT LIKE 'mcp%' AND source != 'agent')`
+  );
+  const agentRequests = await countSql(
+    env,
+    `SELECT COUNT(*) AS total FROM requests
+     WHERE source LIKE 'ai-agent%' OR source LIKE 'mcp%' OR source = 'agent'`
+  );
+
   return {
     ok: true,
     generated_at: new Date().toISOString(),
     requests: {
       today: todayRequests,
-      total: totalRequests
+      total: totalRequests,
+      web: webRequests,
+      agent: agentRequests
     },
     companies: {
       active: activeCompanies,
       pending: pendingCompanies,
-      treuhaender: treuhaenderCompanies
+      treuhaender: treuhaenderCompanies,
+      paid: paidPartners
     },
     outreach: {
       leads: outreachLeads,
@@ -117,8 +145,10 @@ export async function collectAdminAnalytics(env) {
     revenue: {
       currency: pricing.currency,
       estimated_monthly_chf: Math.round(estimated * 100) / 100,
+      mrr_chf: Math.round(estimated * 100) / 100,
       pricing: pricing.prices
-    }
+    },
+    series: sourceRows.ok ? sourceRows.rows : []
   };
 }
 
