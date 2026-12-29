@@ -135,11 +135,11 @@ afterEach(() => {
   globalThis.fetch = originalFetch;
 });
 
-describe('schema version 10', () => {
+describe('schema version 11', () => {
   it('creates appointment, strike, and ban tables', async () => {
     const env = createEnv();
     await ensureSchema(env.DB);
-    assert.equal(SCHEMA_VERSION, '10');
+    assert.equal(SCHEMA_VERSION, '11');
     const tables = env.DB.sqlite.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all().map((row) => row.name);
     for (const name of ['appointments', 'strike_reports', 'banned_identities', 'retention_notices', 'partner_weekly_digests']) {
       assert.equal(tables.includes(name), true, name);
@@ -640,7 +640,8 @@ describe('banned customer intake', () => {
         city: 'Utzenstorf',
         customer_name: 'Blocked',
         customer_email: 'blocked@example.com',
-        description: 'Need a technician today'
+        description: 'Need a technician today',
+        consent: true
       })
     });
     assert.equal(response.status, 403);

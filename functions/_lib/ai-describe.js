@@ -1,9 +1,15 @@
 import { classifyRequestText } from './classify.js';
+import { sha256Hex } from './crypto.js';
+import { ensureSchemaForEnv, hasDb, safeFirst, safeRun } from './db.js';
+import { PROFESSIONS, resolveProfession, suggestProfessionFromText } from './professions.js';
 import { LANGUAGES, LANGUAGE_SET, SECTORS, asTrimmedString, sanitizeLang, sanitizeLimited } from './platform.js';
 
 export const AI_DESCRIBE_MAX_CHARS = 2000;
-export const AI_DESCRIBE_TIMEOUT_MS = 2200;
-export const AI_DESCRIBE_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+export const AI_DESCRIBE_TIMEOUT_MS = 10000;
+export const AI_DESCRIBE_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+export const AI_DESCRIBE_FALLBACK_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+export const AI_DESCRIBE_DAILY_CAP = 800;
+export const AI_DESCRIBE_IP_DAILY_CAP = 20;
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS = 12;
@@ -98,54 +104,196 @@ export function formatDescribeFallback({ text, lang, country, plz, currentSector
   const countryCode = asTrimmedString(country).toUpperCase().slice(0, 8);
   const timing = extractTiming(original);
   const locationParts = [postal, countryCode].filter(Boolean);
-  const lines = [
-    `${labels.scope}: ${original}`,
-    `${labels.location}: ${locationParts.join(' · ') || '—'}`,
-    `${labels.timing}: ${timing || '—'}`,
-    original
-  ];
+  const lines = [`${labels.scope}: ${original}`];
+  if (locationParts.length) lines.push(`${labels.location}: ${locationParts.join(' · ')}`);
+  if (timing) lines.push(`${labels.timing}: ${timing}`);
   const suggestion = suggestSector(original, currentSector);
+  const profession = suggestProfessionFromText(original, suggestion.suggestedSector);
   return {
     text: lines.join('\n'),
     lang: safeLang,
     source: 'fallback',
+    suggestedProfession: profession ? profession.title : '',
+    suggestedProfessionId: profession ? profession.id : '',
     ...suggestion
   };
 }
 
-function parseAiText(result) {
+function readModelText(result) {
   if (!result) return '';
-  if (typeof result === 'string') return asTrimmedString(result);
-  return asTrimmedString(result.response || result.result || result.text || '');
+  if (typeof result === 'string') return result;
+  const choice = result.choices && result.choices[0] && result.choices[0].message
+    ? result.choices[0].message.content
+    : '';
+  const text = result.response ?? choice ?? '';
+  return typeof text === 'string' ? text : '';
 }
+
+function parsePipeLine(result) {
+  const text = readModelText(result);
+  const line = String(text).split(/\r?\n/).map((item) => item.trim()).find((item) => item.includes('|'));
+  if (!line) return null;
+  const parts = line.split('|').map((item) => item.trim());
+  const clean = (value) => (!value || value === '-' ? '' : value);
+  return {
+    profession: clean(parts[0]),
+    sector: clean(parts[1]),
+    location: clean(parts[2]),
+    timing: clean(parts[3])
+  };
+}
+
+function utcDayKey(now = Date.now()) {
+  return new Date(now).toISOString().slice(0, 10);
+}
+
+async function incrementCappedCounter(env, key, cap, now) {
+  const inserted = await safeRun(
+    env,
+    `INSERT OR IGNORE INTO rate_limits (key, count, window_start) VALUES (?, 0, ?)`,
+    [key, now]
+  );
+  if (!inserted.ok) return { ok: false, allowed: false };
+  const updated = await safeRun(
+    env,
+    `UPDATE rate_limits SET count = count + 1, window_start = ? WHERE key = ? AND count < ?`,
+    [now, key, cap]
+  );
+  if (!updated.ok) return { ok: false, allowed: false };
+  const changes = updated.result && updated.result.meta ? Number(updated.result.meta.changes) : NaN;
+  if (Number.isFinite(changes)) return { ok: true, allowed: changes > 0 };
+  const row = await safeFirst(env, 'SELECT count FROM rate_limits WHERE key = ? LIMIT 1', [key]);
+  if (!row.ok || !row.row) return { ok: false, allowed: false };
+  return { ok: true, allowed: Number(row.row.count) <= cap };
+}
+
+async function deleteStaleAiCounters(env, now) {
+  if (Math.random() > 0.05) return;
+  const cutoff = now - 2 * 24 * 60 * 60 * 1000;
+  await safeRun(
+    env,
+    `DELETE FROM rate_limits WHERE key LIKE 'ai-describe:%' AND window_start < ?`,
+    [cutoff]
+  );
+}
+
+export async function consumeAiDailyBudget(env, now = Date.now(), ip = '') {
+  // Preview has the AI binding and no D1. Production has D1, so a counter error fails closed.
+  if (!hasDb(env)) return { allowed: true, remaining: AI_DESCRIBE_DAILY_CAP, tracked: false };
+  try {
+    // Schema ensure is best-effort. A cached or partial result must not disable AI by itself.
+    await ensureSchemaForEnv(env);
+    await deleteStaleAiCounters(env, now);
+    const day = utcDayKey(now);
+    if (ip) {
+      const ipHash = await sha256Hex(ip);
+      const perIp = await incrementCappedCounter(env, `ai-describe:ip:${day}:${ipHash}`, AI_DESCRIBE_IP_DAILY_CAP, now);
+      if (!perIp.ok) return { allowed: false, remaining: 0 };
+      if (!perIp.allowed) return { allowed: false, remaining: 0, ip_limited: true };
+    }
+    const global = await incrementCappedCounter(env, `ai-describe:day:${day}`, AI_DESCRIBE_DAILY_CAP, now);
+    if (!global.ok) return { allowed: false, remaining: 0 };
+    if (!global.allowed) return { allowed: false, remaining: 0 };
+    return { allowed: true, remaining: AI_DESCRIBE_DAILY_CAP, tracked: true };
+  } catch {
+    return { allowed: false, remaining: 0 };
+  }
+}
+
+function occursInText(value, text) {
+  const needle = asTrimmedString(value).toLowerCase();
+  if (!needle) return false;
+  return String(text || '').toLowerCase().includes(needle);
+}
+
+function timingSupported(timing, text) {
+  const value = asTrimmedString(timing);
+  if (!value) return false;
+  if (occursInText(value, text)) return true;
+  const words = value.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((word) => word.length >= 3);
+  return words.length > 0 && words.every((word) => occursInText(word, text));
+}
+
+function assembleDescription(parsed, payload) {
+  const labels = copyFor(payload.lang);
+  const scope = asTrimmedString(payload.text);
+  let location = asTrimmedString(parsed.location);
+  if (location && !occursInText(location, payload.text)) location = '';
+  const hints = [payload.plz, payload.country].map((part) => asTrimmedString(part)).filter(Boolean);
+  for (const hint of hints) {
+    if (!location) location = hint;
+    else if (!occursInText(hint, location)) location = `${location}, ${hint}`;
+  }
+  let timing = timingSupported(parsed.timing, payload.text) ? asTrimmedString(parsed.timing) : '';
+  const timingWords = timing.split(/\s+/).filter(Boolean);
+  if (timingWords.length > 5 || timing.toLowerCase() === asTrimmedString(payload.text).toLowerCase()) timing = '';
+  const lines = [];
+  if (scope) lines.push(`${labels.scope}: ${scope}`);
+  if (location) lines.push(`${labels.location}: ${location}`);
+  if (timing) lines.push(`${labels.timing}: ${timing}`);
+  return lines.join('\n');
+}
+
+function resolveAiProfession(raw, text) {
+  const direct = resolveProfession(raw);
+  if (direct) return direct;
+  return suggestProfessionFromText(text, '') || null;
+}
+
+const AI_PROFESSION_IDS = PROFESSIONS
+  .filter((job) => !/eba|praktiker|individuelle/.test(job.id))
+  .map((job) => job.id)
+  .join(', ');
+const AI_SECTOR_LINE = SECTORS
+  .map((sector) => `${sector.key}=${String(sector.name).split(/[;,(]/)[0].trim()}`)
+  .join('; ');
+const AI_DESCRIBE_SYS = [
+  'Classify a customer service request written in any language or dialect. Reply with ONE line only: profession|sector|location|timing',
+  'Focus on the WORK to be done, not on the customer\'s industry. profession = one id from the list or "-". sector = one NOGA key. location = city copied verbatim or "-". timing = when it should happen, copied verbatim, or "-".',
+  `Professions: ${AI_PROFESSION_IDS}`,
+  `Sectors: ${AI_SECTOR_LINE}`
+].join('\n');
 
 async function rewriteWithWorkersAi(env, payload) {
   if (!env || !env.AI || typeof env.AI.run !== 'function') return null;
-  const labels = copyFor(payload.lang);
-  const prompt = [
-    'Rewrite the customer notes into a clear professional service request.',
-    'Keep every original detail. Do not invent facts.',
-    `Write in language code ${payload.lang}.`,
-    `Use exactly these headings: ${labels.scope}, ${labels.location}, ${labels.timing}.`,
-    payload.country ? `Country: ${payload.country}` : '',
-    payload.plz ? `Postal code: ${payload.plz}` : '',
-    'Notes:',
-    payload.text
-  ].filter(Boolean).join('\n');
-
-  const result = await Promise.race([
-    env.AI.run(AI_DESCRIBE_MODEL, {
+  const deadline = Date.now() + AI_DESCRIBE_TIMEOUT_MS;
+  let parsed = null;
+  for (const model of [AI_DESCRIBE_MODEL, AI_DESCRIBE_FALLBACK_MODEL]) {
+    const remaining = deadline - Date.now();
+    if (remaining < 400) break;
+    const budget = model === AI_DESCRIBE_MODEL ? Math.min(6000, remaining) : remaining;
+    const body = {
       messages: [
-        { role: 'system', content: 'You structure service requests. Preserve all user details.' },
-        { role: 'user', content: prompt }
+        { role: 'system', content: AI_DESCRIBE_SYS },
+        { role: 'user', content: payload.text }
       ],
-      max_tokens: 400
-    }),
-    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), AI_DESCRIBE_TIMEOUT_MS))
-  ]);
-  const rewritten = parseAiText(result);
-  if (!rewritten || rewritten.length < 8) return null;
-  return rewritten.slice(0, AI_DESCRIBE_MAX_CHARS + 400);
+      max_tokens: 60,
+      temperature: 0
+    };
+    if (model === AI_DESCRIBE_MODEL) body.chat_template_kwargs = { enable_thinking: false };
+    try {
+      const result = await Promise.race([
+        env.AI.run(model, body),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), budget))
+      ]);
+      parsed = parsePipeLine(result);
+      if (parsed) break;
+    } catch {
+      parsed = null;
+    }
+  }
+  if (!parsed) return null;
+  const description = assembleDescription(parsed, payload);
+  if (!description || description.length < 8) return null;
+  const profession = resolveAiProfession(parsed.profession, payload.text);
+  const modelSector = SECTORS.find((item) => item.key === asTrimmedString(parsed.sector).toUpperCase())
+    || SECTORS.find((item) => item.key === asTrimmedString(parsed.sector));
+  const professionSector = profession ? SECTORS.find((item) => item.key === profession.noga) : null;
+  return {
+    description: description.slice(0, AI_DESCRIBE_MAX_CHARS + 400),
+    sector: professionSector || modelSector || null,
+    profession
+  };
 }
 
 export function validateDescribeInput(body) {
@@ -177,26 +325,33 @@ export function validateDescribeInput(body) {
   };
 }
 
-export async function describeRequest(env, body) {
+export async function describeRequest(env, body, request) {
   const validation = validateDescribeInput(body);
   if (!validation.ok) return validation;
   const fallback = formatDescribeFallback(validation.record);
-  try {
-    const aiText = await rewriteWithWorkersAi(env, validation.record);
-    if (aiText) {
-      return {
-        ok: true,
-        text: aiText,
-        original: validation.record.text,
-        lang: fallback.lang,
-        source: 'workers-ai',
-        suggestedSector: fallback.suggestedSector,
-        suggestedSectorName: fallback.suggestedSectorName,
-        sectorConfidence: fallback.sectorConfidence
-      };
+  const budget = await consumeAiDailyBudget(env, Date.now(), request ? clientIp(request) : '');
+  if (budget.allowed) {
+    try {
+      const ai = await rewriteWithWorkersAi(env, validation.record);
+      if (ai) {
+        const sector = ai.sector || SECTORS.find((item) => item.key === fallback.suggestedSector);
+        const profession = ai.profession || suggestProfessionFromText(validation.record.text, sector ? sector.key : fallback.suggestedSector);
+        return {
+          ok: true,
+          text: ai.description,
+          original: validation.record.text,
+          lang: fallback.lang,
+          source: 'workers-ai',
+          suggestedSector: sector ? sector.key : fallback.suggestedSector,
+          suggestedSectorName: sector ? sector.name : fallback.suggestedSectorName,
+          sectorConfidence: ai.sector ? 'high' : fallback.sectorConfidence,
+          suggestedProfession: profession ? profession.title : '',
+          suggestedProfessionId: profession ? profession.id : ''
+        };
+      }
+    } catch {
+      // Deterministic fallback below. Raw prompt text is never stored or logged.
     }
-  } catch {
-    // Deterministic fallback below.
   }
   return {
     ok: true,
@@ -206,7 +361,9 @@ export async function describeRequest(env, body) {
     source: 'fallback',
     suggestedSector: fallback.suggestedSector,
     suggestedSectorName: fallback.suggestedSectorName,
-    sectorConfidence: fallback.sectorConfidence
+    sectorConfidence: fallback.sectorConfidence,
+    suggestedProfession: fallback.suggestedProfession,
+    suggestedProfessionId: fallback.suggestedProfessionId
   };
 }
 

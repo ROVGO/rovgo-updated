@@ -442,11 +442,18 @@ CREATE TABLE IF NOT EXISTS owner_weekly_digests (
   sent_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS agent_idempotency (
+  idempotency_key TEXT PRIMARY KEY,
+  tracking_id TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_outreach_leads_nudge ON outreach_leads(nudge_sent_at);
 CREATE INDEX IF NOT EXISTS idx_requests_recurrence ON requests(recurrence);
 CREATE INDEX IF NOT EXISTS idx_reviews_slug ON reviews(partner_slug);
 CREATE INDEX IF NOT EXISTS idx_reviews_request ON reviews(request_number);
 CREATE INDEX IF NOT EXISTS idx_reviews_approved ON reviews(approved);
+CREATE INDEX IF NOT EXISTS idx_agent_idempotency_tracking ON agent_idempotency(tracking_id);
 
 INSERT OR IGNORE INTO pricing_config (tier, price_chf, currency) VALUES
   ('tier1', 29, 'CHF'),
@@ -456,6 +463,7 @@ INSERT OR IGNORE INTO pricing_config (tier, price_chf, currency) VALUES
 -- Live databases receive additive columns through application ensureSchema():
 -- ALTER TABLE requests ADD COLUMN recurrence TEXT DEFAULT 'once'
 -- ALTER TABLE referrals ADD COLUMN bonus_months INTEGER NOT NULL DEFAULT 1
+-- ALTER TABLE requests ADD COLUMN escalated_at TEXT
 
 -- Tracking IDs start at 10001. sqlite_sequence is created on the first AUTOINCREMENT insert.
 -- Application code also assigns tracking_id = max(10000, current max) + 1.

@@ -188,19 +188,19 @@ describe('D1 auto-migration', () => {
     assert.match(SQLITE_SEQUENCE_SEED, /INSERT INTO sqlite_sequence/);
     assert.match(schemaSql, /CREATE TABLE IF NOT EXISTS schema_meta/);
     assert.equal(schemaSql.includes("schema_version"), false);
-    assert.equal(SCHEMA_VERSION, '10');
+    assert.equal(SCHEMA_VERSION, '11');
   });
 });
 
 describe('schema_meta cold-start fast path', () => {
-  it('migrates a fresh DB once and stores schema_version = 10 in schema_meta', async () => {
+  it('migrates a fresh DB once and stores schema_version = 11 in schema_meta', async () => {
     const db = createMemoryD1();
     const first = await ensureSchema(db);
     assert.equal(first.ok, true);
     assert.equal(first.initialized, true);
 
     const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
-    assert.equal(String(version.value), '10');
+    assert.equal(String(version.value), '11');
     resetSchemaCache(db);
   });
 
@@ -254,11 +254,11 @@ describe('schema_meta cold-start fast path', () => {
     }
 
     const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
-    assert.equal(String(version.value), '10');
+    assert.equal(String(version.value), '11');
     resetSchemaCache(db);
   });
 
-  it('re-runs migration when schema_version is older and then stores schema_version = 10', async () => {
+  it('re-runs migration when schema_version is older and then stores schema_version = 11', async () => {
     const db = createMemoryD1();
     await ensureSchema(db);
     resetSchemaCache(db);
@@ -274,7 +274,7 @@ describe('schema_meta cold-start fast path', () => {
     assert.equal(queries.some((sql) => /CREATE TABLE IF NOT EXISTS schema_meta/i.test(sql)), true);
 
     const version = db.sqlite.prepare(SCHEMA_VERSION_SELECT).get();
-    assert.equal(String(version.value), '10');
+    assert.equal(String(version.value), '11');
     resetSchemaCache(db);
   });
 });
@@ -668,7 +668,7 @@ describe('live site preservation', () => {
     const locCount = (sitemapCore.match(/<loc>/g) || []).length + (sitemapCities.match(/<loc>/g) || []).length;
     assert.equal((sitemapCities.match(/<loc>/g) || []).length, 432);
     assert.equal(sitemapCore.includes('https://rovgo.ch/partner-werden'), true);
-    assert.equal(locCount, 440);
+    assert.equal(locCount, 441);
     assert.equal(readFileSync(join(ROOT, 'sitemap-core.xml'), 'utf8'), readFileSync(join(ROOT, 'public/sitemap-core.xml'), 'utf8'));
     assert.equal(readFileSync(join(ROOT, 'partner-werden.html'), 'utf8'), readFileSync(join(ROOT, 'public/partner-werden.html'), 'utf8'));
 

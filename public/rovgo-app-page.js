@@ -28,7 +28,6 @@
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.body.dir = document.documentElement.dir;
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
-      if (el.classList.contains("rovgo-mark") || el.querySelector(".rovgo-mark")) return;
       var key = el.getAttribute("data-i18n");
       if (t[key]) el.textContent = t[key];
     });
@@ -38,6 +37,65 @@
     var popup = document.getElementById("appLangPopup");
     if (popup) popup.style.display = "none";
     if (t.pwaApp) document.title = t.pwaApp + " – ROVGO";
+    styleSubBrands(document.body);
+  }
+
+  function styleSubBrands(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (node) {
+        var parent = node.parentElement;
+        if (!parent) return NodeFilter.FILTER_REJECT;
+        if (parent.closest("script, style, title, textarea, .rovgo-brand, .rovgo-inline, .rovgo-mark")) return NodeFilter.FILTER_REJECT;
+        if (!node.nodeValue || node.nodeValue.indexOf("ROVGO") === -1) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (node) {
+      var source = node.nodeValue;
+      var pattern = /ROVGO(?![A-Za-z])(?:\.+|[ \u00a0]+([A-Z][A-Za-z0-9+]*))?/g;
+      var last = 0;
+      var match;
+      var frag = document.createDocumentFragment();
+      var changed = false;
+      while ((match = pattern.exec(source))) {
+        changed = true;
+        if (match.index > last) frag.appendChild(document.createTextNode(source.slice(last, match.index)));
+        if (match[1]) {
+          var mark = document.createElement("span");
+          mark.className = "rovgo-mark";
+          mark.setAttribute("dir", "ltr");
+          mark.setAttribute("data-suffix", match[1]);
+          var name = document.createElement("span");
+          name.className = "rovgo-mark-name";
+          name.textContent = "ROVGO";
+          var suffix = document.createElement("span");
+          suffix.className = "rovgo-mark-suffix";
+          suffix.textContent = match[1];
+          mark.appendChild(name);
+          mark.appendChild(suffix);
+          frag.appendChild(mark);
+        } else {
+          var brand = document.createElement("span");
+          brand.className = "rovgo-brand rovgo-brand-text";
+          brand.setAttribute("dir", "ltr");
+          brand.appendChild(document.createTextNode("ROVGO"));
+          var square = document.createElement("span");
+          square.className = "rovgo-square";
+          square.setAttribute("aria-hidden", "true");
+          brand.appendChild(square);
+          frag.appendChild(brand);
+        }
+        last = match.index + match[0].length;
+        if (!match[1]) {
+          while (source.charAt(last) === ".") last += 1;
+        }
+      }
+      if (!changed) return;
+      if (last < source.length) frag.appendChild(document.createTextNode(source.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
   }
 
   function readLang() {

@@ -245,6 +245,11 @@ ROVGO سوق سويسري وعالمي مدعوم بالذكاء الاصطنا�
 - Sector sitemap: https://rovgo.ch/sitemap-sectors.xml
 - Local sitemap: https://rovgo.ch/sitemap-local.xml
 - Local pages: https://rovgo.ch/reinigung-bern , https://rovgo.ch/handwerker-solothurn , https://rovgo.ch/umzug-utzenstorf
+- Catalog search: GET https://rovgo.ch/api/v1/catalog?q=elektriker
+- Request suggestion: POST https://rovgo.ch/api/v1/ai-describe
+- Track request: POST https://rovgo.ch/api/v1/track with tracking_number and customer_email
+- AI agent request: POST https://rovgo.ch/api/v1/ai-request with consent true
+- Remote services page: https://rovgo.ch/remote
 - Quick request: POST https://rovgo.ch/api/v1/quick-request
 - Instant request: POST https://rovgo.ch/api/v1/requests
 - Current partner pricing: GET https://rovgo.ch/api/v1/pricing

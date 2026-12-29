@@ -186,7 +186,11 @@ Homepage sector cards and search use this map. Count: 85 listed EFZ/EBA occupati
 - MCP Discovery Manifest: https://rovgo.ch/.well-known/mcp.json
 - MCP Server: GET/POST https://rovgo.ch/mcp
 - Ecosystem Verify: GET/POST https://rovgo.ch/api/v1/ecosystem/verify
-- AI Agent Request: GET/POST https://rovgo.ch/api/v1/ai-request
+- Catalog search: GET https://rovgo.ch/api/v1/catalog?q=elektriker
+- Request suggestion: POST https://rovgo.ch/api/v1/ai-describe
+- Track request: POST https://rovgo.ch/api/v1/track with tracking_number and customer_email
+- AI Agent Request: GET/POST https://rovgo.ch/api/v1/ai-request (consent true required; Idempotency-Key supported)
+- Remote services: https://rovgo.ch/remote
 - Transactional Email: POST https://rovgo.ch/api/send-email
 - Geo Match: GET/POST https://rovgo.ch/api/v1/match
 - Stripe / TWINT Webhook: POST https://rovgo.ch/api/webhooks/stripe

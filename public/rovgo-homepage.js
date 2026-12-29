@@ -843,7 +843,7 @@
         acceptNode: function(node) {
           const parent = node.parentElement;
           if (!parent) return NodeFilter.FILTER_REJECT;
-          if (parent.closest("script, style, title, textarea, .rovgo-brand, .rovgo-inline")) return NodeFilter.FILTER_REJECT;
+          if (parent.closest("script, style, title, textarea, .rovgo-brand, .rovgo-inline, .rovgo-mark")) return NodeFilter.FILTER_REJECT;
           if (!node.nodeValue || node.nodeValue.indexOf("ROVGO") === -1) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
@@ -851,19 +851,47 @@
       const nodes = [];
       while (walker.nextNode()) nodes.push(walker.currentNode);
       nodes.forEach(function(node) {
-        const parts = node.nodeValue.split(/(ROVGO)/g);
-        if (parts.length === 1) return;
+        const source = node.nodeValue;
+        const pattern = /ROVGO(?![A-Za-z])(?:\.+|[ \u00a0]+([A-Z][A-Za-z0-9+]*))?/g;
+        let last = 0;
+        let match;
         const frag = document.createDocumentFragment();
-        parts.forEach(function(part) {
-          if (part === "ROVGO") {
-            const span = document.createElement("span");
-            span.className = "rovgo-inline";
-            span.textContent = "ROVGO";
-            frag.appendChild(span);
-          } else if (part) {
-            frag.appendChild(document.createTextNode(part));
+        let changed = false;
+        while ((match = pattern.exec(source))) {
+          changed = true;
+          if (match.index > last) frag.appendChild(document.createTextNode(source.slice(last, match.index)));
+          if (match[1]) {
+            const mark = document.createElement("span");
+            mark.className = "rovgo-mark";
+            mark.setAttribute("dir", "ltr");
+            mark.setAttribute("data-suffix", match[1]);
+            const name = document.createElement("span");
+            name.className = "rovgo-mark-name";
+            name.textContent = "ROVGO";
+            const suffix = document.createElement("span");
+            suffix.className = "rovgo-mark-suffix";
+            suffix.textContent = match[1];
+            mark.appendChild(name);
+            mark.appendChild(suffix);
+            frag.appendChild(mark);
+          } else {
+            const brand = document.createElement("span");
+            brand.className = "rovgo-brand rovgo-brand-text";
+            brand.setAttribute("dir", "ltr");
+            brand.appendChild(document.createTextNode("ROVGO"));
+            const square = document.createElement("span");
+            square.className = "rovgo-square";
+            square.setAttribute("aria-hidden", "true");
+            brand.appendChild(square);
+            frag.appendChild(brand);
           }
-        });
+          last = match.index + match[0].length;
+          if (!match[1]) {
+            while (source.charAt(last) === ".") last += 1;
+          }
+        }
+        if (!changed) return;
+        if (last < source.length) frag.appendChild(document.createTextNode(source.slice(last)));
         node.parentNode.replaceChild(frag, node);
       });
     }
@@ -1083,7 +1111,6 @@
       currentLang = lang;
       const t = translations[lang] || translations.de;
       document.querySelectorAll("[data-i18n]").forEach(function(el) {
-        if (el.classList.contains("rovgo-mark") || el.querySelector(".rovgo-mark")) return;
         const key = el.dataset.i18n;
         if (t[key] || translations.de[key]) el.textContent = t[key] || translations.de[key];
       });
@@ -2927,13 +2954,44 @@
       chatInput.value = "";
       appendAiReply(item, chatHistory.length - 1);
       chatMessages.scrollTop = chatMessages.scrollHeight;
-      const code = matchAiSector(text);
-      if (code) setSelectedSector(code);
-      const hits = searchCatalog(text, { limit: 1 });
-      const profession = document.getElementById("professionInput");
-      if (profession && hits[0] && hits[0].type === "profession") profession.value = hits[0].title;
-      const desc = document.getElementById("descInput");
-      if (desc) desc.value = text;
+      const applyLocal = function() {
+        const code = matchAiSector(text);
+        if (code) setSelectedSector(code);
+        const hits = searchCatalog(text, { limit: 1 });
+        const profession = document.getElementById("professionInput");
+        if (profession && hits[0] && hits[0].type === "profession") profession.value = hits[0].title;
+        const desc = document.getElementById("descInput");
+        if (desc) desc.value = text;
+      };
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = setTimeout(function() { if (controller) controller.abort(); }, 15000);
+      const countryEl = document.getElementById("countrySelect");
+      const plzEl = document.getElementById("plzInput");
+      fetch("/api/v1/ai-describe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        signal: controller ? controller.signal : undefined,
+        body: JSON.stringify({
+          text: text,
+          lang: currentLang,
+          country: countryEl ? countryEl.value : "",
+          plz: plzEl ? plzEl.value : ""
+        })
+      }).then(function(res) { return res.json(); }).then(function(data) {
+        clearTimeout(timer);
+        if (!data || !data.ok) {
+          applyLocal();
+          return;
+        }
+        if (data.suggestedSector) setSelectedSector(data.suggestedSector);
+        const profession = document.getElementById("professionInput");
+        if (profession && data.suggestedProfession) profession.value = data.suggestedProfession;
+        const desc = document.getElementById("descInput");
+        if (desc) desc.value = data.text || text;
+      }).catch(function() {
+        clearTimeout(timer);
+        applyLocal();
+      });
     });
     chatInput.addEventListener("keypress", function(e) { if (e.key === "Enter") document.getElementById("chatSend").click(); });
 

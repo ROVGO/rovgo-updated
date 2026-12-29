@@ -79,26 +79,53 @@ body[dir="rtl"] { font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
   background: var(--rg-red-soft); border-radius: 1.5px;
 }
 .rovgo-inline { font-weight: 800; color: var(--rg-red-soft); letter-spacing: 0.3px; }
+.rovgo-brand-text {
+  display: inline; white-space: nowrap;
+  direction: ltr; unicode-bidi: isolate;
+  font-weight: 800; letter-spacing: 0.04em;
+  color: #E60000 !important;
+  vertical-align: baseline;
+}
+.rovgo-brand-text .rovgo-square {
+  display: inline-block;
+  width: 0.28em; height: 0.28em;
+  min-width: 0.28em; min-height: 0.28em;
+  margin: 0 0 0 0.06em;
+  padding: 0;
+  background: #E60000;
+  border-radius: 1px;
+  vertical-align: baseline;
+  position: relative;
+  top: 0;
+  transform: none;
+}
+footer .rovgo-brand { color: #E60000 !important; }
+footer .rovgo-brand .rovgo-square { background: #E60000; }
 
-/* ROVGO + suffix lockup: red ROVGO, dark suffix, square red dot after the last word. */
+/* ROVGO + word lockup: the whole name is red, with no trailing square. */
 .rovgo-mark {
   display: inline-flex; align-items: baseline; gap: 0;
   direction: ltr; unicode-bidi: isolate;
   font-weight: 800; letter-spacing: 0.3px;
-  color: #E60000; text-decoration: none;
+  color: #E05A50; text-decoration: none;
 }
-.rovgo-mark-name { color: #E60000; }
-.rovgo-mark-suffix { color: #1c1f23; font-weight: 800; margin-inline-start: 0.28em; }
-.rovgo-mark .rovgo-square {
-  width: 0.38em; height: 0.38em; min-width: 6px; min-height: 6px;
-  margin: 0;
-  background: #E60000; border-radius: 1px;
-  transform: translateY(-0.08em);
-}
+.rovgo-mark-name,
+.rovgo-mark-suffix { color: inherit; font-weight: 800; }
+.rovgo-mark-suffix { margin-inline-start: 0.28em; }
 h1 .rovgo-mark, h2 .rovgo-mark, .rovgo-sheet-card h2 .rovgo-mark,
-.app-download-page h1 .rovgo-mark, .app-download-page h2 .rovgo-mark {
+.app-download-page h1 .rovgo-mark, .app-download-page h2 .rovgo-mark,
+.offline-card .rovgo-mark {
   color: #E60000;
 }
+.rovgo-app-link .rovgo-mark,
+.footer-app-install .rovgo-app-link .rovgo-mark,
+.rovgo-app-link .rovgo-mark-name,
+.rovgo-app-link .rovgo-mark-suffix {
+  color: #ffffff;
+}
+.rovgo-app-nav .rovgo-mark,
+.rovgo-app-nav .rovgo-mark-name,
+.rovgo-app-nav .rovgo-mark-suffix { color: #E60000; }
 
 /* Inputs. #7d8791 is darker than #9aa3ad so the 1.5px edge stays at least 3:1
    against the field fill, the white card, and the page background. */
@@ -294,7 +321,8 @@ h2:has(+ .heading-accent),
 .hero-count { font-size: var(--rg-fs-sm); color: var(--rg-muted); margin: 0 0 8px; }
 .tri-tagline { margin: 0 auto 12px; max-width: 860px; color: #1f2937; font-size: 20px; font-weight: 700; line-height: 1.4; }
 #rovgo-live-trust-bar { display: none !important; }
-.tri-tagline-red, .tri-tagline .rovgo-inline, .hero-brand { color: #E60000 !important; }
+.tri-tagline-red, .tri-tagline .rovgo-inline, .hero-brand { color: #E60000 !important; font-weight: 800; }
+.hero-brand .rovgo-square { background: #E60000; }
 .tri-tagline-zero { white-space: nowrap; }
 .search-field { max-width: 720px; margin: 18px auto 0; text-align: start; }
 .main-search {
@@ -611,7 +639,12 @@ footer .privacy-note { color: #d1d5db; max-width: 860px; margin: 18px auto 0; li
 .footer-app-install .rovgo-app-link .rovgo-inline {
   color: #ffffff;
 }
-.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; justify-content: flex-end; }
+@media (max-width: 640px) {
+  .header-actions { width: 100%; justify-content: stretch; }
+  .header-actions .rovgo-app-link,
+  .header-actions .btn-partner { flex: 1 1 0; width: auto; min-width: 0; }
+}
 
 .rovgo-app-nav, .rovgo-update-notice { display: none; }
 .rovgo-sheet {
@@ -707,6 +740,16 @@ body.rovgo-standalone .rovgo-update-notice:not([hidden]) {
 
 [dir="rtl"] .rovgo-app-nav { direction: rtl; }
 
+.remote-page main { max-width: var(--rg-max); margin: 28px auto 48px; padding: 0 20px; }
+.remote-page h1, .remote-page h2 { color: #E05A50; }
+.remote-lead { max-width: 68ch; }
+.remote-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+.remote-card { background: #fff; border: 1px solid var(--rg-border); border-radius: 16px; padding: 18px; }
+.remote-card h2 { margin: 0 0 8px; font-size: 1.15rem; }
+.remote-card p { margin: 0 0 14px; }
+.remote-card a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 8px; background: #E60000; color: #fff; font-weight: 800; text-decoration: none; }
+@media (max-width: 720px) { .remote-grid { grid-template-columns: 1fr; } }
+
 /* App download page */
 .app-official-logo { display: inline-flex; align-items: center; }
 .app-official-logo img, img.app-official-logo { display: block; height: auto; width: auto; max-width: 220px; }
@@ -746,7 +789,9 @@ body.rovgo-standalone .rovgo-update-notice:not([hidden]) {
   box-shadow: 0 16px 40px rgba(0,0,0,0.12);
 }
 .app-phone-mockup img { display: block; width: 100%; height: auto; }
-#appLangPopup { display: none; position: absolute; top: 110%; left: 50%; transform: translateX(-50%); background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 0.75rem; z-index: 20; width: 280px; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+#appLangPopup, #remoteLangPopup { display: none; position: absolute; top: 110%; left: 50%; transform: translateX(-50%); background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 0.75rem; z-index: 20; width: 280px; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+#remoteLangPopup:not([hidden]) { display: grid; }
+#remoteLangBar { position: relative; }
 @media (max-width: 820px) {
   .app-download { grid-template-columns: 1fr; }
   .app-phone-mockup { order: -1; }

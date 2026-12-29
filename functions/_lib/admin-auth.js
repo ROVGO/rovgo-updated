@@ -59,7 +59,8 @@ export async function authorizeAdminRequest(context) {
     };
   }
 
-  const provided = extractBearerToken(request.headers ? request.headers.get('Authorization') : '');
+  const headerKey = request.headers ? asTrimmedString(request.headers.get('X-Admin-Key')) : '';
+  const provided = extractBearerToken(request.headers ? request.headers.get('Authorization') : '') || headerKey;
   const authorized = provided ? await constantTimeEqual(provided, adminKey) : false;
   if (!authorized) {
     return {

@@ -209,7 +209,8 @@ describe('feature 4 MCP instant tools and llms.txt', () => {
           arguments: {
             description: 'Wohnungsreinigung in Bern diese Woche',
             customer_name: 'Lara Beispiel',
-            customer_email: 'lara-instant@example.com'
+            customer_email: 'lara-instant@example.com',
+            consent: true
           }
         }
       }),

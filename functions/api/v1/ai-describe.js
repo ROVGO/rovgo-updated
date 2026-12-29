@@ -50,7 +50,7 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: validation.error }, 400, { 'Cache-Control': 'no-store' });
   }
 
-  const result = await describeRequest(context.env || {}, body);
+  const result = await describeRequest(context.env || {}, body, context.request);
   if (!result.ok) {
     return jsonResponse({ ok: false, error: result.error }, 400, { 'Cache-Control': 'no-store' });
   }
@@ -63,6 +63,8 @@ export async function onRequestPost(context) {
     source: result.source,
     suggestedSector: result.suggestedSector,
     suggestedSectorName: result.suggestedSectorName,
-    sectorConfidence: result.sectorConfidence
+    sectorConfidence: result.sectorConfidence,
+    suggestedProfession: result.suggestedProfession || '',
+    suggestedProfessionId: result.suggestedProfessionId || ''
   }, 200, { 'Cache-Control': 'no-store' });
 }

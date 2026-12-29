@@ -37,12 +37,20 @@
       "description": "Return ROVGO.CH platform facts: 23 sectors, 20 languages, 0% commission, geo-pricing 29/14/7 CHF, and headquarters in 3427 Utzenstorf, Switzerland."
     },
     {
+      "name": "search_catalog",
+      "description": "Search the 23 NOGA sectors and official Swiss EFZ/EBA professions."
+    },
+    {
+      "name": "suggest_request",
+      "description": "Turn free text into a NOGA sector, an official EFZ/EBA profession, and a clear description."
+    },
+    {
       "name": "search_services",
       "description": "Search active ROVGO partners and providers by sector, postal code, city, and country."
     },
     {
       "name": "create_booking_request",
-      "description": "Create a ROVGO customer request and allocate a tracking ID starting at 10001."
+      "description": "Create a ROVGO customer request and allocate a tracking ID starting at 10001. Requires consent true and accepts an idempotency key."
     },
     {
       "name": "create_instant_request",

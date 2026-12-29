@@ -227,6 +227,8 @@ describe('ecosystem verify and discovery files', () => {
     assert.equal(mcp.endpoint, 'https://rovgo.ch/mcp');
     assert.deepEqual(mcp.tools.map((tool) => tool.name), [
       'get_platform_info',
+      'search_catalog',
+      'suggest_request',
       'search_services',
       'create_booking_request',
       'create_instant_request',

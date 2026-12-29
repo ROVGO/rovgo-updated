@@ -48,6 +48,7 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
 
     <section class="card hidden" id="dashCard">
       <div class="grid" id="metrics"></div>
+      <div id="series"></div>
       <div class="actions">
         <button type="button" id="refreshBtn">Aktualisieren</button>
         <button type="button" class="secondary" id="exportBtn">Export D1 Backup (JSON)</button>
@@ -176,12 +177,25 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
         metric("Anfragen heute", data.requests && data.requests.today),
         metric("Anfragen total", data.requests && data.requests.total),
         metric("Aktive Firmen", data.companies && data.companies.active),
+        metric("Zahlende Partner", data.companies && data.companies.paid),
         metric("Pending Firmen", data.companies && data.companies.pending),
         metric("Treuhänder", data.companies && data.companies.treuhaender),
+        metric("Anfragen Web", data.requests && data.requests.web),
+        metric("Anfragen Agent", data.requests && data.requests.agent),
         metric("Outreach Leads", data.outreach && data.outreach.leads),
         metric("Outreach gesendet", data.outreach && data.outreach.deliveries_sent),
-        metric("Geschätzter Monatsumsatz CHF", data.revenue && data.revenue.estimated_monthly_chf)
+        metric("MRR CHF", data.revenue && data.revenue.mrr_chf)
       );
+      const series = document.getElementById("series");
+      if (series) {
+        series.replaceChildren();
+        (data.series || []).forEach((row) => {
+          const line = document.createElement("p");
+          line.className = "muted";
+          line.textContent = String(row.day || "") + " · " + String(row.channel || "") + " · " + String(row.total || 0);
+          series.appendChild(line);
+        });
+      }
     }
     async function enter(key) {
       const data = await loadAnalytics(key);

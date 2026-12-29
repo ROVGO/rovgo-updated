@@ -4,7 +4,7 @@
 // schema_meta.schema_version is written only after a successful migration so
 // older live databases never skip needed column additions.
 
-export const SCHEMA_VERSION = '10';
+export const SCHEMA_VERSION = '11';
 
 export const SCHEMA_META_DDL = `CREATE TABLE IF NOT EXISTS schema_meta (
   key TEXT PRIMARY KEY,
@@ -346,6 +346,11 @@ export const CREATE_TABLE_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS owner_weekly_digests (
   iso_week TEXT PRIMARY KEY,
   sent_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`,
+  `CREATE TABLE IF NOT EXISTS agent_idempotency (
+  idempotency_key TEXT PRIMARY KEY,
+  tracking_id TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 )`
 ];
 
@@ -412,7 +417,8 @@ export const ALTER_STATEMENTS = [
   `ALTER TABLE outreach_leads ADD COLUMN nudge_sent_at TEXT`,
   `ALTER TABLE outreach_leads ADD COLUMN nudge_token_hash TEXT`,
   `ALTER TABLE requests ADD COLUMN recurrence TEXT DEFAULT 'once'`,
-  `ALTER TABLE referrals ADD COLUMN bonus_months INTEGER NOT NULL DEFAULT 1`
+  `ALTER TABLE referrals ADD COLUMN bonus_months INTEGER NOT NULL DEFAULT 1`,
+  `ALTER TABLE requests ADD COLUMN escalated_at TEXT`
 ];
 
 export const BACKFILL_STATEMENTS = [
@@ -501,7 +507,8 @@ export const INDEX_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_requests_recurrence ON requests(recurrence)`,
   `CREATE INDEX IF NOT EXISTS idx_reviews_slug ON reviews(partner_slug)`,
   `CREATE INDEX IF NOT EXISTS idx_reviews_request ON reviews(request_number)`,
-  `CREATE INDEX IF NOT EXISTS idx_reviews_approved ON reviews(approved)`
+  `CREATE INDEX IF NOT EXISTS idx_reviews_approved ON reviews(approved)`,
+  `CREATE INDEX IF NOT EXISTS idx_agent_idempotency_tracking ON agent_idempotency(tracking_id)`
 ];
 
 export const SCHEMA_STATEMENTS = [
@@ -549,5 +556,6 @@ export const REQUIRED_TABLES = [
   'strike_reports',
   'banned_identities',
   'reviews',
-  'owner_weekly_digests'
+  'owner_weekly_digests',
+  'agent_idempotency'
 ];
