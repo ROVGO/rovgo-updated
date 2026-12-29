@@ -424,7 +424,10 @@ function requestInsertFields(record, trackingId) {
     ecosystem_user_id: record.ecosystem_user_id || '',
     canton: asTrimmedString(record.canton),
     status: record.status || 'received',
-    recurrence: record.recurrence || 'once'
+    recurrence: record.recurrence || 'once',
+    matching_mode: record.matching_mode || '',
+    profession: record.profession || '',
+    remote_service: Number(record.remote_service) === 1 ? 1 : 0
   };
 }
 
@@ -467,6 +470,15 @@ export async function insertRequest(env, record) {
   );
 
   if (recurrenceInsert.ok) {
+    try {
+      await safeRun(
+        env,
+        `UPDATE requests SET matching_mode = ?, profession = ?, remote_service = ? WHERE tracking_id = ?`,
+        [fields.matching_mode || null, fields.profession || null, fields.remote_service, trackingId]
+      );
+    } catch {
+      // Older live schemas receive these columns through ensureSchema.
+    }
     return {
       ok: true,
       stored: true,
@@ -510,6 +522,11 @@ export async function insertRequest(env, record) {
         env,
         `UPDATE requests SET recurrence = ? WHERE tracking_id = ?`,
         [fields.recurrence, trackingId]
+      );
+      await safeRun(
+        env,
+        `UPDATE requests SET matching_mode = ?, profession = ?, remote_service = ? WHERE tracking_id = ?`,
+        [fields.matching_mode || null, fields.profession || null, fields.remote_service, trackingId]
       );
     } catch {
       // Older live schemas may not have recurrence yet.

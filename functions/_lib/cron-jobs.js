@@ -3,6 +3,8 @@ import { randomToken, sha256Hex } from './crypto.js';
 import { ensureSchemaForEnv, hasDb, safeAll, safeFirst, safeRun } from './db.js';
 import { partnerReviewStats } from './reviews.js';
 import { runSlowRequestEscalation } from './escalate.js';
+import { MATCHING_TIMER_TASK } from './matching-config.js';
+import { runMatchingTimers } from './matching-standard.js';
 import { CONTACT_EMAIL, SITE_ORIGIN, asTrimmedString, isValidEmail } from './platform.js';
 
 const ALL_TASKS = [
@@ -12,7 +14,8 @@ const ALL_TASKS = [
   'leads_nudge',
   'trial_reminder',
   'owner_weekly_digest',
-  'escalate_slow_requests'
+  'escalate_slow_requests',
+  MATCHING_TIMER_TASK
 ];
 const LAWFUL_BASES = new Set(['opt_in', 'existing_relationship']);
 
@@ -544,6 +547,9 @@ export async function runCronTasks(env, body = {}) {
   }
   if (requested.includes('escalate_slow_requests')) {
     output.tasks.escalate_slow_requests = await runSlowRequestEscalation(env, { dryRun });
+  }
+  if (requested.includes(MATCHING_TIMER_TASK)) {
+    output.tasks[MATCHING_TIMER_TASK] = await runMatchingTimers(env, { dryRun });
   }
   return output;
 }

@@ -1,5 +1,5 @@
 /* ROVGO PWA shell — HTML network-first, static stale-while-revalidate, never cache APIs or POSTs. */
-const CACHE = "rovgo-v27-pwa";
+const CACHE = "rovgo-v28-pwa";
 const PRECACHE = [
   "/",
   "/offline",
@@ -91,6 +91,7 @@ function shouldBypass(request, url) {
   if (path === "/mcp" || path.indexOf("/mcp/") === 0) return true;
   if (path.indexOf("/partner/portal") === 0) return true;
   if (path.indexOf("/appointments/") === 0) return true;
+  if (path.indexOf("/anfrage/") === 0) return true;
   return false;
 }
 

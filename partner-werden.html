@@ -186,6 +186,14 @@
             <label for="sector" data-i18n="sector">Branche</label>
             <select id="sector" name="sector" required></select>
 
+            <label for="professions" data-i18n="professions">Berufe (EFZ / EBA, optional)</label>
+            <input id="professions" name="professions" maxlength="240" />
+
+            <label class="consent">
+              <input id="receive_requests" name="receive_requests" type="checkbox" />
+              <span data-i18n="receiveRequests">Ich möchte Projektanfragen erhalten, auch bevor ein Abonnement aktiv ist.</span>
+            </label>
+
             <div class="row">
               <div>
                 <label for="city" data-i18n="city">Ort</label>
@@ -350,6 +358,8 @@
         formTitle: "Direkt registrieren",
         formLead: "Firmenname, Kontakt und Einsatzort genügen. Die Registrierung speichert Ihr Unternehmen bei ROVGO und erzeugt Ihren persönlichen GOLD PARTNER Empfehlungscode.",
         company: "Firmenname", email: "E-Mail", phone: "Telefon", sector: "Branche", city: "Ort", postal: "PLZ",
+        professions: "Berufe (EFZ / EBA, optional)",
+        receiveRequests: "Ich möchte Projektanfragen erhalten, auch bevor ein Abonnement aktiv ist.",
         ref: "Empfehlungscode (optional)",
         consent: "Ich habe die <a href=\"/datenschutz\">Datenschutzerklärung (nDSG)</a> und die <a href=\"/agb\">AGB</a> gelesen und stimme der Bearbeitung meiner Angaben zu.",
         submit: "Jetzt als ROVGO Partner registrieren",
@@ -392,6 +402,8 @@
         formTitle: "Inscription directe",
         formLead: "Le nom de l'entreprise, le contact et le lieu suffisent. L'inscription enregistre votre entreprise chez ROVGO et crée votre code de recommandation GOLD PARTNER.",
         company: "Nom de l'entreprise", email: "E-mail", phone: "Téléphone", sector: "Secteur", city: "Localité", postal: "NPA",
+        professions: "Métiers (CFC / AFP, facultatif)",
+        receiveRequests: "Je souhaite recevoir des demandes, même avant qu’un abonnement soit actif.",
         ref: "Code de recommandation (facultatif)",
         consent: "J'ai lu la <a href=\"/datenschutz\">déclaration de confidentialité (nLPD)</a> et les <a href=\"/agb\">CG</a> et j'accepte le traitement de mes données.",
         submit: "S'inscrire maintenant comme partenaire ROVGO",
@@ -434,6 +446,8 @@
         formTitle: "Registrazione diretta",
         formLead: "Bastano nome azienda, contatto e luogo. La registrazione salva la vostra azienda su ROVGO e genera il codice GOLD PARTNER personale.",
         company: "Nome azienda", email: "E-mail", phone: "Telefono", sector: "Settore", city: "Località", postal: "NPA",
+        professions: "Professioni (AFC / CFP, facoltativo)",
+        receiveRequests: "Desidero ricevere richieste anche prima che un abbonamento sia attivo.",
         ref: "Codice di riferimento (facoltativo)",
         consent: "Ho letto l'<a href=\"/datenschutz\">informativa sulla privacy (nLPD)</a> e le <a href=\"/agb\">CGC</a> e acconsento al trattamento dei miei dati.",
         submit: "Registrati ora come partner ROVGO",
@@ -476,6 +490,8 @@
         formTitle: "Register directly",
         formLead: "Company name, contact details, and location are enough. Registration stores your company with ROVGO and creates your personal GOLD PARTNER referral code.",
         company: "Company name", email: "Email", phone: "Phone", sector: "Sector", city: "City", postal: "Postal code",
+        professions: "Professions (EFZ / EBA, optional)",
+        receiveRequests: "I want to receive project requests even before a subscription is active.",
         ref: "Referral code (optional)",
         consent: "I have read the <a href=\"/datenschutz\">privacy policy (nDSG)</a> and the <a href=\"/agb\">terms</a> and I agree to the processing of my details.",
         submit: "Register now as a ROVGO partner",
@@ -639,6 +655,8 @@
         email: document.getElementById("email").value.trim(),
         phone: document.getElementById("phone").value.trim(),
         sector: document.getElementById("sector").value,
+        professions: document.getElementById("professions").value.trim(),
+        receive_requests: document.getElementById("receive_requests").checked,
         city: document.getElementById("city").value.trim(),
         postal_code: document.getElementById("postal_code").value.trim(),
         referred_by: document.getElementById("referred_by").value.trim(),

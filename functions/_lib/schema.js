@@ -4,7 +4,7 @@
 // schema_meta.schema_version is written only after a successful migration so
 // older live databases never skip needed column additions.
 
-export const SCHEMA_VERSION = '11';
+export const SCHEMA_VERSION = '12';
 
 export const SCHEMA_META_DDL = `CREATE TABLE IF NOT EXISTS schema_meta (
   key TEXT PRIMARY KEY,
@@ -351,6 +351,44 @@ export const CREATE_TABLE_STATEMENTS = [
   idempotency_key TEXT PRIMARY KEY,
   tracking_id TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`,
+  `CREATE TABLE IF NOT EXISTS offers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  request_id INTEGER NOT NULL,
+  partner_id INTEGER NOT NULL,
+  match_id INTEGER,
+  price_chf REAL NOT NULL,
+  price_kind TEXT NOT NULL DEFAULT 'fixed',
+  price_basis TEXT NOT NULL DEFAULT 'once',
+  earliest_date TEXT,
+  note TEXT,
+  notice_terms TEXT,
+  status TEXT NOT NULL DEFAULT 'submitted',
+  token_hash TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at TEXT,
+  UNIQUE(request_id, partner_id)
+)`,
+  `CREATE TABLE IF NOT EXISTS deals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reference TEXT NOT NULL,
+  request_id INTEGER NOT NULL,
+  partner_id INTEGER NOT NULL,
+  offer_id INTEGER,
+  customer_email TEXT,
+  partner_email TEXT,
+  price_chf REAL,
+  price_kind TEXT,
+  price_basis TEXT,
+  earliest_date TEXT,
+  notice_terms TEXT,
+  mode TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  settlement TEXT NOT NULL DEFAULT 'direct',
+  payment_ref TEXT,
+  subscription_deadline TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  completed_at TEXT
 )`
 ];
 
@@ -418,7 +456,23 @@ export const ALTER_STATEMENTS = [
   `ALTER TABLE outreach_leads ADD COLUMN nudge_token_hash TEXT`,
   `ALTER TABLE requests ADD COLUMN recurrence TEXT DEFAULT 'once'`,
   `ALTER TABLE referrals ADD COLUMN bonus_months INTEGER NOT NULL DEFAULT 1`,
-  `ALTER TABLE requests ADD COLUMN escalated_at TEXT`
+  `ALTER TABLE requests ADD COLUMN escalated_at TEXT`,
+  `ALTER TABLE requests ADD COLUMN matching_mode TEXT`,
+  `ALTER TABLE requests ADD COLUMN profession TEXT`,
+  `ALTER TABLE requests ADD COLUMN remote_service INTEGER DEFAULT 0`,
+  `ALTER TABLE requests ADD COLUMN match_round INTEGER DEFAULT 0`,
+  `ALTER TABLE requests ADD COLUMN match_widened_at TEXT`,
+  `ALTER TABLE requests ADD COLUMN still_searching_notified_at TEXT`,
+  `ALTER TABLE requests ADD COLUMN search_closed_at TEXT`,
+  `ALTER TABLE requests ADD COLUMN offers_notified_count INTEGER DEFAULT 0`,
+  `ALTER TABLE requests ADD COLUMN offers_followup_sent_at TEXT`,
+  `ALTER TABLE requests ADD COLUMN customer_token_hash TEXT`,
+  `ALTER TABLE partners ADD COLUMN professions TEXT`,
+  `ALTER TABLE partners ADD COLUMN receive_requests INTEGER DEFAULT 0`,
+  `ALTER TABLE providers ADD COLUMN professions TEXT`,
+  `ALTER TABLE providers ADD COLUMN receive_requests INTEGER DEFAULT 0`,
+  `ALTER TABLE matches ADD COLUMN round INTEGER DEFAULT 1`,
+  `ALTER TABLE matches ADD COLUMN distance_km REAL`
 ];
 
 export const BACKFILL_STATEMENTS = [
@@ -508,7 +562,13 @@ export const INDEX_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_reviews_slug ON reviews(partner_slug)`,
   `CREATE INDEX IF NOT EXISTS idx_reviews_request ON reviews(request_number)`,
   `CREATE INDEX IF NOT EXISTS idx_reviews_approved ON reviews(approved)`,
-  `CREATE INDEX IF NOT EXISTS idx_agent_idempotency_tracking ON agent_idempotency(tracking_id)`
+  `CREATE INDEX IF NOT EXISTS idx_agent_idempotency_tracking ON agent_idempotency(tracking_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_offers_request ON offers(request_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_offers_partner ON offers(partner_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_deals_request ON deals(request_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_deals_partner ON deals(partner_id)`,
+  `CREATE INDEX IF NOT EXISTS idx_deals_status ON deals(status)`,
+  `CREATE INDEX IF NOT EXISTS idx_requests_matching_mode ON requests(matching_mode)`
 ];
 
 export const SCHEMA_STATEMENTS = [
@@ -557,5 +617,7 @@ export const REQUIRED_TABLES = [
   'banned_identities',
   'reviews',
   'owner_weekly_digests',
-  'agent_idempotency'
+  'agent_idempotency',
+  'offers',
+  'deals'
 ];

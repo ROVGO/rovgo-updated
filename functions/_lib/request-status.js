@@ -46,7 +46,7 @@ export async function lookupRequestStatus(input, env) {
   await ensureSchemaForEnv(env);
   const found = await safeFirst(
     env,
-    `SELECT id, tracking_id, customer_email, status, sector, category, city, created_at, lang, language
+    `SELECT id, tracking_id, customer_email, status, sector, category, city, created_at, lang, language, matching_mode
      FROM requests
      WHERE tracking_id = ? OR tracking_id = ?
      LIMIT 1`,
@@ -99,6 +99,7 @@ export async function lookupRequestStatus(input, env) {
     sector,
     created_at: found.row.created_at || '',
     matched_partners_count: matchCount.ok && matchCount.row ? Number(matchCount.row.total) || 0 : 0,
+    matching_mode: asTrimmedString(found.row.matching_mode) || '',
     appointment_status: appointment.ok && appointment.row
       ? appointmentStage(appointment.row.status)
       : 'none',

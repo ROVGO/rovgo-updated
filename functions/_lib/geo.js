@@ -1,5 +1,5 @@
 import { asTrimmedString } from './platform.js';
-import { resolveSwissPlace } from './swiss-places.js';
+import { findCityByPostalCode, resolveSwissPlace, SWISS_CITIES } from './swiss-places.js';
 import { treuhaenderNeedsStandardRenewal } from './treuhaender.js';
 
 function normalizePlace(value) {
@@ -117,6 +117,31 @@ export function sameServiceRegion(row, request) {
     if (canton && normalizePlace(rowPlace.canton) === canton) return true;
   }
   return false;
+}
+
+export function placeCoordinates(row = {}) {
+  const place = resolveSwissPlace({
+    city: row.city,
+    postal_code: row.postal_code,
+    text: [row.city, row.postal_code, row.canton].filter(Boolean).join(' ')
+  });
+  const byPostal = findCityByPostalCode(row.postal_code) || findCityByPostalCode(place.postal_code);
+  const city = byPostal || SWISS_CITIES.find((item) => item.slug === place.slug) || null;
+  if (!city || city.lat == null || city.lng == null) return null;
+  return { lat: Number(city.lat), lng: Number(city.lng) };
+}
+
+export function distanceKm(from, to) {
+  const a = placeCoordinates(from);
+  const b = placeCoordinates(to);
+  if (!a || !b) return null;
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const sinLat = Math.sin(dLat / 2);
+  const sinLng = Math.sin(dLng / 2);
+  const h = sinLat * sinLat + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * sinLng * sinLng;
+  return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
 
 export function anonymizeDescription(value, maxChars = 280) {

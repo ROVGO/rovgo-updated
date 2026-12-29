@@ -20,6 +20,7 @@ import {
 import { randomToken } from './crypto.js';
 import { claimLeadAfterRegistration } from './outreach.js';
 import { isIdentityBanned } from './bans.js';
+import { serializeProfessions } from './matching-standard.js';
 
 const GENERIC_DUPLICATE_MESSAGE =
   'Thank you. If this registration can be completed, you will receive the next steps. If you already registered with ROVGO, please use your existing access.';
@@ -58,6 +59,9 @@ export function validateProviderRegistration(body) {
   const referred_by = looksLikeReferralCode(body.referred_by || body.ref || body.referral_code);
   const language = sanitizeLang(body.language || body.lang);
   const contact_name = sanitizeLimited(body.contact_name, 120, '');
+  const professions = serializeProfessions(body.professions || body.profession || body.beruf || '');
+  const receiveRaw = body.receive_requests ?? body.receiveRequests ?? body.opt_in_requests;
+  const receive_requests = receiveRaw === true || receiveRaw === 1 || receiveRaw === '1' || receiveRaw === 'true' || receiveRaw === 'on' ? 1 : 0;
 
   if (!company_name) errors.push('company_name');
   if (!isValidEmail(email)) errors.push('email');
@@ -81,7 +85,9 @@ export function validateProviderRegistration(body) {
       country,
       referred_by,
       language,
-      contact_name
+      contact_name,
+      professions,
+      receive_requests
     }
   };
 }
@@ -320,6 +326,23 @@ export async function registerProvider(env, body) {
     `SELECT * FROM partners WHERE LOWER(email) = LOWER(?) LIMIT 1`,
     [record.email]
   );
+  if (createdPartner.ok && createdPartner.row) {
+    try {
+      await safeRun(
+        env,
+        `UPDATE partners SET professions = ?, receive_requests = ? WHERE id = ?`,
+        [record.professions || '', record.receive_requests ? 1 : 0, createdPartner.row.id]
+      );
+      await safeRun(
+        env,
+        `UPDATE providers SET professions = ?, receive_requests = ? WHERE LOWER(email) = LOWER(?)`,
+        [record.professions || '', record.receive_requests ? 1 : 0, record.email]
+      );
+    } catch {
+      // Additive columns arrive through ensureSchema.
+    }
+  }
+
   if (partnerInsert.ok && record.referred_by) {
     const referrer = await findReferrer(env, record.referred_by);
     if (createdPartner.ok && createdPartner.row && referrer) {

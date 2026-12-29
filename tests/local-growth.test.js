@@ -265,25 +265,19 @@ describe('dual routing, outreach privacy, unsubscribe, and lead access', () => {
 
     const partnerMail = sentMail.find((mail) => (mail.to || []).some((item) => item.email === 'partner@example.com'));
     assert.ok(partnerMail);
-    assert.match(partnerMail.htmlContent, /lara@example.com/);
+    assert.equal(partnerMail.htmlContent.includes('lara@example.com'), false);
+    assert.equal(partnerMail.htmlContent.includes('Lara Muster'), false);
+    assert.match(partnerMail.htmlContent, /anfrage\/offerte\?token=/);
 
     const outreachMail = sentMail.find((mail) => (mail.to || []).some((item) => item.email === 'optin@example.com'));
-    assert.ok(outreachMail);
-    assert.equal(outreachMail.htmlContent.includes('lara@example.com'), false);
-    assert.equal(outreachMail.htmlContent.includes('Lara Muster'), false);
-    assert.equal(outreachMail.htmlContent.includes('+41 79 000 00 00'), false);
-    assert.match(outreachMail.htmlContent, /Bern/);
-    assert.match(outreachMail.htmlContent, /partner-werden\?lead_id=/);
-    assert.match(outreachMail.htmlContent, /Unsubscribe|Abmelden/);
-    assert.ok(outreachMail.headers['List-Unsubscribe']);
+    assert.equal(outreachMail, undefined);
 
     const skipped = env.DB.sqlite.prepare(
       `SELECT skip_reason, status FROM outreach_deliveries d
        JOIN outreach_leads l ON l.id = d.outreach_lead_id
        WHERE l.email = ?`
     ).get('nobasis@example.com');
-    assert.equal(skipped.status, 'skipped');
-    assert.equal(skipped.skip_reason, 'missing_lawful_basis');
+    assert.equal(skipped, undefined);
     assert.equal(sentMail.some((mail) => (mail.to || []).some((item) => item.email === 'nobasis@example.com')), false);
   });
 

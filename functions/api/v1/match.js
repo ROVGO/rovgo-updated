@@ -3,6 +3,7 @@ import {
   acceptMatchToken,
   loadRequestForMatch,
   matchHtmlResponse,
+  previewMatchToken,
   runGeoMatch
 } from '../../_lib/matching.js';
 import { requireMatchTokenSecret } from '../../_lib/match-token.js';
@@ -20,8 +21,8 @@ export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const action = String(url.searchParams.get('action') || '').toLowerCase();
   if (action === 'accept') {
-    const accepted = await acceptMatchToken(context.env, url.searchParams.get('token') || '');
-    return matchHtmlResponse(accepted.html, accepted.status);
+    const preview = await previewMatchToken(context.env, url.searchParams.get('token') || '');
+    return matchHtmlResponse(preview.html, preview.status);
   }
 
   return jsonResponse({
@@ -39,6 +40,21 @@ export async function onRequestGet(context) {
 }
 
 export async function onRequestPost(context) {
+  const url = new URL(context.request.url);
+  if (String(url.searchParams.get('action') || '').toLowerCase() === 'accept') {
+    const contentType = String(context.request.headers.get('content-type') || '');
+    let token = url.searchParams.get('token') || '';
+    if (contentType.includes('application/json')) {
+      const body = await readJsonBody(context.request);
+      token = (body && body.token) || token;
+    } else {
+      const form = await context.request.formData().catch(() => null);
+      token = (form && form.get('token')) || token;
+    }
+    const accepted = await acceptMatchToken(context.env, token);
+    return matchHtmlResponse(accepted.html, accepted.status);
+  }
+
   const secretCheck = requireMatchTokenSecret(context.env);
   if (!secretCheck.ok) {
     return jsonResponse({ ok: false, error: secretCheck.error }, 503);

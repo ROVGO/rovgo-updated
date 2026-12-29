@@ -448,12 +448,58 @@ CREATE TABLE IF NOT EXISTS agent_idempotency (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS offers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  request_id INTEGER NOT NULL,
+  partner_id INTEGER NOT NULL,
+  match_id INTEGER,
+  price_chf REAL NOT NULL,
+  price_kind TEXT NOT NULL DEFAULT 'fixed',
+  price_basis TEXT NOT NULL DEFAULT 'once',
+  earliest_date TEXT,
+  note TEXT,
+  notice_terms TEXT,
+  status TEXT NOT NULL DEFAULT 'submitted',
+  token_hash TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at TEXT,
+  UNIQUE(request_id, partner_id)
+);
+
+CREATE TABLE IF NOT EXISTS deals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reference TEXT NOT NULL,
+  request_id INTEGER NOT NULL,
+  partner_id INTEGER NOT NULL,
+  offer_id INTEGER,
+  customer_email TEXT,
+  partner_email TEXT,
+  price_chf REAL,
+  price_kind TEXT,
+  price_basis TEXT,
+  earliest_date TEXT,
+  notice_terms TEXT,
+  mode TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  settlement TEXT NOT NULL DEFAULT 'direct',
+  payment_ref TEXT,
+  subscription_deadline TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  completed_at TEXT
+);
+
 CREATE INDEX IF NOT EXISTS idx_outreach_leads_nudge ON outreach_leads(nudge_sent_at);
 CREATE INDEX IF NOT EXISTS idx_requests_recurrence ON requests(recurrence);
 CREATE INDEX IF NOT EXISTS idx_reviews_slug ON reviews(partner_slug);
 CREATE INDEX IF NOT EXISTS idx_reviews_request ON reviews(request_number);
 CREATE INDEX IF NOT EXISTS idx_reviews_approved ON reviews(approved);
 CREATE INDEX IF NOT EXISTS idx_agent_idempotency_tracking ON agent_idempotency(tracking_id);
+CREATE INDEX IF NOT EXISTS idx_offers_request ON offers(request_id);
+CREATE INDEX IF NOT EXISTS idx_offers_partner ON offers(partner_id);
+CREATE INDEX IF NOT EXISTS idx_deals_request ON deals(request_id);
+CREATE INDEX IF NOT EXISTS idx_deals_partner ON deals(partner_id);
+CREATE INDEX IF NOT EXISTS idx_deals_status ON deals(status);
+CREATE INDEX IF NOT EXISTS idx_requests_matching_mode ON requests(matching_mode);
 
 INSERT OR IGNORE INTO pricing_config (tier, price_chf, currency) VALUES
   ('tier1', 29, 'CHF'),
@@ -464,6 +510,22 @@ INSERT OR IGNORE INTO pricing_config (tier, price_chf, currency) VALUES
 -- ALTER TABLE requests ADD COLUMN recurrence TEXT DEFAULT 'once'
 -- ALTER TABLE referrals ADD COLUMN bonus_months INTEGER NOT NULL DEFAULT 1
 -- ALTER TABLE requests ADD COLUMN escalated_at TEXT
+-- ALTER TABLE requests ADD COLUMN matching_mode TEXT
+-- ALTER TABLE requests ADD COLUMN profession TEXT
+-- ALTER TABLE requests ADD COLUMN remote_service INTEGER DEFAULT 0
+-- ALTER TABLE requests ADD COLUMN match_round INTEGER DEFAULT 0
+-- ALTER TABLE requests ADD COLUMN match_widened_at TEXT
+-- ALTER TABLE requests ADD COLUMN still_searching_notified_at TEXT
+-- ALTER TABLE requests ADD COLUMN search_closed_at TEXT
+-- ALTER TABLE requests ADD COLUMN offers_notified_count INTEGER DEFAULT 0
+-- ALTER TABLE requests ADD COLUMN offers_followup_sent_at TEXT
+-- ALTER TABLE requests ADD COLUMN customer_token_hash TEXT
+-- ALTER TABLE partners ADD COLUMN professions TEXT
+-- ALTER TABLE partners ADD COLUMN receive_requests INTEGER DEFAULT 0
+-- ALTER TABLE providers ADD COLUMN professions TEXT
+-- ALTER TABLE providers ADD COLUMN receive_requests INTEGER DEFAULT 0
+-- ALTER TABLE matches ADD COLUMN round INTEGER DEFAULT 1
+-- ALTER TABLE matches ADD COLUMN distance_km REAL
 
 -- Tracking IDs start at 10001. sqlite_sequence is created on the first AUTOINCREMENT insert.
 -- Application code also assigns tracking_id = max(10000, current max) + 1.

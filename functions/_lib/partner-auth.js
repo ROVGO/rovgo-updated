@@ -153,6 +153,8 @@ export function partnerSummary(row) {
     telegram_chat_id: row.telegram_chat_id || '',
     whatsapp_webhook_url: row.whatsapp_webhook_url || '',
     instant_alerts_enabled: Number(row.instant_alerts_enabled) === 1,
+    professions: row.professions || '',
+    receive_requests: Number(row.receive_requests) === 1,
     strikes_count: Number(row.strikes_count || 0),
     suspended_until: row.suspended_until || '',
     banned: Number(row.banned) === 1
@@ -362,6 +364,16 @@ export async function updatePartnerProfile(env, partner, body) {
     if (!hook.ok) return { ok: false, status: 400, error: hook.error };
     fields.push('whatsapp_webhook_url = ?');
     params.push(hook.url);
+  }
+  if (body.professions !== undefined || body.profession !== undefined) {
+    const { serializeProfessions } = await import('./matching-standard.js');
+    fields.push('professions = ?');
+    params.push(serializeProfessions(body.professions || body.profession || ''));
+  }
+  if (body.receive_requests !== undefined) {
+    const enabled = body.receive_requests === true || body.receive_requests === 1 || body.receive_requests === '1';
+    fields.push('receive_requests = ?');
+    params.push(enabled ? 1 : 0);
   }
   if (body.instant_alerts_enabled !== undefined) {
     const enabled = body.instant_alerts_enabled === true || body.instant_alerts_enabled === 1 || body.instant_alerts_enabled === '1';

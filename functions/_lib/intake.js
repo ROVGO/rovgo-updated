@@ -1,4 +1,6 @@
 import { insertRequest } from './db.js';
+import { DEFAULT_MATCHING_MODE, normalizeMatchingMode } from './matching-config.js';
+import { resolveProfession } from './professions.js';
 import { dispatchRequestEmails } from './brevo.js';
 import { isIdentityBanned } from './bans.js';
 import { validateSpamPhone } from './spam-shield.js';
@@ -57,6 +59,14 @@ export function validateIntake(body, options = {}) {
   const agent_name = sanitizeLimited(body.agent_name, 80, '');
   const company_name = sanitizeLimited(body.company_name || body.company, 160, '');
   const recurrence = normalizeRecurrence(body.recurrence || body.frequency || body.wiederholung);
+  const matching_mode = normalizeMatchingMode(body.matching_mode || body.mode || body.flow);
+  const professionResolved = resolveProfession(body.profession || body.beruf);
+  const profession = professionResolved ? professionResolved.id : '';
+  const remoteRaw = body.remote_service ?? body.remote ?? body.remoteService;
+  const remote_service = remoteRaw === true || remoteRaw === 1 || remoteRaw === '1' || remoteRaw === 'true'
+    || String(body.source || '').toLowerCase().includes('remote')
+    ? 1
+    : 0;
 
   if (!customer_name || customer_name.length < 2) errors.push('customer_name is required');
   if (!isValidEmail(customer_email)) errors.push('customer_email must be a valid email address');
@@ -88,12 +98,18 @@ export function validateIntake(body, options = {}) {
       agent_name,
       company_name,
       recurrence,
+      matching_mode: matching_mode || DEFAULT_MATCHING_MODE,
+      profession,
+      remote_service,
       status: 'received'
     }
   };
 }
 
 export async function persistAndNotify(env, record, runtime = {}) {
+  if (record && record.form_type !== 'partner_anmeldung' && !record.matching_mode) {
+    record = { ...record, matching_mode: DEFAULT_MATCHING_MODE };
+  }
   if (await isIdentityBanned(env, { email: record.customer_email, phone: record.customer_phone })) {
     return {
       ok: false,
@@ -134,7 +150,7 @@ export async function persistAndNotify(env, record, runtime = {}) {
         `SELECT * FROM requests WHERE tracking_id = ? LIMIT 1`,
         [tracking_id]
       ));
-      if (loaded && loaded.row) {
+      if (loaded && loaded.row && !loaded.row.matching_mode) {
         await outreach.routeOutreachForRequest(env, loaded.row);
       }
     } catch {

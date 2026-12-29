@@ -1866,7 +1866,8 @@
         activeTab: (form.querySelector('[name="active_tab"]') || {}).value || "Anmeldung",
         leadPriority: (form.querySelector('[name="rovgo_lead_priority"]') || {}).value || "",
         referredBy: (form.querySelector('[name="referred_by"]') || {}).value || "",
-        recurrence: (form.querySelector('[name="recurrence"]') || {}).value || "once"
+        recurrence: (form.querySelector('[name="recurrence"]') || {}).value || "once",
+        matchingMode: (form.querySelector('[name="matching_mode"]:checked') || {}).value || "offerten"
       };
     }
 
@@ -2056,7 +2057,8 @@
         source: "homepage",
         recurrence: order.recurrence || "once",
         profession: order.profession || "",
-        prefer_efz_eba: order.preferEfzEba ? 1 : 0
+        prefer_efz_eba: order.preferEfzEba ? 1 : 0,
+        matching_mode: order.matchingMode || "offerten"
       };
       if (order.profession || order.preferEfzEba) {
         payload.description = [payload.description, order.profession ? ("Beruf: " + order.profession) : "", order.preferEfzEba ? "Bevorzugt mit EFZ / EBA" : ""].filter(Boolean).join("\n");
@@ -2090,6 +2092,7 @@
         active_tab: tab,
         honeypot: "",
         recurrence: order.recurrence || "once",
+        matching_mode: order.matchingMode || "offerten",
         referred_by: order.referredBy || ""
       };
       try {
