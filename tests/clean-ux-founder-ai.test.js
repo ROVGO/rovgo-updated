@@ -138,7 +138,7 @@ describe('AI describe endpoint', () => {
     assert.equal(ai.source, 'workers-ai');
     assert.equal(ai.suggestedSector, 'F');
     assert.equal(ai.suggestedProfession, 'Elektroinstallateur/in EFZ');
-    assert.equal(ai.text, 'Scope: Replace a socket\nLocation / PLZ: Bern 3011\nTiming / Requirements: tomorrow');
+    assert.equal(ai.text, 'Scope: Need an electrician in Bern 3011 tomorrow\nLocation / PLZ: Bern 3011, CH\nTiming / Requirements: tomorrow');
   });
 });
 

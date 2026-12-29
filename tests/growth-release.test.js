@@ -73,8 +73,7 @@ describe('batched growth release', () => {
     assert.equal(invented.source, 'workers-ai');
     assert.equal(invented.suggestedSector, 'F');
     assert.equal(invented.suggestedProfession, 'Sanitärinstallateur/in EFZ');
-    assert.match(invented.text, /^Umfang: /);
-    assert.equal(invented.text.includes('\n'), false);
+    assert.equal(invented.text, 'Umfang: Mein Wasserhahn in der Küche tropft');
 
     const painted = await describeRequest({}, {
       text: 'Ich möchte mein Wohnzimmer in Bern neu streichen lassen',
@@ -86,6 +85,100 @@ describe('batched growth release', () => {
     assert.match(painted.text, /Umfang: Ich möchte mein Wohnzimmer in Bern neu streichen lassen/);
     assert.equal(painted.text.includes('streichen lassenUmfang'), false);
     assert.equal((painted.text.match(/streichen lassen/g) || []).length, 1);
+  });
+
+  it('keeps the customer words and only stated location and timing', async () => {
+    const kept = await describeRequest({
+      AI: {
+        run: async () => ({
+          choices: [{ message: { content: JSON.stringify({
+            sector: 'F',
+            profession: 'maler-efz',
+            scope: 'rewritten scope',
+            location: 'Flur',
+            timing: 'next week'
+          }) } }]
+        })
+      }
+    }, { text: 'Please paint the Flur next week', lang: 'en', country: 'CH', plz: '3011' });
+    assert.equal(kept.source, 'workers-ai');
+    assert.match(kept.text, /^Scope: Please paint the Flur next week$/m);
+    assert.match(kept.text, /Location \/ PLZ: Flur, 3011, CH/);
+    assert.match(kept.text, /Timing \/ Requirements: next week/);
+
+    const dropped = await describeRequest({
+      AI: {
+        run: async () => ({
+          choices: [{ message: { content: JSON.stringify({
+            sector: 'K',
+            profession: 'informatiker-efz',
+            scope: 'تصليح موقع',
+            location: 'الموقع',
+            timing: 'غدا'
+          }) } }]
+        })
+      }
+    }, { text: 'محتاج حد يعمل لي موقع لمطعم صغير', lang: 'ar' });
+    assert.equal(dropped.text.includes('تصليح موقع'), false);
+    assert.match(dropped.text, /محتاج حد يعمل لي موقع لمطعم صغير/);
+    assert.equal(dropped.text.includes('الموقع'), false);
+    assert.equal(dropped.text.includes('غدا'), false);
+
+    const french = await describeRequest({
+      AI: {
+        run: async () => ({
+          choices: [{ message: { content: JSON.stringify({
+            sector: 'F',
+            profession: 'sanitaerinstallateur-efz',
+            scope: 'fuite',
+            location: 'Genève',
+            timing: 'samedi'
+          }) } }]
+        })
+      }
+    }, { text: 'Le robinet fuit à Genève samedi', lang: 'fr' });
+    assert.match(french.text, /samedi/);
+    assert.match(french.text, /Genève/);
+    assert.equal(french.suggestedProfession, 'Sanitärinstallateur/in EFZ');
+
+    const trusted = await describeRequest({
+      AI: {
+        run: async () => ({
+          choices: [{ message: { content: JSON.stringify({
+            sector: 'J',
+            profession: 'mediamatiker-efz',
+            location: '',
+            timing: ''
+          }) } }]
+        })
+      }
+    }, { text: 'I need a new website for my shop', lang: 'en' });
+    assert.equal(trusted.suggestedProfession, 'Mediamatiker/in EFZ');
+  });
+
+  it('stores a hashed per-IP counter before the global AI counter', async () => {
+    const env = createEnv();
+    await ensureSchema(env.DB);
+    const request = new Request('https://rovgo.ch/api/v1/ai-describe', {
+      headers: { 'CF-Connecting-IP': '203.0.113.9' }
+    });
+    await describeRequest({
+      DB: env.DB,
+      AI: {
+        run: async () => ({
+          choices: [{ message: { content: JSON.stringify({
+            sector: 'F',
+            profession: 'maler-efz',
+            location: '',
+            timing: ''
+          }) } }]
+        })
+      }
+    }, { text: 'Paint the room', lang: 'en' }, request);
+    const keys = env.DB.sqlite.prepare(`SELECT key FROM rate_limits WHERE key LIKE 'ai-describe:%'`).all().map((row) => row.key);
+    assert.equal(keys.some((key) => key.includes('203.0.113.9')), false);
+    assert.equal(keys.some((key) => key.startsWith('ai-describe:ip:')), true);
+    assert.equal(keys.some((key) => key.startsWith('ai-describe:day:')), true);
   });
 
   it('fails closed on the daily AI cap when D1 cannot record usage', async () => {

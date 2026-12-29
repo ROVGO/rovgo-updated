@@ -1,4 +1,5 @@
 import { classifyRequestText } from './classify.js';
+import { sha256Hex } from './crypto.js';
 import { ensureSchemaForEnv, hasDb, safeFirst, safeRun } from './db.js';
 import { PROFESSIONS, resolveProfession, suggestProfessionFromText } from './professions.js';
 import { LANGUAGES, LANGUAGE_SET, SECTORS, asTrimmedString, sanitizeLang, sanitizeLimited } from './platform.js';
@@ -202,49 +203,64 @@ async function incrementCappedCounter(env, key, cap, now) {
   return { ok: true, allowed: Number(row.row.count) <= cap };
 }
 
+async function deleteStaleAiCounters(env, now) {
+  if (Math.random() > 0.05) return;
+  const cutoff = now - 2 * 24 * 60 * 60 * 1000;
+  await safeRun(
+    env,
+    `DELETE FROM rate_limits WHERE key LIKE 'ai-describe:%' AND window_start < ?`,
+    [cutoff]
+  );
+}
+
 export async function consumeAiDailyBudget(env, now = Date.now(), ip = '') {
   // Preview has the AI binding and no D1. Production has D1, so a counter error fails closed.
   if (!hasDb(env)) return { allowed: true, remaining: AI_DESCRIBE_DAILY_CAP, tracked: false };
   try {
     // Schema ensure is best-effort. A cached or partial result must not disable AI by itself.
     await ensureSchemaForEnv(env);
+    await deleteStaleAiCounters(env, now);
     const day = utcDayKey(now);
-    const global = await incrementCappedCounter(env, `ai-describe:day:${day}`, AI_DESCRIBE_DAILY_CAP, now);
-    if (!global.ok) return { allowed: false, remaining: 0 };
-    if (!global.allowed) return { allowed: false, remaining: 0 };
     if (ip) {
-      const perIp = await incrementCappedCounter(env, `ai-describe:ip:${day}:${ip}`, AI_DESCRIBE_IP_DAILY_CAP, now);
+      const ipHash = await sha256Hex(ip);
+      const perIp = await incrementCappedCounter(env, `ai-describe:ip:${day}:${ipHash}`, AI_DESCRIBE_IP_DAILY_CAP, now);
       if (!perIp.ok) return { allowed: false, remaining: 0 };
       if (!perIp.allowed) return { allowed: false, remaining: 0, ip_limited: true };
     }
+    const global = await incrementCappedCounter(env, `ai-describe:day:${day}`, AI_DESCRIBE_DAILY_CAP, now);
+    if (!global.ok) return { allowed: false, remaining: 0 };
+    if (!global.allowed) return { allowed: false, remaining: 0 };
     return { allowed: true, remaining: AI_DESCRIBE_DAILY_CAP, tracked: true };
   } catch {
     return { allowed: false, remaining: 0 };
   }
 }
 
+function occursInText(value, text) {
+  const needle = asTrimmedString(value).toLowerCase();
+  if (!needle) return false;
+  return String(text || '').toLowerCase().includes(needle);
+}
+
+function timingSupported(timing, text) {
+  const value = asTrimmedString(timing);
+  if (!value) return false;
+  if (occursInText(value, text)) return true;
+  const words = value.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((word) => word.length >= 3);
+  return words.length > 0 && words.every((word) => occursInText(word, text));
+}
+
 function assembleDescription(parsed, payload) {
   const labels = copyFor(payload.lang);
-  let scope = asTrimmedString(parsed.scope);
+  const scope = asTrimmedString(payload.text);
   let location = asTrimmedString(parsed.location);
-  let timing = asTrimmedString(parsed.timing);
-  if (!scope && parsed.description) {
-    const raw = String(parsed.description);
-    const glued = raw
-      .replace(labels.location, `\n${labels.location}`)
-      .replace(labels.timing, `\n${labels.timing}`);
-    const scopeMatch = glued.match(new RegExp(`${labels.scope}:\\s*([^\\n]+)`));
-    const locationMatch = glued.match(new RegExp(`${labels.location}:\\s*([^\\n]+)`));
-    const timingMatch = glued.match(new RegExp(`${labels.timing}:\\s*([^\\n]*)`));
-    scope = asTrimmedString(scopeMatch ? scopeMatch[1] : raw);
-    location = location || asTrimmedString(locationMatch ? locationMatch[1] : '');
-    timing = timing || asTrimmedString(timingMatch ? timingMatch[1] : '');
+  if (location && !occursInText(location, payload.text)) location = '';
+  const hints = [payload.plz, payload.country].map((part) => asTrimmedString(part)).filter(Boolean);
+  for (const hint of hints) {
+    if (!location) location = hint;
+    else if (!occursInText(hint, location)) location = `${location}, ${hint}`;
   }
-  if (scope.startsWith('{')) return '';
-  const hinted = [payload.plz, payload.country].filter(Boolean).join(', ');
-  if (hinted && (!location || (payload.plz && !location.includes(payload.plz)))) location = hinted;
-  if (!extractTiming(payload.text)) timing = '';
-  if (timing.length > 80) timing = '';
+  const timing = timingSupported(parsed.timing, payload.text) ? asTrimmedString(parsed.timing) : '';
   const lines = [];
   if (scope) lines.push(`${labels.scope}: ${scope}`);
   if (location) lines.push(`${labels.location}: ${location}`);
@@ -253,11 +269,9 @@ function assembleDescription(parsed, payload) {
 }
 
 function resolveAiProfession(raw, text, sectorKey) {
-  const local = suggestProfessionFromText(text, '');
-  if (local) return local;
   const direct = resolveProfession(raw);
-  if (direct && (!sectorKey || sectorKey === 'ROVGO' || direct.noga === sectorKey || direct.id === 'individuelle-projekte')) return direct;
-  return suggestProfessionFromText(text, sectorKey) || null;
+  if (direct) return direct;
+  return suggestProfessionFromText(text, sectorKey) || suggestProfessionFromText(text, '') || null;
 }
 
 async function rewriteWithWorkersAi(env, payload) {
@@ -270,8 +284,9 @@ async function rewriteWithWorkersAi(env, payload) {
     'Structure one customer service request. Return JSON only.',
     'Keep every original detail. Do not invent facts, prices, or profession ids.',
     `Write scope, location, and timing in ${languageName}.`,
-    'scope is the work itself, in one short sentence. location is the place. timing is when or special requirements.',
-    'Do not invent phone numbers, dates, prices, or requirements. Use an empty string when a field was not given.',
+    'scope may repeat the notes. location must be only a city, town, area, or postal code copied from the notes.',
+    'timing must be copied from the notes. Use an empty string when location or timing was not stated.',
+    'Do not invent places, dates, phone numbers, prices, or requirements.',
     `sector must be one of these keys: ${sectorCatalog}.`,
     'profession must be the catalog id of the trade that would normally do this job.',
     'Examples: painting a room -> maler-efz; a leaking tap -> sanitaerinstallateur-efz; a broken socket -> elektroinstallateur-efz.',
@@ -307,11 +322,14 @@ async function rewriteWithWorkersAi(env, payload) {
   };
 
   let result = null;
-  for (const model of [AI_DESCRIBE_FALLBACK_MODEL, AI_DESCRIBE_MODEL]) {
+  const deadline = Date.now() + AI_DESCRIBE_TIMEOUT_MS;
+  for (const model of [AI_DESCRIBE_MODEL, AI_DESCRIBE_FALLBACK_MODEL]) {
+    const remaining = deadline - Date.now();
+    if (remaining < 400) break;
     try {
       result = await Promise.race([
         env.AI.run(model, requestBody),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), AI_DESCRIBE_TIMEOUT_MS))
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), remaining))
       ]);
       if (parseAiPayload(result)) break;
     } catch {
@@ -325,10 +343,9 @@ async function rewriteWithWorkersAi(env, payload) {
   const sector = SECTORS.find((item) => item.key === asTrimmedString(parsed.sector).toUpperCase())
     || SECTORS.find((item) => item.key === asTrimmedString(parsed.sector));
   const profession = resolveAiProfession(parsed.profession, payload.text, sector ? sector.key : '');
-  const professionSector = profession ? SECTORS.find((item) => item.key === profession.noga) : null;
   return {
     description: description.slice(0, AI_DESCRIBE_MAX_CHARS + 400),
-    sector: professionSector || sector || null,
+    sector: sector || null,
     profession
   };
 }
