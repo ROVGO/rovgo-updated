@@ -3172,17 +3172,14 @@
       const host = document.getElementById("footerSocial");
       if (!host) return;
       const list = Array.isArray(window.ROVGO_SOCIAL) ? window.ROVGO_SOCIAL.filter(function(item) {
-        return item && item.href;
+        return item && String(item.href || "").trim();
       }) : [];
       host.replaceChildren();
       if (!list.length) {
-        for (let i = 0; i < 3; i += 1) {
-          const slot = document.createElement("span");
-          slot.setAttribute("aria-hidden", "true");
-          host.appendChild(slot);
-        }
+        host.hidden = true;
         return;
       }
+      host.hidden = false;
       list.forEach(function(item) {
         const link = document.createElement("a");
         link.href = item.href;

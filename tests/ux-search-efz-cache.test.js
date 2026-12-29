@@ -231,7 +231,7 @@ describe('footer, modal, standorte, cache, and mirrors', () => {
     const headers = read('_headers');
     assert.equal(sw, read('public/sw.js'));
     assert.equal(headers, read('public/_headers'));
-    assert.match(sw, /rovgo-v19-pwa/);
+    assert.match(sw, /rovgo-v20-pwa/);
     assert.match(sw, /self\.skipWaiting\(\)/);
     assert.match(sw, /self\.clients\.claim\(\)/);
     assert.match(sw, /endsWith\("\.css"\)/);

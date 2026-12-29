@@ -96,8 +96,12 @@ describe('PWA preview fixes', () => {
     assert.match(css, /accent-color: #E60000;/);
     assert.match(css, /\.prefer-row \{[\s\S]*grid-column: 1 \/ -1;/);
     assert.match(index, /<\/div>\s*<label class="prefer-row">/);
-    assert.match(index, /rovgo-ds\.css\?v=20261229e/);
-    assert.match(read('sw.js'), /rovgo-v19-pwa/);
+    assert.match(index, /rovgo-ds\.css\?v=20261229f/);
+    assert.match(read('sw.js'), /rovgo-v20-pwa/);
+    assert.match(read('rovgo-homepage.js'), /host\.hidden = true/);
+    assert.equal(read('rovgo-homepage.js').includes('i < 3'), false);
+    assert.match(read('rovgo-ds.css'), /\.footer-social \{ display: none; \}/);
+    assert.equal(read('rovgo-homepage.js'), read('public/rovgo-homepage.js'));
     assert.match(read('rovgo-ds.css'), /\.rovgo-mark-suffix \{ color: #1c1f23; font-weight: 800; margin-inline-start: 0\.28em; \}/);
     assert.equal(read('app.html').includes('app-official-logo" src="/icons/rovgo-logo.svg" alt="ROVGO." width="220"'), false);
     assert.equal(read('index.html').includes('</span> · Koppigenstrasse'), false);

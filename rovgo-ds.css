@@ -525,7 +525,8 @@ textarea.ai-highlight { border-color: #E05A50; box-shadow: 0 0 0 3px rgba(224,90
 footer { background: var(--rg-dark); color: #9ca3af; padding: 48px 24px 32px; margin-top: 48px; text-align: center; }
 .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 18px; font-size: 13.5px; margin-bottom: 18px; }
 .footer-links a { color: #e5e7eb; text-decoration: none; }
-.footer-social { display: flex; justify-content: center; gap: 8px; min-height: 28px; margin: 0 0 16px; }
+.footer-social { display: none; }
+.footer-social:not(:empty):not([hidden]) { display: flex; justify-content: center; gap: 8px; margin: 0 0 16px; }
 .footer-social a, .footer-social span {
   width: 28px; height: 28px; border: 1px solid #323744; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
   color: #e5e7eb; text-decoration: none; font-size: 11px;
