@@ -8,7 +8,7 @@ Die Website bleibt im normalen Browser unverändert. Die App-Oberfläche erschei
 
 - Web-App-Manifest: `https://rovgo.ch/manifest.webmanifest`
 - Service Worker: `https://rovgo.ch/sw.js` (Cache `rovgo-v17-pwa`)
-- Offline-Seite: `https://rovgo.ch/offline.html`
+- Offline-Seite: `https://rovgo.ch/offline`
 - Digital Asset Links Platzhalter: `https://rovgo.ch/.well-known/assetlinks.json` (derzeit `[]`)
 - Start-URL der App: `/?source=pwa`
 - Anzeigename: **ROVGO**
@@ -66,7 +66,7 @@ Apple prüft, ob die App mehr ist als eine Website im Vollbild. Für eine späte
 
 - **Push-Mitteilungen** für den Auftragsstatus (noch nicht gebaut; braucht ein späteres Backend und die Erlaubnis der Nutzerinnen und Nutzer).
 - Eine klare native Navigation (die Standalone-Leiste mit Start, Branchen, ROVGO Ai, Auftrag verfolgen, Anmeldung ist der erste Schritt).
-- Offline-Hinweis (bereits vorhanden: `offline.html`).
+- Offline-Hinweis (bereits vorhanden: `/offline`).
 - Datenschutzerklärung, Impressum und Kontakt in der App.
 - Keine Zahlungsaufforderung, die Apples In-App-Kaufregeln umgeht. Partner-Abos bleiben auf der bestehenden Web-Zahlungsstrecke, bis eine Store-konforme Lösung entschieden ist.
 - Screenshots für iPhone (und iPad, falls die App dort angeboten wird).

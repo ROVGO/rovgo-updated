@@ -2,9 +2,8 @@
 const CACHE = "rovgo-v17-pwa";
 const PRECACHE = [
   "/",
-  "/index.html",
-  "/offline.html",
-  "/app.html",
+  "/offline",
+  "/app",
   "/app-qr.svg",
   "/icons/app-home-390.png",
   "/rovgo-app-page.js",
@@ -62,7 +61,7 @@ self.addEventListener("activate", function(event) {
 function isHtmlRequest(request, url) {
   if (request.mode === "navigate") return true;
   const path = url.pathname || "";
-  if (path === "/" || path.endsWith(".html")) return true;
+  if (path === "/" || path === "/app" || path === "/offline" || path.endsWith(".html")) return true;
   const accept = request.headers.get("Accept") || "";
   return accept.indexOf("text/html") !== -1;
 }
@@ -95,8 +94,8 @@ function shouldBypass(request, url) {
 }
 
 function offlineFallback() {
-  return caches.match("/offline.html").then(function(offline) {
-    return offline || caches.match("/") || caches.match("/index.html");
+  return caches.match("/offline").then(function(offline) {
+    return offline || caches.match("/");
   });
 }
 
