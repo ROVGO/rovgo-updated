@@ -57,16 +57,27 @@ describe('batched growth release', () => {
     const invented = await describeRequest({
       AI: {
         run: async () => ({
-          response: {
+          choices: [{ message: { content: JSON.stringify({
             sector: 'F',
             profession: 'Chief Happiness Officer',
-            description: 'Scope: Steckdose in Bern 3011'
-          }
+            description: 'Umfang: Wasserhahn tropft in der Küche'
+          }) } }]
         })
       }
-    }, { text: 'Steckdose in Bern 3011', lang: 'de' });
+    }, { text: 'Mein Wasserhahn in der Küche tropft', lang: 'de' });
     assert.equal(invented.source, 'workers-ai');
-    assert.equal(invented.suggestedProfession, '');
+    assert.equal(invented.suggestedSector, 'F');
+    assert.equal(invented.suggestedProfession, 'Sanitärinstallateur/in EFZ');
+  });
+
+  it('fails closed on the daily AI cap when D1 cannot record usage', async () => {
+    const env = createEnv();
+    env.DB.prepare = () => { throw new Error('d1 down'); };
+    const result = await describeRequest({
+      DB: env.DB,
+      AI: { run: async () => ({ response: { sector: 'F', profession: '', description: 'Umfang: test request text' } }) }
+    }, { text: 'Need an electrician in Bern', lang: 'en' });
+    assert.equal(result.source, 'fallback');
   });
 
   it('requires consent, rejects an invalid profession, and replays an idempotency key', async () => {
@@ -209,11 +220,32 @@ describe('batched growth release', () => {
        VALUES ('bern-elektro', 'Bern Elektro AG', 'elektro@example.com', 'F', 'Bern', '3011', 'BE', 'active')`
     ).run();
 
-    const first = await runSlowRequestEscalation(env, { dryRun: true, now: Date.now() });
-    assert.equal(first.ok, true);
+    const preview = await runSlowRequestEscalation(env, { dryRun: true, now: Date.now() });
+    assert.equal(preview.ok, true);
+    assert.equal(preview.processed, 1);
+    const matchesAfterDryRun = env.DB.sqlite.prepare(`SELECT COUNT(*) AS total FROM matches`).get();
+    assert.equal(Number(matchesAfterDryRun.total), 0);
+    const escalated = env.DB.sqlite.prepare(`SELECT escalated_at FROM requests WHERE tracking_id = '10044'`).get();
+    assert.equal(escalated.escalated_at, null);
+
+    const first = await runSlowRequestEscalation(env, { dryRun: false, now: Date.now() });
     assert.equal(first.processed, 1);
-    const second = await runSlowRequestEscalation(env, { dryRun: true, now: Date.now() });
+    const second = await runSlowRequestEscalation(env, { dryRun: false, now: Date.now() });
     assert.equal(second.processed, 0);
+
+    await env.DB.prepare(
+      `INSERT INTO partners (slug, company_name, email, sector, city, postal_code, canton, country, status)
+       VALUES ('paris-elektro', 'Paris Elektro', 'paris@example.com', 'F', 'Bern', '3011', 'BE', 'FR', 'active')`
+    ).run();
+    await env.DB.prepare(
+      `INSERT INTO requests (tracking_id, customer_name, customer_email, description, sector, city, postal_code, canton, country, status, created_at)
+       VALUES ('10045', 'Lara Beispiel', 'lara2@example.com', 'Steckdose ersetzen', 'F', 'Bern', '3011', 'BE', 'CH', 'matching', datetime('now', '-8 hours'))`
+    ).run();
+    const countryCheck = await runSlowRequestEscalation(env, { dryRun: true, now: Date.now() });
+    const foreign = (countryCheck.results || []).flatMap((row) => row.partners || []);
+    assert.equal(foreign.some((row) => row.partner_id && String(row.partner_id).includes('paris')), false);
+    const paris = env.DB.sqlite.prepare(`SELECT id FROM partners WHERE slug = 'paris-elektro'`).get();
+    assert.equal(foreign.some((row) => Number(row.partner_id) === Number(paris.id)), false);
 
     const denied = await cronPost({
       env: createEnv({ CRON_SECRET: '' }),
@@ -226,6 +258,11 @@ describe('batched growth release', () => {
     assert.match(read('rovgo-ds.css'), /\.rovgo-brand-text \.rovgo-square \{[\s\S]*vertical-align: baseline;/);
     assert.equal(read('rovgo-ds.css').includes('align-self: flex-end'), false);
     assert.match(read('remote.html'), /sector=IT/);
+    assert.match(read('remote.html'), /\+14/);
+    assert.match(read('remote.html'), /WhatsApp \/ SMS: \+41 79 903 14 99/);
+    assert.equal(read('remote-page.js').includes('vorausgefülltem'), false);
+    assert.match(read('index.html'), /hero-brand rovgo-brand rovgo-brand-text/);
+    assert.match(read('rovgo-v7-enterprise.js'), /rovgo-brand rovgo-brand-text/);
     assert.match(read('sitemap-core.xml'), /https:\/\/rovgo\.ch\/remote/);
     assert.equal(read('sitemap-core.xml').includes('/admin'), false);
     for (const file of [

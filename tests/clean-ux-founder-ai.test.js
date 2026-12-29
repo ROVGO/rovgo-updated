@@ -131,7 +131,7 @@ describe('AI describe endpoint', () => {
 
     const ai = await describeRequest({
       AI: {
-        run: async () => ({ response: 'Scope: Need an electrician in Bern 3011 tomorrow\nLocation / PLZ: 3011 · CH' })
+        run: async () => ({ choices: [{ message: { content: 'Scope: Need an electrician in Bern 3011 tomorrow\nLocation / PLZ: 3011 · CH' } }] })
       }
     }, { text: 'Need an electrician in Bern 3011 tomorrow', lang: 'en', country: 'CH', plz: '3011' });
     assert.equal(ai.ok, true);
@@ -223,10 +223,10 @@ describe('Swiss verification badges, cache refresh, and mirrors', () => {
     }
   });
 
-  it('ships rovgo-v25-pwa with network-first HTML/JS and byte-identical public mirrors', () => {
+  it('ships rovgo-v26-pwa with network-first HTML/JS and byte-identical public mirrors', () => {
     const sw = read('sw.js');
     assert.equal(sw, read('public/sw.js'));
-    assert.match(sw, /rovgo-v25-pwa/);
+    assert.match(sw, /rovgo-v26-pwa/);
     assert.match(sw, /self\.skipWaiting\(\)/);
     assert.match(sw, /self\.clients\.claim\(\)/);
     assert.match(sw, /rovgo-v/);

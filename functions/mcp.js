@@ -1,6 +1,6 @@
 import { consentGiven, createAgentRequest } from './_lib/agent-write.js';
 import { submitInstantRequest } from './_lib/instant-request.js';
-import { describeRequest } from './_lib/ai-describe.js';
+import { describeRequest, enforceAiDescribeRateLimit } from './_lib/ai-describe.js';
 import { ensureSchemaForEnv, searchActivePartners } from './_lib/db.js';
 import { buildInstantEstimate } from './_lib/estimates.js';
 import { searchProfessions } from './_lib/professions.js';
@@ -210,6 +210,8 @@ async function callTool(name, args, env, runtime = {}) {
   }
 
   if (name === 'suggest_request') {
+    const limited = enforceAiDescribeRateLimit(runtime.request || { headers: { get: () => '' } });
+    if (!limited.allowed) return statusToolError('Too Many Requests');
     const result = await describeRequest(env, {
       text: input.text,
       lang: input.lang || input.language,

@@ -103,6 +103,9 @@ export function sameServiceRegion(row, request) {
   const city = normalizePlace(target.city);
   const canton = normalizePlace(target.canton);
   if (!postal && (!city || city === 'switzerland') && !canton) return false;
+  const rowCountry = asTrimmedString(row && row.country).toUpperCase() || 'CH';
+  const targetCountry = asTrimmedString(target.country).toUpperCase() || 'CH';
+  if (rowCountry !== targetCountry) return false;
   const rowPostal = asTrimmedString(row && row.postal_code);
   const rowCity = normalizePlace(row && row.city);
   const rowCanton = normalizePlace(row && row.canton);

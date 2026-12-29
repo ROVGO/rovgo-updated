@@ -26,7 +26,7 @@
     { id: "recyclist-efz", noga: "E", cert: "EFZ", title: "Recyclist/in EFZ", synonyms: ["recyclist", "recycling", "entsorgung", "kehricht", "إعادة تدوير"] },
     { id: "fachmann-betriebsunterhalt-efz", noga: "O", cert: "EFZ", title: "Fachmann/-frau Betriebsunterhalt EFZ", synonyms: ["hauswart", "hauswartung", "betriebsunterhalt", "facility", "concierge", "janitor", "حارس", "صيانة مباني"] },
     { id: "maurer-efz", noga: "F", cert: "EFZ", title: "Maurer/in EFZ", synonyms: ["maurer", "mason", "maçon", "muratore", "بناء", "معلم بناء"] },
-    { id: "sanitaerinstallateur-efz", noga: "F", cert: "EFZ", title: "Sanitärinstallateur/in EFZ", synonyms: ["sanitaer", "sanitär", "klempner", "spengler", "plumber", "plombier", "idraulico", "fontanero", "سباك", "سمكري"] },
+    { id: "sanitaerinstallateur-efz", noga: "F", cert: "EFZ", title: "Sanitärinstallateur/in EFZ", synonyms: ["sanitaer", "sanitär", "klempner", "spengler", "wasserhahn", "plumber", "plombier", "robinet", "idraulico", "fontanero", "سباك", "سمكري", "صنبور"] },
     { id: "heizungsinstallateur-efz", noga: "F", cert: "EFZ", title: "Heizungsinstallateur/in EFZ", synonyms: ["heizung", "heizungsinstallateur", "heating", "chauffagiste", "تدفئة"] },
     { id: "maler-efz", noga: "F", cert: "EFZ", title: "Maler/in EFZ", synonyms: ["maler", "painter", "peintre", "imbianchino", "pintor", "دهان", "نقاش"] },
     { id: "gipser-efz", noga: "F", cert: "EFZ", title: "Gipser/in-Trockenbauer/in EFZ", synonyms: ["gipser", "trockenbau", "plasterer", "plâtrier", "جفصين"] },

@@ -7,7 +7,7 @@ const SECTOR_KEYWORDS = {
   C: ['produktion', 'herstellung', 'fabrik', 'industrie', 'schreiner', 'tischler', 'metallbau', 'schlosser', 'menuisier', 'falegname', 'carpenter', 'factory', 'نجار', 'مصنع'],
   D: ['energie', 'strom', 'elektrizitaet', 'elektrizität', 'solar', 'photovoltaik', 'waermepumpe', 'wärmepumpe', 'electricite', 'energia', 'electricity', 'طاقة', 'كهرباء'],
   E: ['abwasser', 'klaeranlage', 'kläranlage', 'entsorgung', 'recycling', 'kehricht', 'muell', 'müll', 'dechets', 'rifiuti', 'waste', 'نفايات'],
-  F: ['klempner', 'sanitaer', 'sanitär', 'installateur', 'elektriker', 'dachdecker', 'maurer', 'maler', 'gipser', 'heizung', 'handwerk', 'handwerker', 'umbau', 'renovation', 'architekt', 'bauunternehmer', 'klima', 'plombier', 'electricien', 'peintre', 'idraulico', 'elettricista', 'imbianchino', 'plumber', 'electrician', 'painter', 'سباك', 'كهربائي', 'دهان'],
+  F: ['klempner', 'sanitaer', 'sanitär', 'installateur', 'wasserhahn', 'tropft', 'elektriker', 'dachdecker', 'maurer', 'maler', 'gipser', 'heizung', 'handwerk', 'handwerker', 'umbau', 'renovation', 'architekt', 'bauunternehmer', 'klima', 'plombier', 'robinet', 'electricien', 'peintre', 'idraulico', 'elettricista', 'imbianchino', 'plumber', 'electrician', 'painter', 'سباك', 'صنبور', 'كهربائي', 'دهان'],
   G: ['handel', 'laden', 'shop', 'einzelhandel', 'verkauf', 'magasin', 'negozio', 'retail', 'متجر'],
   H: ['transport', 'umzug', 'zuegel', 'zügel', 'zuegeln', 'zügeln', 'logistik', 'lager', 'kurier', 'spedition', 'demenagement', 'trasloco', 'moving', 'relocation', 'نقل', 'شحن'],
   I: ['restaurant', 'hotel', 'gastronomie', 'catering', 'koch', 'ristorante', 'albergo', 'مطعم', 'فندق'],

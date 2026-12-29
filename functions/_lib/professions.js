@@ -279,12 +279,15 @@ export const PROFESSIONS = [
       "sanitär",
       "klempner",
       "spengler",
+      "wasserhahn",
       "plumber",
       "plombier",
+      "robinet",
       "idraulico",
       "fontanero",
       "سباك",
-      "سمكري"
+      "سمكري",
+      "صنبور"
     ]
   },
   {

@@ -1,12 +1,15 @@
 import { classifyRequestText } from './classify.js';
 import { ensureSchemaForEnv, hasDb, safeFirst, safeRun } from './db.js';
-import { resolveProfession, suggestProfessionFromText } from './professions.js';
+import { PROFESSIONS, resolveProfession, suggestProfessionFromText } from './professions.js';
 import { LANGUAGES, LANGUAGE_SET, SECTORS, asTrimmedString, sanitizeLang, sanitizeLimited } from './platform.js';
 
 export const AI_DESCRIBE_MAX_CHARS = 2000;
-export const AI_DESCRIBE_TIMEOUT_MS = 8000;
+export const AI_DESCRIBE_TIMEOUT_MS = 12000;
 export const AI_DESCRIBE_MODEL = '@cf/zai-org/glm-4.7-flash';
-export const AI_DESCRIBE_DAILY_CAP = 280;
+// glm-4.7-flash: about 5,500 neurons/M input and 36,400 neurons/M output.
+// A catalog prompt is roughly 1,800 input + 280 output tokens, about 20 neurons.
+// 400 calls stay near 8,000 neurons, inside the 10,000 free daily allocation.
+export const AI_DESCRIBE_DAILY_CAP = 400;
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS = 12;
@@ -119,15 +122,34 @@ export function formatDescribeFallback({ text, lang, country, plz, currentSector
   };
 }
 
+function extractJsonObject(text) {
+  const raw = asTrimmedString(text);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { /* continue */ }
+  const start = raw.indexOf('{');
+  const end = raw.lastIndexOf('}');
+  if (start >= 0 && end > start) {
+    try { return JSON.parse(raw.slice(start, end + 1)); } catch { return null; }
+  }
+  return null;
+}
+
 function parseAiPayload(result) {
   if (!result) return null;
-  if (typeof result === 'string') {
-    try { return JSON.parse(result); } catch { return { description: result }; }
-  }
-  if (result.response && typeof result.response === 'object') return result.response;
-  const text = asTrimmedString(result.response || result.result || result.text || '');
+  if (typeof result === 'string') return extractJsonObject(result) || { description: result };
+  const choice = result.choices && result.choices[0] && result.choices[0].message
+    ? result.choices[0].message.content
+    : '';
+  const text = asTrimmedString(
+    choice
+    || (typeof result.response === 'string' ? result.response : '')
+    || result.result
+    || result.text
+    || ''
+  );
+  if (result.response && typeof result.response === 'object' && !text) return result.response;
   if (!text) return null;
-  try { return JSON.parse(text); } catch { return { description: text }; }
+  return extractJsonObject(text) || { description: text };
 }
 
 function utcDayKey(now = Date.now()) {
@@ -135,34 +157,42 @@ function utcDayKey(now = Date.now()) {
 }
 
 export async function consumeAiDailyBudget(env, now = Date.now()) {
-  if (!hasDb(env)) return { allowed: true, remaining: AI_DESCRIBE_DAILY_CAP };
-  await ensureSchemaForEnv(env);
-  const key = `ai-describe:day:${utcDayKey(now)}`;
-  const existing = await safeFirst(env, 'SELECT count, window_start FROM rate_limits WHERE key = ? LIMIT 1', [key]);
-  if (!existing.ok) return { allowed: true, remaining: AI_DESCRIBE_DAILY_CAP };
-  const count = existing.row ? Number(existing.row.count) || 0 : 0;
-  if (count >= AI_DESCRIBE_DAILY_CAP) return { allowed: false, remaining: 0 };
-  const next = count + 1;
-  const write = await safeRun(
-    env,
-    `INSERT INTO rate_limits (key, count, window_start) VALUES (?, ?, ?)
-     ON CONFLICT(key) DO UPDATE SET count = excluded.count, window_start = excluded.window_start`,
-    [key, next, now]
-  );
-  if (!write.ok) return { allowed: true, remaining: AI_DESCRIBE_DAILY_CAP };
-  return { allowed: true, remaining: Math.max(0, AI_DESCRIBE_DAILY_CAP - next) };
+  // Preview has the AI binding and no D1. Production has D1, so a D1 error fails closed.
+  if (!hasDb(env)) return { allowed: true, remaining: AI_DESCRIBE_DAILY_CAP, tracked: false };
+  try {
+    const schema = await ensureSchemaForEnv(env);
+    if (!schema || schema.ok === false) return { allowed: false, remaining: 0 };
+    const key = `ai-describe:day:${utcDayKey(now)}`;
+    const existing = await safeFirst(env, 'SELECT count, window_start FROM rate_limits WHERE key = ? LIMIT 1', [key]);
+    if (!existing.ok) return { allowed: false, remaining: 0 };
+    const count = existing.row ? Number(existing.row.count) || 0 : 0;
+    if (count >= AI_DESCRIBE_DAILY_CAP) return { allowed: false, remaining: 0 };
+    const next = count + 1;
+    const write = await safeRun(
+      env,
+      `INSERT INTO rate_limits (key, count, window_start) VALUES (?, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET count = excluded.count, window_start = excluded.window_start`,
+      [key, next, now]
+    );
+    if (!write.ok) return { allowed: false, remaining: 0 };
+    return { allowed: true, remaining: Math.max(0, AI_DESCRIBE_DAILY_CAP - next), tracked: true };
+  } catch {
+    return { allowed: false, remaining: 0 };
+  }
 }
 
 async function rewriteWithWorkersAi(env, payload) {
   if (!env || !env.AI || typeof env.AI.run !== 'function') return null;
   const labels = copyFor(payload.lang);
-  const sectorKeys = SECTORS.map((sector) => sector.key).join(', ');
+  const sectorCatalog = SECTORS.map((sector) => `${sector.key}: ${sector.name}`).join('; ');
+  const professionCatalog = PROFESSIONS.map((job) => `${job.noga} | ${job.title}`).join('; ');
   const prompt = [
     'Structure one customer service request. Return JSON only.',
     'Keep every original detail. Do not invent facts, prices, or professions.',
     `Write description in language code ${payload.lang}.`,
-    `sector must be one of: ${sectorKeys}.`,
-    'profession must be an official Swiss EFZ or EBA title from the provided catalog, or an empty string if none fits exactly.',
+    `sector must be one of these keys: ${sectorCatalog}.`,
+    'profession must be copied exactly from this official list, or be an empty string if none fits:',
+    professionCatalog,
     `description must use these headings: ${labels.scope}, ${labels.location}, ${labels.timing}.`,
     payload.country ? `Country: ${payload.country}` : '',
     payload.plz ? `Postal code: ${payload.plz}` : '',
@@ -173,10 +203,13 @@ async function rewriteWithWorkersAi(env, payload) {
   const result = await Promise.race([
     env.AI.run(AI_DESCRIBE_MODEL, {
       messages: [
-        { role: 'system', content: 'You extract structured Swiss service requests. Never invent an EFZ or EBA title.' },
+        { role: 'system', content: 'You extract structured Swiss service requests. Never invent an EFZ or EBA title. Reply with JSON only.' },
         { role: 'user', content: prompt }
       ],
-      max_tokens: 500,
+      max_tokens: 700,
+      temperature: 0,
+      reasoning_effort: 'none',
+      chat_template_kwargs: { enable_thinking: false },
       response_format: {
         type: 'json_schema',
         json_schema: {
@@ -245,7 +278,7 @@ export async function describeRequest(env, body) {
       const ai = await rewriteWithWorkersAi(env, validation.record);
       if (ai) {
         const sector = ai.sector || SECTORS.find((item) => item.key === fallback.suggestedSector);
-        const profession = ai.profession || resolveProfession(fallback.suggestedProfession);
+        const profession = ai.profession || suggestProfessionFromText(validation.record.text, sector ? sector.key : fallback.suggestedSector) || resolveProfession(fallback.suggestedProfession);
         return {
           ok: true,
           text: ai.description,

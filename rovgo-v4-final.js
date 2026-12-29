@@ -588,9 +588,12 @@
       var countryEl = document.getElementById("countrySelect");
       var plzEl = document.getElementById("plzInput");
       var sectorEl = document.getElementById("sectorSelect");
+      var controller = typeof AbortController === "function" ? new AbortController() : null;
+      var timer = setTimeout(function () { if (controller) controller.abort(); }, 15000);
       fetch("/api/v1/ai-describe", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
+        signal: controller ? controller.signal : undefined,
         body: JSON.stringify({
           text: text,
           lang: currentLang(),
@@ -603,6 +606,7 @@
           return { ok: res.ok, data: data };
         });
       }).then(function (result) {
+        clearTimeout(timer);
         btn.disabled = false;
         if (!result.ok || !result.data || !result.data.text) {
           setFieldStatus(field, t("aiAssistError"));
@@ -620,6 +624,7 @@
         showActions(true, canApply);
         setFieldStatus(field, t("aiAssistDone"));
       }).catch(function () {
+        clearTimeout(timer);
         btn.disabled = false;
         setFieldStatus(field, t("aiAssistError"));
       });

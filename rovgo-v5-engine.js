@@ -473,17 +473,22 @@
     if (btn.getAttribute("data-rovgo-share-label") === label && btn.querySelector(".rovgo-inline")) return;
     btn.setAttribute("data-rovgo-share-label", label);
     btn.innerHTML = "";
-    var parts = label.split("ROVGO.");
+    var parts = label.split(/ROVGO\.+/);
     if (parts.length === 1) {
       btn.textContent = label;
       return;
     }
     if (parts[0]) btn.appendChild(document.createTextNode(parts[0]));
     var brand = document.createElement("span");
-    brand.className = "rovgo-inline";
-    brand.textContent = "ROVGO.";
+    brand.className = "rovgo-brand rovgo-brand-text";
+    brand.setAttribute("dir", "ltr");
+    brand.appendChild(document.createTextNode("ROVGO"));
+    var square = document.createElement("span");
+    square.className = "rovgo-square";
+    square.setAttribute("aria-hidden", "true");
+    brand.appendChild(square);
     btn.appendChild(brand);
-    if (parts[1]) btn.appendChild(document.createTextNode(parts[1]));
+    if (parts[1]) btn.appendChild(document.createTextNode(parts[1].replace(/^\.+/, "")));
   }
 
   function ensureShareButton() {

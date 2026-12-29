@@ -1,6 +1,6 @@
 import { sendPartnerMatchEmail } from './brevo.js';
 import { ensureSchemaForEnv, hasDb, listDirectoryPartners, safeAll, safeFirst, safeRun } from './db.js';
-import { anonymizeDescription, enrichRequestRegion, isActivatedCompany, rankPartnersByProximity } from './geo.js';
+import { anonymizeDescription, enrichRequestRegion, isActivatedCompany, rankPartnersByProximity, sameServiceRegion } from './geo.js';
 import { isPartnerSuspendedOrBanned } from './bans.js';
 import {
   MATCH_TOKEN_TTL_SECONDS,
@@ -52,21 +52,11 @@ function sectorMatches(row, request) {
 }
 
 function nearbyEnough(partner, request) {
-  const target = enrichRequestRegion(request);
-  const ranked = rankPartnersByProximity([partner], target, 1);
-  if (!ranked.length) return false;
-  const partnerCanton = asTrimmedString(partner.canton).toLowerCase();
-  const requestCanton = asTrimmedString(target.canton).toLowerCase();
-  if (partnerCanton && requestCanton && partnerCanton === requestCanton) return true;
-  const partnerPlz = Number.parseInt(asTrimmedString(partner.postal_code), 10);
-  const requestPlz = Number.parseInt(asTrimmedString(target.postal_code), 10);
-  if (Number.isFinite(partnerPlz) && Number.isFinite(requestPlz) && Math.abs(partnerPlz - requestPlz) <= 400) {
-    return true;
-  }
-  return asTrimmedString(partner.city).toLowerCase() === asTrimmedString(target.city).toLowerCase();
+  return sameServiceRegion(partner, enrichRequestRegion(request));
 }
 
 async function notifyPartner(env, secret, request, partner, dryRun) {
+  if (dryRun) return { ok: true, match_id: 0, notified: false };
   const placeholder = `pending:escalate:${partner.id}:${request.id}`;
   const inserted = await safeRun(
     env,
@@ -86,7 +76,6 @@ async function notifyPartner(env, secret, request, partner, dryRun) {
     exp
   });
   await safeRun(env, `UPDATE matches SET token_hash = ? WHERE id = ?`, [await hashMatchToken(token), matchId]);
-  if (dryRun) return { ok: true, match_id: matchId, notified: false };
   const acceptUrl = matchAcceptUrl(token);
   let notified = false;
   try {
@@ -116,8 +105,11 @@ export async function runSlowRequestEscalation(env, { dryRun = false, now = Date
     env,
     `SELECT * FROM requests
      WHERE status IN ('received', 'open', 'matching')
-     ORDER BY id ASC
-     LIMIT 80`
+       AND escalated_at IS NULL
+       AND created_at <= datetime('now', '-6 hours')
+       AND created_at >= datetime('now', '-7 days')
+     ORDER BY created_at ASC
+     LIMIT 20`
   );
   const listed = await listDirectoryPartners(env, { limit: 500 });
   const partners = (listed.rows || []).filter((row) => (
@@ -130,6 +122,7 @@ export async function runSlowRequestEscalation(env, { dryRun = false, now = Date
   for (const request of open.rows || []) {
     if (results.length >= ESCALATE_REQUEST_CAP) break;
     if (hoursOld(request.created_at, now) < ESCALATE_AFTER_HOURS) continue;
+    if (hoursOld(request.created_at, now) > 24 * 7) continue;
     if (await requestAccepted(env, request.id)) continue;
     const seen = await alreadyMatchedIds(env, request.id);
     const candidates = partners

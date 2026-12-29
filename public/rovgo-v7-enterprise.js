@@ -127,18 +127,23 @@
   function appendBrandSafeText(el, text) {
     while (el.firstChild) el.removeChild(el.firstChild);
     var source = String(text || "");
-    var parts = source.split("ROVGO.");
+    var parts = source.split(/ROVGO\.+/);
     if (parts.length === 1) {
       el.textContent = source;
       return;
     }
     for (var i = 0; i < parts.length; i += 1) {
-      if (parts[i]) el.appendChild(document.createTextNode(parts[i]));
+      var chunk = i === 0 ? parts[i] : parts[i].replace(/^\.+/, "");
+      if (chunk) el.appendChild(document.createTextNode(chunk));
       if (i < parts.length - 1) {
         var brand = document.createElement("span");
-        brand.className = "rovgo-inline";
+        brand.className = "rovgo-brand rovgo-brand-text";
         brand.setAttribute("dir", "ltr");
-        brand.textContent = "ROVGO.";
+        brand.appendChild(document.createTextNode("ROVGO"));
+        var square = document.createElement("span");
+        square.className = "rovgo-square";
+        square.setAttribute("aria-hidden", "true");
+        brand.appendChild(square);
         el.appendChild(brand);
       }
     }

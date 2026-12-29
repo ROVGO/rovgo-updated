@@ -2954,13 +2954,44 @@
       chatInput.value = "";
       appendAiReply(item, chatHistory.length - 1);
       chatMessages.scrollTop = chatMessages.scrollHeight;
-      const code = matchAiSector(text);
-      if (code) setSelectedSector(code);
-      const hits = searchCatalog(text, { limit: 1 });
-      const profession = document.getElementById("professionInput");
-      if (profession && hits[0] && hits[0].type === "profession") profession.value = hits[0].title;
-      const desc = document.getElementById("descInput");
-      if (desc) desc.value = text;
+      const applyLocal = function() {
+        const code = matchAiSector(text);
+        if (code) setSelectedSector(code);
+        const hits = searchCatalog(text, { limit: 1 });
+        const profession = document.getElementById("professionInput");
+        if (profession && hits[0] && hits[0].type === "profession") profession.value = hits[0].title;
+        const desc = document.getElementById("descInput");
+        if (desc) desc.value = text;
+      };
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = setTimeout(function() { if (controller) controller.abort(); }, 15000);
+      const countryEl = document.getElementById("countrySelect");
+      const plzEl = document.getElementById("plzInput");
+      fetch("/api/v1/ai-describe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        signal: controller ? controller.signal : undefined,
+        body: JSON.stringify({
+          text: text,
+          lang: currentLang,
+          country: countryEl ? countryEl.value : "",
+          plz: plzEl ? plzEl.value : ""
+        })
+      }).then(function(res) { return res.json(); }).then(function(data) {
+        clearTimeout(timer);
+        if (!data || !data.ok) {
+          applyLocal();
+          return;
+        }
+        if (data.suggestedSector) setSelectedSector(data.suggestedSector);
+        const profession = document.getElementById("professionInput");
+        if (profession && data.suggestedProfession) profession.value = data.suggestedProfession;
+        const desc = document.getElementById("descInput");
+        if (desc) desc.value = data.text || text;
+      }).catch(function() {
+        clearTimeout(timer);
+        applyLocal();
+      });
     });
     chatInput.addEventListener("keypress", function(e) { if (e.key === "Enter") document.getElementById("chatSend").click(); });
 

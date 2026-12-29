@@ -321,7 +321,8 @@ h2:has(+ .heading-accent),
 .hero-count { font-size: var(--rg-fs-sm); color: var(--rg-muted); margin: 0 0 8px; }
 .tri-tagline { margin: 0 auto 12px; max-width: 860px; color: #1f2937; font-size: 20px; font-weight: 700; line-height: 1.4; }
 #rovgo-live-trust-bar { display: none !important; }
-.tri-tagline-red, .tri-tagline .rovgo-inline, .hero-brand { color: #E60000 !important; }
+.tri-tagline-red, .tri-tagline .rovgo-inline, .hero-brand { color: #E60000 !important; font-weight: 800; }
+.hero-brand .rovgo-square { background: #E60000; }
 .tri-tagline-zero { white-space: nowrap; }
 .search-field { max-width: 720px; margin: 18px auto 0; text-align: start; }
 .main-search {
@@ -638,7 +639,12 @@ footer .privacy-note { color: #d1d5db; max-width: 860px; margin: 18px auto 0; li
 .footer-app-install .rovgo-app-link .rovgo-inline {
   color: #ffffff;
 }
-.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; justify-content: flex-end; }
+@media (max-width: 640px) {
+  .header-actions { width: 100%; justify-content: stretch; }
+  .header-actions .rovgo-app-link,
+  .header-actions .btn-partner { flex: 1 1 0; width: auto; min-width: 0; }
+}
 
 .rovgo-app-nav, .rovgo-update-notice { display: none; }
 .rovgo-sheet {
@@ -741,7 +747,7 @@ body.rovgo-standalone .rovgo-update-notice:not([hidden]) {
 .remote-card { background: #fff; border: 1px solid var(--rg-border); border-radius: 16px; padding: 18px; }
 .remote-card h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .remote-card p { margin: 0 0 14px; }
-.remote-card a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 8px; background: #E05A50; color: #fff; font-weight: 800; text-decoration: none; }
+.remote-card a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 8px; background: #E60000; color: #fff; font-weight: 800; text-decoration: none; }
 @media (max-width: 720px) { .remote-grid { grid-template-columns: 1fr; } }
 
 /* App download page */

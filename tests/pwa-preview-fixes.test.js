@@ -96,8 +96,8 @@ describe('PWA preview fixes', () => {
     assert.match(css, /accent-color: #E60000;/);
     assert.match(css, /\.prefer-row \{[\s\S]*grid-column: 1 \/ -1;/);
     assert.match(index, /<\/div>\s*<label class="prefer-row">/);
-    assert.match(index, /rovgo-ds\.css\?v=20261229k/);
-    assert.match(read('sw.js'), /rovgo-v25-pwa/);
+    assert.match(index, /rovgo-ds\.css\?v=20261229m/);
+    assert.match(read('sw.js'), /rovgo-v26-pwa/);
     assert.match(read('rovgo-homepage.js'), /\[A-Z\]\[A-Za-z0-9\+\]/);
     assert.match(read('rovgo-homepage.js'), /rovgo-brand rovgo-brand-text/);
     assert.match(read('rovgo-ds.css'), /\.rovgo-brand-text \{[\s\S]*color: #E60000 !important;/);

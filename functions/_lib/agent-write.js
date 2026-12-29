@@ -1,6 +1,7 @@
 import { persistAndNotify, validateIntake } from './intake.js';
 import { resolveProfession } from './professions.js';
-import { applySpamShield } from './spam-shield.js';
+import { applySpamShield, clientIpFromRequest } from './spam-shield.js';
+import { sha256Hex } from './crypto.js';
 import { ensureSchemaForEnv, hasDb, safeFirst, safeRun } from './db.js';
 import { asTrimmedString, sanitizeLimited } from './platform.js';
 
@@ -52,11 +53,18 @@ export async function createAgentRequest(env, body, runtime = {}, options = {}) 
 
   await ensureSchemaForEnv(env);
   const idempotencyKey = readIdempotencyKey(runtime.request, body);
-  if (idempotencyKey && hasDb(env)) {
+  const scopedKey = idempotencyKey
+    ? await sha256Hex([
+      clientIpFromRequest(runtime.request),
+      asTrimmedString(validation.record.customer_email).toLowerCase(),
+      idempotencyKey
+    ].join('|'))
+    : '';
+  if (scopedKey && hasDb(env)) {
     const existing = await safeFirst(
       env,
       `SELECT tracking_id FROM agent_idempotency WHERE idempotency_key = ? LIMIT 1`,
-      [idempotencyKey]
+      [scopedKey]
     );
     if (existing.ok && existing.row && existing.row.tracking_id) {
       return {
@@ -91,11 +99,11 @@ export async function createAgentRequest(env, body, runtime = {}, options = {}) 
     return { ok: false, status: created.status || 403, error: created.error || 'Request cannot be processed' };
   }
 
-  if (idempotencyKey && hasDb(env) && created.tracking_id) {
+  if (scopedKey && hasDb(env) && created.tracking_id) {
     await safeRun(
       env,
       `INSERT OR IGNORE INTO agent_idempotency (idempotency_key, tracking_id) VALUES (?, ?)`,
-      [idempotencyKey, created.tracking_id]
+      [scopedKey, created.tracking_id]
     );
   }
 

@@ -104,7 +104,7 @@ describe('fast unified search and official EFZ/EBA professions', () => {
     assert.match(index, /id="mainSearchBtn"/);
     assert.match(index, /id="professionInput"/);
     assert.match(index, /id="preferEfzEba"/);
-    assert.match(index, /src="\/efz-eba-data\.js\?v=20261228g" defer/);
+    assert.match(index, /src="\/efz-eba-data\.js\?v=20261229m" defer/);
     assert.match(index, /Elektroinstallateur\/in EFZ/);
     assert.match(homepage, /runUnifiedSearch/);
     assert.match(homepage, /mainSearchBtn/);
@@ -231,7 +231,7 @@ describe('footer, modal, standorte, cache, and mirrors', () => {
     const headers = read('_headers');
     assert.equal(sw, read('public/sw.js'));
     assert.equal(headers, read('public/_headers'));
-    assert.match(sw, /rovgo-v25-pwa/);
+    assert.match(sw, /rovgo-v26-pwa/);
     assert.match(sw, /self\.skipWaiting\(\)/);
     assert.match(sw, /self\.clients\.claim\(\)/);
     assert.match(sw, /endsWith\("\.css"\)/);
