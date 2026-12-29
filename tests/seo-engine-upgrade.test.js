@@ -118,7 +118,7 @@ describe('SEO, AI-commerce, address, and engine upgrade', () => {
 
     const manifest = JSON.parse(read('manifest.json'));
     assert.equal(read('manifest.json'), read('public/manifest.json'));
-    assert.equal(manifest.start_url, '/');
+    assert.equal(manifest.start_url, '/?source=pwa');
     assert.equal(manifest.display, 'standalone');
     assert.equal(manifest.lang, 'de-CH');
     assert.ok(manifest.name && manifest.short_name && manifest.description);
@@ -142,7 +142,7 @@ describe('SEO, AI-commerce, address, and engine upgrade', () => {
     assert.match(index, /rovgo\.ch · rovgo\.com/);
     assert.match(index, /rel="canonical" href="https:\/\/rovgo\.ch\/"/);
     assert.match(index, /rel="alternate" type="text\/plain" href="https:\/\/rovgo\.ch\/llms\.txt"/);
-    assert.match(index, /rel="manifest" href="\/manifest\.json"/);
+    assert.match(index, /rel="manifest" href="\/manifest\.webmanifest"/);
     for (const lang of LANGS) {
       assert.match(index, new RegExp(`hreflang="${lang}" href="https://rovgo\\.ch/${lang}/"`));
     }
@@ -196,7 +196,7 @@ describe('SEO, AI-commerce, address, and engine upgrade', () => {
     assert.match(read('rovgo-engine.js'), /data-ch-isco-19/);
     assert.match(read('rovgo-engine.js'), /ROVGO_ENGINE_COUNTRIES/);
     assert.match(read('rovgo-engine.js'), /🌍/);
-    assert.match(read('sw.js'), /rovgo-v16-homepage-ds/);
+    assert.match(read('sw.js'), /rovgo-v17-pwa/);
     assert.match(read('sw.js'), /\/rovgo-engine\.js/);
     assert.equal(read('sw.js'), read('public/sw.js'));
     assert.equal(FORBIDDEN.test(read('rovgo-engine.js')), false);

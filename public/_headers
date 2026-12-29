@@ -26,6 +26,12 @@
 /partner-werden.html
   Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
 
+/app
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/app.html
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
 /impressum
   Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
 
@@ -146,6 +152,18 @@
 /manifest.json
   Content-Type: application/manifest+json; charset=utf-8
   Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+
+/offline.html
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
+
+/icons/*
   Cache-Control: public, max-age=86400
 
 /.well-known/*

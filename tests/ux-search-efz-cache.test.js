@@ -116,7 +116,25 @@ describe('fast unified search and official EFZ/EBA professions', () => {
     assert.match(read('rovgo-engine.js'), /ROVGO_runUnifiedSearch/);
     assert.match(read('llms.txt'), /EFZ and EBA/);
     assert.match(read('llms-full.txt'), /EFZ and EBA/);
+    assert.match(homepage, /function openSectorProfessionPicker/);
+    assert.match(homepage, /openSectorProfessionPicker\(code\)/);
+    assert.match(homepage, /professionsForSector/);
+    assert.match(homepage, /localeCompare/);
+    assert.match(homepage, /profession-list-heading/);
+    assert.match(homepage, /ArrowDown/);
+    assert.match(homepage, /ArrowUp/);
+    assert.equal(homepage.includes('if (search) {\n                search.value = query;'), false);
+    assert.match(homepage, /openSectorProfessionPicker\(code\);/);
+    assert.equal(read('rovgo-homepage.js'), read('public/rovgo-homepage.js'));
+    const efz = loadEfz();
+    const sectorF = efz.professionsForSector('F').map((job) => job.title).sort((a, b) => a.localeCompare(b, 'de', { sensitivity: 'base' }));
+    assert.ok(sectorF.length > 8);
+    assert.ok(sectorF.every((title) => /EFZ|EBA/.test(title)));
     const pack = loadI18n();
+    for (const lang of LANGS) {
+      assert.ok(pack[lang].human_F, lang + '.human_F');
+      assert.ok(pack[lang].sectorMoreChip, lang + '.sectorMoreChip');
+    }
     for (const lang of LANGS) {
       for (const key of ['professionLabel', 'preferEfzEba', 'searchNoMatch', 'searchApplied']) {
         assert.ok(pack[lang][key], `${lang}.${key}`);
@@ -213,7 +231,7 @@ describe('footer, modal, standorte, cache, and mirrors', () => {
     const headers = read('_headers');
     assert.equal(sw, read('public/sw.js'));
     assert.equal(headers, read('public/_headers'));
-    assert.match(sw, /rovgo-v16-homepage-ds/);
+    assert.match(sw, /rovgo-v17-pwa/);
     assert.match(sw, /self\.skipWaiting\(\)/);
     assert.match(sw, /self\.clients\.claim\(\)/);
     assert.match(sw, /endsWith\("\.css"\)/);

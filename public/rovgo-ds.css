@@ -154,6 +154,7 @@ input.field-error, select.field-error, textarea.field-error, .account-toggle.fie
   .btn-primary, .btn-partner, .btn-submit, .main-search button, #aiApplyBtn, .form-actions .btn-submit, .sticky-start {
     width: 100%;
   }
+  .rovgo-app-link, .header-actions .rovgo-app-link { width: auto; }
 }
 
 /* Header */
@@ -301,6 +302,17 @@ header {
 .profession-suggest { position: relative; }
 .suggestions { background: #fff; border: 1px solid var(--rg-border); border-radius: var(--rg-radius); margin-top: 6px; max-height: 160px; overflow-y: auto; display: none; }
 .suggestions div { padding: 8px 12px; cursor: pointer; }
+#professionSuggestions[role="listbox"] { max-height: 260px; }
+.profession-list-heading {
+  position: sticky; top: 0; z-index: 1;
+  padding: 8px 12px; background: #fff;
+  color: #E05A50; font-size: 13px; font-weight: 800;
+  cursor: default;
+}
+.profession-list-option { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; text-align: start; }
+.profession-list-option.active, .profession-list-option:hover { background: #faf7f7; }
+.profession-cert { color: var(--rg-muted); font-size: 12px; font-weight: 700; flex: 0 0 auto; }
+.rovgo-app-link .rovgo-inline { margin-inline-end: 0.28em; color: #ffffff; }
 .form-alert { display: none; background: #fdf2f2; border: 1px solid #f0c2c2; color: #991b1b; border-radius: var(--rg-radius); padding: 12px 14px; font-size: 14px; }
 .form-alert.open { display: block; }
 .confirmation { background: #f7faf7; border: 1px solid #d5e4d5; border-radius: var(--rg-radius); padding: 16px; margin-top: 16px; display: none; }
@@ -455,3 +467,173 @@ footer .privacy-note { color: #d1d5db; max-width: 860px; margin: 18px auto 0; li
 
 [dir="rtl"] .hero, [dir="rtl"] .tri-subtitle, [dir="rtl"] .privacy-note { text-align: start; }
 [dir="rtl"] #faqSection, [dir="rtl"] #faqSection details, [dir="rtl"] #faqSection summary, [dir="rtl"] #faqSection h2, [dir="rtl"] #faqSection p { direction: rtl; text-align: start; }
+
+/* Install entry: visible in a normal browser tab, hidden once the app is installed */
+.rovgo-app-install {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 36px; height: 36px; padding: 0 12px;
+  border: 1px solid var(--rg-border-strong); border-radius: var(--rg-radius);
+  background: var(--rg-white); color: var(--rg-text);
+  font: inherit; font-size: var(--rg-fs-sm); font-weight: 650;
+  cursor: pointer; width: auto; text-decoration: none; white-space: nowrap;
+}
+.rovgo-app-install[hidden] { display: none !important; }
+.footer-app-install { margin: 0 0 16px; }
+.rovgo-app-link,
+.footer-app-install .rovgo-app-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 36px; height: 36px; padding: 0 12px;
+  border: 1px solid #E60000; border-radius: var(--rg-radius);
+  background: #E60000; color: #ffffff;
+  font: inherit; font-size: var(--rg-fs-sm); font-weight: 700;
+  text-decoration: none; white-space: nowrap; width: auto;
+}
+.rovgo-app-link:hover,
+.footer-app-install .rovgo-app-link:hover {
+  background: var(--rg-red-dark); border-color: var(--rg-red-dark); color: #ffffff;
+}
+.rovgo-app-link .rovgo-inline,
+.footer-app-install .rovgo-app-link .rovgo-inline {
+  color: #ffffff;
+}
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+.rovgo-app-nav, .rovgo-update-notice { display: none; }
+.rovgo-sheet {
+  display: none; position: fixed; inset: 0; z-index: 500;
+  background: rgba(15,18,22,0.45); align-items: flex-end; justify-content: center;
+  padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom));
+}
+.rovgo-sheet.open { display: flex; }
+.rovgo-sheet-card {
+  width: 100%; max-width: 440px; background: var(--rg-white);
+  border: 1px solid var(--rg-border); border-radius: var(--rg-radius-lg);
+  padding: 20px 18px 16px;
+}
+.rovgo-sheet-card h2 { margin: 0 0 8px; color: #E05A50; font-size: var(--rg-fs-xl); }
+.rovgo-sheet-card p { margin: 0 0 16px; color: var(--rg-muted); font-size: var(--rg-fs-md); }
+.rovgo-sheet-card ol { margin: 0 0 16px; padding-inline-start: 20px; color: var(--rg-text); font-size: var(--rg-fs-md); }
+.rovgo-sheet-card li { margin: 0 0 6px; }
+
+@media (display-mode: standalone), (display-mode: minimal-ui) {
+  html, body { padding-top: env(safe-area-inset-top); }
+  header { padding-top: calc(12px + env(safe-area-inset-top)); }
+  .rovgo-app-install, .rovgo-app-link, .footer-app-install { display: none !important; }
+  .mobile-sticky { display: none !important; }
+  body { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .rovgo-app-nav {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 260;
+    justify-content: space-around; align-items: stretch; gap: 2px;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    padding-left: calc(4px + env(safe-area-inset-left));
+    padding-right: calc(4px + env(safe-area-inset-right));
+    background: rgba(255,255,255,0.98); border-top: 1px solid var(--rg-border);
+  }
+  .rovgo-app-nav button {
+    flex: 1; min-width: 0; min-height: 52px; height: auto;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    border: 0; background: transparent; color: var(--rg-muted);
+    font: inherit; font-size: 10px; font-weight: 700; padding: 4px 2px; cursor: pointer;
+  }
+  .rovgo-app-nav button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .rovgo-app-nav button.is-active { color: #E05A50; }
+  .rovgo-app-nav .rovgo-ai-brand { font-size: 10px; }
+  .rovgo-update-notice {
+    display: none; position: fixed; left: 12px; right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 270;
+    background: var(--rg-white); border: 1px solid var(--rg-border); border-radius: var(--rg-radius);
+    padding: 10px 12px; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+  .rovgo-update-notice:not([hidden]) { display: flex; }
+  .rovgo-update-notice p { margin: 0; font-size: var(--rg-fs-sm); font-weight: 650; }
+}
+
+html.rovgo-standalone .rovgo-app-install,
+html.rovgo-standalone .rovgo-app-link,
+html.rovgo-standalone .footer-app-install,
+body.rovgo-standalone .rovgo-app-install,
+body.rovgo-standalone .rovgo-app-link,
+body.rovgo-standalone .footer-app-install { display: none !important; }
+html.rovgo-standalone .mobile-sticky,
+body.rovgo-standalone .mobile-sticky { display: none !important; }
+html.rovgo-standalone body,
+body.rovgo-standalone { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+html.rovgo-standalone .rovgo-app-nav,
+body.rovgo-standalone .rovgo-app-nav {
+  display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 260;
+  justify-content: space-around; align-items: stretch; gap: 2px;
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+  padding-left: calc(4px + env(safe-area-inset-left));
+  padding-right: calc(4px + env(safe-area-inset-right));
+  background: rgba(255,255,255,0.98); border-top: 1px solid var(--rg-border);
+}
+html.rovgo-standalone .rovgo-app-nav button,
+body.rovgo-standalone .rovgo-app-nav button {
+  flex: 1; min-width: 0; min-height: 52px; height: auto;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 0; background: transparent; color: var(--rg-muted);
+  font: inherit; font-size: 10px; font-weight: 700; padding: 4px 2px; cursor: pointer;
+}
+html.rovgo-standalone .rovgo-app-nav button svg,
+body.rovgo-standalone .rovgo-app-nav button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+html.rovgo-standalone .rovgo-app-nav button.is-active,
+body.rovgo-standalone .rovgo-app-nav button.is-active { color: #E05A50; }
+html.rovgo-standalone .rovgo-update-notice:not([hidden]),
+body.rovgo-standalone .rovgo-update-notice:not([hidden]) {
+  display: flex; position: fixed; left: 12px; right: 12px;
+  bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 270;
+  background: var(--rg-white); border: 1px solid var(--rg-border); border-radius: var(--rg-radius);
+  padding: 10px 12px; align-items: center; justify-content: space-between; gap: 10px;
+}
+
+[dir="rtl"] .rovgo-app-nav { direction: rtl; }
+
+/* App download page */
+.app-official-logo { display: inline-flex; align-items: center; }
+.app-official-logo img, img.app-official-logo { display: block; height: auto; width: auto; max-width: 220px; }
+.app-official-logo-footer { max-width: 120px; display: inline-block; vertical-align: middle; }
+.app-download-page .rovgo-brand,
+.app-download-page .header-logo {
+  color: #E60000 !important;
+}
+.app-download-page .rovgo-square { background: #E60000; }
+.app-download-page h1,
+.app-download-page h2 { color: #E05A50; }
+.app-download {
+  max-width: var(--rg-max); margin: 32px auto 48px; padding: 0 20px;
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(220px, 0.7fr);
+  gap: 32px; align-items: start;
+}
+.app-download-copy h1 { margin: 12px 0 8px; color: #E05A50; font-size: var(--rg-fs-2xl); }
+.app-download-lead { margin: 0 0 20px; color: var(--rg-muted); font-size: var(--rg-fs-md); }
+.app-installed-note { margin: 12px 0 0; font-weight: 700; color: var(--rg-text); }
+.app-install-hint { margin: 12px 0 0; color: var(--rg-muted); font-size: var(--rg-fs-md); }
+.app-ios-steps, .app-qr-block {
+  margin-top: 24px; background: var(--rg-white); border: 1px solid var(--rg-border);
+  border-radius: var(--rg-radius-lg); padding: 16px;
+}
+.app-ios-steps h2, .app-qr-block h2 { margin: 0 0 10px; color: #E05A50; font-size: var(--rg-fs-lg); }
+.app-ios-steps ol { margin: 0; padding: 0; list-style: none; }
+.app-ios-steps li { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.app-step-illu { flex: 0 0 48px; width: 48px; height: 48px; }
+.app-step-illu svg { width: 48px; height: 48px; display: block; }
+.app-qr-block p { margin: 0 0 12px; color: var(--rg-muted); font-size: var(--rg-fs-md); }
+.app-qr-block img { display: block; width: 198px; height: 198px; background: #fff; }
+.app-play-slot { margin-top: 16px; }
+.app-play-slot[hidden], .app-ios-steps[hidden], .app-install-hint[hidden], .app-installed-note[hidden] { display: none !important; }
+.app-phone-mockup {
+  margin: 0 auto; width: min(280px, 100%);
+  border: 10px solid #181a1f; border-radius: 32px; overflow: hidden; background: #181a1f;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+}
+.app-phone-mockup img { display: block; width: 100%; height: auto; }
+#appLangPopup { display: none; position: absolute; top: 110%; left: 50%; transform: translateX(-50%); background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 0.75rem; z-index: 20; width: 280px; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+@media (max-width: 820px) {
+  .app-download { grid-template-columns: 1fr; }
+  .app-phone-mockup { order: -1; }
+  .app-qr-block { display: none; }
+}
+@media (display-mode: standalone) {
+  .app-qr-block { display: none; }
+}

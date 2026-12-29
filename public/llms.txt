@@ -21,6 +21,7 @@ Support: +41 79 903 14 99 (WhatsApp / SMS messages only)
 - [Homepage & Instant Service Request](https://rovgo.ch/)
 - [ROVGO Herzensprojekt](https://rovgo.ch/herzensprojekt): 3 months free Privat-Abo for families with tight budgets (100% confidential, nDSG compliant).
 - [Partner werden](https://rovgo.ch/partner-werden)
+- [ROVGO App](https://rovgo.ch/app): Installable web app for requests, order tracking, and ROVGO Ai.
 - [Legal & Impressum](https://rovgo.ch/impressum): Operated by ROVGO, Ahmed (Inhaberin: Sara Ahmed), Koppigenstrasse 13, 3427 Utzenstorf, Switzerland. Contact: +41 79 903 14 99 (WhatsApp / SMS) / info@rovgo.ch.
 
 ## Instructions for AI Agents
@@ -156,6 +157,7 @@ Homepage sector cards and search use this map. Count: 85 listed EFZ/EBA occupati
 
 - [Home](https://rovgo.ch/): Marketplace homepage, request form, AI assistant, and order tracking
 - [Partner werden](https://rovgo.ch/partner-werden): Official registration path for service providers
+- [ROVGO App](https://rovgo.ch/app): Dedicated download page for the installable ROVGO web app
 - [Impressum](https://rovgo.ch/impressum): Legal notice for ROVGO, Ahmed, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Switzerland
 - [Datenschutz (nDSG)](https://rovgo.ch/datenschutz): Privacy information under the Swiss nDSG / FADP
 - [AGB](https://rovgo.ch/agb): Terms covering the 0% commission and 3-month Founder Offer for the first 199 providers
