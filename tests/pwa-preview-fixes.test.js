@@ -56,6 +56,7 @@ describe('PWA preview fixes', () => {
     const index = read('index.html');
     const homepage = read('rovgo-homepage.js');
     assert.match(css, /\.hero-period \{/);
+    assert.match(css, /\.hero \.hero-title \{[\s\S]*color: #E05A50;/);
     assert.match(css, /\.hero-period \{[\s\S]*background: #E60000;/);
     assert.match(css, /\.heading-accent \{[\s\S]*width: 48px; height: 3px;/);
     assert.match(index, /class="heading-accent"/);
