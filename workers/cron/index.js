@@ -5,17 +5,20 @@ export default {
       console.log(JSON.stringify({ event: 'cron_skip', reason: 'CRON_SECRET missing' }));
       return;
     }
+    const cron = String((event && event.cron) || '');
+    const matchingOnly = cron === '1-59/5 * * * *';
     const response = await fetch('https://rovgo.ch/api/v1/cron/run', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${secret}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ dry_run: false })
+      body: JSON.stringify(matchingOnly ? { dry_run: false, tasks: ['matching_timers'] } : { dry_run: false })
     });
     const text = await response.text();
     console.log(JSON.stringify({
       event: 'cron_run',
+      cron,
       status: response.status,
       ok: response.ok,
       body: text.slice(0, 500)

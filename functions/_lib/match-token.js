@@ -38,6 +38,16 @@ function decodePayload(value) {
   }
 }
 
+export const TOKEN_PURPOSES = {
+  ACCEPT: 'provider_accept',
+  OFFER: 'provider_offer',
+  CUSTOMER_OFFERS: 'customer_offers',
+  CUSTOMER_ACCEPT: 'customer_accept',
+  DEAL: 'deal_confirm',
+  GATE: 'subscription_gate',
+  OPT_OUT: 'partner_opt_out'
+};
+
 export async function mintMatchToken(secret, claims) {
   const payload = {
     match_id: Number(claims.match_id),
@@ -45,7 +55,13 @@ export async function mintMatchToken(secret, claims) {
     partner_id: Number(claims.partner_id),
     exp: Number(claims.exp)
   };
-  if (!payload.match_id || !payload.request_id || !payload.partner_id || !payload.exp) {
+  if (claims.purpose) payload.purpose = String(claims.purpose);
+  if (claims.offer_id) payload.offer_id = Number(claims.offer_id);
+  if (claims.deal_id) payload.deal_id = Number(claims.deal_id);
+  if (!payload.request_id || !payload.exp) {
+    throw new Error('invalid match token claims');
+  }
+  if (!payload.purpose && (!payload.match_id || !payload.partner_id)) {
     throw new Error('invalid match token claims');
   }
   const body = encodePayload(payload);
@@ -73,26 +89,41 @@ export async function verifyMatchToken(secret, token, nowSeconds = Math.floor(Da
   const payload = decodePayload(parts[0]);
   if (!payload) return { ok: false, reason: 'malformed' };
 
-  const matchId = Number(payload.match_id);
+  const matchId = Number(payload.match_id) || 0;
   const requestId = Number(payload.request_id);
-  const partnerId = Number(payload.partner_id);
+  const partnerId = Number(payload.partner_id) || 0;
   const exp = Number(payload.exp);
-  if (!matchId || !requestId || !partnerId || !exp) {
+  const purpose = payload.purpose ? String(payload.purpose) : '';
+  if (!requestId || !exp) {
     return { ok: false, reason: 'malformed' };
   }
+  if (!purpose && (!matchId || !partnerId)) {
+    return { ok: false, reason: 'malformed' };
+  }
+  const decoded = {
+    match_id: matchId,
+    request_id: requestId,
+    partner_id: partnerId,
+    offer_id: Number(payload.offer_id) || 0,
+    deal_id: Number(payload.deal_id) || 0,
+    purpose,
+    exp
+  };
   if (nowSeconds > exp) {
-    return { ok: false, reason: 'expired', payload: { match_id: matchId, request_id: requestId, partner_id: partnerId, exp } };
+    return { ok: false, reason: 'expired', payload: decoded };
   }
 
-  return {
-    ok: true,
-    payload: {
-      match_id: matchId,
-      request_id: requestId,
-      partner_id: partnerId,
-      exp
-    }
-  };
+  return { ok: true, payload: decoded };
+}
+
+export function tokenPurposeAllowed(payload, expected) {
+  const purpose = payload && payload.purpose ? String(payload.purpose) : '';
+  if (!purpose) return expected === TOKEN_PURPOSES.ACCEPT;
+  return purpose === expected;
+}
+
+export function matchingPageUrl(path, token) {
+  return `https://rovgo.ch${path}?token=${encodeURIComponent(token)}`;
 }
 
 export function matchAcceptUrl(token) {

@@ -22,7 +22,7 @@ function withProfession(record, profession) {
   const description = asTrimmedString(record.description);
   return {
     ...record,
-    profession: profession.title,
+    profession: profession.id,
     description: description.startsWith(prefix) ? description : `${prefix}\n${description}`
   };
 }

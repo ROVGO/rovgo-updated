@@ -212,6 +212,13 @@ export async function runGeoMatch(env, request, options = {}) {
     return { ok: false, status: 503, error: 'D1 is not available', matched: 0, partners: [] };
   }
 
+  const { isNewFlowRequest, runStandardMatch, evaluateRequestDeadlines } = await import('./matching-standard.js');
+  if (isNewFlowRequest(request)) {
+    await evaluateRequestDeadlines(env, request, { notify: options.notify !== false });
+    const fresh = await safeFirst(env, `SELECT * FROM requests WHERE id = ? LIMIT 1`, [request.id]);
+    return runStandardMatch(env, fresh.row || request, options);
+  }
+
   const secretCheck = requireMatchTokenSecret(env);
   if (!secretCheck.ok) {
     return { ok: false, status: 503, error: secretCheck.error, matched: 0, partners: [] };
@@ -364,7 +371,8 @@ export function matchHtmlResponse(html, status = 200) {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'no-referrer'
+      'Referrer-Policy': 'no-referrer',
+      'X-Robots-Tag': 'noindex, nofollow'
     }
   });
 }
@@ -404,6 +412,45 @@ function statusHtml({ heading, message, lang = 'de', statusTitle }) {
     lang,
     body: `<p>${escapeHtml(message)}</p><p><a href="https://rovgo.ch/">rovgo.ch</a> · <a href="mailto:info@rovgo.ch">info@rovgo.ch</a></p>`
   });
+}
+
+export async function previewMatchToken(env, token) {
+  const secretCheck = requireMatchTokenSecret(env);
+  if (!secretCheck.ok) {
+    return {
+      status: 503,
+      html: statusHtml({
+        heading: 'Dienst nicht verfügbar',
+        message: 'Die Auftragsannahme ist derzeit nicht konfiguriert.',
+        statusTitle: 'Nicht verfügbar'
+      })
+    };
+  }
+  await ensureSchemaForEnv(env);
+  const verified = await verifyMatchToken(secretCheck.secret, token);
+  if (!verified.ok) {
+    const expired = verified.reason === 'expired';
+    return {
+      status: expired ? 410 : 401,
+      html: statusHtml({
+        heading: expired ? 'Link abgelaufen' : 'Ungültiger Link',
+        message: expired
+          ? 'Dieser Annahmelink ist abgelaufen. Bitte kontaktieren Sie info@rovgo.ch.'
+          : 'Dieser Annahmelink ist ungültig.'
+      })
+    };
+  }
+  const requestLookup = await safeFirst(env, `SELECT * FROM requests WHERE id = ? LIMIT 1`, [verified.payload.request_id]);
+  if (!requestLookup.row) {
+    return {
+      status: 404,
+      html: statusHtml({ heading: 'Auftrag nicht gefunden', message: 'Dieser Auftrag wurde nicht gefunden.' })
+    };
+  }
+  const { evaluateRequestDeadlines } = await import('./matching-standard.js');
+  await evaluateRequestDeadlines(env, requestLookup.row);
+  const { confirmAcceptPage } = await import('./matching-pages.js');
+  return { status: 200, html: confirmAcceptPage(requestLookup.row, token) };
 }
 
 export async function acceptMatchToken(env, token) {
@@ -484,6 +531,61 @@ export async function acceptMatchToken(env, token) {
   const request = requestLookup.row;
   const partner = partnerLookup.row;
   const lang = request.language === 'en' ? 'en' : 'de';
+
+  const { isNewFlowRequest, acceptSofortMatch, requestMode } = await import('./matching-standard.js');
+  if (isNewFlowRequest(request)) {
+    if (requestMode(request) !== 'sofortauftrag') {
+      return {
+        status: 409,
+        html: statusHtml({
+          heading: 'Offerte senden',
+          message: 'Bitte senden Sie eine persönliche Offerte über den Link in Ihrer E-Mail.',
+          lang
+        })
+      };
+    }
+    if (verified.payload.purpose && verified.payload.purpose !== 'provider_accept') {
+      return {
+        status: 401,
+        html: statusHtml({ heading: 'Ungültiger Link', message: 'Dieser Annahmelink ist ungültig.' })
+      };
+    }
+    const accepted = await acceptSofortMatch(env, token);
+    if (!accepted.ok) {
+      return {
+        status: accepted.status || 409,
+        html: statusHtml({
+          heading: accepted.status === 409 ? 'Bereits vergeben' : 'Ungültiger Link',
+          message: accepted.reason === 'suspended'
+            ? 'Dieses Partnerkonto kann derzeit keine Aufträge annehmen.'
+            : accepted.status === 409
+            ? 'Dieser Auftrag wurde bereits von einem anderen ROVGO-Partner angenommen.'
+            : 'Dieser Annahmelink ist ungültig.',
+          lang
+        })
+      };
+    }
+    if (accepted.gated) {
+      const { gatePage } = await import('./matching-pages.js');
+      return {
+        status: 200,
+        html: gatePage(accepted.partner, accepted.stripe_url, request.language || request.lang)
+      };
+    }
+    return {
+      status: 200,
+      html: confirmationHtml({ request: accepted.request, partner: accepted.partner, lang }),
+      accepted: true,
+      tracking_id: request.tracking_id
+    };
+  }
+
+  if (verified.payload.purpose && verified.payload.purpose !== 'provider_accept') {
+    return {
+      status: 401,
+      html: statusHtml({ heading: 'Ungültiger Link', message: 'Dieser Annahmelink ist ungültig.' })
+    };
+  }
 
   if (match.status === 'accepted') {
     return {

@@ -90,6 +90,8 @@ const TOOLS = [
         description: { type: 'string' },
         language: { type: 'string' },
         profession: { type: 'string', description: 'Official EFZ or EBA title only.' },
+        matching_mode: { type: 'string', description: 'offerten (default) or sofortauftrag.' },
+        remote_service: { type: 'boolean' },
         consent: { type: 'boolean', description: 'Must be true. The human authorised sharing contact data.' },
         idempotency_key: { type: 'string' }
       },

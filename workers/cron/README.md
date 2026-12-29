@@ -1,6 +1,6 @@
 # ROVGO Cron Worker
 
-Hourly Cloudflare Worker that calls `POST https://rovgo.ch/api/v1/cron/run`.
+Cloudflare Worker that calls `POST https://rovgo.ch/api/v1/cron/run`. Hourly for the existing jobs; every 5 minutes for `matching_timers` only. Redeploy this worker after the matching-standard release.
 
 ## Setup
 

@@ -121,6 +121,8 @@ export async function runSlowRequestEscalation(env, { dryRun = false, now = Date
   const results = [];
   for (const request of open.rows || []) {
     if (results.length >= ESCALATE_REQUEST_CAP) break;
+    const mode = String(request.matching_mode || '').toLowerCase();
+    if (mode === 'offerten' || mode === 'sofortauftrag') continue;
     if (hoursOld(request.created_at, now) < ESCALATE_AFTER_HOURS) continue;
     if (hoursOld(request.created_at, now) > 24 * 7) continue;
     if (await requestAccepted(env, request.id)) continue;

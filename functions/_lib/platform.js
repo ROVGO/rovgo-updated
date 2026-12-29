@@ -90,6 +90,7 @@ export function normalizeRecurrence(value) {
     .replace(/[\u0300-\u036f]/g, '');
   if (raw === 'weekly' || raw === 'wochentlich' || raw === 'woche' || raw === 'week') return 'weekly';
   if (raw === 'monthly' || raw === 'monatlich' || raw === 'monat' || raw === 'month') return 'monthly';
+  if (raw === 'hourly' || raw === 'stundlich' || raw === 'stunde' || raw === 'hour') return 'hourly';
   return 'once';
 }
 

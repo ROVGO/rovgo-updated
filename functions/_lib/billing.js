@@ -991,6 +991,12 @@ async function handlePaidEvent(env, event, details) {
       // IndexNow is best-effort.
     }
     try {
+      const matching = await import('./matching-standard.js');
+      await matching.completePendingDealsForPartner(env, partner);
+    } catch {
+      // Deal completion after payment must never undo activation.
+    }
+    try {
       await activateReferral(env, partner);
     } catch {
       // Referral reward can retry on a later paid event if needed.

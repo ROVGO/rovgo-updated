@@ -1,0 +1,59 @@
+import { ensureSchemaForEnv } from '../_lib/db.js';
+import {
+  acceptCustomerOffer,
+  evaluateRequestDeadlines,
+  listCustomerOffers
+} from '../_lib/matching-standard.js';
+import {
+  confirmationPage,
+  matchingHtml,
+  offersListPage,
+  statusPage
+} from '../_lib/matching-pages.js';
+import { matchingCopy } from '../_lib/matching-copy.js';
+
+async function readPost(context) {
+  const url = new URL(context.request.url);
+  const type = String(context.request.headers.get('content-type') || '');
+  if (type.includes('application/json')) {
+    const body = await context.request.json().catch(() => ({}));
+    return { token: String(body.token || url.searchParams.get('token') || ''), offerId: body.offer_id };
+  }
+  const form = await context.request.formData().catch(() => null);
+  return {
+    token: String((form && form.get('token')) || url.searchParams.get('token') || ''),
+    offerId: form ? form.get('offer_id') : url.searchParams.get('offer_id')
+  };
+}
+
+export async function onRequestGet(context) {
+  await ensureSchemaForEnv(context.env);
+  const token = String(new URL(context.request.url).searchParams.get('token') || '');
+  const loaded = await listCustomerOffers(context.env, token);
+  const copy = matchingCopy('de');
+  if (!loaded.ok) {
+    return matchingHtml(statusPage(null, copy.t.yourOffers, loaded.status === 410 ? copy.t.expired : copy.t.invalid), loaded.status || 401);
+  }
+  await evaluateRequestDeadlines(context.env, loaded.request);
+  const fresh = await listCustomerOffers(context.env, token);
+  return matchingHtml(offersListPage(fresh.request || loaded.request, fresh.offers || loaded.offers, token));
+}
+
+export async function onRequestPost(context) {
+  await ensureSchemaForEnv(context.env);
+  const { token, offerId } = await readPost(context);
+  const accepted = await acceptCustomerOffer(context.env, token, offerId);
+  const copy = matchingCopy(accepted.request && accepted.request.language);
+  if (!accepted.ok) {
+    return matchingHtml(statusPage(accepted.request, copy.t.yourOffers, accepted.reason === 'already' ? copy.t.already : copy.t.invalid), accepted.status || 400);
+  }
+  if (accepted.gated) {
+    return matchingHtml(statusPage(accepted.request, copy.t.yourOffers, copy.t.gate));
+  }
+  return matchingHtml(confirmationPage({
+    request: accepted.request,
+    partner: accepted.partner,
+    deal: accepted.deal || { reference: accepted.request.tracking_id },
+    showContacts: Boolean(accepted.completed)
+  }));
+}

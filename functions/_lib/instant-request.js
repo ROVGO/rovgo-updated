@@ -8,6 +8,8 @@ import {
   sanitizeLang,
   sanitizeLimited
 } from './platform.js';
+import { normalizeMatchingMode } from './matching-config.js';
+import { resolveProfession } from './professions.js';
 
 function honeypotFilled(body) {
   const traps = [body.website, body.company_website, body.hp, body.fax, body.homepage, body.honeypot];
@@ -84,6 +86,11 @@ export function validateInstantRequest(body = {}) {
       description,
       source: sanitizeLimited(body.source, 40, 'instant-request'),
       recurrence: normalizeRecurrence(body.recurrence || body.frequency),
+      matching_mode: (body.matching_mode || body.mode || body.flow)
+        ? normalizeMatchingMode(body.matching_mode || body.mode || body.flow)
+        : 'sofortauftrag',
+      profession: (resolveProfession(body.profession || body.beruf) || {}).id || '',
+      remote_service: (body.remote_service || body.remote) ? 1 : 0,
       status: 'received'
     }
   };
