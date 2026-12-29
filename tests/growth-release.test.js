@@ -153,7 +153,8 @@ describe('batched growth release', () => {
         })
       }
     }, { text: 'I need a new website for my shop', lang: 'en' });
-    assert.equal(trusted.suggestedProfession, 'Mediamatiker/in EFZ');
+    assert.equal(trusted.suggestedProfession, 'Informatiker/in EFZ');
+    assert.equal(trusted.suggestedSector, 'K');
   });
 
   it('stores a hashed per-IP counter before the global AI counter', async () => {

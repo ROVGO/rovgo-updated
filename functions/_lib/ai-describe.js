@@ -6,8 +6,8 @@ import { LANGUAGES, LANGUAGE_SET, SECTORS, asTrimmedString, sanitizeLang, saniti
 
 export const AI_DESCRIBE_MAX_CHARS = 2000;
 export const AI_DESCRIBE_TIMEOUT_MS = 12000;
-export const AI_DESCRIBE_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast';
-export const AI_DESCRIBE_FALLBACK_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+export const AI_DESCRIBE_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+export const AI_DESCRIBE_FALLBACK_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast';
 // gemma-4-26b: about 9,091 neurons/M input and 27,273 neurons/M output.
 // A catalog prompt is roughly 2,200 input + 180 output tokens, about 25 neurons.
 // 280 calls stay near 7,000 neurons, inside the 10,000 free daily allocation.
@@ -269,9 +269,14 @@ function assembleDescription(parsed, payload) {
 }
 
 function resolveAiProfession(raw, text, sectorKey) {
+  const local = suggestProfessionFromText(text, '');
+  if (local) return local;
   const direct = resolveProfession(raw);
-  if (direct) return direct;
-  return suggestProfessionFromText(text, sectorKey) || suggestProfessionFromText(text, '') || null;
+  if (direct && direct.id === 'individuelle-projekte') {
+    return suggestProfessionFromText(text, sectorKey) || direct;
+  }
+  if (direct && (!sectorKey || sectorKey === 'ROVGO' || direct.noga === sectorKey || direct.id === 'individuelle-projekte')) return direct;
+  return suggestProfessionFromText(text, sectorKey) || null;
 }
 
 async function rewriteWithWorkersAi(env, payload) {
@@ -283,8 +288,8 @@ async function rewriteWithWorkersAi(env, payload) {
   const prompt = [
     'Structure one customer service request. Return JSON only.',
     'Keep every original detail. Do not invent facts, prices, or profession ids.',
-    `Write scope, location, and timing in ${languageName}.`,
-    'scope may repeat the notes. location must be only a city, town, area, or postal code copied from the notes.',
+    `Write location and timing in ${languageName}.`,
+    'location must be only a city, town, area, or postal code copied from the notes.',
     'timing must be copied from the notes. Use an empty string when location or timing was not stated.',
     'Do not invent places, dates, phone numbers, prices, or requirements.',
     `sector must be one of these keys: ${sectorCatalog}.`,
@@ -312,11 +317,10 @@ async function rewriteWithWorkersAi(env, payload) {
         properties: {
           sector: { type: 'string' },
           profession: { type: 'string', enum: professionIds },
-          scope: { type: 'string' },
           location: { type: 'string' },
           timing: { type: 'string' }
         },
-        required: ['sector', 'profession', 'scope', 'location', 'timing']
+        required: ['sector', 'profession', 'location', 'timing']
       }
     }
   };
@@ -343,9 +347,10 @@ async function rewriteWithWorkersAi(env, payload) {
   const sector = SECTORS.find((item) => item.key === asTrimmedString(parsed.sector).toUpperCase())
     || SECTORS.find((item) => item.key === asTrimmedString(parsed.sector));
   const profession = resolveAiProfession(parsed.profession, payload.text, sector ? sector.key : '');
+  const professionSector = profession ? SECTORS.find((item) => item.key === profession.noga) : null;
   return {
     description: description.slice(0, AI_DESCRIBE_MAX_CHARS + 400),
-    sector: sector || null,
+    sector: professionSector || sector || null,
     profession
   };
 }
