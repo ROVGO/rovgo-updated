@@ -1,5 +1,5 @@
 /* ROVGO PWA shell — HTML network-first, static stale-while-revalidate, never cache APIs or POSTs. */
-const CACHE = "rovgo-v18-pwa";
+const CACHE = "rovgo-v19-pwa";
 const PRECACHE = [
   "/",
   "/offline",

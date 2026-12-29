@@ -82,15 +82,16 @@ body[dir="rtl"] { font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
 
 /* ROVGO + suffix lockup: red ROVGO, dark suffix, square red dot after the last word. */
 .rovgo-mark {
-  display: inline-flex; align-items: baseline; gap: 0.28em;
+  display: inline-flex; align-items: baseline; gap: 0;
   direction: ltr; unicode-bidi: isolate;
   font-weight: 800; letter-spacing: 0.3px;
   color: #E60000; text-decoration: none;
 }
 .rovgo-mark-name { color: #E60000; }
-.rovgo-mark-suffix { color: #1c1f23; font-weight: 800; }
+.rovgo-mark-suffix { color: #1c1f23; font-weight: 800; margin-inline-start: 0.28em; }
 .rovgo-mark .rovgo-square {
   width: 0.38em; height: 0.38em; min-width: 6px; min-height: 6px;
+  margin: 0;
   background: #E60000; border-radius: 1px;
   transform: translateY(-0.08em);
 }

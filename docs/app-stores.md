@@ -7,7 +7,7 @@ Die Website bleibt im normalen Browser unverändert. Die App-Oberfläche erschei
 ## Was bereits live ist
 
 - Web-App-Manifest: `https://rovgo.ch/manifest.webmanifest`
-- Service Worker: `https://rovgo.ch/sw.js` (Cache `rovgo-v18-pwa`)
+- Service Worker: `https://rovgo.ch/sw.js` (Cache `rovgo-v19-pwa`)
 - Offline-Seite: `https://rovgo.ch/offline`
 - Digital Asset Links Platzhalter: `https://rovgo.ch/.well-known/assetlinks.json` (derzeit `[]`)
 - Start-URL der App: `/?source=pwa`
