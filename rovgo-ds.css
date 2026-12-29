@@ -204,6 +204,26 @@ header {
   font-size: clamp(26px, 4.4vw, 40px); font-weight: 800; line-height: 1.2;
   margin: 0 0 12px; color: #111111;
 }
+.hero-period {
+  display: inline-block;
+  width: 0.28em; height: 0.28em;
+  margin-inline: 0.06em 0.02em;
+  background: #E60000;
+  border-radius: 1px;
+  color: transparent;
+  font-size: 1em;
+  line-height: 1;
+  vertical-align: baseline;
+  overflow: hidden;
+}
+.heading-accent {
+  display: block;
+  width: 48px; height: 3px;
+  margin: 10px auto 12px;
+  background: #E60000;
+  border: 0;
+  border-radius: 1px;
+}
 .hero h1.tri-tagline {
   font-size: 20px; font-weight: 700; line-height: 1.4; margin: 0 auto 12px; color: #1f2937;
 }

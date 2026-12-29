@@ -1091,6 +1091,7 @@
         const key = el.dataset.i18nHtml;
         if (t[key] || translations.de[key]) el.innerHTML = t[key] || translations.de[key];
       });
+      decorateHeroTitle(t.title || translations.de.title);
       document.querySelectorAll("input, textarea").forEach(function(el) {
         if (el.id === "mainSearch") return;
         if (el.placeholder) el.placeholder = "";
@@ -1133,6 +1134,14 @@
         sectorsToggle.textContent = sectorsMore.hidden ? tget("sectorsShowAll") : tget("sectorsShowLess");
       }
       if (typeof renderFounderSpots === "function") renderFounderSpots();
+    }
+
+    function decorateHeroTitle(raw) {
+      const el = document.querySelector(".hero .hero-title");
+      if (!el || !raw) return;
+      const plain = String(raw).replace(/<br\s*\/?>/gi, " ").replace(/\s+/g, " ").trim();
+      el.setAttribute("aria-label", plain);
+      el.innerHTML = String(raw).replace(/([.。．।])/g, '<span class="hero-period">$1</span>');
     }
 
     function polishArabicFaqQuestions(lang) {

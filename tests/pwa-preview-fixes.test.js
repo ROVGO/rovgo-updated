@@ -50,4 +50,20 @@ describe('PWA preview fixes', () => {
     assert.equal(read('rovgo-homepage.js'), read('public/rovgo-homepage.js'));
     assert.equal(read('rovgo-app-page.js'), read('public/rovgo-app-page.js'));
   });
+
+  it('renders hero sentence periods as square red dots and a reusable heading accent', () => {
+    const css = read('rovgo-ds.css');
+    const index = read('index.html');
+    const homepage = read('rovgo-homepage.js');
+    assert.match(css, /\.hero-period \{/);
+    assert.match(css, /\.hero-period \{[\s\S]*background: #E60000;/);
+    assert.match(css, /\.heading-accent \{[\s\S]*width: 48px; height: 3px;/);
+    assert.match(index, /class="heading-accent"/);
+    assert.match(index, /aria-label="Jede Branche\. Jeder Beruf\. Jedes Projekt\. Von A bis Z\."/);
+    assert.match(index, /<span class="hero-period">\.<\/span>/);
+    assert.match(homepage, /function decorateHeroTitle/);
+    assert.match(homepage, /hero-period/);
+    assert.equal(homepage, read('public/rovgo-homepage.js'));
+    assert.equal(css, read('public/rovgo-ds.css'));
+  });
 });
