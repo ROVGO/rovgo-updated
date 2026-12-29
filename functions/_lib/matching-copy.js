@@ -35,7 +35,7 @@ const COPY = {
     gate: 'Bitte aktivieren Sie Ihr Abonnement innerhalb einer Stunde, damit die Kontaktdaten freigegeben werden.',
     pay: 'Abonnement aktivieren',
     contacts: 'Kontaktdaten',
-    commission: 'Die Zahlung erfolgt direkt zwischen den Parteien. ROVGO. verrechnet 0% Provision und vermittelt nur.',
+    commission: 'Der Auftragspreis wird direkt zwischen den Parteien bezahlt. Im Abo gilt 0% Provision, sonst 5% pro Seite.',
     stillSearching: 'Wir suchen weiterhin passende Fachpersonen für Ihre Projektanfrage.',
     closed: 'Die Suche ist abgeschlossen. Es konnte kein Auftrag bestätigt werden.',
     firstOffer: 'Eine erste persönliche Offerte ist eingegangen.',
@@ -49,7 +49,16 @@ const COPY = {
     customer: 'Kundin / Kunde',
     provider: 'Fachperson',
     requestNo: 'Auftragsnummer',
-    dealNo: 'Referenz'
+    dealNo: 'Referenz',
+    feeTitle: 'Vermittlungsgebühr',
+    feeLead: 'Vor der Kontaktfreigabe ist die ROVGO-Gebühr fällig:',
+    feePay: 'Gebühr bezahlen',
+    feeWait: 'Die Kontaktdaten folgen, sobald alle fälligen Gebühren bezahlt sind.',
+    feeBasis: 'Grundlage',
+    hours: 'Geschätzte Stunden',
+    feeRule: '5% pro Seite, mindestens CHF 5, höchstens CHF 99. Zahlungsfrist 1 Stunde; bei Fristablauf automatische Rückerstattung.',
+    priceRequired: 'Bitte geben Sie den vereinbarten Preis an, bevor die Annahme gilt.',
+    stripeUnavailable: 'Die Provisionszahlung ist derzeit nicht verfügbar.'
   },
   fr: {
     brand: 'ROVGO.',
@@ -85,7 +94,7 @@ const COPY = {
     gate: 'Veuillez activer votre abonnement dans l’heure afin que les coordonnées soient communiquées.',
     pay: 'Activer l’abonnement',
     contacts: 'Coordonnées',
-    commission: 'Le paiement se fait directement entre les parties. ROVGO. facture 0% de commission et ne fait que l’entremise.',
+    commission: 'Le prix du mandat est payé directement entre les parties. Avec l’abonnement : 0 % de commission ; sinon 5 % par partie.',
     stillSearching: 'Nous continuons à chercher des professionnels adaptés pour votre demande.',
     closed: 'La recherche est terminée. Aucun mandat n’a pu être confirmé.',
     firstOffer: 'Une première offre personnelle est arrivée.',
@@ -99,7 +108,16 @@ const COPY = {
     customer: 'Cliente / client',
     provider: 'Professionnel',
     requestNo: 'Numéro de demande',
-    dealNo: 'Référence'
+    dealNo: 'Référence',
+    feeTitle: 'Frais d’entremise',
+    feeLead: 'Les frais ROVGO sont dus avant la communication des coordonnées :',
+    feePay: 'Payer les frais',
+    feeWait: 'Les coordonnées suivent dès que tous les frais dus sont payés.',
+    feeBasis: 'Base',
+    hours: 'Heures estimées',
+    feeRule: '5 % par partie, minimum CHF 5, maximum CHF 99. Délai de paiement 1 heure ; remboursement automatique en cas d’expiration.',
+    priceRequired: 'Veuillez indiquer le prix convenu avant que l’acceptation soit valable.',
+    stripeUnavailable: 'Le paiement de la commission n’est pas disponible pour le moment.'
   },
   it: {
     brand: 'ROVGO.',
@@ -135,7 +153,7 @@ const COPY = {
     gate: 'Attivi l’abbonamento entro un’ora affinché i contatti vengano comunicati.',
     pay: 'Attiva abbonamento',
     contacts: 'Contatti',
-    commission: 'Il pagamento avviene direttamente tra le parti. ROVGO. applica 0% di commissione e svolge solo l’intermediazione.',
+    commission: 'Il prezzo dell’incarico è pagato direttamente tra le parti. Con l’abbonamento: 0% di commissione; altrimenti 5% per parte.',
     stillSearching: 'Stiamo ancora cercando professionisti adatti per la Sua richiesta.',
     closed: 'La ricerca è conclusa. Non è stato possibile confermare un incarico.',
     firstOffer: 'È arrivata una prima offerta personale.',
@@ -149,7 +167,16 @@ const COPY = {
     customer: 'Cliente',
     provider: 'Professionista',
     requestNo: 'Numero richiesta',
-    dealNo: 'Riferimento'
+    dealNo: 'Riferimento',
+    feeTitle: 'Commissione di intermediazione',
+    feeLead: 'La commissione ROVGO è dovuta prima del rilascio dei contatti:',
+    feePay: 'Pagare la commissione',
+    feeWait: 'I contatti seguono quando tutte le commissioni dovute sono pagate.',
+    feeBasis: 'Base',
+    hours: 'Ore stimate',
+    feeRule: '5% per parte, minimo CHF 5, massimo CHF 99. Termine di pagamento 1 ora; rimborso automatico alla scadenza.',
+    priceRequired: 'Indichi il prezzo concordato prima che l’accettazione sia valida.',
+    stripeUnavailable: 'Il pagamento della commissione non è disponibile in questo momento.'
   },
   en: {
     brand: 'ROVGO.',
@@ -185,7 +212,7 @@ const COPY = {
     gate: 'Please activate your subscription within one hour so contact details can be released.',
     pay: 'Activate subscription',
     contacts: 'Contact details',
-    commission: 'Payment is made directly between the parties. ROVGO. charges 0% commission and only facilitates.',
+    commission: 'The job price is paid directly between the parties. Subscription: 0% commission; otherwise 5% per side.',
     stillSearching: 'We are still looking for suitable professionals for your project request.',
     closed: 'The search is closed. No order could be confirmed.',
     firstOffer: 'A first personal quote has arrived.',
@@ -199,7 +226,16 @@ const COPY = {
     customer: 'Customer',
     provider: 'Professional',
     requestNo: 'Request number',
-    dealNo: 'Reference'
+    dealNo: 'Reference',
+    feeTitle: 'Matching fee',
+    feeLead: 'The ROVGO fee is due before contact details are released:',
+    feePay: 'Pay fee',
+    feeWait: 'Contact details follow once every due fee is paid.',
+    feeBasis: 'Basis',
+    hours: 'Estimated hours',
+    feeRule: '5% per side, minimum CHF 5, maximum CHF 99. Payment window 1 hour; unpaid expiry refunds any amount already paid.',
+    priceRequired: 'Please enter the agreed price before acceptance can take effect.',
+    stripeUnavailable: 'Commission payment is not available at the moment.'
   },
   ar: {
     brand: 'ROVGO.',
@@ -235,7 +271,7 @@ const COPY = {
     gate: 'يرجى تفعيل الاشتراك خلال ساعة حتى يتم الإفصاح عن بيانات التواصل.',
     pay: 'تفعيل الاشتراك',
     contacts: 'بيانات التواصل',
-    commission: 'يتم الدفع مباشرة بين الطرفين. ROVGO. تتقاضى عمولة 0% وتقتصر على التسهيل.',
+    commission: 'يُدفع سعر الطلب مباشرة بين الطرفين. مع الاشتراك عمولة 0%؛ وإلا 5% على كل طرف.',
     stillSearching: 'ما زلنا نبحث عن مهنيين مناسبين لطلبكم.',
     closed: 'أُغلق البحث. لم يتم تأكيد أي طلب.',
     firstOffer: 'وصل عرض شخصي أول.',
@@ -249,7 +285,16 @@ const COPY = {
     customer: 'العميل',
     provider: 'المهني',
     requestNo: 'رقم الطلب',
-    dealNo: 'المرجع'
+    dealNo: 'المرجع',
+    feeTitle: 'رسوم التوفيق',
+    feeLead: 'تستحق رسوم ROVGO قبل الإفصاح عن بيانات التواصل:',
+    feePay: 'دفع الرسوم',
+    feeWait: 'تظهر بيانات التواصل بعد سداد كل الرسوم المستحقة.',
+    feeBasis: 'الأساس',
+    hours: 'الساعات المقدّرة',
+    feeRule: '5% على كل طرف، بحد أدنى 5 CHF وحد أقصى 99 CHF. مهلة الدفع ساعة واحدة؛ ويُعاد المبلغ تلقائياً عند انتهاء المهلة.',
+    priceRequired: 'يرجى إدخال السعر المتفق عليه قبل أن يسري القبول.',
+    stripeUnavailable: 'دفع العمولة غير متاح حالياً.'
   }
 };
 

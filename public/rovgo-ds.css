@@ -323,7 +323,7 @@ h2:has(+ .heading-accent),
 #rovgo-live-trust-bar { display: none !important; }
 .tri-tagline-red, .tri-tagline .rovgo-inline, .hero-brand { color: #E60000 !important; font-weight: 800; }
 .hero-brand .rovgo-square { background: #E60000; }
-.tri-tagline-zero { white-space: nowrap; }
+.tri-tagline-zero { white-space: normal; }
 .search-field { max-width: 720px; margin: 18px auto 0; text-align: start; }
 .main-search {
   max-width: 720px; margin: 8px auto 0; display: flex; gap: 8px;

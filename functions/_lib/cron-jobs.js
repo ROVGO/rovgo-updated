@@ -393,7 +393,7 @@ export async function runTrialReminder(env, { dryRun = false, now = Date.now() }
       '',
       `Ihre 90-tägige ROVGO Gründer-Testphase endet am ${periodKey}, in rund 30 Tagen.`,
       `Sie haben bisher ${matchCount} Anfragen auf ROVGO erhalten.`,
-      'ROVGO verrechnet 0% Provision. Der volle Auftragswert bleibt bei Ihnen.',
+      'ROVGO verrechnet 0% Provision im Abo oder 5% pro Auftrag ohne Abo. Der volle Auftragswert bleibt bei Ihnen.',
       'Verlängerung per Stripe, TWINT oder Swiss QR-Rechnung:',
       'https://rovgo.ch/partner/portal',
       '',

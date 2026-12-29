@@ -64,6 +64,13 @@ async function loadDirectoryRows(env) {
 
 export async function readFounderSpots(env) {
   const snapshot = emptyCounts();
+  if (!FOUNDER_OFFER.enabled) {
+    snapshot.business_remaining = 0;
+    snapshot.private_remaining = 0;
+    snapshot.total_remaining = 0;
+    snapshot.live = false;
+    return snapshot;
+  }
   if (!hasDb(env)) return snapshot;
 
   try {

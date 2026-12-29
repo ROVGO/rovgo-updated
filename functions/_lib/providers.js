@@ -61,7 +61,8 @@ export function validateProviderRegistration(body) {
   const contact_name = sanitizeLimited(body.contact_name, 120, '');
   const professions = serializeProfessions(body.professions || body.profession || body.beruf || '');
   const receiveRaw = body.receive_requests ?? body.receiveRequests ?? body.opt_in_requests;
-  const receive_requests = receiveRaw === true || receiveRaw === 1 || receiveRaw === '1' || receiveRaw === 'true' || receiveRaw === 'on' ? 1 : 0;
+  const earning_model = String(body.earning_model || body.earningModel || 'subscription').toLowerCase() === 'commission' ? 'commission' : 'subscription';
+  const receive_requests = earning_model === 'commission' || receiveRaw === true || receiveRaw === 1 || receiveRaw === '1' || receiveRaw === 'true' || receiveRaw === 'on' ? 1 : 0;
 
   if (!company_name) errors.push('company_name');
   if (!isValidEmail(email)) errors.push('email');
@@ -69,6 +70,9 @@ export function validateProviderRegistration(body) {
   if (!sector) errors.push('sector');
   if (!city && !postal_code) errors.push('location');
   if (!consentGiven(body)) errors.push('consent');
+  if (earning_model === 'commission' && sector && ['R', 'L', 'P', 'V'].includes(sector.key)) {
+    errors.push('earning_model');
+  }
 
   return {
     ok: errors.length === 0,
@@ -87,7 +91,8 @@ export function validateProviderRegistration(body) {
       language,
       contact_name,
       professions,
-      receive_requests
+      receive_requests,
+      earning_model
     }
   };
 }
@@ -269,7 +274,7 @@ export async function registerProvider(env, body) {
       company_name, email, phone, category, city, country, is_founding_member,
       slug, contact_name, sector, postal_code, tier, status, subscription_status,
       referral_code, referred_by, source_platform, partner_role, locked_price, locked_currency, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, 'free', 'pending', 'free', ?, ?, 'rovgo', 'provider', ?, ?, datetime('now'))`,
+    ) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 'free', 'pending', 'free', ?, ?, 'rovgo', 'provider', ?, ?, datetime('now'))`,
     [
       record.company_name,
       record.email,
@@ -330,13 +335,15 @@ export async function registerProvider(env, body) {
     try {
       await safeRun(
         env,
-        `UPDATE partners SET professions = ?, receive_requests = ? WHERE id = ?`,
-        [record.professions || '', record.receive_requests ? 1 : 0, createdPartner.row.id]
+        `UPDATE partners SET professions = ?, receive_requests = ?, earning_model = ?, earning_model_until = ?
+         WHERE id = ? AND (earning_model_until IS NULL OR earning_model_until = '')`,
+        [record.professions || '', record.receive_requests ? 1 : 0, record.earning_model || 'subscription', new Date(Date.now() + 30 * 86400000).toISOString(), createdPartner.row.id]
       );
       await safeRun(
         env,
-        `UPDATE providers SET professions = ?, receive_requests = ? WHERE LOWER(email) = LOWER(?)`,
-        [record.professions || '', record.receive_requests ? 1 : 0, record.email]
+        `UPDATE providers SET professions = ?, receive_requests = ?, earning_model = ?, earning_model_until = ?
+         WHERE LOWER(email) = LOWER(?) AND (earning_model_until IS NULL OR earning_model_until = '')`,
+        [record.professions || '', record.receive_requests ? 1 : 0, record.earning_model || 'subscription', new Date(Date.now() + 30 * 86400000).toISOString(), record.email]
       );
     } catch {
       // Additive columns arrive through ensureSchema.

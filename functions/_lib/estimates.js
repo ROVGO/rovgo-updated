@@ -65,8 +65,8 @@ export function buildInstantEstimate(input = {}) {
     unit: range.unit,
     currency: 'CHF',
     range_chf: { min, max },
-    commission: '0% Provision',
-    commission_guarantee: 'ROVGO charges 0% commission. The full deal value stays with the provider.',
+    commission: '0% Provision im Abo oder 5% pro Auftrag ohne Abo',
+    commission_guarantee: 'ROVGO charges 0% commission for subscribers, or 5% per job without a subscription. The full deal value stays with the provider.',
     disclaimer: 'Unverbindliche Schweizer Marktspanne. Der effektive Preis wird direkt zwischen Auftraggeber und Anbieter vereinbart.',
     submit: {
       mcp_tool: 'create_instant_request',

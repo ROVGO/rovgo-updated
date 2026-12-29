@@ -24,7 +24,7 @@ const SERVER_INFO = {
 const TOOLS = [
   {
     name: 'get_platform_info',
-    description: 'Return ROVGO.CH platform facts: 23 sectors, 20 languages, 0% commission, first deal 100% free, geo-pricing 29/14/7 CHF, payment methods, headquarters, and machine endpoints.',
+    description: 'Return ROVGO.CH platform facts: 23 sectors, 20 languages, 0% commission for subscribers, or 5% per job without a subscription, first deal 100% free, geo-pricing 29/14/7 CHF, payment methods, headquarters, and machine endpoints.',
     inputSchema: {
       type: 'object',
       properties: {},
@@ -119,7 +119,7 @@ const TOOLS = [
   },
   {
     name: 'get_instant_estimate',
-    description: 'Return a clearly non-binding Swiss market scope and estimate range for a service, with the ROVGO 0% Provision guarantee.',
+    description: 'Return a clearly non-binding Swiss market scope and estimate range for a service, with the ROVGO 0% Provision im Abo oder 5% pro Auftrag ohne Abo guarantee.',
     inputSchema: {
       type: 'object',
       required: ['description'],

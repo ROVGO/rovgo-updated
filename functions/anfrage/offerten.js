@@ -30,7 +30,7 @@ export async function onRequestGet(context) {
   await ensureSchemaForEnv(context.env);
   const token = String(new URL(context.request.url).searchParams.get('token') || '');
   const loaded = await listCustomerOffers(context.env, token);
-  const copy = matchingCopy('de');
+  const copy = matchingCopy(loaded.request && (loaded.request.language || loaded.request.lang));
   if (!loaded.ok) {
     return matchingHtml(statusPage(null, copy.t.yourOffers, loaded.status === 410 ? copy.t.expired : copy.t.invalid), loaded.status || 401);
   }
@@ -43,12 +43,35 @@ export async function onRequestPost(context) {
   await ensureSchemaForEnv(context.env);
   const { token, offerId } = await readPost(context);
   const accepted = await acceptCustomerOffer(context.env, token, offerId);
-  const copy = matchingCopy(accepted.request && accepted.request.language);
+  const copy = matchingCopy(accepted.request && (accepted.request.language || accepted.request.lang));
   if (!accepted.ok) {
     return matchingHtml(statusPage(accepted.request, copy.t.yourOffers, accepted.reason === 'already' ? copy.t.already : copy.t.invalid), accepted.status || 400);
   }
   if (accepted.gated) {
     return matchingHtml(statusPage(accepted.request, copy.t.yourOffers, copy.t.gate));
+  }
+  if (accepted.commission) {
+    const { mintMatchToken, TOKEN_PURPOSES, matchingPageUrl, requireMatchTokenSecret } = await import('../_lib/match-token.js');
+    const secret = requireMatchTokenSecret(context.env);
+    if (secret.ok && accepted.deal) {
+      const payToken = await mintMatchToken(secret.secret, {
+        purpose: TOKEN_PURPOSES.COMMISSION,
+        request_id: Number(accepted.request.id),
+        partner_id: Number(accepted.partner.id),
+        deal_id: Number(accepted.deal.id),
+        match_id: 1,
+        exp: Math.floor(Date.now() / 1000) + 48 * 3600
+      });
+      return new Response(null, {
+        status: 303,
+        headers: {
+          Location: matchingPageUrl('/anfrage/gebuehr', payToken),
+          'Cache-Control': 'no-store',
+          'Referrer-Policy': 'no-referrer'
+        }
+      });
+    }
+    return matchingHtml(statusPage(accepted.request, copy.t.feeTitle, copy.t.feeWait));
   }
   return matchingHtml(confirmationPage({
     request: accepted.request,

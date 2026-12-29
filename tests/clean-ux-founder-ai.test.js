@@ -152,8 +152,8 @@ describe('founder spots from D1', () => {
     assert.equal(emptyPayload.private_limit, 99);
     assert.equal(emptyPayload.business_claimed, 0);
     assert.equal(emptyPayload.private_claimed, 0);
-    assert.equal(emptyPayload.total_remaining, 199);
-    assert.equal(emptyPayload.live, true);
+    assert.equal(emptyPayload.total_remaining, 0);
+    assert.equal(emptyPayload.live, false);
     assert.equal(empty.headers.get('Cache-Control'), FOUNDER_SPOTS_CACHE_CONTROL);
 
     const env = createEnv();
@@ -171,20 +171,18 @@ describe('founder spots from D1', () => {
     const live = await founderSpotsGet({ env, request: new Request('https://rovgo.ch/api/v1/founder-spots') });
     const livePayload = await live.json();
     assert.equal(live.status, 200);
-    assert.equal(livePayload.business_claimed, 1);
-    assert.equal(livePayload.private_claimed, 1);
-    assert.equal(livePayload.business_remaining, 99);
-    assert.equal(livePayload.private_remaining, 98);
-    assert.equal(livePayload.total_remaining, 197);
+    assert.equal(livePayload.total_remaining, 0);
+    assert.equal(livePayload.live, false);
 
     const broken = createEnv({ DB: createMemoryD1() });
     const fallback = await readFounderSpots(broken);
-    assert.equal(fallback.total_remaining, 199);
-    assert.equal(fallback.live, true);
+    assert.equal(fallback.total_remaining, 0);
+    assert.equal(fallback.live, false);
 
     const pricing = await pricingGet({ env, request: new Request('https://rovgo.ch/api/v1/pricing') });
     const pricingPayload = await pricing.json();
-    assert.equal(pricingPayload.founder_spots.total_remaining, 197);
+    assert.equal(pricingPayload.founder_spots.total_remaining, 0);
+    assert.equal(pricingPayload.founder_offer.enabled, false);
     assert.equal(pricing.headers.get('Cache-Control'), FOUNDER_SPOTS_CACHE_CONTROL);
 
     const cached = await middleware({
@@ -225,10 +223,10 @@ describe('Swiss verification badges, cache refresh, and mirrors', () => {
     }
   });
 
-  it('ships rovgo-v28-pwa with network-first HTML/JS and byte-identical public mirrors', () => {
+  it('ships rovgo-v30-pwa with network-first HTML/JS and byte-identical public mirrors', () => {
     const sw = read('sw.js');
     assert.equal(sw, read('public/sw.js'));
-    assert.match(sw, /rovgo-v28-pwa/);
+    assert.match(sw, /rovgo-v30-pwa/);
     assert.match(sw, /self\.skipWaiting\(\)/);
     assert.match(sw, /self\.clients\.claim\(\)/);
     assert.match(sw, /rovgo-v/);

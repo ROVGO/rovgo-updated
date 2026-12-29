@@ -4,7 +4,7 @@
 // schema_meta.schema_version is written only after a successful migration so
 // older live databases never skip needed column additions.
 
-export const SCHEMA_VERSION = '13';
+export const SCHEMA_VERSION = '14';
 
 export const SCHEMA_META_DDL = `CREATE TABLE IF NOT EXISTS schema_meta (
   key TEXT PRIMARY KEY,
@@ -388,7 +388,33 @@ export const CREATE_TABLE_STATEMENTS = [
   payment_ref TEXT,
   subscription_deadline TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  completed_at TEXT
+  completed_at TEXT,
+  customer_fee_minor INTEGER DEFAULT 0,
+  partner_fee_minor INTEGER DEFAULT 0,
+  fee_currency TEXT DEFAULT 'CHF',
+  customer_paid INTEGER DEFAULT 0,
+  partner_paid INTEGER DEFAULT 0,
+  customer_session_id TEXT,
+  partner_session_id TEXT,
+  commission_deadline TEXT,
+  basis_note TEXT,
+  estimated_hours REAL
+)`,
+  `CREATE TABLE IF NOT EXISTS customer_earning_models (
+  email TEXT PRIMARY KEY,
+  earning_model TEXT NOT NULL DEFAULT 'commission',
+  locked_until TEXT,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+)`,
+  `CREATE TABLE IF NOT EXISTS commission_payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  deal_id INTEGER NOT NULL,
+  side TEXT NOT NULL,
+  stripe_session_id TEXT NOT NULL UNIQUE,
+  amount_minor INTEGER,
+  currency TEXT NOT NULL DEFAULT 'CHF',
+  status TEXT NOT NULL DEFAULT 'paid',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 )`
 ];
 
@@ -472,7 +498,24 @@ export const ALTER_STATEMENTS = [
   `ALTER TABLE providers ADD COLUMN professions TEXT`,
   `ALTER TABLE providers ADD COLUMN receive_requests INTEGER DEFAULT 0`,
   `ALTER TABLE matches ADD COLUMN round INTEGER DEFAULT 1`,
-  `ALTER TABLE matches ADD COLUMN distance_km REAL`
+  `ALTER TABLE matches ADD COLUMN distance_km REAL`,
+  `ALTER TABLE partners ADD COLUMN earning_model TEXT DEFAULT 'subscription'`,
+  `ALTER TABLE partners ADD COLUMN earning_model_until TEXT`,
+  `ALTER TABLE partners ADD COLUMN commission_rate_percent REAL`,
+  `ALTER TABLE providers ADD COLUMN earning_model TEXT DEFAULT 'subscription'`,
+  `ALTER TABLE providers ADD COLUMN earning_model_until TEXT`,
+  `ALTER TABLE providers ADD COLUMN commission_rate_percent REAL`,
+  `ALTER TABLE deals ADD COLUMN customer_fee_minor INTEGER DEFAULT 0`,
+  `ALTER TABLE deals ADD COLUMN partner_fee_minor INTEGER DEFAULT 0`,
+  `ALTER TABLE deals ADD COLUMN fee_currency TEXT DEFAULT 'CHF'`,
+  `ALTER TABLE deals ADD COLUMN customer_paid INTEGER DEFAULT 0`,
+  `ALTER TABLE deals ADD COLUMN partner_paid INTEGER DEFAULT 0`,
+  `ALTER TABLE deals ADD COLUMN customer_session_id TEXT`,
+  `ALTER TABLE deals ADD COLUMN partner_session_id TEXT`,
+  `ALTER TABLE deals ADD COLUMN commission_deadline TEXT`,
+  `ALTER TABLE deals ADD COLUMN basis_note TEXT`,
+  `ALTER TABLE deals ADD COLUMN estimated_hours REAL`,
+  `ALTER TABLE offers ADD COLUMN estimated_hours REAL`
 ];
 
 export const BACKFILL_STATEMENTS = [
@@ -568,7 +611,9 @@ export const INDEX_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_deals_request ON deals(request_id)`,
   `CREATE INDEX IF NOT EXISTS idx_deals_partner ON deals(partner_id)`,
   `CREATE INDEX IF NOT EXISTS idx_deals_status ON deals(status)`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS idx_deals_active_request ON deals(request_id) WHERE status IN ('completed', 'awaiting_subscription')`,
+  `DROP INDEX IF EXISTS idx_deals_active_request`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS idx_deals_active_request ON deals(request_id) WHERE status IN ('completed', 'awaiting_subscription', 'awaiting_commission')`,
+  `CREATE INDEX IF NOT EXISTS idx_commission_payments_deal ON commission_payments(deal_id)`,
   `CREATE INDEX IF NOT EXISTS idx_requests_matching_mode ON requests(matching_mode)`
 ];
 
@@ -620,5 +665,7 @@ export const REQUIRED_TABLES = [
   'owner_weekly_digests',
   'agent_idempotency',
   'offers',
-  'deals'
+  'deals',
+  'customer_earning_models',
+  'commission_payments'
 ];

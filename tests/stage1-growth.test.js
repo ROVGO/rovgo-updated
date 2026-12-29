@@ -155,13 +155,8 @@ describe('feature 3 dynamic pricing and price lock', () => {
     const payload = await pricing.json();
     assert.equal(payload.ok, true);
     assert.equal(payload.tiers.tier1.price_chf, 31);
-    assert.equal(payload.founder_offer.free_months, 3);
-    assert.equal(payload.founder_offer.total_spots, 199);
-    assert.equal(payload.founder_offer.business_spots, 100);
-    assert.equal(payload.founder_offer.private_spots, 99);
-    assert.equal(payload.founder_offer.commission_percent, 0);
-    assert.equal(payload.founder_offer.auto_renew, false);
-    assert.equal(payload.founder_offer.require_credit_card, false);
+    assert.equal(payload.founder_offer.enabled, false);
+    assert.equal(payload.founder_offer.total_remaining, 0);
     assert.equal(payload.service_country_tiers.TIER_1_CH.private.monthly, 14.90);
     assert.equal(payload.service_country_tiers.TIER_1_CH.business.monthly, 29);
     assert.equal(payload.service_country_tiers.TIER_2_EU_GULF_US.private.monthly, 7.90);
@@ -240,7 +235,7 @@ describe('feature 4 MCP instant tools and llms.txt', () => {
     const estimateBody = await estimate.json();
     const quote = estimateBody.result.structuredContent;
     assert.equal(quote.binding, false);
-    assert.equal(quote.commission, '0% Provision');
+    assert.equal(quote.commission, '0% Provision im Abo oder 5% pro Auftrag ohne Abo');
     assert.ok(quote.range_chf.min > 0);
     assert.equal(quote.submit.mcp_tool, 'create_instant_request');
 
@@ -423,7 +418,7 @@ describe('feature 7 partner ROI calculator', () => {
     assert.equal(html, readFileSync(join(ROOT, 'public/partner-werden.html'), 'utf8'));
     assert.match(html, /id="dealValue"[^>]*type="range"[^>]*min="200"[^>]*max="10000"/);
     assert.match(html, /id="dealsPerMonth"[^>]*type="range"[^>]*min="1"[^>]*max="40"/);
-    assert.match(html, /0% Provision/);
+    assert.match(html, /0% Provision im Abo oder 5% pro Auftrag ohne Abo/);
     assert.match(html, /calcYear/);
     assert.equal(/\b(competitor|vergleich mit|compared with)\b/i.test(html), false);
     for (const lang of ['de', 'fr', 'it', 'en']) {

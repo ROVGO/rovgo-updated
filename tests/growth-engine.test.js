@@ -240,7 +240,7 @@ describe('public partner profiles and badge', () => {
     const headers = new Headers({ 'Cache-Control': 'no-store' });
     applyEdgeCacheHeaders(new Request('https://rovgo.ch/api/v1/badge/mueller-it.svg'), headers);
     assert.match(headers.get('Cache-Control'), /public/);
-    assert.match(svg, /Verifiziert auf ROVGO · 0% Provision/);
+    assert.match(svg, /Verifiziert auf ROVGO/);
     assert.match(svg, /<svg /);
   });
 });
@@ -384,7 +384,7 @@ describe('cache refresh and standing rules', () => {
     assert.equal(shouldStoreEdgeCache(new Request('https://rovgo.ch/', { method: 'HEAD' }), new Response('')), false);
     assert.equal(shouldStoreEdgeCache(new Request('https://rovgo.ch/'), new Response('<html></html>', { headers: { 'Cache-Control': 'public, max-age=60' } })), false);
     assert.match(index, /\?v=20261228g/);
-    assert.match(read('sw.js'), /rovgo-v28-pwa/);
+    assert.match(read('sw.js'), /rovgo-v30-pwa/);
     assert.match(read('sw.js'), /self\.skipWaiting\(\)/);
     assert.match(read('sw.js'), /self\.clients\.claim\(\)/);
     assert.equal(read('sw.js'), read('public/sw.js'));

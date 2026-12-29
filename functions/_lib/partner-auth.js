@@ -155,6 +155,8 @@ export function partnerSummary(row) {
     instant_alerts_enabled: Number(row.instant_alerts_enabled) === 1,
     professions: row.professions || '',
     receive_requests: Number(row.receive_requests) === 1,
+    earning_model: row.earning_model === 'commission' ? 'commission' : 'subscription',
+    earning_model_until: row.earning_model_until || '',
     strikes_count: Number(row.strikes_count || 0),
     suspended_until: row.suspended_until || '',
     banned: Number(row.banned) === 1
@@ -369,6 +371,11 @@ export async function updatePartnerProfile(env, partner, body) {
     const { serializeProfessions } = await import('./matching-standard.js');
     fields.push('professions = ?');
     params.push(serializeProfessions(body.professions || body.profession || ''));
+  }
+  if (body.earning_model !== undefined) {
+    const { setPartnerEarningModel } = await import('./commission.js');
+    const changed = await setPartnerEarningModel(env, partner, body.earning_model);
+    if (!changed.ok) return { ok: false, status: 409, error: changed.error || 'model_locked' };
   }
   if (body.receive_requests !== undefined) {
     const enabled = body.receive_requests === true || body.receive_requests === 1 || body.receive_requests === '1';

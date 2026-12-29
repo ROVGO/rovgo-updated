@@ -139,7 +139,7 @@ describe('schema version 11', () => {
   it('creates appointment, strike, and ban tables', async () => {
     const env = createEnv();
     await ensureSchema(env.DB);
-    assert.equal(SCHEMA_VERSION, '13');
+    assert.equal(SCHEMA_VERSION, '14');
     const tables = env.DB.sqlite.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all().map((row) => row.name);
     for (const name of ['appointments', 'strike_reports', 'banned_identities', 'retention_notices', 'partner_weekly_digests']) {
       assert.equal(tables.includes(name), true, name);

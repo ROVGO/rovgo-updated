@@ -485,7 +485,35 @@ CREATE TABLE IF NOT EXISTS deals (
   payment_ref TEXT,
   subscription_deadline TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  completed_at TEXT
+  completed_at TEXT,
+  customer_fee_minor INTEGER DEFAULT 0,
+  partner_fee_minor INTEGER DEFAULT 0,
+  fee_currency TEXT DEFAULT 'CHF',
+  customer_paid INTEGER DEFAULT 0,
+  partner_paid INTEGER DEFAULT 0,
+  customer_session_id TEXT,
+  partner_session_id TEXT,
+  commission_deadline TEXT,
+  basis_note TEXT,
+  estimated_hours REAL
+);
+
+CREATE TABLE IF NOT EXISTS customer_earning_models (
+  email TEXT PRIMARY KEY,
+  earning_model TEXT NOT NULL DEFAULT 'commission',
+  locked_until TEXT,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS commission_payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  deal_id INTEGER NOT NULL,
+  side TEXT NOT NULL,
+  stripe_session_id TEXT NOT NULL UNIQUE,
+  amount_minor INTEGER,
+  currency TEXT NOT NULL DEFAULT 'CHF',
+  status TEXT NOT NULL DEFAULT 'paid',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_outreach_leads_nudge ON outreach_leads(nudge_sent_at);
@@ -499,7 +527,8 @@ CREATE INDEX IF NOT EXISTS idx_offers_partner ON offers(partner_id);
 CREATE INDEX IF NOT EXISTS idx_deals_request ON deals(request_id);
 CREATE INDEX IF NOT EXISTS idx_deals_partner ON deals(partner_id);
 CREATE INDEX IF NOT EXISTS idx_deals_status ON deals(status);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_deals_active_request ON deals(request_id) WHERE status IN ('completed', 'awaiting_subscription');
+CREATE UNIQUE INDEX IF NOT EXISTS idx_deals_active_request ON deals(request_id) WHERE status IN ('completed', 'awaiting_subscription', 'awaiting_commission');
+CREATE INDEX IF NOT EXISTS idx_commission_payments_deal ON commission_payments(deal_id);
 CREATE INDEX IF NOT EXISTS idx_requests_matching_mode ON requests(matching_mode);
 
 INSERT OR IGNORE INTO pricing_config (tier, price_chf, currency) VALUES
@@ -527,6 +556,23 @@ INSERT OR IGNORE INTO pricing_config (tier, price_chf, currency) VALUES
 -- ALTER TABLE providers ADD COLUMN receive_requests INTEGER DEFAULT 0
 -- ALTER TABLE matches ADD COLUMN round INTEGER DEFAULT 1
 -- ALTER TABLE matches ADD COLUMN distance_km REAL
+-- ALTER TABLE partners ADD COLUMN earning_model TEXT DEFAULT 'subscription'
+-- ALTER TABLE partners ADD COLUMN earning_model_until TEXT
+-- ALTER TABLE partners ADD COLUMN commission_rate_percent REAL
+-- ALTER TABLE providers ADD COLUMN earning_model TEXT DEFAULT 'subscription'
+-- ALTER TABLE providers ADD COLUMN earning_model_until TEXT
+-- ALTER TABLE providers ADD COLUMN commission_rate_percent REAL
+-- ALTER TABLE deals ADD COLUMN customer_fee_minor INTEGER DEFAULT 0
+-- ALTER TABLE deals ADD COLUMN partner_fee_minor INTEGER DEFAULT 0
+-- ALTER TABLE deals ADD COLUMN fee_currency TEXT DEFAULT 'CHF'
+-- ALTER TABLE deals ADD COLUMN customer_paid INTEGER DEFAULT 0
+-- ALTER TABLE deals ADD COLUMN partner_paid INTEGER DEFAULT 0
+-- ALTER TABLE deals ADD COLUMN customer_session_id TEXT
+-- ALTER TABLE deals ADD COLUMN partner_session_id TEXT
+-- ALTER TABLE deals ADD COLUMN commission_deadline TEXT
+-- ALTER TABLE deals ADD COLUMN basis_note TEXT
+-- ALTER TABLE deals ADD COLUMN estimated_hours REAL
+-- ALTER TABLE offers ADD COLUMN estimated_hours REAL
 
 -- Tracking IDs start at 10001. sqlite_sequence is created on the first AUTOINCREMENT insert.
 -- Application code also assigns tracking_id = max(10000, current max) + 1.

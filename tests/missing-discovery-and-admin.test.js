@@ -100,10 +100,7 @@ describe('/.well-known/rovgo-stats.json', () => {
     assert.equal(body.pricing_chf.tier1, DEFAULT_TIER_PRICES.tier1);
     assert.equal(body.pricing_chf.tier2, DEFAULT_TIER_PRICES.tier2);
     assert.equal(body.pricing_chf.tier3, DEFAULT_TIER_PRICES.tier3);
-    assert.equal(body.founder_offer.free_months, FOUNDER_OFFER.free_months);
-    assert.equal(body.founder_offer.total_spots, 199);
-    assert.equal(body.founder_offer.business_spots, 100);
-    assert.equal(body.founder_offer.private_spots, 99);
+    assert.equal(body.founder_offer.enabled, false);
     assert.equal(body.service_country_tiers.TIER_1_CH.private.monthly, SERVICE_COUNTRY_TIERS.TIER_1_CH.private.monthly);
     assert.equal(body.service_country_tiers.TIER_1_CH.business.monthly, SERVICE_COUNTRY_TIERS.TIER_1_CH.business.monthly);
     assert.equal(body.service_country_tiers.TIER_4_DEVELOPING_DEFAULT.business.monthly, 3.90);

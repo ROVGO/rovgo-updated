@@ -32,6 +32,7 @@ import {
   resolveSector,
   sanitizeLimited
 } from './platform.js';
+import { matchingCopy } from './matching-copy.js';
 
 const MATCH_LIMIT = 5;
 
@@ -364,7 +365,18 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-export function matchHtmlResponse(html, status = 200) {
+export function matchHtmlResponse(html, status = 200, redirect = '') {
+  if (redirect) {
+    return new Response(null, {
+      status: 303,
+      headers: {
+        Location: redirect,
+        'Cache-Control': 'no-store',
+        'Referrer-Policy': 'no-referrer',
+        'X-Robots-Tag': 'noindex, nofollow'
+      }
+    });
+  }
   return new Response(html, {
     status,
     headers: {
@@ -393,8 +405,8 @@ function confirmationHtml({ request, partner, lang }) {
     <p><strong>${de ? 'Ort' : 'Location'}:</strong> ${escapeHtml([request.postal_code, request.city].filter(Boolean).join(' ') || '-')}</p>
     <p><strong>${de ? 'Beschreibung' : 'Description'}:</strong><br>${escapeHtml(request.description || '-')}</p>
     <p class="muted">${de
-      ? 'ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Datenbearbeitung nach Schweizer nDSG / FADP.'
-      : 'ROVGO charges 0% commission. The first deal is free. Data is processed under Swiss nDSG / FADP.'}</p>
+      ? 'ROVGO arbeitet mit 0% Provision im Abo oder 5% pro Auftrag ohne Abo. Der erste Abschluss ist gratis. Datenbearbeitung nach Schweizer nDSG / FADP.'
+      : 'ROVGO charges 0% commission for subscribers, or 5% per job without a subscription. The first deal is free. Data is processed under Swiss nDSG / FADP.'}</p>
     <p><a href="https://rovgo.ch/">rovgo.ch</a> · <a href="mailto:info@rovgo.ch">info@rovgo.ch</a></p>
   `;
   return htmlPage({
@@ -453,7 +465,7 @@ export async function previewMatchToken(env, token) {
   return { status: 200, html: confirmAcceptPage(requestLookup.row, token) };
 }
 
-export async function acceptMatchToken(env, token) {
+export async function acceptMatchToken(env, token, extras = {}) {
   const secretCheck = requireMatchTokenSecret(env);
   if (!secretCheck.ok) {
     return {
@@ -530,7 +542,7 @@ export async function acceptMatchToken(env, token) {
 
   const request = requestLookup.row;
   const partner = partnerLookup.row;
-  const lang = request.language === 'en' ? 'en' : 'de';
+  const lang = request.language || request.lang || 'de';
 
   const { isNewFlowRequest, acceptSofortMatch, requestMode } = await import('./matching-standard.js');
   if (isNewFlowRequest(request)) {
@@ -550,17 +562,21 @@ export async function acceptMatchToken(env, token) {
         html: statusHtml({ heading: 'Ungültiger Link', message: 'Dieser Annahmelink ist ungültig.' })
       };
     }
-    const accepted = await acceptSofortMatch(env, token);
+    const accepted = await acceptSofortMatch(env, token, extras);
     if (!accepted.ok) {
       return {
         status: accepted.status || 409,
         html: statusHtml({
           heading: accepted.status === 409 ? 'Bereits vergeben' : 'Ungültiger Link',
           message: accepted.reason === 'suspended'
-            ? 'Dieses Partnerkonto kann derzeit keine Aufträge annehmen.'
+            ? matchingCopy(lang).t.suspended
+            : accepted.reason === 'price' || accepted.reason === 'hours'
+            ? matchingCopy(lang).t.priceRequired
+            : accepted.reason === 'stripe_key'
+            ? matchingCopy(lang).t.stripeUnavailable
             : accepted.status === 409
-            ? 'Dieser Auftrag wurde bereits von einem anderen ROVGO-Partner angenommen.'
-            : 'Dieser Annahmelink ist ungültig.',
+            ? matchingCopy(lang).t.alreadyAssigned
+            : matchingCopy(lang).t.invalid,
           lang
         })
       };
@@ -572,9 +588,40 @@ export async function acceptMatchToken(env, token) {
         html: gatePage(accepted.partner, accepted.stripe_url, request.language || request.lang)
       };
     }
+    if (accepted.commission) {
+      const { mintMatchToken, TOKEN_PURPOSES, matchingPageUrl } = await import('./match-token.js');
+      const secretCheck = requireMatchTokenSecret(env);
+      if (secretCheck.ok && accepted.deal) {
+        const payToken = await mintMatchToken(secretCheck.secret, {
+          purpose: TOKEN_PURPOSES.COMMISSION,
+          request_id: Number(request.id),
+          partner_id: Number(accepted.partner.id),
+          deal_id: Number(accepted.deal.id),
+          match_id: 2,
+          exp: Math.floor(Date.now() / 1000) + 48 * 3600
+        });
+        return {
+          status: 303,
+          html: '',
+          redirect: matchingPageUrl('/anfrage/gebuehr', payToken)
+        };
+      }
+      const { statusPage } = await import('./matching-pages.js');
+      const copy = matchingCopy(request.language || request.lang);
+      return {
+        status: 200,
+        html: statusPage(request, copy.t.feeTitle, copy.t.feeWait)
+      };
+    }
+    const { confirmationPage } = await import('./matching-pages.js');
     return {
       status: 200,
-      html: confirmationHtml({ request: accepted.request, partner: accepted.partner, lang }),
+      html: confirmationPage({
+        request: accepted.request,
+        partner: accepted.partner,
+        deal: accepted.deal || { reference: request.tracking_id },
+        showContacts: Boolean(accepted.completed)
+      }),
       accepted: true,
       tracking_id: request.tracking_id
     };
