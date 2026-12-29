@@ -2,6 +2,7 @@ import { sendBrevoEmail, escapeHtml } from './brevo.js';
 import { isPartnerSuspendedOrBanned } from './bans.js';
 import {
   findPartnerRecord,
+  listDirectoryPartners,
   safeAll,
   safeFirst,
   safeRun
@@ -10,7 +11,8 @@ import {
   anonymizeDescription,
   distanceKm,
   enrichRequestRegion,
-  isActivatedCompany
+  isActivatedCompany,
+  sameServiceRegion
 } from './geo.js';
 import {
   TOKEN_PURPOSES,
@@ -160,20 +162,28 @@ async function loadRegisteredPartners(env) {
     env,
     `SELECT * FROM partners WHERE status IN ('active', 'pending') OR status IS NULL OR status = ''`
   );
-  return listed.ok ? listed.rows.map((row) => ({ ...row, source_table: 'partners' })) : [];
+  const partners = listed.ok ? listed.rows.map((row) => ({ ...row, source_table: 'partners' })) : [];
+  const emails = new Set(partners.map((row) => asTrimmedString(row.email).toLowerCase()).filter(Boolean));
+  const directory = await listDirectoryPartners(env, { limit: 500 });
+  for (const row of directory.rows || []) {
+    if (!isActivatedCompany(row) || isPartnerSuspendedOrBanned(row)) continue;
+    const email = asTrimmedString(row.email).toLowerCase();
+    if (email && emails.has(email)) continue;
+    partners.push(row);
+    if (email) emails.add(email);
+  }
+  return partners;
 }
 
-function withinRadius(partner, request, radiusKm) {
+export function withinRadius(partner, request, radiusKm) {
   if (isRemoteRequest(request)) return true;
-  const km = distanceKm(partner, enrichRequestRegion(request));
-  if (km == null) {
-    const sameCity = asTrimmedString(partner.city).toLowerCase() === asTrimmedString(request.city).toLowerCase();
-    const samePostal = asTrimmedString(partner.postal_code) && asTrimmedString(partner.postal_code) === asTrimmedString(request.postal_code);
-    if (radiusKm <= RADIUS_NEAR_KM) return Boolean(sameCity || samePostal);
-    const sameCanton = asTrimmedString(partner.canton).toLowerCase() === asTrimmedString(request.canton).toLowerCase();
-    return Boolean(sameCity || samePostal || sameCanton);
-  }
-  return km <= radiusKm + 0.05;
+  const target = enrichRequestRegion(request || {});
+  const rowCountry = asTrimmedString(partner && partner.country).toUpperCase() || 'CH';
+  const targetCountry = asTrimmedString(target.country).toUpperCase() || 'CH';
+  if (rowCountry !== targetCountry) return false;
+  const km = distanceKm(partner, target);
+  if (km != null) return km <= radiusKm + 0.05;
+  return sameServiceRegion(partner, target);
 }
 
 export function rankStandardPartners(partners, request, limit = NOMINATE_LIMIT) {
@@ -274,19 +284,32 @@ async function notifyNominated(env, request, partner, created, options) {
   const url = offerMode
     ? matchingPageUrl('/anfrage/offerte', created.token)
     : `https://rovgo.ch/api/v1/match?action=accept&token=${encodeURIComponent(created.token)}`;
+  let optOutUrl = '';
+  if (!isActiveSubscriber(partner)) {
+    const optToken = await mintMatchToken(requireMatchTokenSecret(env).secret, {
+      purpose: TOKEN_PURPOSES.OPT_OUT,
+      request_id: Number(request.id),
+      partner_id: Number(partner.id),
+      match_id: Number(created.match_id) || 0,
+      exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_HOURS * 3600
+    });
+    optOutUrl = matchingPageUrl('/anfrage/abmelden', optToken);
+  }
   const subject = `ROVGO. · ${copy.t.summary} · ${request.tracking_id}`;
   const text = [
     `${copy.t.nominated}`,
     `${copy.t.requestNo}: ${request.tracking_id}`,
     `${copy.t.area}: ${area}`,
     summary,
-    url
-  ].join('\n');
+    url,
+    optOutUrl ? `${copy.t.optOut}: ${optOutUrl}` : ''
+  ].filter(Boolean).join('\n');
   const html = `<p>${escapeHtml(copy.t.nominated)}</p>
     <p><strong>${escapeHtml(copy.t.requestNo)}:</strong> ${escapeHtml(request.tracking_id)}<br>
     <strong>${escapeHtml(copy.t.area)}:</strong> ${escapeHtml(area)}</p>
     <p>${escapeHtml(summary)}</p>
-    <p><a href="${escapeHtml(url)}">${escapeHtml(offerMode ? copy.t.sendOffer : copy.t.confirmAccept)}</a></p>`;
+    <p><a href="${escapeHtml(url)}">${escapeHtml(offerMode ? copy.t.sendOffer : copy.t.confirmAccept)}</a></p>
+    ${optOutUrl ? `<p><a href="${escapeHtml(optOutUrl)}">${escapeHtml(copy.t.optOut)}</a></p>` : ''}`;
   let notified = false;
   if (options.notify !== false) {
     const mail = await sendMail(env, {
@@ -311,16 +334,17 @@ export async function nominateRound(env, request, { widen = false, notify = true
 
   const seen = await contactedIds(env, request.id);
   const listed = await loadRegisteredPartners(env);
-  const rated = await attachReviewStats(env, listed.filter((row) => sectorMatches(row, request) && !seen.has(Number(row.id))));
+  const rated = await attachReviewStats(env, listed.filter((row) => (
+    sectorMatches(row, request) && !seen.has(Number(row.id)) && professionFit(request, row) > 0
+  )));
 
   const subscribers = rated.filter((row) => isActiveSubscriber(row) && withinRadius(row, request, widen ? RADIUS_WIDE_KM : RADIUS_NEAR_KM));
   let pool = subscribers;
-  if (widen || !subscribers.length) {
-    const extra = rated.filter((row) => (
+  if (widen) {
+    pool = rated.filter((row) => (
       (isActiveSubscriber(row) && withinRadius(row, request, RADIUS_WIDE_KM))
       || (isOptedInRegistered(row) && !isActiveSubscriber(row) && withinRadius(row, request, RADIUS_WIDE_KM))
     ));
-    pool = extra;
   }
 
   const remainingSlots = Math.min(MAX_PER_ROUND, MAX_CONTACTED - already, NOMINATE_LIMIT);
@@ -362,7 +386,7 @@ export async function runStandardMatch(env, request, options = {}) {
   }
 
   const first = await nominateRound(env, request, { widen: false, notify: options.notify !== false, waitUntil: options.waitUntil });
-  if (!first.matched) {
+  if (!first.matched && !request.match_widened_at) {
     const widened = await nominateRound(env, request, { widen: true, notify: options.notify !== false, waitUntil: options.waitUntil });
     return {
       ok: true,
@@ -432,7 +456,12 @@ async function insertDeal(env, { request, partner, offer, mode, status }) {
     `SELECT * FROM deals WHERE request_id = ? AND status IN ('completed', 'awaiting_subscription') LIMIT 1`,
     [request.id]
   );
-  if (existing.ok && existing.row) return { ok: true, deal: existing.row, existed: true };
+  if (existing.ok && existing.row) {
+    if (Number(existing.row.partner_id) === Number(partner.id)) {
+      return { ok: true, deal: existing.row, existed: true };
+    }
+    return { ok: false, conflict: true };
+  }
 
   const inserted = await safeRun(
     env,
@@ -458,7 +487,18 @@ async function insertDeal(env, { request, partner, offer, mode, status }) {
       status === 'awaiting_subscription' ? sqlitePlusHours(SUBSCRIPTION_GATE_HOURS) : null
     ]
   );
-  if (!inserted.ok) return { ok: false };
+  if (!inserted.ok) {
+    const winner = await safeFirst(
+      env,
+      `SELECT * FROM deals WHERE request_id = ? AND status IN ('completed', 'awaiting_subscription') LIMIT 1`,
+      [request.id]
+    );
+    if (winner.ok && winner.row && Number(winner.row.partner_id) !== Number(partner.id)) {
+      return { ok: false, conflict: true };
+    }
+    if (winner.ok && winner.row) return { ok: true, deal: winner.row, existed: true };
+    return { ok: false };
+  }
   const deal = await safeFirst(env, `SELECT * FROM deals WHERE request_id = ? ORDER BY id DESC LIMIT 1`, [request.id]);
   return { ok: true, deal: deal.row, existed: false };
 }
@@ -539,14 +579,21 @@ async function holdForSubscription(env, deal, request, partner) {
 }
 
 export async function completeDealIfSubscribed(env, request, partner, offer, mode) {
+  if (isPartnerSuspendedOrBanned(partner)) return { ok: false, status: 403, reason: 'suspended' };
   if (isActiveSubscriber(partner)) {
     const created = await insertDeal(env, { request, partner, offer, mode, status: 'pending' });
-    if (!created.ok) return { ok: false };
+    if (!created.ok) return { ok: false, status: created.conflict ? 409 : 500, reason: created.conflict ? 'already' : 'deal' };
+    if (created.existed && Number(created.deal.partner_id) !== Number(partner.id)) {
+      return { ok: false, status: 409, reason: 'already' };
+    }
     const deal = await releaseDeal(env, created.deal, request, partner);
     return { ok: true, completed: true, deal };
   }
   const created = await insertDeal(env, { request, partner, offer, mode, status: 'awaiting_subscription' });
-  if (!created.ok) return { ok: false };
+  if (!created.ok) return { ok: false, status: created.conflict ? 409 : 500, reason: created.conflict ? 'already' : 'deal' };
+  if (created.existed && Number(created.deal.partner_id) !== Number(partner.id)) {
+    return { ok: false, status: 409, reason: 'already' };
+  }
   await safeRun(env, `UPDATE requests SET status = 'awaiting_subscription' WHERE id = ?`, [request.id]);
   const held = await holdForSubscription(env, created.deal, request, partner);
   return { ok: true, completed: false, gated: true, deal: created.deal, ...held };
@@ -587,6 +634,7 @@ export async function acceptSofortMatch(env, token) {
   if (!isNewFlowRequest(request) || requestMode(request) !== MATCHING_MODES.SOFORT) {
     return { ok: false, status: 409, reason: 'wrong_mode' };
   }
+  if (isPartnerSuspendedOrBanned(partner)) return { ok: false, status: 403, reason: 'suspended' };
   if (await requestAcceptedOrClosed(env, request.id) && match.status !== 'accepted') {
     return { ok: false, status: 409, reason: 'already' };
   }
@@ -614,6 +662,7 @@ export async function acceptSofortMatch(env, token) {
   }
 
   const result = await completeDealIfSubscribed(env, request, partner, null, MATCHING_MODES.SOFORT);
+  if (!result.ok) return { ok: false, status: result.status || 409, reason: result.reason || 'already' };
   return { ok: true, status: 200, request, partner, ...result };
 }
 
@@ -630,6 +679,7 @@ export async function submitOffer(env, token, body = {}) {
   const request = requestLookup.row;
   const partner = partnerLookup.row;
   if (requestMode(request) !== MATCHING_MODES.OFFERTEN) return { ok: false, status: 409, reason: 'wrong_mode' };
+  if (isPartnerSuspendedOrBanned(partner)) return { ok: false, status: 403, reason: 'suspended' };
   if (hoursSince(match.created_at) > OFFER_SUBMIT_HOURS) return { ok: false, status: 410, reason: 'offer_window' };
   if (await requestAcceptedOrClosed(env, request.id)) return { ok: false, status: 409, reason: 'already' };
 
@@ -641,7 +691,8 @@ export async function submitOffer(env, token, body = {}) {
   const price = Number(body.price_chf || body.price);
   if (!Number.isFinite(price) || price <= 0) return { ok: false, status: 400, reason: 'price' };
   const kind = asTrimmedString(body.price_kind || body.kind).toLowerCase() === 'estimate' ? 'estimate' : 'fixed';
-  const basis = requestBasis(request);
+  const requestedBasis = asTrimmedString(body.price_basis || body.basis).toLowerCase();
+  const basis = ['once', 'weekly', 'monthly', 'hourly'].includes(requestedBasis) ? requestedBasis : requestBasis(request);
   const earliest = asTrimmedString(body.earliest_date || body.date).slice(0, 32);
   const note = stripOfferNote(body.note || body.message || '');
   const notice = stripOfferNote(body.notice_terms || body.notice || '').slice(0, 160);
@@ -743,7 +794,9 @@ export async function acceptCustomerOffer(env, token, offerId) {
 
   const partnerLookup = await findPartnerRecord(env, offer.partner_id);
   if (!partnerLookup.row) return { ok: false, status: 404 };
+  if (isPartnerSuspendedOrBanned(partnerLookup.row)) return { ok: false, status: 403, reason: 'suspended' };
   const result = await completeDealIfSubscribed(env, request, partnerLookup.row, offer, MATCHING_MODES.OFFERTEN);
+  if (!result.ok) return { ok: false, status: result.status || 409, reason: result.reason || 'already' };
   return { ok: true, status: 200, request, partner: partnerLookup.row, offer, ...result };
 }
 
@@ -767,6 +820,24 @@ export async function loadOfferForm(env, token) {
   const partner = await findPartnerRecord(env, match.row.partner_id);
   if (!request.row || !partner.row) return { ok: false, status: 404 };
   return { ok: true, request: request.row, partner: partner.row, match: match.row };
+}
+
+export async function loadOptOutPage(env, token) {
+  const loaded = await loadMatchByToken(env, token, TOKEN_PURPOSES.OPT_OUT);
+  if (!loaded.ok) return loaded;
+  const partner = await findPartnerRecord(env, loaded.payload.partner_id);
+  if (!partner.row) return { ok: false, status: 404 };
+  return { ok: true, partner: partner.row };
+}
+
+export async function confirmOptOut(env, token) {
+  const loaded = await loadOptOutPage(env, token);
+  if (!loaded.ok) return loaded;
+  await safeRun(env, `UPDATE partners SET receive_requests = 0, updated_at = datetime('now') WHERE id = ?`, [loaded.partner.id]);
+  if (loaded.partner.email) {
+    await safeRun(env, `UPDATE providers SET receive_requests = 0 WHERE LOWER(email) = LOWER(?)`, [loaded.partner.email]);
+  }
+  return { ok: true, partner: loaded.partner };
 }
 
 export async function loadGatePage(env, token) {

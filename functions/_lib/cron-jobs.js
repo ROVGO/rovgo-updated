@@ -14,9 +14,9 @@ const ALL_TASKS = [
   'leads_nudge',
   'trial_reminder',
   'owner_weekly_digest',
-  'escalate_slow_requests',
-  MATCHING_TIMER_TASK
+  'escalate_slow_requests'
 ];
+const KNOWN_TASKS = ALL_TASKS.concat([MATCHING_TIMER_TASK]);
 const LAWFUL_BASES = new Set(['opt_in', 'existing_relationship']);
 
 function isoWeek(date = new Date()) {
@@ -522,7 +522,7 @@ export async function runCronTasks(env, body = {}) {
   if (!hasDb(env)) return { ok: false, status: 503, error: 'D1 is not available' };
   const dryRun = Boolean(body && body.dry_run);
   const requested = Array.isArray(body && body.tasks) && body.tasks.length
-    ? body.tasks.map((item) => asTrimmedString(item)).filter((item) => ALL_TASKS.includes(item))
+    ? body.tasks.map((item) => asTrimmedString(item)).filter((item) => KNOWN_TASKS.includes(item))
     : ALL_TASKS.slice();
   const forceWeekly = Array.isArray(body && body.tasks) && body.tasks.includes('weekly_digest');
   const forceOwnerDigest = Array.isArray(body && body.tasks) && body.tasks.includes('owner_weekly_digest');

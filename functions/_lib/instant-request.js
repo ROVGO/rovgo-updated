@@ -86,7 +86,9 @@ export function validateInstantRequest(body = {}) {
       description,
       source: sanitizeLimited(body.source, 40, 'instant-request'),
       recurrence: normalizeRecurrence(body.recurrence || body.frequency),
-      matching_mode: normalizeMatchingMode(body.matching_mode || body.mode || body.flow),
+      matching_mode: (body.matching_mode || body.mode || body.flow)
+        ? normalizeMatchingMode(body.matching_mode || body.mode || body.flow)
+        : 'sofortauftrag',
       profession: (resolveProfession(body.profession || body.beruf) || {}).id || '',
       remote_service: (body.remote_service || body.remote) ? 1 : 0,
       status: 'received'

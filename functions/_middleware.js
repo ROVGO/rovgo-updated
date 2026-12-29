@@ -76,7 +76,9 @@ function decorateResponse(context, response) {
   newHeaders.append('Link', DISCOVERY_LINK);
   newHeaders.set('X-Content-Type-Options', 'nosniff');
   newHeaders.set('X-Frame-Options', 'SAMEORIGIN');
-  newHeaders.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  const path = new URL(context.request.url).pathname || '';
+  const privateMatchPage = path.indexOf('/anfrage/') === 0 || path.indexOf('/api/v1/match') === 0;
+  newHeaders.set('Referrer-Policy', privateMatchPage ? 'no-referrer' : 'strict-origin-when-cross-origin');
   newHeaders.set('Permissions-Policy', PERMISSIONS_POLICY);
   newHeaders.set('Content-Security-Policy', CONTENT_SECURITY_POLICY);
   newHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');

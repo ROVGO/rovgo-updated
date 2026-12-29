@@ -556,7 +556,9 @@ export async function acceptMatchToken(env, token) {
         status: accepted.status || 409,
         html: statusHtml({
           heading: accepted.status === 409 ? 'Bereits vergeben' : 'Ungültiger Link',
-          message: accepted.status === 409
+          message: accepted.reason === 'suspended'
+            ? 'Dieses Partnerkonto kann derzeit keine Aufträge annehmen.'
+            : accepted.status === 409
             ? 'Dieser Auftrag wurde bereits von einem anderen ROVGO-Partner angenommen.'
             : 'Dieser Annahmelink ist ungültig.',
           lang
@@ -564,13 +566,10 @@ export async function acceptMatchToken(env, token) {
       };
     }
     if (accepted.gated) {
+      const { gatePage } = await import('./matching-pages.js');
       return {
         status: 200,
-        html: statusHtml({
-          heading: 'Abonnement aktivieren',
-          message: 'Bitte aktivieren Sie Ihr Abonnement innerhalb einer Stunde, damit die Kontaktdaten freigegeben werden.',
-          lang
-        })
+        html: gatePage(accepted.partner, accepted.stripe_url, request.language || request.lang)
       };
     }
     return {

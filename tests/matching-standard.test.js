@@ -3,6 +3,10 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { ensureSchema } from '../functions/_lib/db.js';
 import { persistAndNotify, validateIntake } from '../functions/_lib/intake.js';
+import { validateInstantRequest } from '../functions/_lib/instant-request.js';
+import { withinRadius } from '../functions/_lib/matching-standard.js';
+import { runCronTasks } from '../functions/_lib/cron-jobs.js';
+import { readFileSync } from 'node:fs';
 import {
   TOKEN_PURPOSES,
   mintMatchToken,
@@ -350,5 +354,114 @@ describe('matching standard', () => {
     assert.equal(wrong.status, 401);
     const offerWrong = await submitOffer(env, legacyToken, { price_chf: 100 });
     assert.equal(offerWrong.ok, false);
+  });
+
+  it('keeps hourly cron on the old body and offsets matching timers', () => {
+    const worker = readFileSync(new URL('../workers/cron/index.js', import.meta.url), 'utf8');
+    const wrangler = readFileSync(new URL('../workers/cron/wrangler.toml', import.meta.url), 'utf8');
+    assert.match(worker, /\{ dry_run: false \}/);
+    assert.equal(worker.includes('weekly_digest'), false);
+    assert.match(wrangler, /1-59\/5 \* \* \* \*/);
+  });
+
+  it('does not force weekly digests when the hourly body has no tasks', async () => {
+    const env = createEnv();
+    await ensureSchema(env.DB);
+    const result = await runCronTasks(env, { dry_run: true });
+    assert.equal(result.tasks.weekly_digest.skipped, true);
+    assert.equal(Boolean(result.tasks.matching_timers), false);
+  });
+
+  it('returns 409 to the losing Sofortauftrag caller and hides winner contacts', async () => {
+    const env = createEnv();
+    await ensureSchema(env.DB);
+    await seedPartner(env.DB, {
+      slug: 'winner-elektro',
+      company_name: 'Winner Elektro',
+      email: 'winner@example.com',
+      postal_code: '3427',
+      city: 'Utzenstorf',
+      professions: '["elektroinstallateur-efz"]'
+    });
+    await seedPartner(env.DB, {
+      slug: 'loser-elektro',
+      company_name: 'Loser Elektro',
+      email: 'loser@example.com',
+      postal_code: '3400',
+      city: 'Burgdorf',
+      professions: '["elektroinstallateur-efz"]'
+    });
+    const request = await seedRequest(env.DB, {
+      tracking_id: '10031',
+      matching_mode: 'sofortauftrag',
+      profession: 'elektroinstallateur-efz'
+    });
+    await runGeoMatch(env, request, { notify: true });
+    const first = await acceptSofortMatch(env, tokenFromMail(0));
+    const second = await acceptSofortMatch(env, tokenFromMail(1));
+    assert.equal(first.ok, true);
+    assert.equal(second.ok, false);
+    assert.equal(second.status, 409);
+    assert.equal(JSON.stringify(second).includes('lara@example.com'), false);
+    const deals = await env.DB.prepare(`SELECT COUNT(*) AS total FROM deals WHERE request_id = ? AND status IN ('completed','awaiting_subscription')`).bind(request.id).first();
+    assert.equal(Number(deals.total), 1);
+  });
+
+  it('rejects acceptance from a suspended partner', async () => {
+    const env = createEnv();
+    await ensureSchema(env.DB);
+    const partner = await seedPartner(env.DB, {
+      slug: 'suspended-elektro',
+      company_name: 'Suspended Elektro',
+      email: 'suspended@example.com',
+      postal_code: '3427',
+      city: 'Utzenstorf'
+    });
+    const request = await seedRequest(env.DB, { tracking_id: '10032', matching_mode: 'sofortauftrag' });
+    await runGeoMatch(env, request, { notify: true });
+    await env.DB.prepare(`UPDATE partners SET suspended_until = ? WHERE id = ?`)
+      .bind(new Date(Date.now() + 86400000).toISOString(), partner.id)
+      .run();
+    const accepted = await acceptSofortMatch(env, tokenFromMail(0));
+    assert.equal(accepted.ok, false);
+    assert.equal(accepted.status, 403);
+  });
+
+  it('does not treat empty city or canton as a match and falls back to sameServiceRegion', () => {
+    const request = { postal_code: '3427', city: 'Utzenstorf', canton: 'BE', country: 'CH' };
+    assert.equal(withinRadius({ city: '', canton: '', postal_code: '', country: 'CH' }, request, 25), false);
+    assert.equal(withinRadius({ city: 'Utzenstorf', canton: 'BE', postal_code: '3427', country: 'DE' }, request, 25), false);
+    assert.equal(withinRadius({ city: 'Lyssach', canton: 'BE', postal_code: '3421', country: 'CH' }, request, 50), true);
+  });
+
+  it('defaults instant requests to Sofortauftrag and keeps herzensprojekt on the legacy path', () => {
+    const instant = validateInstantRequest({
+      customer_name: 'Lara Muster',
+      customer_email: 'lara@example.com',
+      description: 'Sofortige Hilfe bei tropfendem Wasserhahn'
+    });
+    assert.equal(instant.ok, true);
+    assert.equal(instant.record.matching_mode, 'sofortauftrag');
+    const heart = validateIntake({
+      form_type: 'herzensprojekt',
+      customer_name: 'Lara Muster',
+      customer_email: 'lara@example.com',
+      description: 'Familienhilfe in Utzenstorf bitte'
+    }, { requireSector: false, requireLocation: false });
+    assert.equal(heart.ok, true);
+    assert.equal(heart.record.form_type, 'herzensprojekt');
+    assert.equal(heart.record.matching_mode, '');
+    const homepage = validateIntake({
+      form_type: 'anfrage',
+      type: 'request',
+      sector: 'F',
+      postal_code: '3427',
+      city: 'Utzenstorf',
+      customer_name: 'Lara Muster',
+      customer_email: 'lara@example.com',
+      description: 'Steckdose in der Küche ersetzen'
+    });
+    assert.equal(homepage.record.form_type, 'anfrage');
+    assert.equal(homepage.record.matching_mode, 'offerten');
   });
 });

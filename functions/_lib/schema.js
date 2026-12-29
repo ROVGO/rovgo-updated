@@ -4,7 +4,7 @@
 // schema_meta.schema_version is written only after a successful migration so
 // older live databases never skip needed column additions.
 
-export const SCHEMA_VERSION = '12';
+export const SCHEMA_VERSION = '13';
 
 export const SCHEMA_META_DDL = `CREATE TABLE IF NOT EXISTS schema_meta (
   key TEXT PRIMARY KEY,
@@ -568,6 +568,7 @@ export const INDEX_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_deals_request ON deals(request_id)`,
   `CREATE INDEX IF NOT EXISTS idx_deals_partner ON deals(partner_id)`,
   `CREATE INDEX IF NOT EXISTS idx_deals_status ON deals(status)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS idx_deals_active_request ON deals(request_id) WHERE status IN ('completed', 'awaiting_subscription')`,
   `CREATE INDEX IF NOT EXISTS idx_requests_matching_mode ON requests(matching_mode)`
 ];
 

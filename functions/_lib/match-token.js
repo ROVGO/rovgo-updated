@@ -44,7 +44,8 @@ export const TOKEN_PURPOSES = {
   CUSTOMER_OFFERS: 'customer_offers',
   CUSTOMER_ACCEPT: 'customer_accept',
   DEAL: 'deal_confirm',
-  GATE: 'subscription_gate'
+  GATE: 'subscription_gate',
+  OPT_OUT: 'partner_opt_out'
 };
 
 export async function mintMatchToken(secret, claims) {

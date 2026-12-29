@@ -59,7 +59,9 @@ export function validateIntake(body, options = {}) {
   const agent_name = sanitizeLimited(body.agent_name, 80, '');
   const company_name = sanitizeLimited(body.company_name || body.company, 160, '');
   const recurrence = normalizeRecurrence(body.recurrence || body.frequency || body.wiederholung);
-  const matching_mode = normalizeMatchingMode(body.matching_mode || body.mode || body.flow);
+  const matching_mode = form_type === 'anfrage'
+    ? normalizeMatchingMode(body.matching_mode || body.mode || body.flow)
+    : '';
   const professionResolved = resolveProfession(body.profession || body.beruf);
   const profession = professionResolved ? professionResolved.id : '';
   const remoteRaw = body.remote_service ?? body.remote ?? body.remoteService;
@@ -98,7 +100,7 @@ export function validateIntake(body, options = {}) {
       agent_name,
       company_name,
       recurrence,
-      matching_mode: matching_mode || DEFAULT_MATCHING_MODE,
+      matching_mode: form_type === 'anfrage' ? (matching_mode || DEFAULT_MATCHING_MODE) : '',
       profession,
       remote_service,
       status: 'received'
@@ -107,7 +109,7 @@ export function validateIntake(body, options = {}) {
 }
 
 export async function persistAndNotify(env, record, runtime = {}) {
-  if (record && record.form_type !== 'partner_anmeldung' && !record.matching_mode) {
+  if (record && record.form_type === 'anfrage' && !record.matching_mode) {
     record = { ...record, matching_mode: DEFAULT_MATCHING_MODE };
   }
   if (await isIdentityBanned(env, { email: record.customer_email, phone: record.customer_phone })) {

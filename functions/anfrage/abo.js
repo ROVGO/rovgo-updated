@@ -24,5 +24,6 @@ export async function onRequestGet(context) {
       showContacts: true
     }));
   }
-  return matchingHtml(gatePage(loaded.partner, loaded.stripe_url));
+  const request = await safeFirst(context.env, `SELECT language, lang FROM requests WHERE id = ? LIMIT 1`, [loaded.deal.request_id]);
+  return matchingHtml(gatePage(loaded.partner, loaded.stripe_url, request.row && (request.row.language || request.row.lang)));
 }

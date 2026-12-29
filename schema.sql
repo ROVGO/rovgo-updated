@@ -499,6 +499,7 @@ CREATE INDEX IF NOT EXISTS idx_offers_partner ON offers(partner_id);
 CREATE INDEX IF NOT EXISTS idx_deals_request ON deals(request_id);
 CREATE INDEX IF NOT EXISTS idx_deals_partner ON deals(partner_id);
 CREATE INDEX IF NOT EXISTS idx_deals_status ON deals(status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_deals_active_request ON deals(request_id) WHERE status IN ('completed', 'awaiting_subscription');
 CREATE INDEX IF NOT EXISTS idx_requests_matching_mode ON requests(matching_mode);
 
 INSERT OR IGNORE INTO pricing_config (tier, price_chf, currency) VALUES

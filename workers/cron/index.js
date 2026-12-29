@@ -1,14 +1,3 @@
-const HOURLY_TASKS = [
-  'appointment_reminders',
-  'renewal_hook',
-  'weekly_digest',
-  'leads_nudge',
-  'trial_reminder',
-  'owner_weekly_digest',
-  'escalate_slow_requests',
-  'matching_timers'
-];
-
 export default {
   async scheduled(event, env, ctx) {
     const secret = env && env.CRON_SECRET ? String(env.CRON_SECRET).trim() : '';
@@ -17,17 +6,14 @@ export default {
       return;
     }
     const cron = String((event && event.cron) || '');
-    const matchingOnly = cron === '*/5 * * * *';
+    const matchingOnly = cron === '1-59/5 * * * *';
     const response = await fetch('https://rovgo.ch/api/v1/cron/run', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${secret}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        dry_run: false,
-        tasks: matchingOnly ? ['matching_timers'] : HOURLY_TASKS
-      })
+      body: JSON.stringify(matchingOnly ? { dry_run: false, tasks: ['matching_timers'] } : { dry_run: false })
     });
     const text = await response.text();
     console.log(JSON.stringify({
