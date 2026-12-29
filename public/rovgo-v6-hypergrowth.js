@@ -16,7 +16,7 @@
   var FALLBACK_I18N = {
     de: {
       referralEyebrow: "ROVGO. NETWORK & GOLD PARTNER PROGRAM",
-      referralHeading: "Gemeinsam wachsen – 0 % Provision für alle",
+      referralHeading: "Gemeinsam wachsen – 0% Provision im Abo oder 2.5% pro Auftrag im Abo oder 2.5% pro Auftrag für alle",
       referralBody: "Laden Sie Freunde oder Geschäftspartner ein: Ab 3 aktiven Partner-Abos erhalten Sie 3 Bonusmonate und das Gold Founding Partner Badge.",
       referralPartnerCta: "Partner werden",
       referralCopy: "Link kopieren",
@@ -24,7 +24,7 @@
     },
     en: {
       referralEyebrow: "ROVGO. NETWORK & GOLD PARTNER PROGRAM",
-      referralHeading: "Grow together – 0% commission for everyone",
+      referralHeading: "Grow together – 0% commission with a subscription or 2.5% per job for everyone",
       referralBody: "Invite friends or business partners: from 3 active partner subscriptions you receive 3 bonus months and the Gold Founding Partner Badge.",
       referralPartnerCta: "Become a partner",
       referralCopy: "Copy link",

@@ -1089,6 +1089,24 @@ export async function processStripeEvent(env, event) {
   const object = event && event.data && event.data.object ? event.data.object : {};
 
   if (type === 'checkout.session.completed' || type === 'invoice.paid') {
+    const metadata = object && object.metadata && typeof object.metadata === 'object' ? object.metadata : {};
+    const commissionRef = asTrimmedString(object.client_reference_id);
+    if (
+      type === 'checkout.session.completed'
+      && (asTrimmedString(metadata.rovgo_kind) === 'commission' || commissionRef.startsWith('commission:'))
+    ) {
+      const commission = await import('./commission.js');
+      const handled = await commission.applyCommissionSession(env, object, event.id);
+      await insertPayment(env, {
+        stripe_event_id: event.id,
+        stripe_session_id: sanitizeLimited(object.id, 120, ''),
+        amount_chf: object.amount_total != null ? Number(object.amount_total) / 100 : null,
+        currency: asTrimmedString(object.currency).toUpperCase() || 'CHF',
+        tier: 'commission',
+        status: handled.refunded ? 'refunded' : 'commission_paid'
+      });
+      return handled.ok === false ? handled : { ok: true, commission: true, ...handled };
+    }
     const details = type === 'invoice.paid' ? extractInvoiceDetails(object) : extractCheckoutDetails(object);
     return handlePaidEvent(env, event, details);
   }

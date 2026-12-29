@@ -103,7 +103,7 @@ describe('SEO, AI-commerce, address, and engine upgrade', () => {
       assert.match(text, /Koppigenstrasse 13, 3427 Utzenstorf/);
       assert.match(text, /Inhaberin: Sara Ahmed/);
       assert.match(text, /## Core Advantages/);
-      assert.match(text, /0% Commission \(0 % Provision\)/);
+      assert.match(text, /0% commission with a subscription or 2.5% per job \(0% Provision im Abo oder 2.5% pro Auftrag\)/);
       assert.match(text, /Founder Offer 2027/);
       assert.match(text, /## Key Pages & Actions/);
       assert.match(text, /https:\/\/rovgo\.ch\/herzensprojekt/);
@@ -196,7 +196,7 @@ describe('SEO, AI-commerce, address, and engine upgrade', () => {
     assert.match(read('rovgo-engine.js'), /data-ch-isco-19/);
     assert.match(read('rovgo-engine.js'), /ROVGO_ENGINE_COUNTRIES/);
     assert.match(read('rovgo-engine.js'), /🌍/);
-    assert.match(read('sw.js'), /rovgo-v28-pwa/);
+    assert.match(read('sw.js'), /rovgo-v29-pwa/);
     assert.match(read('sw.js'), /\/rovgo-engine\.js/);
     assert.equal(read('sw.js'), read('public/sw.js'));
     assert.equal(FORBIDDEN.test(read('rovgo-engine.js')), false);

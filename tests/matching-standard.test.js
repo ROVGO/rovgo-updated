@@ -90,6 +90,19 @@ async function seedRequest(db, request) {
     request.remote_service ? 1 : 0,
     request.created_at || new Date().toISOString().slice(0, 19).replace('T', ' ')
   ).run();
+  if (request.subscribe_customer !== false) {
+    await db.prepare(
+      `INSERT OR IGNORE INTO partners (
+        slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country,
+        tier, status, subscription_status, professions, receive_requests, banned
+      ) VALUES (?, ?, ?, ?, '', 'customer', '3427', 'Utzenstorf', 'BE', 'CH', 'tier2_14chf', 'active', 'tier2_14chf', '', 0, 0)`
+    ).bind(
+      `customer-${request.tracking_id}`,
+      request.customer_name || 'Lara Muster',
+      request.customer_name || 'Lara Muster',
+      request.customer_email || 'lara@example.com'
+    ).run();
+  }
   return db.prepare(`SELECT * FROM requests WHERE tracking_id = ?`).bind(request.tracking_id).first();
 }
 
@@ -403,7 +416,7 @@ describe('matching standard', () => {
     assert.equal(second.ok, false);
     assert.equal(second.status, 409);
     assert.equal(JSON.stringify(second).includes('lara@example.com'), false);
-    const deals = await env.DB.prepare(`SELECT COUNT(*) AS total FROM deals WHERE request_id = ? AND status IN ('completed','awaiting_subscription')`).bind(request.id).first();
+    const deals = await env.DB.prepare(`SELECT COUNT(*) AS total FROM deals WHERE request_id = ? AND status IN ('completed','awaiting_subscription','awaiting_commission')`).bind(request.id).first();
     assert.equal(Number(deals.total), 1);
   });
 

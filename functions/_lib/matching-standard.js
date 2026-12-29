@@ -58,6 +58,11 @@ import {
   resolveSector
 } from './platform.js';
 import { scheduleInstantAlerts } from './instant-alerts.js';
+import {
+  ACTIVE_DEAL_STATUS_SQL,
+  isSubscriptionOnlySector,
+  normalizeEarningModel
+} from './earning-models.js';
 
 function lastInsertId(result) {
   const meta = result && result.result && result.result.meta ? result.result.meta : {};
@@ -198,6 +203,9 @@ export function rankStandardPartners(partners, request, limit = NOMINATE_LIMIT) 
 
   scored.sort((left, right) => {
     if (left.fit !== right.fit) return right.fit - left.fit;
+    const leftSub = isActiveSubscriber(left.partner) ? 1 : 0;
+    const rightSub = isActiveSubscriber(right.partner) ? 1 : 0;
+    if (leftSub !== rightSub) return rightSub - leftSub;
     if (left.rating !== right.rating) return right.rating - left.rating;
     const leftKm = left.km == null ? 1e9 : left.km;
     const rightKm = right.km == null ? 1e9 : right.km;
@@ -338,11 +346,21 @@ export async function nominateRound(env, request, { widen = false, notify = true
     sectorMatches(row, request) && !seen.has(Number(row.id)) && professionFit(request, row) > 0
   )));
 
-  const subscribers = rated.filter((row) => isActiveSubscriber(row) && withinRadius(row, request, widen ? RADIUS_WIDE_KM : RADIUS_NEAR_KM));
+  const commissionRound1 = (row) => (
+    !isSubscriptionOnlySector(request.sector || request.category)
+    && normalizeEarningModel(row.earning_model) === 'commission'
+    && Number(row.receive_requests) === 1
+    && !isActiveSubscriber(row)
+  );
+  const subscribers = rated.filter((row) => (
+    (isActiveSubscriber(row) || commissionRound1(row))
+    && withinRadius(row, request, widen ? RADIUS_WIDE_KM : RADIUS_NEAR_KM)
+  ));
   let pool = subscribers;
   if (widen) {
     pool = rated.filter((row) => (
       (isActiveSubscriber(row) && withinRadius(row, request, RADIUS_WIDE_KM))
+      || (commissionRound1(row) && withinRadius(row, request, RADIUS_WIDE_KM))
       || (isOptedInRegistered(row) && !isActiveSubscriber(row) && withinRadius(row, request, RADIUS_WIDE_KM))
     ));
   }
@@ -437,7 +455,7 @@ async function requestAcceptedOrClosed(env, requestId) {
   if (status === 'accepted' || status === 'closed' || status === 'completed') return true;
   const deal = await safeFirst(
     env,
-    `SELECT id FROM deals WHERE request_id = ? AND status IN ('completed', 'awaiting_subscription') LIMIT 1`,
+    `SELECT id FROM deals WHERE request_id = ? AND status IN (${ACTIVE_DEAL_STATUS_SQL}) LIMIT 1`,
     [requestId]
   );
   return Boolean(deal.ok && deal.row);
@@ -450,10 +468,10 @@ function stripeLinkFor(partner) {
   return STRIPE_PAYMENT_LINKS[29];
 }
 
-async function insertDeal(env, { request, partner, offer, mode, status }) {
+async function insertDeal(env, { request, partner, offer, mode, status, fees = {} }) {
   const existing = await safeFirst(
     env,
-    `SELECT * FROM deals WHERE request_id = ? AND status IN ('completed', 'awaiting_subscription') LIMIT 1`,
+    `SELECT * FROM deals WHERE request_id = ? AND status IN (${ACTIVE_DEAL_STATUS_SQL}) LIMIT 1`,
     [request.id]
   );
   if (existing.ok && existing.row) {
@@ -468,29 +486,36 @@ async function insertDeal(env, { request, partner, offer, mode, status }) {
     `INSERT INTO deals (
       reference, request_id, partner_id, offer_id, customer_email, partner_email,
       price_chf, price_kind, price_basis, earliest_date, notice_terms, mode, status,
-      settlement, subscription_deadline
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'direct', ?)`,
+      settlement, subscription_deadline, customer_fee_minor, partner_fee_minor, fee_currency,
+      commission_deadline, basis_note, estimated_hours
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'direct', ?, ?, ?, ?, ?, ?, ?)`,
     [
       request.tracking_id,
       request.id,
       partner.id,
-      offer ? offer.id : null,
+      offer && offer.id ? offer.id : null,
       request.customer_email,
       partner.email,
-      offer ? offer.price_chf : null,
-      offer ? offer.price_kind : null,
-      offer ? offer.price_basis : requestBasis(request),
-      offer ? offer.earliest_date : null,
-      offer ? offer.notice_terms : null,
+      fees.price_chf != null ? fees.price_chf : (offer && offer.price_chf != null ? offer.price_chf : null),
+      (offer && offer.price_kind) || fees.price_kind || null,
+      (offer && offer.price_basis) || fees.price_basis || requestBasis(request),
+      (offer && offer.earliest_date) || null,
+      (offer && offer.notice_terms) || null,
       mode,
       status,
-      status === 'awaiting_subscription' ? sqlitePlusHours(SUBSCRIPTION_GATE_HOURS) : null
+      status === 'awaiting_subscription' ? sqlitePlusHours(SUBSCRIPTION_GATE_HOURS) : null,
+      fees.customer_fee_minor || 0,
+      fees.partner_fee_minor || 0,
+      fees.fee_currency || 'CHF',
+      status === 'awaiting_commission' ? sqlitePlusHours(1) : null,
+      fees.basis_note || null,
+      fees.estimated_hours || null
     ]
   );
   if (!inserted.ok) {
     const winner = await safeFirst(
       env,
-      `SELECT * FROM deals WHERE request_id = ? AND status IN ('completed', 'awaiting_subscription') LIMIT 1`,
+      `SELECT * FROM deals WHERE request_id = ? AND status IN (${ACTIVE_DEAL_STATUS_SQL}) LIMIT 1`,
       [request.id]
     );
     if (winner.ok && winner.row && Number(winner.row.partner_id) !== Number(partner.id)) {
@@ -507,7 +532,7 @@ async function releaseDeal(env, deal, request, partner) {
   const updated = await safeRun(
     env,
     `UPDATE deals SET status = 'completed', completed_at = datetime('now')
-     WHERE id = ? AND status IN ('pending', 'awaiting_subscription')`,
+     WHERE id = ? AND status IN ('pending', 'awaiting_subscription', 'awaiting_commission')`,
     [deal.id]
   );
   if (!updated.ok || changesCount(updated) < 1) {
@@ -578,25 +603,78 @@ async function holdForSubscription(env, deal, request, partner) {
   return { deal, gate_url: url, stripe_url: stripeLinkFor(partner) };
 }
 
-export async function completeDealIfSubscribed(env, request, partner, offer, mode) {
+export async function completeDealIfSubscribed(env, request, partner, offer, mode, extras = {}) {
   if (isPartnerSuspendedOrBanned(partner)) return { ok: false, status: 403, reason: 'suspended' };
-  if (isActiveSubscriber(partner)) {
-    const created = await insertDeal(env, { request, partner, offer, mode, status: 'pending' });
+  const { prepareCommissionDeal, holdForCommission } = await import('./commission.js');
+  const offerLike = offer || (extras.price_chf ? {
+    price_chf: extras.price_chf,
+    price_kind: extras.price_kind || 'fixed',
+    price_basis: extras.price_basis || requestBasis(request),
+    estimated_hours: extras.estimated_hours
+  } : null);
+  const commission = await prepareCommissionDeal(env, { request, partner, offer: offerLike, extras });
+  if (commission.needed && !commission.ok) {
+    return { ok: false, status: commission.status || 400, reason: commission.reason || 'commission' };
+  }
+
+  const partnerNeedsSubscription = !isActiveSubscriber(partner) && (
+    isSubscriptionOnlySector(request.sector || request.category)
+    || normalizeEarningModel(partner.earning_model) !== 'commission'
+  );
+
+  if (partnerNeedsSubscription) {
+    const created = await insertDeal(env, { request, partner, offer: offerLike, mode, status: 'awaiting_subscription' });
     if (!created.ok) return { ok: false, status: created.conflict ? 409 : 500, reason: created.conflict ? 'already' : 'deal' };
     if (created.existed && Number(created.deal.partner_id) !== Number(partner.id)) {
       return { ok: false, status: 409, reason: 'already' };
     }
-    const deal = await releaseDeal(env, created.deal, request, partner);
-    return { ok: true, completed: true, deal };
+    await safeRun(env, `UPDATE requests SET status = 'awaiting_subscription' WHERE id = ?`, [request.id]);
+    const held = await holdForSubscription(env, created.deal, request, partner);
+    return { ok: true, completed: false, gated: true, deal: created.deal, ...held };
   }
-  const created = await insertDeal(env, { request, partner, offer, mode, status: 'awaiting_subscription' });
+
+  if (commission.needed) {
+    const created = await insertDeal(env, {
+      request,
+      partner,
+      offer: offerLike,
+      mode,
+      status: 'awaiting_commission',
+      fees: {
+        price_chf: commission.basis.amount_chf,
+        price_kind: offerLike && offerLike.price_kind,
+        price_basis: commission.basis.basis,
+        customer_fee_minor: commission.customer_fee_minor,
+        partner_fee_minor: commission.partner_fee_minor,
+        fee_currency: commission.fee_currency,
+        basis_note: commission.basis.note,
+        estimated_hours: commission.basis.hours
+      }
+    });
+    if (!created.ok) return { ok: false, status: created.conflict ? 409 : 500, reason: created.conflict ? 'already' : 'deal' };
+    if (created.existed && Number(created.deal.partner_id) !== Number(partner.id)) {
+      return { ok: false, status: 409, reason: 'already' };
+    }
+    await safeRun(env, `UPDATE requests SET status = 'awaiting_commission' WHERE id = ?`, [request.id]);
+    const held = await holdForCommission(env, created.deal, request, partner);
+    return { ok: true, completed: false, commission: true, deal: created.deal, ...held };
+  }
+
+  const created = await insertDeal(env, { request, partner, offer: offerLike, mode, status: 'pending' });
   if (!created.ok) return { ok: false, status: created.conflict ? 409 : 500, reason: created.conflict ? 'already' : 'deal' };
   if (created.existed && Number(created.deal.partner_id) !== Number(partner.id)) {
     return { ok: false, status: 409, reason: 'already' };
   }
-  await safeRun(env, `UPDATE requests SET status = 'awaiting_subscription' WHERE id = ?`, [request.id]);
-  const held = await holdForSubscription(env, created.deal, request, partner);
-  return { ok: true, completed: false, gated: true, deal: created.deal, ...held };
+  const deal = await releaseDeal(env, created.deal, request, partner);
+  return { ok: true, completed: true, deal };
+}
+
+export async function releaseCommissionDeal(env, deal) {
+  const requestRow = await safeFirst(env, `SELECT * FROM requests WHERE id = ? LIMIT 1`, [deal.request_id]);
+  const partnerLookup = await findPartnerRecord(env, deal.partner_id);
+  if (!requestRow.row || !partnerLookup.row) return { ok: false, completed: false };
+  const released = await releaseDeal(env, deal, requestRow.row, partnerLookup.row);
+  return { ok: true, completed: released && released.status === 'completed', deal: released };
 }
 
 export async function completePendingDealsForPartner(env, partner) {
@@ -612,13 +690,44 @@ export async function completePendingDealsForPartner(env, partner) {
     if (Number.isFinite(deadline) && deadline < Date.now()) continue;
     const requestRow = await safeFirst(env, `SELECT * FROM requests WHERE id = ? LIMIT 1`, [deal.request_id]);
     if (!requestRow.ok || !requestRow.row) continue;
+    const offerRow = deal.offer_id
+      ? await safeFirst(env, `SELECT * FROM offers WHERE id = ? LIMIT 1`, [deal.offer_id])
+      : { row: null };
+    const { prepareCommissionDeal, holdForCommission } = await import('./commission.js');
+    const commission = await prepareCommissionDeal(env, {
+      request: requestRow.row,
+      partner,
+      offer: offerRow.row,
+      extras: { price_chf: deal.price_chf, estimated_hours: deal.estimated_hours }
+    });
+    if (commission.needed && !commission.ok) continue;
+    if (commission.needed) {
+      await safeRun(
+        env,
+        `UPDATE deals SET status = 'awaiting_commission', customer_fee_minor = ?, partner_fee_minor = ?,
+                commission_deadline = ?, basis_note = ?, price_chf = COALESCE(price_chf, ?)
+         WHERE id = ? AND status = 'awaiting_subscription'`,
+        [
+          commission.customer_fee_minor,
+          commission.partner_fee_minor,
+          sqlitePlusHours(1),
+          commission.basis.note,
+          commission.basis.amount_chf,
+          deal.id
+        ]
+      );
+      const fresh = await safeFirst(env, `SELECT * FROM deals WHERE id = ? LIMIT 1`, [deal.id]);
+      await holdForCommission(env, fresh.row || deal, requestRow.row, partner);
+      await safeRun(env, `UPDATE requests SET status = 'awaiting_commission' WHERE id = ?`, [deal.request_id]);
+      continue;
+    }
     await releaseDeal(env, deal, requestRow.row, partner);
     completed += 1;
   }
   return { ok: true, completed };
 }
 
-export async function acceptSofortMatch(env, token) {
+export async function acceptSofortMatch(env, token, extras = {}) {
   const loaded = await loadMatchByToken(env, token, TOKEN_PURPOSES.ACCEPT);
   if (!loaded.ok) return loaded;
   const matchRow = await safeFirst(env, `SELECT * FROM matches WHERE id = ? LIMIT 1`, [loaded.payload.match_id]);
@@ -649,7 +758,7 @@ export async function acceptSofortMatch(env, token) {
        )
        AND NOT EXISTS (
          SELECT 1 FROM deals WHERE deals.request_id = matches.request_id
-           AND deals.status IN ('completed', 'awaiting_subscription')
+           AND deals.status IN (${ACTIVE_DEAL_STATUS_SQL})
        )`,
     [match.id, match.token_hash]
   );
@@ -661,7 +770,7 @@ export async function acceptSofortMatch(env, token) {
     return { ok: false, status: 409, reason: 'already' };
   }
 
-  const result = await completeDealIfSubscribed(env, request, partner, null, MATCHING_MODES.SOFORT);
+  const result = await completeDealIfSubscribed(env, request, partner, null, MATCHING_MODES.SOFORT, extras);
   if (!result.ok) return { ok: false, status: result.status || 409, reason: result.reason || 'already' };
   return { ok: true, status: 200, request, partner, ...result };
 }
@@ -696,13 +805,17 @@ export async function submitOffer(env, token, body = {}) {
   const earliest = asTrimmedString(body.earliest_date || body.date).slice(0, 32);
   const note = stripOfferNote(body.note || body.message || '');
   const notice = stripOfferNote(body.notice_terms || body.notice || '').slice(0, 160);
+  const hours = Number(body.estimated_hours || body.hours || 0);
+  if (basis === 'hourly' && (!Number.isFinite(hours) || hours <= 0)) {
+    return { ok: false, status: 400, reason: 'hours' };
+  }
 
   const inserted = await safeRun(
     env,
     `INSERT INTO offers (
-      request_id, partner_id, match_id, price_chf, price_kind, price_basis, earliest_date, note, notice_terms, status, expires_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'submitted', ?)`,
-    [request.id, partner.id, match.id, price, kind, basis, earliest, note, notice, sqlitePlusHours(OFFER_ACCEPT_HOURS)]
+      request_id, partner_id, match_id, price_chf, price_kind, price_basis, earliest_date, note, notice_terms, status, expires_at, estimated_hours
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'submitted', ?, ?)`,
+    [request.id, partner.id, match.id, price, kind, basis, earliest, note, notice, sqlitePlusHours(OFFER_ACCEPT_HOURS), basis === 'hourly' ? hours : null]
   );
   if (!inserted.ok) return { ok: false, status: 409, reason: 'duplicate' };
   await safeRun(env, `UPDATE matches SET status = 'offered', responded_at = datetime('now') WHERE id = ?`, [match.id]);
@@ -756,7 +869,17 @@ export async function listCustomerOffers(env, token) {
      ORDER BY offers.created_at ASC`,
     [request.id]
   );
-  return { ok: true, request, offers: offers.rows || [], secret: loaded.secret };
+  const { commissionMinorFromBasis, formatFee, majorToMinor, partnerRatePercent } = await import('./earning-models.js');
+  const rows = [];
+  for (const offer of offers.rows || []) {
+    const partnerLookup = await findPartnerRecord(env, offer.partner_id);
+    const basisAmount = offer.price_basis === 'hourly' && offer.estimated_hours
+      ? Number(offer.price_chf) * Number(offer.estimated_hours)
+      : Number(offer.price_chf);
+    const fee = formatFee(commissionMinorFromBasis(majorToMinor(basisAmount), partnerRatePercent(partnerLookup.row)));
+    rows.push({ ...offer, fee_preview: fee });
+  }
+  return { ok: true, request, offers: rows, secret: loaded.secret };
 }
 
 export async function acceptCustomerOffer(env, token, offerId) {
@@ -786,7 +909,7 @@ export async function acceptCustomerOffer(env, token, offerId) {
     env,
     `UPDATE offers SET status = 'selected' WHERE id = ? AND status = 'submitted'
        AND NOT EXISTS (
-         SELECT 1 FROM deals WHERE request_id = ? AND status IN ('completed', 'awaiting_subscription')
+         SELECT 1 FROM deals WHERE request_id = ? AND status IN (${ACTIVE_DEAL_STATUS_SQL})
        )`,
     [offer.id, request.id]
   );
@@ -854,6 +977,18 @@ export async function evaluateRequestDeadlines(env, request, { notify = true, no
   const status = asTrimmedString(request.status).toLowerCase();
   if (status === 'accepted' || status === 'closed' || status === 'completed') return { ok: true, skipped: true };
 
+  const commissionDeal = await safeFirst(
+    env,
+    `SELECT * FROM deals WHERE request_id = ? AND status = 'awaiting_commission' LIMIT 1`,
+    [request.id]
+  );
+  if (commissionDeal.ok && commissionDeal.row) {
+    const { expireCommissionDeals, lazyVerifyDealSessions } = await import('./commission.js');
+    await lazyVerifyDealSessions(env, commissionDeal.row);
+    await expireCommissionDeals(env, { now });
+    return { ok: true, gated: true };
+  }
+
   const pendingDeal = await safeFirst(
     env,
     `SELECT * FROM deals WHERE request_id = ? AND status = 'awaiting_subscription' LIMIT 1`,
@@ -919,11 +1054,15 @@ export async function runMatchingTimers(env, { dryRun = false, now = Date.now() 
     env,
     `SELECT * FROM requests
      WHERE matching_mode IN ('offerten', 'sofortauftrag')
-       AND status IN ('received', 'open', 'matching', 'awaiting_subscription')
+       AND status IN ('received', 'open', 'matching', 'awaiting_subscription', 'awaiting_commission')
      ORDER BY created_at ASC
      LIMIT 50`
   );
   const results = [];
+  if (!dryRun) {
+    const { expireCommissionDeals } = await import('./commission.js');
+    await expireCommissionDeals(env, { now });
+  }
   for (const request of open.rows || []) {
     if (!dryRun) await evaluateRequestDeadlines(env, request, { notify: true, now });
     results.push({ request_id: request.id, tracking_id: request.tracking_id });

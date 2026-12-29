@@ -240,7 +240,7 @@ describe('feature 4 MCP instant tools and llms.txt', () => {
     const estimateBody = await estimate.json();
     const quote = estimateBody.result.structuredContent;
     assert.equal(quote.binding, false);
-    assert.equal(quote.commission, '0% Provision');
+    assert.equal(quote.commission, '0% Provision im Abo oder 2.5% pro Auftrag');
     assert.ok(quote.range_chf.min > 0);
     assert.equal(quote.submit.mcp_tool, 'create_instant_request');
 
@@ -423,7 +423,7 @@ describe('feature 7 partner ROI calculator', () => {
     assert.equal(html, readFileSync(join(ROOT, 'public/partner-werden.html'), 'utf8'));
     assert.match(html, /id="dealValue"[^>]*type="range"[^>]*min="200"[^>]*max="10000"/);
     assert.match(html, /id="dealsPerMonth"[^>]*type="range"[^>]*min="1"[^>]*max="40"/);
-    assert.match(html, /0% Provision/);
+    assert.match(html, /0% Provision im Abo oder 2.5% pro Auftrag/);
     assert.match(html, /calcYear/);
     assert.equal(/\b(competitor|vergleich mit|compared with)\b/i.test(html), false);
     for (const lang of ['de', 'fr', 'it', 'en']) {

@@ -26,7 +26,7 @@
   "protocolVersion": "2024-11-05",
   "headquarters": "3427 Utzenstorf, Switzerland",
   "contact_email": "info@rovgo.ch",
-  "commission": "0% commission",
+  "commission": "0% commission with a subscription or 2.5% per job",
   "sectors": 23,
   "languages": 20,
   "geo_pricing_chf": [29, 14, 7],
@@ -34,7 +34,7 @@
   "tools": [
     {
       "name": "get_platform_info",
-      "description": "Return ROVGO.CH platform facts: 23 sectors, 20 languages, 0% commission, geo-pricing 29/14/7 CHF, and headquarters in 3427 Utzenstorf, Switzerland."
+      "description": "Return ROVGO.CH platform facts: 23 sectors, 20 languages, 0% commission with a subscription or 2.5% per job, geo-pricing 29/14/7 CHF, and headquarters in 3427 Utzenstorf, Switzerland."
     },
     {
       "name": "search_catalog",
@@ -58,7 +58,7 @@
     },
     {
       "name": "get_instant_estimate",
-      "description": "Return a non-binding Swiss market estimate range, 0% Provision guarantee, and submission instructions."
+      "description": "Return a non-binding Swiss market estimate range, 0% Provision im Abo oder 2.5% pro Auftrag guarantee, and submission instructions."
     },
     {
       "name": "get_request_status",

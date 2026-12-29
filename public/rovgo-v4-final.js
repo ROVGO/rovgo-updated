@@ -30,8 +30,8 @@
 
   var I18N = {
     de: {
-      savingsTitle: "0 % Provision – Ihr voller Betrag",
-      savingsLead: "ROVGO. berechnet 0 % Provision. Der Auftragswert bleibt vollständig bei Ihnen.",
+      savingsTitle: "0% Provision im Abo oder 2.5% pro Auftrag im Abo oder 2.5% pro Auftrag – Ihr voller Betrag",
+      savingsLead: "ROVGO. berechnet 0% Provision im Abo oder 2.5% pro Auftrag im Abo oder 2.5% pro Auftrag. Der Auftragswert bleibt vollständig bei Ihnen.",
       savingsLabel: "Auftragswert (CHF)",
       savingsCommission: "ROVGO. Provision",
       savingsKeep: "Dein voller Betrag",
@@ -51,8 +51,8 @@
       aiAssistDone: "Beschreibung strukturiert."
     },
     en: {
-      savingsTitle: "0% commission — you keep the full amount",
-      savingsLead: "ROVGO. charges 0% commission. You keep 100% of the order value.",
+      savingsTitle: "0% commission with a subscription or 2.5% per job — you keep the full amount",
+      savingsLead: "ROVGO. charges 0% commission with a subscription or 2.5% per job. You keep 100% of the order value.",
       savingsLabel: "Order value (CHF)",
       savingsCommission: "ROVGO. Commission",
       savingsKeep: "You keep 100%",

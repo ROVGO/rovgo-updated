@@ -35,7 +35,7 @@ describe('PWA preview fixes', () => {
     const css = read('rovgo-ds.css');
     const index = read('index.html');
     assert.equal(css, read('public/rovgo-ds.css'));
-    assert.match(css, /\.tri-tagline-zero \{ white-space: nowrap; \}/);
+    assert.match(css, /\.tri-tagline-zero \{ white-space: normal; \}/);
     assert.match(index, /class="tri-tagline-red tri-tagline-zero"/);
     assert.match(css, /#headerSignupCta \{ display: none !important; \}/);
     assert.match(css, /\.rovgo-mark \{/);
@@ -96,8 +96,8 @@ describe('PWA preview fixes', () => {
     assert.match(css, /accent-color: #E60000;/);
     assert.match(css, /\.prefer-row \{[\s\S]*grid-column: 1 \/ -1;/);
     assert.match(index, /<\/div>\s*<label class="prefer-row">/);
-    assert.match(index, /rovgo-ds\.css\?v=20261229m/);
-    assert.match(read('sw.js'), /rovgo-v28-pwa/);
+    assert.match(index, /rovgo-ds\.css\?v=20261229v/);
+    assert.match(read('sw.js'), /rovgo-v29-pwa/);
     assert.match(read('rovgo-homepage.js'), /\[A-Z\]\[A-Za-z0-9\+\]/);
     assert.match(read('rovgo-homepage.js'), /rovgo-brand rovgo-brand-text/);
     assert.match(read('rovgo-ds.css'), /\.rovgo-brand-text \{[\s\S]*color: #E60000 !important;/);

@@ -50,6 +50,9 @@ export async function onRequestPost(context) {
   if (accepted.gated) {
     return matchingHtml(statusPage(accepted.request, copy.t.yourOffers, copy.t.gate));
   }
+  if (accepted.commission) {
+    return matchingHtml(statusPage(accepted.request, copy.t.feeTitle, copy.t.feeWait));
+  }
   return matchingHtml(confirmationPage({
     request: accepted.request,
     partner: accepted.partner,

@@ -23,11 +23,11 @@
   var I18N = {
     de: {
       shareLabel: "ROVGO. teilen",
-      shareText: "Entdecke ROVGO. – Schweizer KI-Marktplatz mit 0 % Provision."
+      shareText: "Entdecke ROVGO. – Schweizer KI-Marktplatz mit 0% Provision im Abo oder 2.5% pro Auftrag im Abo oder 2.5% pro Auftrag."
     },
     en: {
       shareLabel: "Share ROVGO.",
-      shareText: "Discover ROVGO. — Swiss AI marketplace with 0% commission."
+      shareText: "Discover ROVGO. — Swiss AI marketplace with 0% commission with a subscription or 2.5% per job."
     },
     fr: {
       shareLabel: "Partager ROVGO.",

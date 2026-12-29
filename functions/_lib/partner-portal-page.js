@@ -94,6 +94,11 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
           <label for="professions">Berufe (EFZ / EBA)</label>
           <input id="professions" placeholder="z. B. Elektroinstallateur/in EFZ" />
           <label class="consent"><input id="receiveRequests" type="checkbox" /> Anfragen erhalten, auch ohne aktives Abonnement</label>
+          <label for="earningModel">Vergütungsmodell</label>
+          <select id="earningModel">
+            <option value="subscription">Abo ohne Provision</option>
+            <option value="commission">2.5% Provision pro Auftrag</option>
+          </select>
           <p><button type="submit">Profil speichern</button></p>
           <p class="ok hidden" id="profileOk"></p>
           <p class="error hidden" id="profileError"></p>
@@ -242,6 +247,7 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
       document.getElementById("alertsEnabled").checked = Boolean(partner.instant_alerts_enabled);
       if (document.getElementById("professions")) document.getElementById("professions").value = partner.professions || "";
       if (document.getElementById("receiveRequests")) document.getElementById("receiveRequests").checked = Boolean(partner.receive_requests);
+      if (document.getElementById("earningModel")) document.getElementById("earningModel").value = partner.earning_model === "commission" ? "commission" : "subscription";
     }
     function toIso(value) {
       if (!value) return "";
@@ -343,7 +349,8 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
           city: document.getElementById("city").value,
           postal_code: document.getElementById("postal").value,
           professions: document.getElementById("professions").value,
-          receive_requests: document.getElementById("receiveRequests").checked
+          receive_requests: document.getElementById("receiveRequests").checked,
+          earning_model: document.getElementById("earningModel") ? document.getElementById("earningModel").value : "subscription"
         })
       });
       if (!response.ok) {

@@ -86,6 +86,11 @@ export function confirmAcceptPage(request, token) {
       <p>${escapeHtml(summary)}</p>
       <form method="post" action="/api/v1/match?action=accept">
         <input type="hidden" name="token" value="${escapeHtml(token)}">
+        <label>${escapeHtml(copy.t.price)}</label>
+        <input name="price_chf" type="number" min="1" step="0.05" required>
+        <label>${escapeHtml(copy.t.hours)}</label>
+        <input name="estimated_hours" type="number" min="0.25" step="0.25">
+        <p class="muted">${escapeHtml(copy.t.feeRule)}</p>
         <p><button type="submit">${escapeHtml(copy.t.confirmAccept)}</button></p>
       </form>`
   });
@@ -116,6 +121,9 @@ export function offerFormPage(request, token) {
           <option value="monthly"${basis === 'monthly' ? ' selected' : ''}>${escapeHtml(copy.t.monthly)}</option>
           <option value="hourly"${basis === 'hourly' ? ' selected' : ''}>${escapeHtml(copy.t.hourly)}</option>
         </select>
+        <label>${escapeHtml(copy.t.hours)}</label>
+        <input name="estimated_hours" type="number" min="0.25" step="0.25">
+        <p class="muted">${escapeHtml(copy.t.feeRule)}</p>
         <label>${escapeHtml(copy.t.earliest)}</label>
         <input name="earliest_date" type="date">
         ${recurring ? `<label>${escapeHtml(copy.t.notice)}</label><input name="notice_terms" maxlength="160">` : ''}
@@ -133,6 +141,7 @@ export function offersListPage(request, offers, token) {
     return `<article class="card">
       <p><strong>${escapeHtml(offer.company_name || copy.t.provider)}</strong></p>
       <p class="line">${ltr(`CHF ${offer.price_chf}`)} · ${escapeHtml(kind)} · ${escapeHtml(copy.t[offer.price_basis] || offer.price_basis || '')}</p>
+      ${offer.fee_preview ? `<p class="line">${escapeHtml(copy.t.feeTitle)}: ${escapeHtml(offer.fee_preview)}</p>` : ''}
       <p class="line">${escapeHtml(copy.t.earliest)}: ${ltr(formatDate(offer.earliest_date) || '-')}</p>
       ${offer.note ? `<p>${escapeHtml(offer.note)}</p>` : ''}
       <form method="post">
@@ -183,6 +192,31 @@ export function confirmationPage({ request, partner, deal, showContacts }) {
       <p class="muted">${escapeHtml(copy.t.commission)}</p>
       <p class="no-print"><button type="button" onclick="window.print()">${escapeHtml(copy.t.print)}</button></p>`
   });
+}
+
+export function feePage({ request, deal, side, token, paid }) {
+  const copy = matchingCopy(request && (request.language || request.lang));
+  const fee = side === 'customer' ? deal.customer_fee_minor : deal.partner_fee_minor;
+  const already = side === 'customer' ? Number(deal.customer_paid) === 1 : Number(deal.partner_paid) === 1;
+  const done = deal.status === 'completed';
+  return layout({
+    lang: copy.lang,
+    dir: copy.dir,
+    title: `ROVGO. · ${copy.t.feeTitle}`,
+    body: `<h1>${escapeHtml(copy.t.feeTitle)}</h1>
+      <p>${escapeHtml(copy.t.summary)} · ${ltr(request.tracking_id || '')}</p>
+      <p>${escapeHtml(copy.t.feeLead)} <strong>${escapeHtml(formatFeeSafe(fee))}</strong></p>
+      <p class="muted">${escapeHtml(copy.t.feeBasis)}: ${escapeHtml(copy.t[deal.price_basis] || deal.basis_note || '')}${deal.estimated_hours ? ` · ${escapeHtml(String(deal.estimated_hours))} h` : ''} · CHF ${escapeHtml(String(deal.price_chf || ''))}</p>
+      <p class="muted">${escapeHtml(copy.t.feeRule)}</p>
+      ${done ? `<p>${escapeHtml(copy.t.confirmThanks)}</p>` : already || paid ? `<p>${escapeHtml(copy.t.feeWait)}</p>` : `<form method="post">
+        <input type="hidden" name="token" value="${escapeHtml(token)}">
+        <p><button type="submit">${escapeHtml(copy.t.feePay)}</button></p>
+      </form>`}`
+  });
+}
+
+function formatFeeSafe(minor) {
+  return `CHF ${((Number(minor) || 0) / 100).toFixed(2)}`;
 }
 
 export function gatePage(partner, stripeUrl, lang) {

@@ -44,14 +44,21 @@ export async function onRequestPost(context) {
   if (String(url.searchParams.get('action') || '').toLowerCase() === 'accept') {
     const contentType = String(context.request.headers.get('content-type') || '');
     let token = url.searchParams.get('token') || '';
+    let extras = {};
     if (contentType.includes('application/json')) {
       const body = await readJsonBody(context.request);
       token = (body && body.token) || token;
+      extras = body || {};
     } else {
       const form = await context.request.formData().catch(() => null);
       token = (form && form.get('token')) || token;
+      extras = {
+        price_chf: form && form.get('price_chf'),
+        estimated_hours: form && form.get('estimated_hours'),
+        price_basis: form && form.get('price_basis')
+      };
     }
-    const accepted = await acceptMatchToken(context.env, token);
+    const accepted = await acceptMatchToken(context.env, token, extras);
     return matchHtmlResponse(accepted.html, accepted.status);
   }
 

@@ -25,7 +25,7 @@ const CONTENT_SECURITY_POLICY = [
   "manifest-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self' https://api.web3forms.com https://buy.stripe.com",
+  "form-action 'self' https://api.web3forms.com https://buy.stripe.com https://checkout.stripe.com",
   "frame-ancestors 'self'",
   'upgrade-insecure-requests'
 ].join('; ');

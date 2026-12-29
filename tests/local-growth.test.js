@@ -464,7 +464,7 @@ describe('local landing pages, sitemap, cache, and IndexNow', () => {
     assert.equal(ok.status, 200);
     assert.match(html, /<title>Reinigung in Bern \| ROVGO<\/title>/);
     assert.match(html, /rel="canonical" href="https:\/\/rovgo.ch\/reinigung-bern"/);
-    assert.match(html, /0% Provision/);
+    assert.match(html, /0% Provision im Abo oder 2.5% pro Auftrag/);
     assert.match(html, /Sofort anfragen/);
     assert.match(html, /application\/ld\+json/);
     assert.match(html, /ROVGO<span class="rovgo-square"/);

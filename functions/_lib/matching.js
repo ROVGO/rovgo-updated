@@ -393,8 +393,8 @@ function confirmationHtml({ request, partner, lang }) {
     <p><strong>${de ? 'Ort' : 'Location'}:</strong> ${escapeHtml([request.postal_code, request.city].filter(Boolean).join(' ') || '-')}</p>
     <p><strong>${de ? 'Beschreibung' : 'Description'}:</strong><br>${escapeHtml(request.description || '-')}</p>
     <p class="muted">${de
-      ? 'ROVGO arbeitet mit 0% Provision. Der erste Abschluss ist gratis. Datenbearbeitung nach Schweizer nDSG / FADP.'
-      : 'ROVGO charges 0% commission. The first deal is free. Data is processed under Swiss nDSG / FADP.'}</p>
+      ? 'ROVGO arbeitet mit 0% Provision im Abo oder 2.5% pro Auftrag. Der erste Abschluss ist gratis. Datenbearbeitung nach Schweizer nDSG / FADP.'
+      : 'ROVGO charges 0% commission with a subscription or 2.5% per job. The first deal is free. Data is processed under Swiss nDSG / FADP.'}</p>
     <p><a href="https://rovgo.ch/">rovgo.ch</a> · <a href="mailto:info@rovgo.ch">info@rovgo.ch</a></p>
   `;
   return htmlPage({
@@ -453,7 +453,7 @@ export async function previewMatchToken(env, token) {
   return { status: 200, html: confirmAcceptPage(requestLookup.row, token) };
 }
 
-export async function acceptMatchToken(env, token) {
+export async function acceptMatchToken(env, token, extras = {}) {
   const secretCheck = requireMatchTokenSecret(env);
   if (!secretCheck.ok) {
     return {
@@ -550,7 +550,7 @@ export async function acceptMatchToken(env, token) {
         html: statusHtml({ heading: 'Ungültiger Link', message: 'Dieser Annahmelink ist ungültig.' })
       };
     }
-    const accepted = await acceptSofortMatch(env, token);
+    const accepted = await acceptSofortMatch(env, token, extras);
     if (!accepted.ok) {
       return {
         status: accepted.status || 409,
@@ -558,6 +558,10 @@ export async function acceptMatchToken(env, token) {
           heading: accepted.status === 409 ? 'Bereits vergeben' : 'Ungültiger Link',
           message: accepted.reason === 'suspended'
             ? 'Dieses Partnerkonto kann derzeit keine Aufträge annehmen.'
+            : accepted.reason === 'price' || accepted.reason === 'hours'
+            ? 'Bitte geben Sie den vereinbarten Preis an, bevor die Annahme gilt.'
+            : accepted.reason === 'stripe_key'
+            ? 'Die Provisionszahlung ist derzeit nicht verfügbar.'
             : accepted.status === 409
             ? 'Dieser Auftrag wurde bereits von einem anderen ROVGO-Partner angenommen.'
             : 'Dieser Annahmelink ist ungültig.',
@@ -572,9 +576,24 @@ export async function acceptMatchToken(env, token) {
         html: gatePage(accepted.partner, accepted.stripe_url, request.language || request.lang)
       };
     }
+    if (accepted.commission) {
+      const { statusPage } = await import('./matching-pages.js');
+      const { matchingCopy } = await import('./matching-copy.js');
+      const copy = matchingCopy(request.language || request.lang);
+      return {
+        status: 200,
+        html: statusPage(request, copy.t.feeTitle, copy.t.feeWait)
+      };
+    }
+    const { confirmationPage } = await import('./matching-pages.js');
     return {
       status: 200,
-      html: confirmationHtml({ request: accepted.request, partner: accepted.partner, lang }),
+      html: confirmationPage({
+        request: accepted.request,
+        partner: accepted.partner,
+        deal: accepted.deal || { reference: request.tracking_id },
+        showContacts: Boolean(accepted.completed)
+      }),
       accepted: true,
       tracking_id: request.tracking_id
     };
