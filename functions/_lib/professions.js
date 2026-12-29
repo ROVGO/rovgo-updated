@@ -1111,7 +1111,7 @@ const TASK_PROFESSIONS = [
   { id: "sanitaerinstallateur-efz", words: ["wasserhahn", "tropft", "tropfend", "klempner", "sanitaer", "rohrbruch", "robinet", "fuite", "plombier", "rubinetto", "perdita", "idraulico", "plumber", "leaking", "leak", "tap", "faucet", "سباك", "صنبور", "تسرب", "يسرب"] },
   { id: "elektroinstallateur-efz", words: ["steckdose", "elektriker", "stromausfall", "prise", "electricien", "presa", "elettricista", "socket", "outlet", "electrician", "كهربائي", "مقبس"] },
   { id: "gebaeudereiniger-efz", words: ["endreinigung", "wohnungsreinigung", "reinigung", "putzen", "nettoyage", "menage", "pulizia", "pulizie", "cleaning", "clean", "تنظيف", "نظافة"] },
-  { id: "fachmann-umzug", words: ["umzug", "zugeln", "demenagement", "demenager", "trasloco", "moving", "move out", "relocation", "mudanza", "انتقال", "نقل عفش"] },
+  { id: "fachmann-umzug", words: ["umzug", "umziehen", "zugeln", "demenagement", "demenager", "trasloco", "traslocare", "moving", "move out", "relocation", "mudanza", "انتقال", "نقل عفش"] },
   { id: "gaertner-efz", words: ["garten", "rasen", "hecke", "jardin", "giardino", "garden", "lawn", "hedge", "حديقة", "بستاني"] },
   { id: "treuhand-kaufmann", words: ["steuererklarung", "steuer", "treuhand", "declaration", "impots", "dichiarazione", "tasse", "tax return", "taxes", "accounting", "ضريبة", "اقرار ضريبي", "محاسبة"] },
   { id: "informatiker-efz", words: ["website", "webseite", "homepage", "site web", "sito web", "software", "informatik", "موقع", "برمجة"] },

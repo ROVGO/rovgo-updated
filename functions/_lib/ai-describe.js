@@ -158,7 +158,23 @@ function parseAiPayload(result) {
   if (!text) return null;
   const parsed = extractJsonObject(text);
   if (parsed) return parsed;
-  if (text.startsWith('{')) return null;
+  if (text.includes('{')) {
+    const pick = (key) => {
+      const match = text.match(new RegExp(`"${key}"\\s*:\\s*"((?:\\\\.|[^"\\\\])*)"`));
+      return match ? match[1] : '';
+    };
+    const scope = pick('scope');
+    if (scope) {
+      return {
+        sector: pick('sector'),
+        profession: pick('profession'),
+        scope,
+        location: pick('location'),
+        timing: pick('timing')
+      };
+    }
+    return null;
+  }
   return { description: text };
 }
 
@@ -272,7 +288,7 @@ async function rewriteWithWorkersAi(env, payload) {
       { role: 'system', content: `You extract structured Swiss service requests. Write customer-facing fields in ${languageName}. Reply with JSON only.` },
       { role: 'user', content: prompt }
     ],
-    max_tokens: 280,
+    max_tokens: 500,
     temperature: 0,
     response_format: {
       type: 'json_schema',
