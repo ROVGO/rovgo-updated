@@ -5,15 +5,24 @@ import { LANGUAGES, LANGUAGE_SET, SECTORS, asTrimmedString, sanitizeLang, saniti
 
 export const AI_DESCRIBE_MAX_CHARS = 2000;
 export const AI_DESCRIBE_TIMEOUT_MS = 12000;
-export const AI_DESCRIBE_MODEL = '@cf/zai-org/glm-4.7-flash';
-// glm-4.7-flash: about 5,500 neurons/M input and 36,400 neurons/M output.
-// A catalog prompt is roughly 1,800 input + 280 output tokens, about 20 neurons.
-// 400 calls stay near 8,000 neurons, inside the 10,000 free daily allocation.
-export const AI_DESCRIBE_DAILY_CAP = 400;
+export const AI_DESCRIBE_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+export const AI_DESCRIBE_FALLBACK_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast';
+// gemma-4-26b: about 9,091 neurons/M input and 27,273 neurons/M output.
+// A catalog prompt is roughly 2,200 input + 180 output tokens, about 25 neurons.
+// 280 calls stay near 7,000 neurons, inside the 10,000 free daily allocation.
+export const AI_DESCRIBE_DAILY_CAP = 280;
+export const AI_DESCRIBE_IP_DAILY_CAP = 20;
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS = 12;
 const memoryStore = globalThis.__rovgoAiDescribeRateLimit || (globalThis.__rovgoAiDescribeRateLimit = new Map());
+
+const LANGUAGE_NAMES = {
+  de: 'German', en: 'English', fr: 'French', it: 'Italian', es: 'Spanish', ar: 'Arabic',
+  pt: 'Portuguese', tr: 'Turkish', nl: 'Dutch', pl: 'Polish', ru: 'Russian', uk: 'Ukrainian',
+  zh: 'Chinese', ja: 'Japanese', ko: 'Korean', hi: 'Hindi', sv: 'Swedish', el: 'Greek',
+  sq: 'Albanian', id: 'Indonesian'
+};
 
 const COPY = {
   de: { scope: 'Umfang', location: 'Ort / PLZ', timing: 'Zeitpunkt / Anforderungen', country: 'Land' },
@@ -104,12 +113,9 @@ export function formatDescribeFallback({ text, lang, country, plz, currentSector
   const countryCode = asTrimmedString(country).toUpperCase().slice(0, 8);
   const timing = extractTiming(original);
   const locationParts = [postal, countryCode].filter(Boolean);
-  const lines = [
-    `${labels.scope}: ${original}`,
-    `${labels.location}: ${locationParts.join(' · ') || '—'}`,
-    `${labels.timing}: ${timing || '—'}`,
-    original
-  ];
+  const lines = [`${labels.scope}: ${original}`];
+  if (locationParts.length) lines.push(`${labels.location}: ${locationParts.join(' · ')}`);
+  if (timing) lines.push(`${labels.timing}: ${timing}`);
   const suggestion = suggestSector(original, currentSector);
   const profession = suggestProfessionFromText(original, suggestion.suggestedSector);
   return {
@@ -156,82 +162,142 @@ function utcDayKey(now = Date.now()) {
   return new Date(now).toISOString().slice(0, 10);
 }
 
-export async function consumeAiDailyBudget(env, now = Date.now()) {
-  // Preview has the AI binding and no D1. Production has D1, so a D1 error fails closed.
+async function incrementCappedCounter(env, key, cap, now) {
+  const inserted = await safeRun(
+    env,
+    `INSERT OR IGNORE INTO rate_limits (key, count, window_start) VALUES (?, 0, ?)`,
+    [key, now]
+  );
+  if (!inserted.ok) return { ok: false, allowed: false };
+  const updated = await safeRun(
+    env,
+    `UPDATE rate_limits SET count = count + 1, window_start = ? WHERE key = ? AND count < ?`,
+    [now, key, cap]
+  );
+  if (!updated.ok) return { ok: false, allowed: false };
+  const changes = updated.result && updated.result.meta ? Number(updated.result.meta.changes) : NaN;
+  if (Number.isFinite(changes)) return { ok: true, allowed: changes > 0 };
+  const row = await safeFirst(env, 'SELECT count FROM rate_limits WHERE key = ? LIMIT 1', [key]);
+  if (!row.ok || !row.row) return { ok: false, allowed: false };
+  return { ok: true, allowed: Number(row.row.count) <= cap };
+}
+
+export async function consumeAiDailyBudget(env, now = Date.now(), ip = '') {
+  // Preview has the AI binding and no D1. Production has D1, so a counter error fails closed.
   if (!hasDb(env)) return { allowed: true, remaining: AI_DESCRIBE_DAILY_CAP, tracked: false };
   try {
-    const schema = await ensureSchemaForEnv(env);
-    if (!schema || schema.ok === false) return { allowed: false, remaining: 0 };
-    const key = `ai-describe:day:${utcDayKey(now)}`;
-    const existing = await safeFirst(env, 'SELECT count, window_start FROM rate_limits WHERE key = ? LIMIT 1', [key]);
-    if (!existing.ok) return { allowed: false, remaining: 0 };
-    const count = existing.row ? Number(existing.row.count) || 0 : 0;
-    if (count >= AI_DESCRIBE_DAILY_CAP) return { allowed: false, remaining: 0 };
-    const next = count + 1;
-    const write = await safeRun(
-      env,
-      `INSERT INTO rate_limits (key, count, window_start) VALUES (?, ?, ?)
-       ON CONFLICT(key) DO UPDATE SET count = excluded.count, window_start = excluded.window_start`,
-      [key, next, now]
-    );
-    if (!write.ok) return { allowed: false, remaining: 0 };
-    return { allowed: true, remaining: Math.max(0, AI_DESCRIBE_DAILY_CAP - next), tracked: true };
+    // Schema ensure is best-effort. A cached or partial result must not disable AI by itself.
+    await ensureSchemaForEnv(env);
+    const day = utcDayKey(now);
+    const global = await incrementCappedCounter(env, `ai-describe:day:${day}`, AI_DESCRIBE_DAILY_CAP, now);
+    if (!global.ok) return { allowed: false, remaining: 0 };
+    if (!global.allowed) return { allowed: false, remaining: 0 };
+    if (ip) {
+      const perIp = await incrementCappedCounter(env, `ai-describe:ip:${day}:${ip}`, AI_DESCRIBE_IP_DAILY_CAP, now);
+      if (!perIp.ok) return { allowed: false, remaining: 0 };
+      if (!perIp.allowed) return { allowed: false, remaining: 0, ip_limited: true };
+    }
+    return { allowed: true, remaining: AI_DESCRIBE_DAILY_CAP, tracked: true };
   } catch {
     return { allowed: false, remaining: 0 };
   }
 }
 
+function assembleDescription(parsed, payload) {
+  const labels = copyFor(payload.lang);
+  let scope = asTrimmedString(parsed.scope);
+  let location = asTrimmedString(parsed.location);
+  let timing = asTrimmedString(parsed.timing);
+  if (!scope && parsed.description) {
+    const raw = String(parsed.description);
+    const glued = raw
+      .replace(labels.location, `\n${labels.location}`)
+      .replace(labels.timing, `\n${labels.timing}`);
+    const scopeMatch = glued.match(new RegExp(`${labels.scope}:\\s*([^\\n]+)`));
+    const locationMatch = glued.match(new RegExp(`${labels.location}:\\s*([^\\n]+)`));
+    const timingMatch = glued.match(new RegExp(`${labels.timing}:\\s*([^\\n]*)`));
+    scope = asTrimmedString(scopeMatch ? scopeMatch[1] : raw);
+    location = location || asTrimmedString(locationMatch ? locationMatch[1] : '');
+    timing = timing || asTrimmedString(timingMatch ? timingMatch[1] : '');
+  }
+  if (!location) location = [payload.plz, payload.country].filter(Boolean).join(', ');
+  const lines = [];
+  if (scope) lines.push(`${labels.scope}: ${scope}`);
+  if (location) lines.push(`${labels.location}: ${location}`);
+  if (timing) lines.push(`${labels.timing}: ${timing}`);
+  return lines.join('\n');
+}
+
+function resolveAiProfession(raw, text, sectorKey) {
+  const direct = resolveProfession(raw);
+  if (direct && (!sectorKey || direct.noga === sectorKey || direct.id === 'individuelle-projekte')) return direct;
+  return suggestProfessionFromText(text, sectorKey) || direct || null;
+}
+
 async function rewriteWithWorkersAi(env, payload) {
   if (!env || !env.AI || typeof env.AI.run !== 'function') return null;
-  const labels = copyFor(payload.lang);
+  const languageName = LANGUAGE_NAMES[payload.lang] || 'German';
   const sectorCatalog = SECTORS.map((sector) => `${sector.key}: ${sector.name}`).join('; ');
-  const professionCatalog = PROFESSIONS.map((job) => `${job.noga} | ${job.title}`).join('; ');
+  const professionCatalog = PROFESSIONS.map((job) => `${job.id} = ${job.noga} ${job.title}`).join('; ');
+  const professionIds = PROFESSIONS.map((job) => job.id).concat(['']);
   const prompt = [
     'Structure one customer service request. Return JSON only.',
-    'Keep every original detail. Do not invent facts, prices, or professions.',
-    `Write description in language code ${payload.lang}.`,
+    'Keep every original detail. Do not invent facts, prices, or profession ids.',
+    `Write scope, location, and timing in ${languageName}.`,
+    'scope is the work itself. location is the place. timing is when or special requirements. Use an empty string when a field was not given.',
     `sector must be one of these keys: ${sectorCatalog}.`,
-    'profession must be copied exactly from this official list, or be an empty string if none fits:',
-    professionCatalog,
-    `description must use these headings: ${labels.scope}, ${labels.location}, ${labels.timing}.`,
+    'profession must be the catalog id of the trade that would normally do this job.',
+    'Examples: painting a room -> maler-efz; a leaking tap -> sanitaerinstallateur-efz; a broken socket -> elektroinstallateur-efz.',
+    'Leave profession empty only when no listed trade fits.',
+    `Catalog: ${professionCatalog}`,
     payload.country ? `Country: ${payload.country}` : '',
     payload.plz ? `Postal code: ${payload.plz}` : '',
     'Notes:',
     payload.text
   ].filter(Boolean).join('\n');
 
-  const result = await Promise.race([
-    env.AI.run(AI_DESCRIBE_MODEL, {
-      messages: [
-        { role: 'system', content: 'You extract structured Swiss service requests. Never invent an EFZ or EBA title. Reply with JSON only.' },
-        { role: 'user', content: prompt }
-      ],
-      max_tokens: 700,
-      temperature: 0,
-      reasoning_effort: 'none',
-      chat_template_kwargs: { enable_thinking: false },
-      response_format: {
-        type: 'json_schema',
-        json_schema: {
-          type: 'object',
-          properties: {
-            sector: { type: 'string' },
-            profession: { type: 'string' },
-            description: { type: 'string' }
-          },
-          required: ['sector', 'profession', 'description']
-        }
+  const requestBody = {
+    messages: [
+      { role: 'system', content: `You extract structured Swiss service requests. Write customer-facing fields in ${languageName}. Reply with JSON only.` },
+      { role: 'user', content: prompt }
+    ],
+    max_tokens: 400,
+    temperature: 0,
+    response_format: {
+      type: 'json_schema',
+      json_schema: {
+        type: 'object',
+        properties: {
+          sector: { type: 'string' },
+          profession: { type: 'string', enum: professionIds },
+          scope: { type: 'string' },
+          location: { type: 'string' },
+          timing: { type: 'string' }
+        },
+        required: ['sector', 'profession', 'scope', 'location', 'timing']
       }
-    }),
-    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), AI_DESCRIBE_TIMEOUT_MS))
-  ]);
+    }
+  };
+
+  let result = null;
+  for (const model of [AI_DESCRIBE_MODEL, AI_DESCRIBE_FALLBACK_MODEL]) {
+    try {
+      result = await Promise.race([
+        env.AI.run(model, requestBody),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), AI_DESCRIBE_TIMEOUT_MS))
+      ]);
+      if (parseAiPayload(result)) break;
+    } catch {
+      result = null;
+    }
+  }
   const parsed = parseAiPayload(result);
   if (!parsed) return null;
-  const description = asTrimmedString(parsed.description);
+  const description = assembleDescription(parsed, payload);
   if (!description || description.length < 8) return null;
   const sector = SECTORS.find((item) => item.key === asTrimmedString(parsed.sector).toUpperCase())
     || SECTORS.find((item) => item.key === asTrimmedString(parsed.sector));
-  const profession = resolveProfession(parsed.profession);
+  const profession = resolveAiProfession(parsed.profession, payload.text, sector ? sector.key : '');
   return {
     description: description.slice(0, AI_DESCRIBE_MAX_CHARS + 400),
     sector: sector || null,
@@ -268,17 +334,17 @@ export function validateDescribeInput(body) {
   };
 }
 
-export async function describeRequest(env, body) {
+export async function describeRequest(env, body, request) {
   const validation = validateDescribeInput(body);
   if (!validation.ok) return validation;
   const fallback = formatDescribeFallback(validation.record);
-  const budget = await consumeAiDailyBudget(env);
+  const budget = await consumeAiDailyBudget(env, Date.now(), request ? clientIp(request) : '');
   if (budget.allowed) {
     try {
       const ai = await rewriteWithWorkersAi(env, validation.record);
       if (ai) {
         const sector = ai.sector || SECTORS.find((item) => item.key === fallback.suggestedSector);
-        const profession = ai.profession || suggestProfessionFromText(validation.record.text, sector ? sector.key : fallback.suggestedSector) || resolveProfession(fallback.suggestedProfession);
+        const profession = ai.profession || suggestProfessionFromText(validation.record.text, sector ? sector.key : fallback.suggestedSector);
         return {
           ok: true,
           text: ai.description,

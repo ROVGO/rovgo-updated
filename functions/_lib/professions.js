@@ -1106,12 +1106,43 @@ export function searchProfessions(query, sector, limit = 8) {
   return scored.slice(0, max).map((entry) => entry.job);
 }
 
+const TASK_PROFESSIONS = [
+  { id: "maler-efz", words: ["streichen", "anstreichen", "peindre", "peinture", "repeindre", "imbiancare", "pitturare", "tinteggiare", "paint", "painting", "repaint", "pintar", "pintura", "schilderen", "malowanie", "покрасить", "покраска", "دهان", "طلاء", "صبغ"] },
+  { id: "sanitaerinstallateur-efz", words: ["wasserhahn", "tropft", "tropfend", "klempner", "sanitaer", "rohrbruch", "robinet", "fuite", "plombier", "rubinetto", "perdita", "idraulico", "plumber", "leaking", "leak", "tap", "faucet", "سباك", "صنبور", "تسرب", "يسرب"] },
+  { id: "elektroinstallateur-efz", words: ["steckdose", "elektriker", "stromausfall", "prise", "electricien", "presa", "elettricista", "socket", "outlet", "electrician", "كهربائي", "مقبس"] },
+  { id: "gebaeudereiniger-efz", words: ["endreinigung", "wohnungsreinigung", "reinigung", "putzen", "nettoyage", "menage", "pulizia", "pulizie", "cleaning", "clean", "تنظيف", "نظافة"] },
+  { id: "fachmann-umzug", words: ["umzug", "zugeln", "demenagement", "demenager", "trasloco", "moving", "move out", "relocation", "mudanza", "انتقال", "نقل عفش"] },
+  { id: "gaertner-efz", words: ["garten", "rasen", "hecke", "jardin", "giardino", "garden", "lawn", "hedge", "حديقة", "بستاني"] },
+  { id: "treuhand-kaufmann", words: ["steuererklarung", "steuer", "treuhand", "declaration", "impots", "dichiarazione", "tasse", "tax return", "taxes", "accounting", "ضريبة", "اقرار ضريبي", "محاسبة"] },
+  { id: "informatiker-efz", words: ["website", "webseite", "homepage", "site web", "sito web", "software", "informatik", "موقع", "برمجة"] },
+  { id: "automobil-mechatroniker-efz", words: ["autoreparatur", "autowerkstatt", "werkstatt", "voiture", "mecanicien", "meccanico", "car repair", "mechanic", "vehicle repair", "سيارة", "ميكانيك"] }
+];
+
 export function suggestProfessionFromText(text, sector) {
   const q = fold(text);
   if (!q) return null;
+  const rawSector = String(sector || "").toUpperCase();
+  const wanted = rawSector && rawSector !== "ROVGO" ? rawSector : "";
+  let taskBest = null;
+  let taskScore = 0;
+  for (const task of TASK_PROFESSIONS) {
+    const job = BY_ID.get(task.id);
+    if (!job) continue;
+    if (wanted && job.noga !== wanted) continue;
+    let score = 0;
+    for (const word of task.words) {
+      const token = fold(word);
+      if (token && q.includes(token)) score += Math.max(token.length, 4);
+    }
+    if (score > taskScore) {
+      taskScore = score;
+      taskBest = job;
+    }
+  }
+  if (taskBest) return taskBest;
+
   let best = null;
   let bestScore = 0;
-  const wanted = String(sector || "").toUpperCase();
   for (const job of PROFESSIONS) {
     if (wanted && job.noga !== wanted) continue;
     const tokens = [job.title, ...(job.synonyms || [])].map(fold).filter((token) => token.length >= 4);

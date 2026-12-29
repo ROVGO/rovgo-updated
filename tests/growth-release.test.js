@@ -63,7 +63,9 @@ describe('batched growth release', () => {
           choices: [{ message: { content: JSON.stringify({
             sector: 'F',
             profession: 'Chief Happiness Officer',
-            description: 'Umfang: Wasserhahn tropft in der Küche'
+            scope: 'Wasserhahn tropft in der Küche',
+            location: '',
+            timing: ''
           }) } }]
         })
       }
@@ -71,6 +73,19 @@ describe('batched growth release', () => {
     assert.equal(invented.source, 'workers-ai');
     assert.equal(invented.suggestedSector, 'F');
     assert.equal(invented.suggestedProfession, 'Sanitärinstallateur/in EFZ');
+    assert.match(invented.text, /^Umfang: /);
+    assert.equal(invented.text.includes('\n'), false);
+
+    const painted = await describeRequest({}, {
+      text: 'Ich möchte mein Wohnzimmer in Bern neu streichen lassen',
+      lang: 'de',
+      country: 'CH',
+      plz: '3011'
+    });
+    assert.equal(painted.suggestedProfession, 'Maler/in EFZ');
+    assert.match(painted.text, /Umfang: Ich möchte mein Wohnzimmer in Bern neu streichen lassen/);
+    assert.equal(painted.text.includes('streichen lassenUmfang'), false);
+    assert.equal((painted.text.match(/streichen lassen/g) || []).length, 1);
   });
 
   it('fails closed on the daily AI cap when D1 cannot record usage', async () => {

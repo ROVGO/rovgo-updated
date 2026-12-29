@@ -217,7 +217,7 @@ async function callTool(name, args, env, runtime = {}) {
       lang: input.lang || input.language,
       country: input.country,
       plz: input.postal_code || input.plz
-    });
+    }, runtime.request);
     if (!result.ok) return statusToolError(result.error);
     return toolText({
       ok: true,
