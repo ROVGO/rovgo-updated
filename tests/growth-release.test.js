@@ -54,6 +54,9 @@ describe('batched growth release', () => {
     assert.equal(result.suggestedSector, 'F');
     assert.equal(result.suggestedProfession, 'Elektroinstallateur/in EFZ');
 
+    const arabic = await describeRequest({}, { text: 'صنبور المطبخ عندي يسرب الماء', lang: 'ar', country: 'CH' });
+    assert.equal(arabic.suggestedProfession, 'Sanitärinstallateur/in EFZ');
+
     const invented = await describeRequest({
       AI: {
         run: async () => ({
