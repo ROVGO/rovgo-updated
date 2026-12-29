@@ -1090,10 +1090,9 @@ export async function processStripeEvent(env, event) {
 
   if (type === 'checkout.session.completed' || type === 'invoice.paid') {
     const metadata = object && object.metadata && typeof object.metadata === 'object' ? object.metadata : {};
-    const commissionRef = asTrimmedString(object.client_reference_id);
     if (
       type === 'checkout.session.completed'
-      && (asTrimmedString(metadata.rovgo_kind) === 'commission' || commissionRef.startsWith('commission:'))
+      && asTrimmedString(metadata.rovgo_kind) === 'commission'
     ) {
       const commission = await import('./commission.js');
       const handled = await commission.applyCommissionSession(env, object, event.id);
@@ -1103,7 +1102,7 @@ export async function processStripeEvent(env, event) {
         amount_chf: object.amount_total != null ? Number(object.amount_total) / 100 : null,
         currency: asTrimmedString(object.currency).toUpperCase() || 'CHF',
         tier: 'commission',
-        status: handled.refunded ? 'refunded' : 'commission_paid'
+        status: handled.refunded ? 'refunded' : handled.refund_pending ? 'refund_pending' : 'commission_paid'
       });
       return handled.ok === false ? handled : { ok: true, commission: true, ...handled };
     }

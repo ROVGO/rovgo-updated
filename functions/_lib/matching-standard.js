@@ -623,7 +623,19 @@ export async function completeDealIfSubscribed(env, request, partner, offer, mod
   );
 
   if (partnerNeedsSubscription) {
-    const created = await insertDeal(env, { request, partner, offer: offerLike, mode, status: 'awaiting_subscription' });
+    const created = await insertDeal(env, {
+      request,
+      partner,
+      offer: offerLike,
+      mode,
+      status: 'awaiting_subscription',
+      fees: {
+        price_chf: offerLike && offerLike.price_chf,
+        price_kind: offerLike && offerLike.price_kind,
+        price_basis: (offerLike && offerLike.price_basis) || extras.price_basis,
+        estimated_hours: (offerLike && offerLike.estimated_hours) || extras.estimated_hours
+      }
+    });
     if (!created.ok) return { ok: false, status: created.conflict ? 409 : 500, reason: created.conflict ? 'already' : 'deal' };
     if (created.existed && Number(created.deal.partner_id) !== Number(partner.id)) {
       return { ok: false, status: 409, reason: 'already' };
@@ -870,8 +882,14 @@ export async function listCustomerOffers(env, token) {
     [request.id]
   );
   const { commissionMinorFromBasis, formatFee, majorToMinor, partnerRatePercent } = await import('./earning-models.js');
+  const { customerOwesCommission } = await import('./commission.js');
+  const customerPays = await customerOwesCommission(env, request, { lock: false });
   const rows = [];
   for (const offer of offers.rows || []) {
+    if (!customerPays) {
+      rows.push({ ...offer });
+      continue;
+    }
     const partnerLookup = await findPartnerRecord(env, offer.partner_id);
     const basisAmount = offer.price_basis === 'hourly' && offer.estimated_hours
       ? Number(offer.price_chf) * Number(offer.estimated_hours)

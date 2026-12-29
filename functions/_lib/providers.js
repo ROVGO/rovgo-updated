@@ -70,6 +70,9 @@ export function validateProviderRegistration(body) {
   if (!sector) errors.push('sector');
   if (!city && !postal_code) errors.push('location');
   if (!consentGiven(body)) errors.push('consent');
+  if (earning_model === 'commission' && sector && ['R', 'L', 'P', 'V'].includes(sector.key)) {
+    errors.push('earning_model');
+  }
 
   return {
     ok: errors.length === 0,
@@ -332,12 +335,14 @@ export async function registerProvider(env, body) {
     try {
       await safeRun(
         env,
-        `UPDATE partners SET professions = ?, receive_requests = ?, earning_model = ?, earning_model_until = ? WHERE id = ?`,
+        `UPDATE partners SET professions = ?, receive_requests = ?, earning_model = ?, earning_model_until = ?
+         WHERE id = ? AND (earning_model_until IS NULL OR earning_model_until = '')`,
         [record.professions || '', record.receive_requests ? 1 : 0, record.earning_model || 'subscription', new Date(Date.now() + 30 * 86400000).toISOString(), createdPartner.row.id]
       );
       await safeRun(
         env,
-        `UPDATE providers SET professions = ?, receive_requests = ?, earning_model = ?, earning_model_until = ? WHERE LOWER(email) = LOWER(?)`,
+        `UPDATE providers SET professions = ?, receive_requests = ?, earning_model = ?, earning_model_until = ?
+         WHERE LOWER(email) = LOWER(?) AND (earning_model_until IS NULL OR earning_model_until = '')`,
         [record.professions || '', record.receive_requests ? 1 : 0, record.earning_model || 'subscription', new Date(Date.now() + 30 * 86400000).toISOString(), record.email]
       );
     } catch {

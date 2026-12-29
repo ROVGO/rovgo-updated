@@ -59,7 +59,7 @@ export async function onRequestPost(context) {
       };
     }
     const accepted = await acceptMatchToken(context.env, token, extras);
-    return matchHtmlResponse(accepted.html, accepted.status);
+    return matchHtmlResponse(accepted.html, accepted.status, accepted.redirect);
   }
 
   const secretCheck = requireMatchTokenSecret(context.env);

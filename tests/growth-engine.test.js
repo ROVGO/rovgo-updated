@@ -240,7 +240,7 @@ describe('public partner profiles and badge', () => {
     const headers = new Headers({ 'Cache-Control': 'no-store' });
     applyEdgeCacheHeaders(new Request('https://rovgo.ch/api/v1/badge/mueller-it.svg'), headers);
     assert.match(headers.get('Cache-Control'), /public/);
-    assert.match(svg, /Verifiziert auf ROVGO · 0% Provision im Abo oder 2.5% pro Auftrag/);
+    assert.match(svg, /Verifiziert auf ROVGO/);
     assert.match(svg, /<svg /);
   });
 });

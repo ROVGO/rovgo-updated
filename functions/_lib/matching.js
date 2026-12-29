@@ -32,6 +32,7 @@ import {
   resolveSector,
   sanitizeLimited
 } from './platform.js';
+import { matchingCopy } from './matching-copy.js';
 
 const MATCH_LIMIT = 5;
 
@@ -364,7 +365,18 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-export function matchHtmlResponse(html, status = 200) {
+export function matchHtmlResponse(html, status = 200, redirect = '') {
+  if (redirect) {
+    return new Response(null, {
+      status: 303,
+      headers: {
+        Location: redirect,
+        'Cache-Control': 'no-store',
+        'Referrer-Policy': 'no-referrer',
+        'X-Robots-Tag': 'noindex, nofollow'
+      }
+    });
+  }
   return new Response(html, {
     status,
     headers: {
@@ -530,7 +542,7 @@ export async function acceptMatchToken(env, token, extras = {}) {
 
   const request = requestLookup.row;
   const partner = partnerLookup.row;
-  const lang = request.language === 'en' ? 'en' : 'de';
+  const lang = request.language || request.lang || 'de';
 
   const { isNewFlowRequest, acceptSofortMatch, requestMode } = await import('./matching-standard.js');
   if (isNewFlowRequest(request)) {
@@ -557,14 +569,14 @@ export async function acceptMatchToken(env, token, extras = {}) {
         html: statusHtml({
           heading: accepted.status === 409 ? 'Bereits vergeben' : 'Ungültiger Link',
           message: accepted.reason === 'suspended'
-            ? 'Dieses Partnerkonto kann derzeit keine Aufträge annehmen.'
+            ? matchingCopy(lang).t.suspended
             : accepted.reason === 'price' || accepted.reason === 'hours'
-            ? 'Bitte geben Sie den vereinbarten Preis an, bevor die Annahme gilt.'
+            ? matchingCopy(lang).t.priceRequired
             : accepted.reason === 'stripe_key'
-            ? 'Die Provisionszahlung ist derzeit nicht verfügbar.'
+            ? matchingCopy(lang).t.stripeUnavailable
             : accepted.status === 409
-            ? 'Dieser Auftrag wurde bereits von einem anderen ROVGO-Partner angenommen.'
-            : 'Dieser Annahmelink ist ungültig.',
+            ? matchingCopy(lang).t.alreadyAssigned
+            : matchingCopy(lang).t.invalid,
           lang
         })
       };
@@ -577,8 +589,24 @@ export async function acceptMatchToken(env, token, extras = {}) {
       };
     }
     if (accepted.commission) {
+      const { mintMatchToken, TOKEN_PURPOSES, matchingPageUrl } = await import('./match-token.js');
+      const secretCheck = requireMatchTokenSecret(env);
+      if (secretCheck.ok && accepted.deal) {
+        const payToken = await mintMatchToken(secretCheck.secret, {
+          purpose: TOKEN_PURPOSES.COMMISSION,
+          request_id: Number(request.id),
+          partner_id: Number(accepted.partner.id),
+          deal_id: Number(accepted.deal.id),
+          match_id: 2,
+          exp: Math.floor(Date.now() / 1000) + 48 * 3600
+        });
+        return {
+          status: 303,
+          html: '',
+          redirect: matchingPageUrl('/anfrage/gebuehr', payToken)
+        };
+      }
       const { statusPage } = await import('./matching-pages.js');
-      const { matchingCopy } = await import('./matching-copy.js');
       const copy = matchingCopy(request.language || request.lang);
       return {
         status: 200,

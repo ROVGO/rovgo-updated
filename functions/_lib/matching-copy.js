@@ -56,7 +56,9 @@ const COPY = {
     feeWait: 'Die Kontaktdaten folgen, sobald alle fälligen Gebühren bezahlt sind.',
     feeBasis: 'Grundlage',
     hours: 'Geschätzte Stunden',
-    feeRule: '2.5% pro Seite, mindestens CHF 2, höchstens CHF 99. Zahlungsfrist 1 Stunde; bei Fristablauf automatische Rückerstattung.'
+    feeRule: '2.5% pro Seite, mindestens CHF 2, höchstens CHF 99. Zahlungsfrist 1 Stunde; bei Fristablauf automatische Rückerstattung.',
+    priceRequired: 'Bitte geben Sie den vereinbarten Preis an, bevor die Annahme gilt.',
+    stripeUnavailable: 'Die Provisionszahlung ist derzeit nicht verfügbar.'
   },
   fr: {
     brand: 'ROVGO.',
@@ -113,7 +115,9 @@ const COPY = {
     feeWait: 'Les coordonnées suivent dès que tous les frais dus sont payés.',
     feeBasis: 'Base',
     hours: 'Heures estimées',
-    feeRule: '2,5 % par partie, minimum CHF 2, maximum CHF 99. Délai de paiement 1 heure ; remboursement automatique en cas d’expiration.'
+    feeRule: '2,5 % par partie, minimum CHF 2, maximum CHF 99. Délai de paiement 1 heure ; remboursement automatique en cas d’expiration.',
+    priceRequired: 'Veuillez indiquer le prix convenu avant que l’acceptation soit valable.',
+    stripeUnavailable: 'Le paiement de la commission n’est pas disponible pour le moment.'
   },
   it: {
     brand: 'ROVGO.',
@@ -170,7 +174,9 @@ const COPY = {
     feeWait: 'I contatti seguono quando tutte le commissioni dovute sono pagate.',
     feeBasis: 'Base',
     hours: 'Ore stimate',
-    feeRule: '2,5% per parte, minimo CHF 2, massimo CHF 99. Termine di pagamento 1 ora; rimborso automatico alla scadenza.'
+    feeRule: '2,5% per parte, minimo CHF 2, massimo CHF 99. Termine di pagamento 1 ora; rimborso automatico alla scadenza.',
+    priceRequired: 'Indichi il prezzo concordato prima che l’accettazione sia valida.',
+    stripeUnavailable: 'Il pagamento della commissione non è disponibile in questo momento.'
   },
   en: {
     brand: 'ROVGO.',
@@ -227,7 +233,9 @@ const COPY = {
     feeWait: 'Contact details follow once every due fee is paid.',
     feeBasis: 'Basis',
     hours: 'Estimated hours',
-    feeRule: '2.5% per side, minimum CHF 2, maximum CHF 99. Payment window 1 hour; unpaid expiry refunds any amount already paid.'
+    feeRule: '2.5% per side, minimum CHF 2, maximum CHF 99. Payment window 1 hour; unpaid expiry refunds any amount already paid.',
+    priceRequired: 'Please enter the agreed price before acceptance can take effect.',
+    stripeUnavailable: 'Commission payment is not available at the moment.'
   },
   ar: {
     brand: 'ROVGO.',
@@ -284,7 +292,9 @@ const COPY = {
     feeWait: 'تظهر بيانات التواصل بعد سداد كل الرسوم المستحقة.',
     feeBasis: 'الأساس',
     hours: 'الساعات المقدّرة',
-    feeRule: '2.5% على كل طرف، بحد أدنى 2 CHF وحد أقصى 99 CHF. مهلة الدفع ساعة واحدة؛ ويُعاد المبلغ تلقائياً عند انتهاء المهلة.'
+    feeRule: '2.5% على كل طرف، بحد أدنى 2 CHF وحد أقصى 99 CHF. مهلة الدفع ساعة واحدة؛ ويُعاد المبلغ تلقائياً عند انتهاء المهلة.',
+    priceRequired: 'يرجى إدخال السعر المتفق عليه قبل أن يسري القبول.',
+    stripeUnavailable: 'دفع العمولة غير متاح حالياً.'
   }
 };
 

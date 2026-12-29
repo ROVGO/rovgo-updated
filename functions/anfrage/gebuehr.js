@@ -1,7 +1,7 @@
 import { ensureSchemaForEnv } from '../_lib/db.js';
 import { createCommissionCheckout, loadCommissionPage } from '../_lib/commission.js';
 import { confirmationPage, feePage, matchingHtml, statusPage } from '../_lib/matching-pages.js';
-import { matchingCopy } from '../_lib/matching-copy.js';
+import { matchingCopy, matchingLang } from '../_lib/matching-copy.js';
 import { findPartnerRecord } from '../_lib/db.js';
 
 async function readToken(context) {
@@ -22,7 +22,7 @@ export async function onRequestGet(context) {
   await ensureSchemaForEnv(context.env);
   const token = await readToken(context);
   const loaded = await loadCommissionPage(context.env, token);
-  const copy = matchingCopy(loaded.request && (loaded.request.language || loaded.request.lang));
+  const copy = matchingCopy(matchingLang(loaded.request));
   if (!loaded.ok) {
     return matchingHtml(statusPage(null, copy.t.feeTitle, loaded.status === 410 ? copy.t.expired : copy.t.invalid), loaded.status || 401);
   }
@@ -49,7 +49,7 @@ export async function onRequestPost(context) {
   await ensureSchemaForEnv(context.env);
   const token = await readToken(context);
   const loaded = await loadCommissionPage(context.env, token);
-  const copy = matchingCopy(loaded.request && (loaded.request.language || loaded.request.lang));
+  const copy = matchingCopy(matchingLang(loaded.request));
   if (!loaded.ok) {
     return matchingHtml(statusPage(null, copy.t.feeTitle, loaded.status === 410 ? copy.t.expired : copy.t.invalid), loaded.status || 401);
   }

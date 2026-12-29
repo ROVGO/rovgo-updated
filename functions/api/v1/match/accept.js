@@ -35,5 +35,5 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'token is required' }, 400);
   }
   const accepted = await acceptMatchToken(context.env, token, extras);
-  return matchHtmlResponse(accepted.html, accepted.status);
+  return matchHtmlResponse(accepted.html, accepted.status, accepted.redirect);
 }

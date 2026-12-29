@@ -26,7 +26,7 @@ function mockStripe() {
     if (href.includes('api.brevo.com')) {
       return new Response(JSON.stringify({ messageId: 'msg' }), { status: 201, headers: { 'Content-Type': 'application/json' } });
     }
-    if (href.includes('api.stripe.com/v1/checkout/sessions') && (!options.method || options.method === 'POST')) {
+    if (href.includes('api.stripe.com/v1/checkout/sessions') && options.method === 'POST' && !href.includes('/expire')) {
       sessionSeq += 1;
       const id = `cs_test_${sessionSeq}`;
       const params = new URLSearchParams(String(options.body || ''));
@@ -36,7 +36,7 @@ function mockStripe() {
         status: 'open',
         payment_status: 'unpaid',
         amount_total: Number(params.get('line_items[0][price_data][unit_amount]') || 0),
-        currency: 'chf',
+        currency: params.get('line_items[0][price_data][currency]') || 'chf',
         client_reference_id: params.get('client_reference_id'),
         metadata: {
           rovgo_kind: params.get('metadata[rovgo_kind]'),
@@ -48,6 +48,12 @@ function mockStripe() {
       sessions.set(id, session);
       return new Response(JSON.stringify(session), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
+    if (href.includes('/expire')) {
+      const id = decodeURIComponent(href.split('/checkout/sessions/')[1].replace('/expire', ''));
+      const session = sessions.get(id);
+      if (session) session.status = 'expired';
+      return new Response(JSON.stringify(session || { id }), { status: 200 });
+    }
     const retrieve = href.match(/checkout\/sessions\/([^/?]+)/);
     if (retrieve) {
       const session = sessions.get(decodeURIComponent(retrieve[1])) || { id: retrieve[1], payment_status: 'unpaid' };
@@ -55,6 +61,9 @@ function mockStripe() {
     }
     if (href.includes('api.stripe.com/v1/refunds')) {
       refunds.push(String(options.body || ''));
+      if (globalThis.__refundFail) {
+        return new Response(JSON.stringify({ error: { message: 'refund failed' } }), { status: 500 });
+      }
       return new Response(JSON.stringify({ id: `re_${refunds.length}`, status: 'succeeded' }), { status: 200 });
     }
     return new Response('{}', { status: 200 });
@@ -113,6 +122,7 @@ function markPaid(sessionId) {
   const session = sessions.get(sessionId);
   session.status = 'complete';
   session.payment_status = 'paid';
+  session.currency = session.currency || 'chf';
   return session;
 }
 
@@ -291,12 +301,15 @@ describe('commission fees', () => {
     const partner = await env.DB.prepare(`SELECT subscription_status, tier FROM partners WHERE email = ?`).bind('kunde@example.com').first();
     assert.equal(partner, null);
     const lateDeal = await env.DB.prepare(`SELECT * FROM deals WHERE id = ?`).bind(deal.id).first();
-    await env.DB.prepare(`UPDATE deals SET commission_deadline = ?, status = 'awaiting_commission' WHERE id = ?`)
+    await env.DB.prepare(`UPDATE deals SET commission_deadline = ? WHERE id = ?`)
       .bind('2020-01-01 00:00:00', deal.id)
       .run();
     await expireCommissionDeals(env, { now: Date.now() });
+    const cancelled = await env.DB.prepare(`SELECT status FROM deals WHERE id = ?`).bind(deal.id).first();
+    assert.equal(cancelled.status, 'cancelled');
     const again = await applyCommissionSession(env, session, 'evt_comm_late');
-    assert.equal(again.refunded, true);
+    assert.equal(again.duplicate, true);
+    assert.notEqual(again.refunded, true);
     assert.ok(refunds.length >= 1);
     const dup = await processStripeEvent(env, {
       id: 'evt_comm_29',
@@ -367,11 +380,226 @@ describe('commission fees', () => {
       receive_requests: 1
     });
     const { setPartnerEarningModel } = await import('../functions/_lib/commission.js');
-    const first = await setPartnerEarningModel(env, partner, 'commission');
+    const first = await setPartnerEarningModel(env, { ...partner, earning_model: 'subscription' }, 'commission');
     assert.equal(first.ok, true);
     const locked = await env.DB.prepare(`SELECT * FROM partners WHERE id = ?`).bind(partner.id).first();
     const second = await setPartnerEarningModel(env, locked, 'subscription');
     assert.equal(second.ok, false);
     assert.equal(second.error, 'model_locked');
+    const same = await setPartnerEarningModel(env, locked, 'commission');
+    assert.equal(same.ok, true);
+    assert.equal(same.unchanged, true);
+    const after = await env.DB.prepare(`SELECT earning_model_until, receive_requests FROM partners WHERE id = ?`).bind(partner.id).first();
+    assert.equal(after.earning_model_until, locked.earning_model_until);
+  });
+
+  it('does not refund an accepted session after lazy completion or webhook redelivery', async () => {
+    const env = createEnv({ STRIPE_SECRET_KEY: 'sk_test_commission' });
+    await ensureSchema(env.DB);
+    await seedPartner(env.DB, {
+      slug: 'lazy-elektro',
+      company_name: 'Lazy Elektro',
+      email: 'lazy@example.com',
+      earning_model: 'commission',
+      receive_requests: 1
+    });
+    const request = await seedRequest(env.DB, { tracking_id: '11006', matching_mode: 'sofortauftrag' });
+    await runGeoMatch(env, request, { notify: false });
+    const match = await env.DB.prepare(`SELECT * FROM matches WHERE request_id = ?`).bind(request.id).first();
+    const token = await mintMatchToken(env.MATCH_TOKEN_SECRET, {
+      purpose: TOKEN_PURPOSES.ACCEPT,
+      match_id: match.id,
+      request_id: request.id,
+      partner_id: match.partner_id,
+      exp: Math.floor(Date.now() / 1000) + 3600
+    });
+    await env.DB.prepare(`UPDATE matches SET token_hash = ? WHERE id = ?`)
+      .bind(await (await import('../functions/_lib/match-token.js')).hashMatchToken(token), match.id)
+      .run();
+    await acceptSofortMatch(env, token, { price_chf: 200 });
+    const deal = await env.DB.prepare(`SELECT * FROM deals WHERE request_id = ?`).bind(request.id).first();
+    const { createCommissionCheckout, lazyVerifyDealSessions } = await import('../functions/_lib/commission.js');
+    const customerCheckout = await createCommissionCheckout(env, deal, 'customer', 'tok');
+    const partnerDeal = await env.DB.prepare(`SELECT * FROM deals WHERE id = ?`).bind(deal.id).first();
+    const partnerCheckout = await createCommissionCheckout(env, partnerDeal, 'partner', 'tok');
+    markPaid(customerCheckout.session_id);
+    markPaid(partnerCheckout.session_id);
+    const fresh = await env.DB.prepare(`SELECT * FROM deals WHERE id = ?`).bind(deal.id).first();
+    await lazyVerifyDealSessions(env, fresh);
+    const completed = await env.DB.prepare(`SELECT status FROM deals WHERE id = ?`).bind(deal.id).first();
+    assert.equal(completed.status, 'completed');
+    const before = refunds.length;
+    const webhook = await applyCommissionSession(env, sessions.get(customerCheckout.session_id), 'evt_after_lazy');
+    assert.equal(webhook.duplicate, true);
+    assert.notEqual(webhook.refunded, true);
+    assert.equal(refunds.length, before);
+    const still = await env.DB.prepare(`SELECT status FROM deals WHERE id = ?`).bind(deal.id).first();
+    assert.equal(still.status, 'completed');
+  });
+
+  it('requires paid status, CHF currency, exact amount, and commission metadata', async () => {
+    const env = createEnv({ STRIPE_SECRET_KEY: 'sk_test_commission' });
+    await ensureSchema(env.DB);
+    await seedPartner(env.DB, {
+      slug: 'strict-elektro',
+      company_name: 'Strict Elektro',
+      email: 'strict@example.com',
+      earning_model: 'commission',
+      receive_requests: 1
+    });
+    const request = await seedRequest(env.DB, { tracking_id: '11007', matching_mode: 'sofortauftrag' });
+    await runGeoMatch(env, request, { notify: false });
+    const match = await env.DB.prepare(`SELECT * FROM matches WHERE request_id = ?`).bind(request.id).first();
+    const token = await mintMatchToken(env.MATCH_TOKEN_SECRET, {
+      purpose: TOKEN_PURPOSES.ACCEPT,
+      match_id: match.id,
+      request_id: request.id,
+      partner_id: match.partner_id,
+      exp: Math.floor(Date.now() / 1000) + 3600
+    });
+    await env.DB.prepare(`UPDATE matches SET token_hash = ? WHERE id = ?`)
+      .bind(await (await import('../functions/_lib/match-token.js')).hashMatchToken(token), match.id)
+      .run();
+    await acceptSofortMatch(env, token, { price_chf: 200 });
+    const deal = await env.DB.prepare(`SELECT * FROM deals WHERE request_id = ?`).bind(request.id).first();
+    const unpaid = await applyCommissionSession(env, {
+      id: 'cs_unpaid',
+      status: 'complete',
+      payment_status: 'unpaid',
+      amount_total: deal.customer_fee_minor,
+      currency: 'chf',
+      metadata: { rovgo_kind: 'commission', deal_id: String(deal.id), side: 'customer' }
+    }, 'evt_unpaid');
+    assert.equal(unpaid.unpaid, true);
+    const ignored = await applyCommissionSession(env, {
+      id: 'cs_ref',
+      payment_status: 'paid',
+      amount_total: deal.customer_fee_minor,
+      currency: 'chf',
+      client_reference_id: `commission:${deal.id}:customer`,
+      metadata: {}
+    }, 'evt_ref');
+    assert.equal(ignored.ignored, true);
+    sessions.set('cs_eur', {
+      id: 'cs_eur',
+      payment_status: 'paid',
+      amount_total: deal.customer_fee_minor,
+      currency: 'eur',
+      payment_intent: 'pi_eur',
+      metadata: { rovgo_kind: 'commission', deal_id: String(deal.id), side: 'customer' }
+    });
+    const mismatch = await applyCommissionSession(env, sessions.get('cs_eur'), 'evt_eur');
+    assert.equal(mismatch.reason, 'currency');
+    const after = await env.DB.prepare(`SELECT customer_paid, status FROM deals WHERE id = ?`).bind(deal.id).first();
+    assert.equal(Number(after.customer_paid || 0), 0);
+    assert.equal(after.status, 'awaiting_commission');
+  });
+
+  it('records a failed timeout refund and retries it later', async () => {
+    const env = createEnv({ STRIPE_SECRET_KEY: 'sk_test_commission' });
+    await ensureSchema(env.DB);
+    await seedPartner(env.DB, {
+      slug: 'retry-elektro',
+      company_name: 'Retry Elektro',
+      email: 'retry@example.com',
+      earning_model: 'commission',
+      receive_requests: 1
+    });
+    const request = await seedRequest(env.DB, { tracking_id: '11008', matching_mode: 'sofortauftrag' });
+    await runGeoMatch(env, request, { notify: false });
+    const match = await env.DB.prepare(`SELECT * FROM matches WHERE request_id = ?`).bind(request.id).first();
+    const token = await mintMatchToken(env.MATCH_TOKEN_SECRET, {
+      purpose: TOKEN_PURPOSES.ACCEPT,
+      match_id: match.id,
+      request_id: request.id,
+      partner_id: match.partner_id,
+      exp: Math.floor(Date.now() / 1000) + 3600
+    });
+    await env.DB.prepare(`UPDATE matches SET token_hash = ? WHERE id = ?`)
+      .bind(await (await import('../functions/_lib/match-token.js')).hashMatchToken(token), match.id)
+      .run();
+    await acceptSofortMatch(env, token, { price_chf: 200 });
+    const deal = await env.DB.prepare(`SELECT * FROM deals WHERE request_id = ?`).bind(request.id).first();
+    const { createCommissionCheckout } = await import('../functions/_lib/commission.js');
+    const checkout = await createCommissionCheckout(env, deal, 'customer', 'tok');
+    await applyCommissionSession(env, markPaid(checkout.session_id), 'evt_retry_pay');
+    await env.DB.prepare(`UPDATE deals SET commission_deadline = ? WHERE id = ?`)
+      .bind('2020-01-01 00:00:00', deal.id)
+      .run();
+    globalThis.__refundFail = true;
+    await expireCommissionDeals(env, { now: Date.now() });
+    const pending = await env.DB.prepare(`SELECT status FROM commission_payments WHERE stripe_session_id = ?`).bind(checkout.session_id).first();
+    assert.equal(pending.status, 'refund_pending');
+    globalThis.__refundFail = false;
+    await expireCommissionDeals(env, { now: Date.now() });
+    const refunded = await env.DB.prepare(`SELECT status FROM commission_payments WHERE stripe_session_id = ?`).bind(checkout.session_id).first();
+    assert.equal(refunded.status, 'refunded');
+  });
+
+  it('does not reset the lock when the portal saves the same model', async () => {
+    const env = createEnv();
+    await ensureSchema(env.DB);
+    const partner = await seedPartner(env.DB, {
+      slug: 'same-elektro',
+      company_name: 'Same Elektro',
+      email: 'same@example.com',
+      earning_model: 'subscription',
+      receive_requests: 0
+    });
+    const { setPartnerEarningModel } = await import('../functions/_lib/commission.js');
+    await setPartnerEarningModel(env, partner, 'commission');
+    const locked = await env.DB.prepare(`SELECT * FROM partners WHERE id = ?`).bind(partner.id).first();
+    await env.DB.prepare(`UPDATE partners SET receive_requests = 0 WHERE id = ?`).bind(partner.id).run();
+    const again = await setPartnerEarningModel(env, { ...locked, receive_requests: 0 }, 'commission');
+    assert.equal(again.unchanged, true);
+    const fresh = await env.DB.prepare(`SELECT earning_model_until, receive_requests FROM partners WHERE id = ?`).bind(partner.id).first();
+    assert.equal(fresh.earning_model_until, locked.earning_model_until);
+    assert.equal(Number(fresh.receive_requests), 0);
+  });
+
+  it('rejects commission registration in subscription-only sectors and keeps an existing model on re-register', async () => {
+    const { validateProviderRegistration, registerProvider } = await import('../functions/_lib/providers.js');
+    const health = validateProviderRegistration({
+      company_name: 'Health AG',
+      email: 'health-reg@example.com',
+      phone: '+41791234567',
+      sector: 'R',
+      postal_code: '8000',
+      city: 'Zuerich',
+      consent: true,
+      earning_model: 'commission'
+    });
+    assert.equal(health.ok, false);
+    assert.ok(health.errors.includes('earning_model'));
+
+    const env = createEnv();
+    await ensureSchema(env.DB);
+    const first = await registerProvider(env, {
+      company_name: 'Reg Elektro',
+      email: 'reg@example.com',
+      phone: '+41791234567',
+      sector: 'F',
+      postal_code: '3427',
+      city: 'Utzenstorf',
+      consent: true,
+      earning_model: 'commission'
+    });
+    assert.equal(first.status, 201);
+    const created = await env.DB.prepare(`SELECT earning_model, earning_model_until FROM partners WHERE email = ?`).bind('reg@example.com').first();
+    assert.equal(created.earning_model, 'commission');
+    const again = await registerProvider(env, {
+      company_name: 'Reg Elektro',
+      email: 'reg@example.com',
+      phone: '+41791234567',
+      sector: 'F',
+      postal_code: '3427',
+      city: 'Utzenstorf',
+      consent: true,
+      earning_model: 'subscription'
+    });
+    assert.equal(again.status, 200);
+    const kept = await env.DB.prepare(`SELECT earning_model, earning_model_until FROM partners WHERE email = ?`).bind('reg@example.com').first();
+    assert.equal(kept.earning_model, 'commission');
+    assert.equal(kept.earning_model_until, created.earning_model_until);
   });
 });
