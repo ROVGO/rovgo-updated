@@ -86,4 +86,19 @@ describe('PWA preview fixes', () => {
     assert.equal(growth, read('public/rovgo-v6-hypergrowth.js'));
     assert.equal(app, read('public/app.html'));
   });
+
+  it('gives form fields a visible border, boxed checkbox, and a full-width EFZ preference row', () => {
+    const css = read('rovgo-ds.css');
+    const index = read('index.html');
+    assert.match(css, /border: 2px solid #7d8791;/);
+    assert.match(css, /background: #fbfbfc;/);
+    assert.match(css, /input\[type="checkbox"\] \{[\s\S]*width: 18px; height: 18px;/);
+    assert.match(css, /accent-color: #E60000;/);
+    assert.match(css, /\.prefer-row \{[\s\S]*grid-column: 1 \/ -1;/);
+    assert.match(index, /<\/div>\s*<label class="prefer-row">/);
+    assert.match(index, /rovgo-ds\.css\?v=20261229d/);
+    assert.match(read('sw.js'), /rovgo-v18-pwa/);
+    assert.equal(css, read('public/rovgo-ds.css'));
+    assert.equal(read('sw.js'), read('public/sw.js'));
+  });
 });
