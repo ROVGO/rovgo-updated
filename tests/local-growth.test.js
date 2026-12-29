@@ -74,12 +74,17 @@ afterEach(() => {
 describe('static fallbacks and legal owner', () => {
   it('keeps German payment-modal fallbacks and a literal crawler-visible contact address', () => {
     const index = readFileSync(join(ROOT, 'index.html'), 'utf8');
-    assert.match(index, /Ihr Tarif \(monatlich kündbar\)/);
+    assert.match(index, /Ihr Tarif: 14\.90 CHF \/ Monat \(monatlich kündbar\) oder 99.– CHF \/ Jahr/);
+    assert.match(index, /data-legacy-price="Ihr Tarif \(monatlich kündbar\): 14\.90 CHF · 99.– CHF"/);
     assert.equal(index.includes('Gründer-Tarif ab Monat 4'), false);
-    assert.match(index, /Faire Preise nach Land &amp; Kontotyp: Schweiz \(Privat CHF 14\.90 \/ Firmen CHF 29\.–\)/);
+    assert.equal(index.includes('Preisstufe wählen'), false);
+    assert.equal(index.includes('>Emerging'), false);
+    assert.equal(index.includes('>Developing'), false);
     assert.equal(index.includes('Schnelle Hilfe &amp; Support'), false);
     assert.equal(index.includes('Kostenloses Familien-Abo anfragen'), false);
-    assert.match(index, /data-i18n="paymentCtaLive">Konto eröffnen</);
+    assert.match(index, /data-i18n="paymentCtaSignup">Zur Registrierung</);
+    assert.match(index, /id="paymentCountrySelect"/);
+    assert.match(index, /id="paymentTierSelect"/);
     assert.match(index, /"email": "info@rovgo\.ch"/);
     assert.match(index, /\+41 79 903 14 99/);
     assert.match(index, /id="paymentModalTitle"/);

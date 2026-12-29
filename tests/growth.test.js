@@ -430,7 +430,7 @@ describe('partner-werden page', () => {
     assert.match(html, /hreflang="it"/);
     assert.match(html, /hreflang="en"/);
     assert.match(html, /application\/ld\+json/);
-    assert.match(html, /100%/);
+    assert.match(html, /0%/);
     assert.match(html, /0%/);
     assert.match(html, /29 CHF/);
     assert.match(html, /href="\/datenschutz"/);

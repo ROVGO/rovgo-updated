@@ -33,7 +33,7 @@
   <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="icon" href="/icons/favicon-16.png" type="image/png" sizes="16x16" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="stylesheet" href="/rovgo-ds.css?v=20261229w" />
+  <link rel="stylesheet" href="/rovgo-ds.css?v=20261229x" />
   <meta name="theme-color" content="#E05A50" />
   <meta name="msvalidate.01" content="2A8FB52AA7B700126FCED928B83D4268" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -269,7 +269,7 @@
       </div>
       <div class="header-actions">
         <a href="/app" class="rovgo-app-link" id="rovgoAppInstallHeader" data-i18n="pwaApp">ROVGO App</a>
-        <a href="#partner" class="btn-partner" id="headerSignupCta" data-i18n="headerCta">Anmeldung</a>
+        <a href="#partner" class="btn-partner js-partner-cta" id="headerSignupCta" data-i18n="partner">Partner werden</a>
       </div>
     </div>
   </header>
@@ -279,7 +279,7 @@
     <h2 class="hero-title" data-i18n-html="title" aria-label="Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z.">Jede Branche<span class="hero-period">.</span> Jeder Beruf<span class="hero-period">.</span><br>Jedes Projekt<span class="hero-period">.</span> Von A bis Z<span class="hero-period">.</span></h2>
     <span class="heading-accent" aria-hidden="true"></span>
     <p class="hero-count" data-i18n="heroCountLine">23 Branchen (NOGA) · rund 85 Berufe (EFZ / EBA) · von A bis Z</p>
-    <p data-i18n="sub1">Direkt verbinden. Fair abschliessen – für Kunden und Anbieter weltweit.</p>
+    <p data-i18n="sub1">Direkt verbinden. Fair abschliessen.</p>
     <p class="founder-spots-live" id="founderSpotsLive" data-i18n="launchBadge">Offizieller Start: Januar 2027</p>
     <div class="swiss-trust-strip" id="swissTrustStrip" role="list" aria-label="Schweizer Vertrauensmerkmale" data-i18n-aria="trustStripLabel">
       <span class="swiss-trust-badge" role="listitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.4 8.4-8 9-4.6-.6-8-4-8-9V7l8-4z"/></svg><span data-i18n="trustVerified">Schweizer Plattform · Utzenstorf BE</span></span>
@@ -445,7 +445,7 @@
     <div class="form-box tri-card" id="partner">
       <div class="tri-tabs" role="tablist" aria-label="Anfrage">
         <button type="button" class="tri-tab is-active" role="tab" id="tabAnfrage" data-tri-tab="anfrage" aria-controls="triPanelMain" aria-selected="true" tabindex="0" data-i18n="requestTitle">Anfrage senden</button>
-        <button type="button" class="tri-tab" role="tab" id="tabAnmeldung" data-tri-tab="anmeldung" aria-controls="triPanelMain" aria-selected="false" tabindex="-1" data-i18n="tabFreeSignup">Anmeldung</button>
+        <button type="button" class="tri-tab" role="tab" id="tabAnmeldung" data-tri-tab="anmeldung" aria-controls="triPanelMain" aria-selected="false" tabindex="-1" data-i18n="tabFreeSignup">Für Unternehmen &amp; Privat</button>
       </div>
       <span class="heading-accent" aria-hidden="true"></span>
       <p class="tri-subtitle" id="triCardSubtitle" data-i18n="tabRequestSubtitle">Beschreiben Sie den Auftrag. Wir leiten ihn an passende Anbieter weiter.</p>
@@ -464,7 +464,15 @@
         <div class="form-group"><label for="companyNameInput" data-i18n="companyName">Firmenname</label><input type="text" name="companyName" id="companyNameInput"></div>
         <div class="form-group"><label for="uidInput" data-i18n="uid">UID / Handelsregister</label><input type="text" name="uid" id="uidInput"></div>
       </div>
-      <div class="desc-box span-2">
+      <div class="earning-model-block span-2" id="earningModelBlock" hidden>
+        <span class="field-label" id="earningModelLabel" data-i18n="earningModel">Vergütungsmodell</span>
+        <div class="choice-row earning-model-row" role="radiogroup" aria-labelledby="earningModelLabel">
+          <label><input type="radio" name="earning_model" value="subscription" checked> <span data-i18n="modelSubscription">Abo ohne Provision</span></label>
+          <label><input type="radio" name="earning_model" value="commission"> <span data-i18n="modelCommission">5% Provision pro Seite und Auftrag</span></label>
+        </div>
+        <p class="muted earning-model-hint" data-i18n="earningModelHint">Die Wahl gilt für einen Monat. Im Abo 0% Provision, ohne Abo 5% pro Seite und Auftrag (mindestens CHF 5, höchstens CHF 99).</p>
+      </div>
+      <div class="desc-box span-2" id="descBox">
         <label for="descInput" data-i18n="descLabel">Beschreibung der Anfrage / gewünschte Dienstleistung</label>
         <textarea id="descInput" name="description" rows="4" required></textarea>
         <div class="suggestions" id="descSuggestions"></div>
@@ -519,11 +527,12 @@
         <input type="text" id="professionInput" name="profession" autocomplete="off">
         <div class="suggestions" id="professionSuggestions"></div>
       </div>
-      <label class="prefer-row"><input type="checkbox" name="preferEfzEba" id="preferEfzEba" value="1"> <span data-i18n="preferEfzEba">Bevorzugt mit EFZ / EBA</span></label>
+      <label class="prefer-row" id="preferEfzRow"><input type="checkbox" name="preferEfzEba" id="preferEfzEba" value="1"> <span data-i18n="preferEfzEba">Bevorzugt mit EFZ / EBA</span></label>
+      <label class="prefer-row signup-consent" id="signupConsentRow" hidden><input type="checkbox" name="consent" id="signupConsent" value="1"> <span data-i18n="signupConsent">Ich habe die Datenschutzerklärung (nDSG) und die AGB gelesen und stimme der Bearbeitung meiner Angaben zu.</span></label>
       <div class="form-group"><label for="nameInput" data-i18n="name">Name</label><input type="text" name="name" id="nameInput" required></div>
       <div class="form-group"><label for="emailInput" data-i18n="email">E-Mail</label><input type="email" name="email" id="emailInput" required></div>
       <div class="form-group">
-        <label for="phoneInput" data-i18n="phone">Telefon *</label>
+        <label for="phoneInput" data-i18n="phone">Telefon</label>
         <div class="phone-one">
           <span class="phone-prefix" id="phonePrefix">+41</span>
           <input type="hidden" name="dialCode" id="dialCodeSelect" value="CH">
@@ -576,7 +585,7 @@
   <div class="section-wrap" id="faqSection" style="max-width: 800px;">
     <div class="form-box">
       <h2 data-i18n="faqTitle">Häufige Fragen</h2>
-      <span class="heading-accent heading-accent-start" aria-hidden="true"></span>
+      <span class="heading-accent" aria-hidden="true"></span>
       <details open><summary data-i18n="faq1q">Wie funktioniert ROVGO?</summary><p data-i18n="faq1a">Anfrage stellen, Angebote vergleichen und fair abschliessen.</p></details>
       <details><summary data-i18n="faq2q">Was kostet es?</summary><p data-i18n="faq2a">Auftraggeber senden Anfragen ohne Gebühr. Anbieter nutzen ein faires Abo nach Land und Kontotyp, zum Beispiel CH/LI CHF 14.90 privat / CHF 29.– Firma.</p></details>
       <details><summary data-i18n="faq3q">Ist es nDSG-konform?</summary><p data-i18n="faq3a">Ja. Datenminimierung und Schweizer Datenschutzstandards.</p></details>
@@ -592,7 +601,7 @@
       <div class="form-group"><label data-i18n="name">Name</label><input type="text" name="name" required></div>
       <div class="form-group"><label data-i18n="email">E-Mail</label><input type="email" name="email" required></div>
       <div class="form-group">
-        <label data-i18n="phoneHerzens">Telefon (erforderlich)</label>
+        <label data-i18n="phoneHerzens">Telefon</label>
         <div class="phone-row">
           <div class="combo" data-combo="dial" data-sync-country="false">
             <input type="hidden" name="dialCode" value="CH">
@@ -747,7 +756,7 @@
   <div class="modal-overlay" id="paymentModal" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
     <div class="modal-card">
       <h2 id="paymentModalTitle" data-i18n="pricingTitle">Anmeldung &amp; Tarife</h2>
-      <p class="geo-price" id="paymentGeoPrice">Ihr Tarif (monatlich kündbar): CHF 14.90 / Monat · CHF 99.00 / Jahr</p>
+      <p class="geo-price" id="paymentGeoPrice" data-legacy-price="Ihr Tarif (monatlich kündbar): 14.90 CHF · 99.– CHF">Ihr Tarif: 14.90 CHF / Monat (monatlich kündbar) oder 99.– CHF / Jahr</p>
       <div class="payment-account-grid" id="paymentAccountType" role="group" aria-label="Kontotyp">
         <button type="button" class="payment-account-option is-active" data-account-type="private">
           <strong data-i18n="planPrivateTitle">Privat &amp; Nebenerwerb</strong>
@@ -759,26 +768,26 @@
         </button>
       </div>
       <div class="payment-tier-wrap">
-        <label for="paymentTierSelect" data-i18n="paymentTierLabel">Preisstufe wählen</label>
-        <select id="paymentTierSelect" aria-label="Preisstufe wählen">
-          <option value="TIER_1_CH">CH / LI / NO / LU · CHF</option>
-          <option value="TIER_2_EU_GULF_US">EU / Gulf / USA · EUR</option>
-          <option value="TIER_3_EMERGING">Emerging · USD</option>
-          <option value="TIER_4_DEVELOPING_DEFAULT">Developing · USD</option>
+        <label for="paymentCountrySelect" data-i18n="paymentTierLabel">Land</label>
+        <select id="paymentCountrySelect" aria-label="Land"></select>
+        <select id="paymentTierSelect" class="visually-hidden" hidden aria-hidden="true" tabindex="-1">
+          <option value="TIER_1_CH">TIER_1_CH</option>
+          <option value="TIER_2_EU_GULF_US">TIER_2_EU_GULF_US</option>
+          <option value="TIER_3_EMERGING">TIER_3_EMERGING</option>
+          <option value="TIER_4_DEVELOPING_DEFAULT">TIER_4_DEVELOPING_DEFAULT</option>
         </select>
       </div>
-      <p class="geo-tiers" id="paymentGeoTiers" data-i18n="geoTiersSummary">Faire Preise nach Land &amp; Kontotyp: Schweiz (Privat CHF 14.90 / Firmen CHF 29.–), EU/Golf/USA (Privat EUR 7.90 / Firmen EUR 14.90), Schwellenländer (Privat USD 3.90 / Firmen USD 7.90), Entwicklungsländer (Privat USD 1.90 / Firmen USD 3.90) – jeweils 0% Provision im Abo oder 5% pro Auftrag ohne Abo.</p>
-      <p data-i18n="paymentModalIntro">Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo ist ab Beginn zahlungspflichtig.</p>
-      <p class="geo-tiers" data-i18n="pricingModelNote">Abo ohne Provision oder 5% Provision pro Seite und Auftrag, jeweils für einen Monat gewählt. Offen für Unternehmen und Privatpersonen aller Branchen; individuelle Konditionen nach Vereinbarung.</p>
+      <p class="geo-tiers" data-i18n="pricingModelNote">0% Provision im Abo oder 5% pro Seite und Auftrag, für einen Monat gewählt.</p>
       <div class="payment-badges" id="paymentModalBadges" aria-hidden="true">
         <svg class="pay-svg" viewBox="0 0 72 24" role="img" aria-label="TWINT"><rect width="72" height="24" rx="4" fill="#000"/><text x="36" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">TWINT</text></svg>
         <svg class="pay-svg" viewBox="0 0 62 24" role="img" aria-label="Stripe"><rect width="62" height="24" rx="4" fill="#635BFF"/><text x="31" y="16.5" text-anchor="middle" fill="#fff" font-size="11" font-weight="800" font-family="Arial, Helvetica, sans-serif">Stripe</text></svg>
       </div>
       <p data-i18n="paymentModalHint">Zahlen Sie das Partner-Pro-Abo sicher mit TWINT, Karte und weiteren Stripe-Methoden.</p>
-      <button type="button" id="rovgo-qr-bill-btn" aria-haspopup="dialog" aria-controls="rovgo-qrbill-modal">Swiss QR-Rechnung</button>
+      <a class="visually-hidden" href="https://buy.stripe.com/00w7sKdmP117eaB5HJ9R601" tabindex="-1" aria-hidden="true">Stripe</a>
+      <button type="button" class="btn-secondary" id="rovgo-qr-bill-btn" aria-haspopup="dialog" aria-controls="rovgo-qrbill-modal">Swiss QR-Rechnung</button>
       <div class="modal-actions">
-        <a class="btn-partner btn-primary" id="paymentModalLink" href="https://buy.stripe.com/00w7sKdmP117eaB5HJ9R601" target="_blank" rel="noopener noreferrer" data-i18n="paymentCtaLive">Konto eröffnen</a>
-        <button type="button" id="paymentModalClose" data-i18n="closeModal">Schliessen</button>
+        <a class="btn-partner btn-primary" id="paymentModalLink" href="#partner" data-i18n="paymentCtaSignup">Zur Registrierung</a>
+        <button type="button" class="btn-secondary" id="paymentModalClose" data-i18n="closeModal">Schliessen</button>
       </div>
     </div>
   </div>
@@ -788,15 +797,15 @@
     window.ROVGO_PHONE_E164 = "41799031499";
   </script>
   <script src="/countries.js?v=20261228g" defer></script>
-  <script src="/i18n.js?v=20261229w" defer></script>
+  <script src="/i18n.js?v=20261229x" defer></script>
   <script src="/pricingConfig.js?v=20261228g" defer></script>
   <script src="/efz-eba-data.js?v=20261229m" defer></script>
-  <script src="/rovgo-homepage.js?v=20261229w" defer></script>
-  <script src="/rovgo-v4-final.js?v=20261229w" defer></script>
-  <script src="/rovgo-v5-engine.js?v=20261229w" defer></script>
-  <script src="/rovgo-v6-hypergrowth.js?v=20261229w" defer></script>
-  <script src="/rovgo-v7-enterprise.js?v=20261229w" defer></script>
+  <script src="/rovgo-homepage.js?v=20261229x" defer></script>
+  <script src="/rovgo-v4-final.js?v=20261229x" defer></script>
+  <script src="/rovgo-v5-engine.js?v=20261229x" defer></script>
+  <script src="/rovgo-v6-hypergrowth.js?v=20261229x" defer></script>
+  <script src="/rovgo-v7-enterprise.js?v=20261229x" defer></script>
   <script src="/rovgo-engine.js?v=20261228g" defer></script>
-  <script src="/rovgo-pwa.js?v=20261228g" defer></script>
+  <script src="/rovgo-pwa.js?v=20261229x" defer></script>
 </body>
 </html>

@@ -693,14 +693,22 @@
       };
     }
 
-    function formatGeoPrice(price, yearly, currency) {
-      const label = tget("geoPriceMonth");
-      const safeLabel = label && label !== "geoPriceMonth" ? label.replace("{price}", String(price)) : "";
+    function formatGeoPriceLegacy(price, yearly, currency) {
+      const label = "Ihr Tarif (monatlich kündbar):";
       if (yearly == null || !currency) {
-        if (safeLabel.indexOf("{price}") === -1 && String(price).indexOf(" ") !== -1) return String(price);
-        return (safeLabel ? safeLabel + " " : "") + String(price);
+        return label + " " + String(price);
       }
-      return (safeLabel ? safeLabel + " " : "") + formatMoney(price, currency) + " · " + formatMoney(yearly, currency);
+      return label + " " + formatMoney(price, currency) + " · " + formatMoney(yearly, currency);
+    }
+
+    function formatGeoPrice(price, yearly, currency) {
+      const monthly = formatMoney(price, currency);
+      const yearlyLabel = formatMoney(yearly, currency);
+      const line = tget("geoPriceLine");
+      if (line && line !== "geoPriceLine" && line.indexOf("{monthly}") !== -1) {
+        return line.replace("{monthly}", monthly).replace("{yearly}", yearlyLabel);
+      }
+      return "Ihr Tarif: " + monthly + " / Monat (monatlich kündbar) oder " + yearlyLabel + " / Jahr";
     }
 
     function withRovgoCheckoutRef(url) {
@@ -771,23 +779,56 @@
       });
     }
 
+    function monthSuffix() {
+      const line = tget("geoPriceLine") || "";
+      if (line.indexOf("/ Monat") !== -1) return "/ Monat";
+      if (line.indexOf("/ month") !== -1) return "/ month";
+      if (line.indexOf("/ mois") !== -1) return "/ mois";
+      if (line.indexOf("/ mese") !== -1) return "/ mese";
+      if (line.indexOf("/ mes") !== -1) return "/ mes";
+      if (line.indexOf("/ maand") !== -1) return "/ maand";
+      if (line.indexOf("/ miesiąc") !== -1) return "/ miesiąc";
+      if (line.indexOf("/ месяц") !== -1) return "/ месяц";
+      if (line.indexOf("/ місяць") !== -1) return "/ місяць";
+      if (line.indexOf("/ månad") !== -1) return "/ månad";
+      if (line.indexOf("/ μήνα") !== -1) return "/ μήνα";
+      if (line.indexOf("/ muaj") !== -1) return "/ muaj";
+      if (line.indexOf("/ bulan") !== -1) return "/ bulan";
+      if (line.indexOf("/ ay") !== -1) return "/ ay";
+      if (line.indexOf("/ شهر") !== -1) return "/ شهر";
+      if (line.indexOf("/ 月") !== -1) return "/ 月";
+      if (line.indexOf("/ 월") !== -1) return "/ 월";
+      if (line.indexOf("/ माह") !== -1) return "/ माह";
+      return "/ Monat";
+    }
+
+    function fillPaymentCountrySelect() {
+      const select = document.getElementById("paymentCountrySelect");
+      if (!select) return;
+      const current = select.value || activePricingCountryIso || currentFormCountryIso() || "CH";
+      const suffix = monthSuffix();
+      select.innerHTML = "";
+      orderedCountries().forEach(function(country) {
+        const pricing = getCountryPricing(country.iso);
+        const plan = selectedPlan(pricing);
+        const option = document.createElement("option");
+        option.value = country.iso;
+        option.textContent = countryLabel(country) + " · " + formatMoney(plan.monthly, pricing.currency) + " " + suffix;
+        select.appendChild(option);
+      });
+      if (current) select.value = current;
+    }
+
     function syncPaymentTierSelect(tier) {
       const select = document.getElementById("paymentTierSelect");
-      if (!select) return;
+      if (select) select.value = tier.tierId || "TIER_1_CH";
       const label = tget("paymentTierLabel");
-      const wrapLabel = document.querySelector('label[for="paymentTierSelect"]');
+      const wrapLabel = document.querySelector('label[for="paymentCountrySelect"]');
+      const countrySelect = document.getElementById("paymentCountrySelect");
       if (wrapLabel && label && label !== "paymentTierLabel") wrapLabel.textContent = label;
-      if (label && label !== "paymentTierLabel") select.setAttribute("aria-label", label);
-      const api = pricingApi();
-      const tiers = (api && api.PRICING_TIERS) || FALLBACK_PRICING_TIERS;
-      ["TIER_1_CH", "TIER_2_EU_GULF_US", "TIER_3_EMERGING", "TIER_4_DEVELOPING_DEFAULT"].forEach(function(tierId) {
-        const option = select.querySelector('option[value="' + tierId + '"]');
-        const info = tiers[tierId];
-        if (!option || !info) return;
-        const plan = paymentAccountType === "business" ? info.business : info.private;
-        option.textContent = tierId.replace("TIER_", "").replace(/_/g, " ") + " · " + formatMoney(plan.monthly, info.currency) + " / " + formatMoney(plan.yearly, info.currency);
-      });
-      select.value = tier.tierId || "TIER_1_CH";
+      if (countrySelect && label && label !== "paymentTierLabel") countrySelect.setAttribute("aria-label", label);
+      fillPaymentCountrySelect();
+      if (countrySelect) countrySelect.value = activePricingCountryIso || currentFormCountryIso() || "CH";
     }
 
     function setActivePricingCountry(iso) {
@@ -800,11 +841,12 @@
       const tier = getActivePaymentTier();
       const priceLabel = formatGeoPrice(tier.price, tier.yearly, tier.currency);
       const paymentPrice = document.getElementById("paymentGeoPrice");
-      if (paymentPrice) paymentPrice.textContent = priceLabel;
+      if (paymentPrice) {
+        paymentPrice.textContent = priceLabel;
+        paymentPrice.setAttribute("data-legacy-price", formatGeoPriceLegacy(tier.price, tier.yearly, tier.currency));
+      }
       syncPaymentAccountType();
       syncPaymentTierSelect(tier);
-      const paymentTiers = document.getElementById("paymentGeoTiers");
-      if (paymentTiers) paymentTiers.textContent = tget("geoTiersSummary");
       const payLink = document.getElementById("paymentModalLink");
       const checkout = getStripeCheckoutUrl(tier);
       const liveCheckout = /^https:\/\//.test(checkout);
@@ -818,17 +860,10 @@
       const contactEl = document.getElementById("paymentModalContactLine") || document.querySelector('#paymentModal [data-i18n="paymentModalContact"]');
       if (contactEl) contactEl.textContent = tget("paymentModalContact");
       if (payLink) {
-        if (liveCheckout) {
-          payLink.href = checkout;
-          payLink.target = "_blank";
-          payLink.rel = "noopener noreferrer";
-          payLink.textContent = tget("paymentCtaLive");
-        } else {
-          payLink.href = geoMailto(tier.price);
-          payLink.removeAttribute("target");
-          payLink.removeAttribute("rel");
-          payLink.textContent = tget("paymentCta");
-        }
+        payLink.href = "#partner";
+        payLink.removeAttribute("target");
+        payLink.removeAttribute("rel");
+        payLink.textContent = tget("paymentCtaSignup") || tget("partner");
       }
       const upsellPrice = document.getElementById("upsellGeoPrice");
       if (upsellPrice && lastUpsellCountryIso) {
@@ -1903,6 +1938,7 @@
       const errors = [];
       const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       form.querySelectorAll("input, textarea, select").forEach(function(field) {
+        if (field.closest("[hidden]")) return;
         if (field.name === "accountType") {
           if (triActiveTab !== "anmeldung") return;
           const accountValue = (field.value || "").trim();
@@ -1936,6 +1972,28 @@
           }
         }
       });
+      if (triActiveTab === "anmeldung") {
+        const sector = ((form.querySelector('[name="sector"]') || {}).value || "").trim();
+        if (!sector) {
+          const sectorField = form.querySelector('[name="sector"]');
+          if (sectorField) sectorField.classList.add("field-error");
+          errors.push(tget("validationRequired").replace("{field}", tget("sectorLabel") || "Sektor"));
+        }
+        const city = ((form.querySelector('[name="city"]') || {}).value || "").trim();
+        const plz = ((form.querySelector('[name="postal_code"]') || {}).value || "").trim();
+        if (!city && !plz) {
+          const cityField = form.querySelector('[name="city"]');
+          const plzField = form.querySelector('[name="postal_code"]');
+          if (cityField) cityField.classList.add("field-error");
+          if (plzField) plzField.classList.add("field-error");
+          errors.push(tget("signupLocation") || "Bitte Ort oder PLZ angeben.");
+        }
+        const consent = form.querySelector('[name="consent"]');
+        if (!consent || !consent.checked) {
+          if (consent) consent.classList.add("field-error");
+          errors.push(tget("validationRequired").replace("{field}", tget("signupConsent") || "Datenschutz"));
+        }
+      }
       if (!errors.length) return true;
       const alertBox = form.querySelector(".form-alert");
       if (alertBox) {
@@ -2209,9 +2267,79 @@
       if (cta) cta.addEventListener("click", function() { openPartnerPayment(lastUpsellCountryIso); });
     }
 
+    async function submitHomepageSignup(form, confirmEl) {
+      if (!validateForm(form)) return false;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const order = collectMainForm(form);
+        const accountType = order.accountType || "";
+        const payload = {
+          company_name: (accountType === "company" && order.companyName) ? order.companyName : order.name,
+          contact_name: order.name || "",
+          email: order.email || "",
+          phone: order.phone || "",
+          sector: order.sector || "",
+          professions: order.profession || "",
+          city: order.city || "",
+          postal_code: order.postalCode || "",
+          country: order.countryIso || "CH",
+          language: currentLang || "de",
+          referred_by: order.referredBy || "",
+          earning_model: ((form.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription"),
+          receive_requests: true,
+          consent: Boolean((form.querySelector('[name="consent"]') || {}).checked),
+          website: ((form.querySelector('[name="honeypot"]') || {}).value || "")
+        };
+        const response = await fetch("/api/v1/providers/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(function() { return {}; });
+        if (!response.ok) {
+          const alertBox = form.querySelector(".form-alert");
+          if (alertBox) {
+            alertBox.innerHTML = "<strong>" + tget("validationTitle") + "</strong>";
+            alertBox.classList.add("open");
+          }
+          return false;
+        }
+        confirmEl.innerHTML = "<strong>" + tget("confirmTitle") + "</strong><br><br>" + (tget("signupSuccess") || "");
+        if (data && data.created && data.referral_code) {
+          confirmEl.innerHTML += "<br><br><strong>" + escapeHtml(data.referral_code) + "</strong>";
+        }
+        if (data && data.created && payload.earning_model === "subscription" && data.payment_link) {
+          const pay = document.createElement("a");
+          pay.className = "btn-submit btn-primary";
+          pay.href = data.payment_link;
+          pay.target = "_blank";
+          pay.rel = "noopener noreferrer";
+          pay.textContent = tget("paymentCtaLive") || "Konto eröffnen";
+          confirmEl.appendChild(document.createElement("br"));
+          confirmEl.appendChild(pay);
+        }
+        confirmEl.style.display = "block";
+        form.reset();
+        populateCountryAndDial();
+        syncDialFromCountry();
+        syncCompanyFields();
+        syncTriCard();
+        return true;
+      } catch (err) {
+        return false;
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    }
+
     document.getElementById("mainForm").addEventListener("submit", function(e) {
       e.preventDefault();
       if (e.target.honeypot && e.target.honeypot.value) return;
+      if (triActiveTab === "anmeldung") {
+        submitHomepageSignup(e.target, document.getElementById("mainConfirm"));
+        return;
+      }
       const accountType = ((e.target.querySelector('[name="accountType"]') || {}).value || "");
       const submittedCountryIso = ((e.target.querySelector("#countrySelect") || {}).value || "CH");
       Promise.resolve(submitTrackedForm(e.target, document.getElementById("mainConfirm"), collectMainForm)).then(function(ok) {
@@ -2564,6 +2692,12 @@
       paymentTierSelect.addEventListener("change", function() {
         paymentTierManual = paymentTierSelect.value || "TIER_1_CH";
         updateGeoPricing();
+      });
+    }
+    const paymentCountrySelect = document.getElementById("paymentCountrySelect");
+    if (paymentCountrySelect) {
+      paymentCountrySelect.addEventListener("change", function() {
+        setActivePricingCountry(paymentCountrySelect.value || "CH");
       });
     }
     const paymentAccountTypeWrap = document.getElementById("paymentAccountType");
@@ -3166,8 +3300,20 @@
       }
       const recurrenceGroup = document.getElementById("recurrenceGroup");
       if (recurrenceGroup) recurrenceGroup.hidden = tab !== "anfrage";
+      const matchingModeGroup = document.getElementById("matchingModeGroup");
+      if (matchingModeGroup) matchingModeGroup.hidden = tab !== "anfrage";
+      const descBox = document.getElementById("descBox");
+      if (descBox) descBox.hidden = tab !== "anfrage";
+      const descInput = document.getElementById("descInput");
+      if (descInput) descInput.required = tab === "anfrage";
+      const preferEfzRow = document.getElementById("preferEfzRow");
+      if (preferEfzRow) preferEfzRow.hidden = tab !== "anfrage";
       const accountBlock = document.getElementById("accountTypeBlock");
       if (accountBlock) accountBlock.hidden = tab !== "anmeldung";
+      const earningModelBlock = document.getElementById("earningModelBlock");
+      if (earningModelBlock) earningModelBlock.hidden = tab !== "anmeldung";
+      const signupConsentRow = document.getElementById("signupConsentRow");
+      if (signupConsentRow) signupConsentRow.hidden = tab !== "anmeldung";
     }
     function setTriTab(tab, focusTab) {
       if (tab !== "anmeldung" && tab !== "anfrage") tab = "anfrage";
@@ -3260,10 +3406,11 @@
     }
     renderFooterSocial();
 
-    const headerSignupCta = document.getElementById("headerSignupCta");
-    if (headerSignupCta) {
-      headerSignupCta.addEventListener("click", function(e) {
+    const paymentModalLink = document.getElementById("paymentModalLink");
+    if (paymentModalLink) {
+      paymentModalLink.addEventListener("click", function(e) {
         e.preventDefault();
+        closeOverlay("paymentModal");
         setTriTab("anmeldung", false);
         jumpToRequestForm();
       });
