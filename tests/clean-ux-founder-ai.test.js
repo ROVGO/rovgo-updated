@@ -223,10 +223,10 @@ describe('Swiss verification badges, cache refresh, and mirrors', () => {
     }
   });
 
-  it('ships rovgo-v16-homepage-ds with network-first HTML/JS and byte-identical public mirrors', () => {
+  it('ships rovgo-v20-pwa with network-first HTML/JS and byte-identical public mirrors', () => {
     const sw = read('sw.js');
     assert.equal(sw, read('public/sw.js'));
-    assert.match(sw, /rovgo-v16-homepage-ds/);
+    assert.match(sw, /rovgo-v20-pwa/);
     assert.match(sw, /self\.skipWaiting\(\)/);
     assert.match(sw, /self\.clients\.claim\(\)/);
     assert.match(sw, /rovgo-v/);

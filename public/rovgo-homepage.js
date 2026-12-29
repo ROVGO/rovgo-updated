@@ -1083,6 +1083,7 @@
       currentLang = lang;
       const t = translations[lang] || translations.de;
       document.querySelectorAll("[data-i18n]").forEach(function(el) {
+        if (el.classList.contains("rovgo-mark") || el.querySelector(".rovgo-mark")) return;
         const key = el.dataset.i18n;
         if (t[key] || translations.de[key]) el.textContent = t[key] || translations.de[key];
       });
@@ -1090,6 +1091,7 @@
         const key = el.dataset.i18nHtml;
         if (t[key] || translations.de[key]) el.innerHTML = t[key] || translations.de[key];
       });
+      decorateHeroTitle(t.title || translations.de.title);
       document.querySelectorAll("input, textarea").forEach(function(el) {
         if (el.id === "mainSearch") return;
         if (el.placeholder) el.placeholder = "";
@@ -1132,6 +1134,14 @@
         sectorsToggle.textContent = sectorsMore.hidden ? tget("sectorsShowAll") : tget("sectorsShowLess");
       }
       if (typeof renderFounderSpots === "function") renderFounderSpots();
+    }
+
+    function decorateHeroTitle(raw) {
+      const el = document.querySelector(".hero .hero-title");
+      if (!el || !raw) return;
+      const plain = String(raw).replace(/<br\s*\/?>/gi, " ").replace(/\s+/g, " ").trim();
+      el.setAttribute("aria-label", plain);
+      el.innerHTML = String(raw).replace(/([.。．।])/g, '<span class="hero-period">$1</span>');
     }
 
     function polishArabicFaqQuestions(lang) {
@@ -1294,8 +1304,133 @@
       setupUnifiedSearch(input, box, { applyOnPick: false });
     }
 
+    let professionListState = null;
+
+    function sectorHumanTitle(code) {
+      if (!code || code === "ROVGO") return tget("human_OTHER") || "Sonstiges & Individuelle Projekte";
+      return tget("human_" + code) || tget("cat_" + code) || code;
+    }
+
+    function highlightProfessionOption(index) {
+      const box = document.getElementById("professionSuggestions");
+      if (!box || !professionListState) return;
+      const options = box.querySelectorAll(".profession-list-option");
+      if (!options.length) return;
+      const next = Math.max(0, Math.min(options.length - 1, index));
+      professionListState.index = next;
+      options.forEach(function(opt, i) {
+        const on = i === next;
+        opt.classList.toggle("active", on);
+        opt.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      options[next].scrollIntoView({ block: "nearest" });
+    }
+
+    function closeProfessionList() {
+      const box = document.getElementById("professionSuggestions");
+      const input = document.getElementById("professionInput");
+      if (box) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        box.removeAttribute("role");
+      }
+      if (input) input.setAttribute("aria-expanded", "false");
+      professionListState = null;
+    }
+
+    function openSectorProfessionList(code) {
+      const input = document.getElementById("professionInput");
+      const box = document.getElementById("professionSuggestions");
+      if (!input || !box) return;
+      const api = efzApi();
+      const noga = code === "ROVGO" ? "OTHER" : code;
+      const jobs = api && typeof api.professionsForSector === "function" ? api.professionsForSector(noga) : [];
+      const sorted = jobs.slice().sort(function(a, b) {
+        return String(a.title || "").localeCompare(String(b.title || ""), currentLang || "de", { sensitivity: "base" });
+      });
+      const nogaLabel = (!code || code === "ROVGO") ? "Sonstiges" : code;
+      box.innerHTML = "";
+      box.setAttribute("role", "listbox");
+      box.setAttribute("aria-label", sectorHumanTitle(code) + " · NOGA " + nogaLabel);
+      const heading = document.createElement("div");
+      heading.className = "profession-list-heading";
+      heading.textContent = sectorHumanTitle(code) + " · NOGA " + nogaLabel;
+      box.appendChild(heading);
+      sorted.forEach(function(job, idx) {
+        const row = document.createElement("div");
+        row.className = "profession-list-option";
+        row.setAttribute("role", "option");
+        row.setAttribute("data-idx", String(idx));
+        row.id = "professionOption" + idx;
+        const title = document.createElement("span");
+        title.textContent = job.title || "";
+        row.appendChild(title);
+        if (job.cert && String(job.title || "").indexOf(job.cert) === -1) {
+          const cert = document.createElement("span");
+          cert.className = "profession-cert";
+          cert.textContent = job.cert;
+          row.appendChild(cert);
+        } else if (job.cert) {
+          row.setAttribute("data-cert", job.cert);
+        }
+        row.addEventListener("mousedown", function(ev) { ev.preventDefault(); });
+        row.addEventListener("click", function() {
+          input.value = job.title || "";
+          closeProfessionList();
+          input.focus({ preventScroll: true });
+        });
+        box.appendChild(row);
+      });
+      box.style.display = "block";
+      professionListState = { jobs: sorted, index: 0 };
+      input.setAttribute("aria-expanded", "true");
+      input.setAttribute("aria-controls", "professionSuggestions");
+      input.setAttribute("role", "combobox");
+      if (sorted.length) highlightProfessionOption(0);
+      input.focus({ preventScroll: true });
+    }
+
+    function openSectorProfessionPicker(code) {
+      setSelectedSector(code);
+      const profession = document.getElementById("professionInput");
+      if (profession) profession.value = "";
+      jumpToRequestForm();
+      window.setTimeout(function() {
+        openSectorProfessionList(code);
+      }, 380);
+    }
+
+    function setupProfessionListKeyboard() {
+      const input = document.getElementById("professionInput");
+      const box = document.getElementById("professionSuggestions");
+      if (!input || !box) return;
+      input.addEventListener("keydown", function(e) {
+        if (!professionListState || box.style.display === "none") return;
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          highlightProfessionOption(professionListState.index + 1);
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          highlightProfessionOption(professionListState.index - 1);
+        } else if (e.key === "Enter") {
+          const job = professionListState.jobs[professionListState.index];
+          if (!job) return;
+          e.preventDefault();
+          input.value = job.title || "";
+          closeProfessionList();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          closeProfessionList();
+        }
+      });
+      input.addEventListener("input", function() {
+        if (professionListState) professionListState = null;
+      });
+    }
+
     setupUnifiedSearch(document.getElementById("mainSearch"), document.getElementById("mainSuggestions"), { applyOnPick: true });
     setupUnifiedSearch(document.getElementById("professionInput"), document.getElementById("professionSuggestions"), { applyOnPick: false, nogaFromForm: true });
+    setupProfessionListKeyboard();
     setupSuggestions(document.getElementById("descInput"), document.getElementById("descSuggestions"));
 
     const mainSearchBtn = document.getElementById("mainSearchBtn");
@@ -1338,6 +1473,7 @@
           activate();
         });
         card.addEventListener("keydown", function(e) {
+          if (e.target.closest(".sector-chip")) return;
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); activate(); }
         });
         card.querySelectorAll(".sector-chip").forEach(function(chip) {
@@ -1346,19 +1482,7 @@
             e.stopPropagation();
             const code = card.getAttribute("data-noga");
             if (chip.classList.contains("sector-chip-more")) {
-              expandSectors(true);
-              const search = document.getElementById("mainSearch");
-              const sector = efzApi() && efzApi().SECTORS
-                ? (efzApi().SECTORS.find(function(item) { return (item.noga === "OTHER" ? "ROVGO" : item.noga) === code; }) || {})
-                : {};
-              const query = sector.human || sector.official || "";
-              if (search) {
-                search.value = query;
-                search.focus();
-              }
-              if (query) runUnifiedSearch(query, false);
-              const sectors = document.getElementById("sectorsSection");
-              if (sectors) sectors.scrollIntoView({ behavior: "smooth", block: "start" });
+              openSectorProfessionPicker(code);
               return;
             }
             setSelectedSector(code);
@@ -1406,6 +1530,12 @@
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.addEventListener("controllerchange", function() {
         if (window.__rovgoReloading) return;
+        var standalone = false;
+        try { standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch (err) {}
+        if (standalone) {
+          window.dispatchEvent(new Event("rovgo-sw-updated"));
+          return;
+        }
         window.__rovgoReloading = true;
         window.location.reload();
       });
@@ -3042,17 +3172,14 @@
       const host = document.getElementById("footerSocial");
       if (!host) return;
       const list = Array.isArray(window.ROVGO_SOCIAL) ? window.ROVGO_SOCIAL.filter(function(item) {
-        return item && item.href;
+        return item && String(item.href || "").trim();
       }) : [];
       host.replaceChildren();
       if (!list.length) {
-        for (let i = 0; i < 3; i += 1) {
-          const slot = document.createElement("span");
-          slot.setAttribute("aria-hidden", "true");
-          host.appendChild(slot);
-        }
+        host.hidden = true;
         return;
       }
+      host.hidden = false;
       list.forEach(function(item) {
         const link = document.createElement("a");
         link.href = item.href;

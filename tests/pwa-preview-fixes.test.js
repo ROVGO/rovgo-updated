@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, it } from 'node:test';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+function read(rel) {
+  return readFileSync(join(ROOT, rel), 'utf8');
+}
+
+describe('PWA preview fixes', () => {
+  it('drops the .html rewrites that looped /app and /offline on Cloudflare Pages', () => {
+    const redirects = read('_redirects');
+    assert.equal(redirects, read('public/_redirects'));
+    assert.equal(redirects.includes('/app /app.html 200'), false);
+    assert.equal(redirects.includes('/app.html /app.html 200'), false);
+    assert.equal(redirects.includes('/offline.html /offline.html 200'), false);
+    assert.equal(/^\/.+\.html \/.+\.html 200$/m.test(redirects), false);
+  });
+
+  it('precaches clean /app and /offline URLs and falls back to /offline', () => {
+    const sw = read('sw.js');
+    assert.equal(sw, read('public/sw.js'));
+    assert.match(sw, /"\/offline"/);
+    assert.match(sw, /"\/app"/);
+    assert.equal(sw.includes('"/offline.html"'), false);
+    assert.equal(sw.includes('"/app.html"'), false);
+    assert.equal(sw.includes('"/index.html"'), false);
+    assert.match(sw, /caches\.match\("\/offline"\)/);
+  });
+
+  it('keeps 0% together, hides header Anmeldung in standalone, and uses the ROVGO App mark', () => {
+    const css = read('rovgo-ds.css');
+    const index = read('index.html');
+    assert.equal(css, read('public/rovgo-ds.css'));
+    assert.match(css, /\.tri-tagline-zero \{ white-space: nowrap; \}/);
+    assert.match(index, /class="tri-tagline-red tri-tagline-zero"/);
+    assert.match(css, /#headerSignupCta \{ display: none !important; \}/);
+    assert.match(css, /\.rovgo-mark \{/);
+    assert.match(css, /\.rovgo-mark-suffix \{ color: #1c1f23;/);
+    assert.match(index, /id="headerSignupCta"/);
+    assert.match(index, /id="rovgoIosSheetTitle"><span class="rovgo-mark" data-suffix="App"/);
+    assert.match(index, /class="logo rovgo-brand header-logo"[^>]*>ROVGO<span class="rovgo-square"><\/span>/);
+    assert.match(read('app.html'), /<h1><span class="rovgo-mark" data-suffix="App"/);
+    assert.match(read('offline.html'), /class="rovgo-mark" data-suffix="App"/);
+    assert.equal(read('app.html'), read('public/app.html'));
+    assert.equal(read('offline.html'), read('public/offline.html'));
+    assert.equal(read('rovgo-homepage.js'), read('public/rovgo-homepage.js'));
+    assert.equal(read('rovgo-app-page.js'), read('public/rovgo-app-page.js'));
+  });
+
+  it('renders hero sentence periods as square red dots and a reusable heading accent', () => {
+    const css = read('rovgo-ds.css');
+    const index = read('index.html');
+    const homepage = read('rovgo-homepage.js');
+    assert.match(css, /\.hero-period \{/);
+    assert.match(css, /\.hero \.hero-title \{[\s\S]*color: #E05A50;/);
+    assert.match(css, /\.hero-period \{[\s\S]*background: #E60000;/);
+    assert.match(css, /\.heading-accent \{[\s\S]*width: 48px; height: 3px;/);
+    assert.match(index, /class="heading-accent"/);
+    assert.match(index, /aria-label="Jede Branche\. Jeder Beruf\. Jedes Projekt\. Von A bis Z\."/);
+    assert.match(index, /<span class="hero-period">\.<\/span>/);
+    assert.match(homepage, /function decorateHeroTitle/);
+    assert.match(homepage, /hero-period/);
+    assert.equal(homepage, read('public/rovgo-homepage.js'));
+    assert.equal(css, read('public/rovgo-ds.css'));
+  });
+
+  it('places the heading accent under section titles without changing heading colour or adding dots', () => {
+    const index = read('index.html');
+    const app = read('app.html');
+    const growth = read('rovgo-v6-hypergrowth.js');
+    assert.equal((index.match(/class="heading-accent/g) || []).length, 7);
+    assert.match(index, /id="tabAnmeldung"[\s\S]*?<span class="heading-accent" aria-hidden="true"><\/span>/);
+    assert.match(index, /id="rovgoAiTitle"[\s\S]*?<span class="heading-accent heading-accent-start"/);
+    assert.match(index, /data-i18n="faqTitle"[\s\S]*?<span class="heading-accent heading-accent-start"/);
+    assert.match(index, /data-i18n="herzensTitle"[\s\S]*?<span class="heading-accent"/);
+    assert.match(index, /data-i18n="reviewTitle"[\s\S]*?<span class="heading-accent"/);
+    assert.match(index, /data-i18n="trackTitle"[\s\S]*?<span class="heading-accent"/);
+    assert.match(app, /data-suffix="App"[\s\S]*?<span class="heading-accent heading-accent-start"/);
+    assert.match(growth, /heading-accent heading-accent-start/);
+    assert.equal(index.includes('faqTitle">Häufige Fragen<span class="hero-period"'), false);
+    assert.match(read('rovgo-ds.css'), /\.heading-accent-start \{\s*margin-inline: 0 auto;/);
+    assert.equal(growth, read('public/rovgo-v6-hypergrowth.js'));
+    assert.equal(app, read('public/app.html'));
+  });
+
+  it('gives form fields a visible border, boxed checkbox, and a full-width EFZ preference row', () => {
+    const css = read('rovgo-ds.css');
+    const index = read('index.html');
+    assert.match(css, /border: 2px solid #7d8791;/);
+    assert.match(css, /background: #fbfbfc;/);
+    assert.match(css, /input\[type="checkbox"\] \{[\s\S]*width: 18px; height: 18px;/);
+    assert.match(css, /accent-color: #E60000;/);
+    assert.match(css, /\.prefer-row \{[\s\S]*grid-column: 1 \/ -1;/);
+    assert.match(index, /<\/div>\s*<label class="prefer-row">/);
+    assert.match(index, /rovgo-ds\.css\?v=20261229f/);
+    assert.match(read('sw.js'), /rovgo-v20-pwa/);
+    assert.match(read('rovgo-homepage.js'), /host\.hidden = true/);
+    assert.equal(read('rovgo-homepage.js').includes('i < 3'), false);
+    assert.match(read('rovgo-ds.css'), /\.footer-social \{ display: none; \}/);
+    assert.equal(read('rovgo-homepage.js'), read('public/rovgo-homepage.js'));
+    assert.match(read('rovgo-ds.css'), /\.rovgo-mark-suffix \{ color: #1c1f23; font-weight: 800; margin-inline-start: 0\.28em; \}/);
+    assert.equal(read('app.html').includes('app-official-logo" src="/icons/rovgo-logo.svg" alt="ROVGO." width="220"'), false);
+    assert.equal(read('index.html').includes('</span> · Koppigenstrasse'), false);
+    assert.equal(read('app.html').includes('· Koppigenstrasse'), false);
+    assert.match(read('app.html'), /rovgo\.ch · rovgo\.com/);
+    assert.equal(css, read('public/rovgo-ds.css'));
+    assert.equal(read('sw.js'), read('public/sw.js'));
+  });
+});

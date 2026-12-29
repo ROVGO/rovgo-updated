@@ -1,6 +1,38 @@
-/* ROVGO PWA shell — strict network-first HTML/JS/CSS, never intercept form posts. */
-const CACHE = "rovgo-v16-homepage-ds";
-const PRECACHE = ["/", "/index.html", "/manifest.json", "/icon-192.png", "/icon-512.png", "/icon.svg", "/favicon.svg", "/rovgo-v4-final.js", "/rovgo-v5-engine.js", "/rovgo-v6-hypergrowth.js", "/rovgo-v7-enterprise.js", "/rovgo-homepage.js", "/rovgo-engine.js", "/i18n.js", "/countries.js", "/pricingConfig.js", "/efz-eba-data.js", "/rovgo-ds.css"];
+/* ROVGO PWA shell — HTML network-first, static stale-while-revalidate, never cache APIs or POSTs. */
+const CACHE = "rovgo-v20-pwa";
+const PRECACHE = [
+  "/",
+  "/offline",
+  "/app",
+  "/app-qr.svg",
+  "/icons/app-home-390.png",
+  "/rovgo-app-page.js",
+  "/manifest.webmanifest",
+  "/manifest.json",
+  "/rovgo-ds.css",
+  "/i18n.js",
+  "/countries.js",
+  "/pricingConfig.js",
+  "/efz-eba-data.js",
+  "/rovgo-homepage.js",
+  "/rovgo-pwa.js",
+  "/rovgo-engine.js",
+  "/rovgo-v4-final.js",
+  "/rovgo-v5-engine.js",
+  "/rovgo-v6-hypergrowth.js",
+  "/rovgo-v7-enterprise.js",
+  "/favicon.svg",
+  "/icon.svg",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+  "/icons/icon-512-maskable.png",
+  "/icons/icon-monochrome.png",
+  "/icons/apple-touch-icon.png",
+  "/icons/favicon-32.png",
+  "/icons/favicon-16.png",
+  "/icons/rovgo-logo.svg",
+  "/icons/rovgo-monogram.svg"
+];
 
 self.addEventListener("install", function(event) {
   event.waitUntil(
@@ -26,31 +58,99 @@ self.addEventListener("activate", function(event) {
   );
 });
 
-function isNetworkFirst(request, url) {
+function isHtmlRequest(request, url) {
   if (request.mode === "navigate") return true;
   const path = url.pathname || "";
-  if (path === "/" || path.endsWith(".html") || path.endsWith(".js") || path.endsWith(".css")) return true;
+  if (path === "/" || path === "/app" || path === "/offline" || path.endsWith(".html")) return true;
   const accept = request.headers.get("Accept") || "";
   return accept.indexOf("text/html") !== -1;
 }
 
+function isStaticAsset(url) {
+  const path = url.pathname || "";
+  return path.endsWith(".css")
+    || path.endsWith(".js")
+    || path.endsWith(".png")
+    || path.endsWith(".svg")
+    || path.endsWith(".jpg")
+    || path.endsWith(".webp")
+    || path.endsWith(".woff2")
+    || path.endsWith(".webmanifest")
+    || path === "/manifest.json"
+    || path.indexOf("/icons/") === 0;
+}
+
+function shouldBypass(request, url) {
+  if (request.method !== "GET") return true;
+  if (url.origin !== self.location.origin) return true;
+  const path = url.pathname || "";
+  if (path.indexOf("/api/") === 0 || path === "/api") return true;
+  if (path.indexOf("/functions/") === 0) return true;
+  if (path.indexOf("/admin") === 0) return true;
+  if (path === "/mcp" || path.indexOf("/mcp/") === 0) return true;
+  if (path.indexOf("/partner/portal") === 0) return true;
+  if (path.indexOf("/appointments/") === 0) return true;
+  return false;
+}
+
+function offlineFallback() {
+  return caches.match("/offline").then(function(offline) {
+    return offline || caches.match("/");
+  });
+}
+
 self.addEventListener("fetch", function(event) {
   const req = event.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-  const networkFirst = isNetworkFirst(req, url);
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch (err) {
+    return;
+  }
+  if (shouldBypass(req, url)) return;
+
+  if (isHtmlRequest(req, url)) {
+    event.respondWith(
+      fetch(req).then(function(res) {
+        const copy = res.clone();
+        caches.open(CACHE).then(function(cache) {
+          cache.put(req, copy);
+        }).catch(function() {});
+        return res;
+      }).catch(function() {
+        return caches.match(req).then(function(cached) {
+          if (cached) return cached;
+          return caches.match("/").then(function(home) {
+            return home || offlineFallback();
+          });
+        }).then(function(cached) {
+          return cached || offlineFallback();
+        });
+      })
+    );
+    return;
+  }
+
+  if (isStaticAsset(url)) {
+    event.respondWith(
+      caches.open(CACHE).then(function(cache) {
+        return cache.match(req).then(function(cached) {
+          const fetched = fetch(req).then(function(res) {
+            if (res && res.ok) cache.put(req, res.clone());
+            return res;
+          }).catch(function() {
+            return cached;
+          });
+          return cached || fetched;
+        });
+      })
+    );
+    return;
+  }
+
   event.respondWith(
-    fetch(req).then(function(res) {
-      const copy = res.clone();
-      caches.open(CACHE).then(function(cache) { cache.put(req, copy); }).catch(function() {});
-      return res;
-    }).catch(function() {
-      return caches.match(req).then(function(cached) {
-        if (cached) return cached;
-        if (networkFirst) return caches.match("/");
-        return caches.match(req);
-      });
+    fetch(req).catch(function() {
+      return caches.match(req);
     })
   );
 });

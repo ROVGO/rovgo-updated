@@ -6,6 +6,9 @@
 /.well-known/ai-plugin.json /.well-known/ai-plugin.json 200
 /.well-known/* /.well-known/:splat 200
 /manifest.json /manifest.json 200
+/manifest.webmanifest /manifest.webmanifest 200
+/app-qr.svg /app-qr.svg 200
+/icons/* /icons/:splat 200
 /rovgo-v4-final.js /rovgo-v4-final.js 200
 /icon-192.png /icon-192.png 200
 /icon-512.png /icon-512.png 200

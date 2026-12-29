@@ -3,7 +3,7 @@
 <head>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2223528604263615" crossorigin="anonymous"></script>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z.</title>
   <meta name="description" content="ROVGO – Schweizer Marktplatz für Menschen und KI. 20 Sprachen, 23 Branchen (NOGA), nDSG-konform, Sitz in Utzenstorf BE." />
   <link rel="canonical" href="https://rovgo.ch/" />
@@ -30,13 +30,17 @@
   <link rel="alternate" hreflang="id" href="https://rovgo.ch/id/" />
   <link rel="alternate" hreflang="x-default" href="https://rovgo.ch/" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="manifest" href="/manifest.json" />
-  <link rel="stylesheet" href="/rovgo-ds.css?v=20261228g" />
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="icon" href="/icons/favicon-16.png" type="image/png" sizes="16x16" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="stylesheet" href="/rovgo-ds.css?v=20261229f" />
   <meta name="theme-color" content="#E05A50" />
   <meta name="msvalidate.01" content="2A8FB52AA7B700126FCED928B83D4268" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="ROVGO" />
-  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <meta property="og:title" content="ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z." />
   <meta property="og:description" content="Schweizer Marktplatz für Menschen und KI. 23 Branchen (NOGA), rund 85 Berufe (EFZ / EBA), nDSG-konform. Koppigenstrasse 13, 3427 Utzenstorf, Bern." />
   <meta property="og:url" content="https://rovgo.ch/" />
@@ -263,13 +267,17 @@
           <button data-lang="hi">HI</button><button data-lang="sv">SV</button><button data-lang="el">EL</button><button data-lang="sq">SQ</button><button data-lang="id">ID</button>
         </div>
       </div>
-      <a href="#partner" class="btn-partner" id="headerSignupCta" data-i18n="headerCta">Anmeldung</a>
+      <div class="header-actions">
+        <a href="/app" class="rovgo-app-link" id="rovgoAppInstallHeader" data-i18n="pwaApp">ROVGO App</a>
+        <a href="#partner" class="btn-partner" id="headerSignupCta" data-i18n="headerCta">Anmeldung</a>
+      </div>
     </div>
   </header>
 
   <section class="hero" id="heroSection">
-    <h1 class="tri-tagline" id="topTagline"><span class="tri-tagline-red hero-brand" dir="ltr">ROVGO.</span> <span data-i18n="topTaglineBody">Schweizer Plattform für die Vernetzung von Unternehmen &amp; Privatpersonen mit Dienstleistern in allen Branchen, in Ihrer Stadt und weltweit, mit</span> <span class="tri-tagline-red" data-i18n="topTaglineZero">0 % Provision.</span></h1>
-    <h2 class="hero-title" data-i18n-html="title">Jede Branche. Jeder Beruf.<br>Jedes Projekt. Von A bis Z.</h2>
+    <h1 class="tri-tagline" id="topTagline"><span class="tri-tagline-red hero-brand" dir="ltr">ROVGO.</span> <span data-i18n="topTaglineBody">Schweizer Plattform für die Vernetzung von Unternehmen &amp; Privatpersonen mit Dienstleistern in allen Branchen, in Ihrer Stadt und weltweit, mit</span> <span class="tri-tagline-red tri-tagline-zero" data-i18n="topTaglineZero">0 % Provision.</span></h1>
+    <h2 class="hero-title" data-i18n-html="title" aria-label="Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z.">Jede Branche<span class="hero-period">.</span> Jeder Beruf<span class="hero-period">.</span><br>Jedes Projekt<span class="hero-period">.</span> Von A bis Z<span class="hero-period">.</span></h2>
+    <span class="heading-accent" aria-hidden="true"></span>
     <p class="hero-count" data-i18n="heroCountLine">23 Branchen (NOGA) · rund 85 Berufe (EFZ / EBA) · von A bis Z</p>
     <p data-i18n="sub1">Direkt verbinden. Fair abschliessen – für Kunden und Anbieter weltweit.</p>
     <p class="founder-spots-live" id="founderSpotsLive" data-i18n="launchBadge">Offizieller Start: Januar 2027</p>
@@ -415,7 +423,8 @@
   </div>
 
   <section class="rovgo-ai" id="aiChatSection" aria-labelledby="rovgoAiTitle">
-    <h2 id="rovgoAiTitle"><span class="rovgo-ai-brand" dir="ltr">ROVGO A<span aria-hidden="true">i</span><span class="ai-dot" aria-hidden="true"></span></span><span class="visually-hidden">Ai</span></h2>
+    <h2 id="rovgoAiTitle"><span class="rovgo-mark" data-suffix="Ai" dir="ltr"><span class="rovgo-mark-name">ROVGO</span><span class="rovgo-mark-suffix">Ai</span><span class="rovgo-square" aria-hidden="true"></span></span></h2>
+    <span class="heading-accent heading-accent-start" aria-hidden="true"></span>
     <p data-i18n="aiLead">Beschreiben Sie Ihr Projekt. ROVGO Ai übernimmt Sektor, Beruf und Beschreibung.</p>
     <div id="chatMessages" class="chat-messages is-empty"></div>
     <div class="ai-row">
@@ -438,6 +447,7 @@
         <button type="button" class="tri-tab is-active" role="tab" id="tabAnfrage" data-tri-tab="anfrage" aria-controls="triPanelMain" aria-selected="true" tabindex="0" data-i18n="requestTitle">Anfrage senden</button>
         <button type="button" class="tri-tab" role="tab" id="tabAnmeldung" data-tri-tab="anmeldung" aria-controls="triPanelMain" aria-selected="false" tabindex="-1" data-i18n="tabFreeSignup">Anmeldung</button>
       </div>
+      <span class="heading-accent" aria-hidden="true"></span>
       <p class="tri-subtitle" id="triCardSubtitle" data-i18n="tabRequestSubtitle">Beschreiben Sie den Auftrag. Wir leiten ihn an passende Anbieter weiter.</p>
       <div class="tri-panel" role="tabpanel" id="triPanelMain" aria-labelledby="tabAnfrage">
     <form id="mainForm" class="form-grid" novalidate>
@@ -500,8 +510,8 @@
         <label for="professionInput" data-i18n="professionLabel">Beruf (EFZ / EBA)</label>
         <input type="text" id="professionInput" name="profession" autocomplete="off">
         <div class="suggestions" id="professionSuggestions"></div>
-        <label class="choice-row prefer-row"><input type="checkbox" name="preferEfzEba" id="preferEfzEba" value="1"> <span data-i18n="preferEfzEba">Bevorzugt mit EFZ / EBA</span></label>
       </div>
+      <label class="prefer-row"><input type="checkbox" name="preferEfzEba" id="preferEfzEba" value="1"> <span data-i18n="preferEfzEba">Bevorzugt mit EFZ / EBA</span></label>
       <div class="form-group"><label for="nameInput" data-i18n="name">Name</label><input type="text" name="name" id="nameInput" required></div>
       <div class="form-group"><label for="emailInput" data-i18n="email">E-Mail</label><input type="email" name="email" id="emailInput" required></div>
       <div class="form-group">
@@ -558,6 +568,7 @@
   <div class="section-wrap" id="faqSection" style="max-width: 800px;">
     <div class="form-box">
       <h2 data-i18n="faqTitle">Häufige Fragen</h2>
+      <span class="heading-accent heading-accent-start" aria-hidden="true"></span>
       <details open><summary data-i18n="faq1q">Wie funktioniert ROVGO?</summary><p data-i18n="faq1a">Anfrage stellen, Angebote vergleichen und fair abschliessen.</p></details>
       <details><summary data-i18n="faq2q">Was kostet es?</summary><p data-i18n="faq2a">Auftraggeber senden Anfragen ohne Gebühr. Anbieter nutzen ein faires Abo nach Land und Kontotyp, zum Beispiel CH/LI CHF 14.90 privat / CHF 29.– Firma.</p></details>
       <details><summary data-i18n="faq3q">Ist es nDSG-konform?</summary><p data-i18n="faq3a">Ja. Datenminimierung und Schweizer Datenschutzstandards.</p></details>
@@ -566,6 +577,7 @@
 
   <div class="form-box" id="herzensprojekt">
     <h2 style="text-align:center;" data-i18n="herzensTitle">ROVGO Herzensprojekt – 3 Monate kostenlos für Familien</h2>
+    <span class="heading-accent" aria-hidden="true"></span>
     <p style="text-align:center; margin-bottom:1rem;" data-i18n="herzensDesc">Reicht das Budget gerade nicht? Wir schenken Ihnen das Abo für 3 Monate – ohne Nachweise, 100 % vertraulich.</p>
     <form id="herzensForm" novalidate>
       <div class="form-alert" id="herzensAlert"></div>
@@ -595,6 +607,7 @@
 
   <div class="form-box">
     <h2 style="text-align:center;" data-i18n="reviewTitle">Ihre Meinung</h2>
+    <span class="heading-accent" aria-hidden="true"></span>
     <p style="text-align:center; color:var(--muted); margin-bottom:1rem;" data-i18n="reviewDesc">Helfen Sie uns, ROVGO besser zu machen.</p>
     <form id="reviewForm">
       <div class="form-group">
@@ -622,6 +635,7 @@
 
   <div class="form-box" id="trackSection" style="max-width:640px;">
     <h2 style="text-align:center;" data-i18n="trackTitle">Auftrag verfolgen</h2>
+    <span class="heading-accent" aria-hidden="true"></span>
     <p style="text-align:center; font-size:14px; margin-bottom:12px;" data-i18n="trackDesc">Geben Sie Ihre Auftragsnummer ein.</p>
     <div class="track-row">
       <div class="track-field">
@@ -648,22 +662,66 @@
       <a href="/datenschutz" data-legal="datenschutz">Datenschutz (nDSG)</a> •
       <a href="/agb" data-legal="agb">AGB</a>
     </div>
+    <div class="footer-app-install">
+      <a href="/app" class="rovgo-app-link" id="rovgoAppInstallFooter" data-i18n="pwaApp">ROVGO App</a>
+    </div>
     <div class="whatsapp-wrap">
       <a class="whatsapp-link btn-secondary" id="whatsappChat" href="https://wa.me/41799031499?text=Guten%20Tag%2C%20ich%20habe%20eine%20Frage%20zu%20ROVGO." target="_blank" rel="noopener noreferrer" data-i18n="whatsappCta">WhatsApp</a>
     </div>
-    <div class="footer-social" id="footerSocial" aria-label="Social Media"></div>
+    <div class="footer-social" id="footerSocial" hidden aria-label="Social Media"></div>
     <div class="pay-row">
       <span class="pay-pill">TWINT</span><span class="pay-pill">PostFinance</span><span class="pay-pill">VISA</span>
       <span class="pay-pill">Mastercard</span><span class="pay-pill">Apple Pay</span><span class="pay-pill">Stripe</span>
     </div>
     <div style="margin-bottom: 12px;">20 Sprachen · Weltweit verfügbar</div>
-    <div><span class="rovgo-brand" dir="ltr" style="font-size:1.1rem;">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span> · Koppigenstrasse 13, 3427 Utzenstorf, Schweiz<br>rovgo.ch · rovgo.com<br>WhatsApp / SMS: +41 79 903 14 99<br>© <span class="rovgo-brand" dir="ltr">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span> Alle Rechte vorbehalten.</div>
+    <div><span class="rovgo-brand" dir="ltr" style="font-size:1.1rem;">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span><br>Koppigenstrasse 13, 3427 Utzenstorf, Schweiz<br>rovgo.ch · rovgo.com<br>WhatsApp / SMS: +41 79 903 14 99<br>© <span class="rovgo-brand" dir="ltr">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span> Alle Rechte vorbehalten.</div>
     <p class="privacy-note" data-i18n="privacy">Ihre Angaben werden gemäss dem Schweizer Datenschutzgesetz (nDSG) vertraulich verarbeitet und ausschliesslich an passende Dienstleister zur Angebotserstellung weitergeleitet. ROVGO agiert als unabhängige Vermittlungsplattform; Verträge und Leistungen kommen direkt zwischen Auftraggeber und Anbieter zustande. Für ein dauerhaft hohes Qualitäts- und Vertrauensniveau setzen wir auf verlässliche Zusammenarbeit und behalten uns vor, unsere Plattform-Funktionen, Fairness-Richtlinien sowie zukünftige Paket- und Preismodelle laufend im Sinne einer starken Partnerschaft weiterzuentwickeln.</p>
   </footer>
 
   <div class="mobile-sticky" id="mobileSticky">
     <button type="button" class="sticky-start" id="stickyStart" data-i18n="startRequest">Anfrage senden</button>
     <button type="button" class="sticky-track" id="stickyTrack" data-i18n="trackTitle">Auftrag verfolgen</button>
+  </div>
+
+  <nav class="rovgo-app-nav" id="rovgoAppNav" aria-label="ROVGO" data-i18n-aria="pwaNavLabel">
+    <button type="button" data-pwa-nav="start" class="is-active" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>
+      <span data-i18n="pwaNavStart">Start</span>
+    </button>
+    <button type="button" data-pwa-nav="sectors">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
+      <span data-i18n="pwaNavSectors">Branchen</span>
+    </button>
+    <button type="button" data-pwa-nav="ai">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v9H8l-3 3z"/></svg>
+      <span class="rovgo-mark" data-suffix="Ai" dir="ltr"><span class="rovgo-mark-name">ROVGO</span><span class="rovgo-mark-suffix">Ai</span><span class="rovgo-square" aria-hidden="true"></span></span>
+    </button>
+    <button type="button" data-pwa-nav="track">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+      <span data-i18n="pwaNavTrack">Auftrag verfolgen</span>
+    </button>
+    <button type="button" data-pwa-nav="signup">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 19c1.4-3 4-4.5 7-4.5S17.6 16 19 19"/></svg>
+      <span data-i18n="pwaNavSignup">Anmeldung</span>
+    </button>
+  </nav>
+
+  <div class="rovgo-update-notice" id="rovgoUpdateNotice" hidden role="status">
+    <p data-i18n="pwaUpdateTitle">Neue Version verfügbar</p>
+    <button type="button" class="btn-secondary" id="rovgoUpdateBtn" data-i18n="pwaUpdateAction">Aktualisieren</button>
+  </div>
+
+  <div class="rovgo-sheet" id="rovgoIosSheet" role="dialog" aria-modal="true" aria-labelledby="rovgoIosSheetTitle">
+    <div class="rovgo-sheet-card">
+      <h2 id="rovgoIosSheetTitle"><span class="rovgo-mark" data-suffix="App" dir="ltr"><span class="rovgo-mark-name">ROVGO</span><span class="rovgo-mark-suffix">App</span><span class="rovgo-square" aria-hidden="true"></span></span></h2>
+      <p id="rovgoIosLead" data-i18n="pwaIosLead">So legen Sie ROVGO auf den Home-Bildschirm:</p>
+      <ol id="rovgoIosSteps">
+        <li data-i18n="pwaIosStep1">Tippen Sie auf Teilen.</li>
+        <li data-i18n="pwaIosStep2">Wählen Sie «Zum Home-Bildschirm».</li>
+      </ol>
+      <p id="rovgoInstallLead" data-i18n="pwaInstallLead" hidden>Öffnen Sie das Menü Ihres Browsers und wählen Sie die Installation der App.</p>
+      <button type="button" class="btn-secondary" id="rovgoIosSheetClose" data-i18n="closeModal">Schliessen</button>
+    </div>
   </div>
 
   <div class="modal-overlay" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
@@ -729,5 +787,6 @@
   <script src="/rovgo-v6-hypergrowth.js?v=20261228g" defer></script>
   <script src="/rovgo-v7-enterprise.js?v=20261228g" defer></script>
   <script src="/rovgo-engine.js?v=20261228g" defer></script>
+  <script src="/rovgo-pwa.js?v=20261228g" defer></script>
 </body>
 </html>
