@@ -416,6 +416,10 @@
       row.appendChild(button);
       hub.appendChild(eyebrow);
       hub.appendChild(heading);
+      var accent = document.createElement("span");
+      accent.className = "heading-accent heading-accent-start";
+      accent.setAttribute("aria-hidden", "true");
+      hub.appendChild(accent);
       hub.appendChild(body);
       hub.appendChild(row);
       hub.appendChild(partnerBtn);

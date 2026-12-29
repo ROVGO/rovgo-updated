@@ -67,4 +67,23 @@ describe('PWA preview fixes', () => {
     assert.equal(homepage, read('public/rovgo-homepage.js'));
     assert.equal(css, read('public/rovgo-ds.css'));
   });
+
+  it('places the heading accent under section titles without changing heading colour or adding dots', () => {
+    const index = read('index.html');
+    const app = read('app.html');
+    const growth = read('rovgo-v6-hypergrowth.js');
+    assert.equal((index.match(/class="heading-accent/g) || []).length, 7);
+    assert.match(index, /id="tabAnmeldung"[\s\S]*?<span class="heading-accent" aria-hidden="true"><\/span>/);
+    assert.match(index, /id="rovgoAiTitle"[\s\S]*?<span class="heading-accent heading-accent-start"/);
+    assert.match(index, /data-i18n="faqTitle"[\s\S]*?<span class="heading-accent heading-accent-start"/);
+    assert.match(index, /data-i18n="herzensTitle"[\s\S]*?<span class="heading-accent"/);
+    assert.match(index, /data-i18n="reviewTitle"[\s\S]*?<span class="heading-accent"/);
+    assert.match(index, /data-i18n="trackTitle"[\s\S]*?<span class="heading-accent"/);
+    assert.match(app, /data-suffix="App"[\s\S]*?<span class="heading-accent heading-accent-start"/);
+    assert.match(growth, /heading-accent heading-accent-start/);
+    assert.equal(index.includes('faqTitle">Häufige Fragen<span class="hero-period"'), false);
+    assert.match(read('rovgo-ds.css'), /\.heading-accent-start \{\s*margin-inline: 0 auto;/);
+    assert.equal(growth, read('public/rovgo-v6-hypergrowth.js'));
+    assert.equal(app, read('public/app.html'));
+  });
 });

@@ -224,6 +224,14 @@ header {
   border: 0;
   border-radius: 1px;
 }
+.heading-accent-start {
+  margin-inline: 0 auto;
+}
+h1:has(+ .heading-accent),
+h2:has(+ .heading-accent),
+.tri-tabs:has(+ .heading-accent) {
+  margin-bottom: 8px;
+}
 .hero h1.tri-tagline {
   font-size: 20px; font-weight: 700; line-height: 1.4; margin: 0 auto 12px; color: #1f2937;
 }
