@@ -843,7 +843,7 @@
         acceptNode: function(node) {
           const parent = node.parentElement;
           if (!parent) return NodeFilter.FILTER_REJECT;
-          if (parent.closest("script, style, title, textarea, .rovgo-brand, .rovgo-inline")) return NodeFilter.FILTER_REJECT;
+          if (parent.closest("script, style, title, textarea, .rovgo-brand, .rovgo-inline, .rovgo-mark")) return NodeFilter.FILTER_REJECT;
           if (!node.nodeValue || node.nodeValue.indexOf("ROVGO") === -1) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
@@ -851,19 +851,44 @@
       const nodes = [];
       while (walker.nextNode()) nodes.push(walker.currentNode);
       nodes.forEach(function(node) {
-        const parts = node.nodeValue.split(/(ROVGO)/g);
-        if (parts.length === 1) return;
+        const source = node.nodeValue;
+        const pattern = /ROVGO(?![A-Za-z])(?:\.|[ \u00a0]+([A-Za-z][A-Za-z0-9+]*))?/g;
+        let last = 0;
+        let match;
         const frag = document.createDocumentFragment();
-        parts.forEach(function(part) {
-          if (part === "ROVGO") {
-            const span = document.createElement("span");
-            span.className = "rovgo-inline";
-            span.textContent = "ROVGO";
-            frag.appendChild(span);
-          } else if (part) {
-            frag.appendChild(document.createTextNode(part));
+        let changed = false;
+        while ((match = pattern.exec(source))) {
+          changed = true;
+          if (match.index > last) frag.appendChild(document.createTextNode(source.slice(last, match.index)));
+          if (match[1]) {
+            const mark = document.createElement("span");
+            mark.className = "rovgo-mark";
+            mark.setAttribute("dir", "ltr");
+            mark.setAttribute("data-suffix", match[1]);
+            const name = document.createElement("span");
+            name.className = "rovgo-mark-name";
+            name.textContent = "ROVGO";
+            const suffix = document.createElement("span");
+            suffix.className = "rovgo-mark-suffix";
+            suffix.textContent = match[1];
+            mark.appendChild(name);
+            mark.appendChild(suffix);
+            frag.appendChild(mark);
+          } else {
+            const brand = document.createElement("span");
+            brand.className = "rovgo-brand rovgo-brand-text";
+            brand.setAttribute("dir", "ltr");
+            brand.appendChild(document.createTextNode("ROVGO"));
+            const square = document.createElement("span");
+            square.className = "rovgo-square";
+            square.setAttribute("aria-hidden", "true");
+            brand.appendChild(square);
+            frag.appendChild(brand);
           }
-        });
+          last = match.index + match[0].length;
+        }
+        if (!changed) return;
+        if (last < source.length) frag.appendChild(document.createTextNode(source.slice(last)));
         node.parentNode.replaceChild(frag, node);
       });
     }

@@ -79,26 +79,48 @@ body[dir="rtl"] { font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
   background: var(--rg-red-soft); border-radius: 1.5px;
 }
 .rovgo-inline { font-weight: 800; color: var(--rg-red-soft); letter-spacing: 0.3px; }
+.rovgo-brand-text {
+  display: inline-flex; align-items: baseline; gap: 0.14em;
+  direction: ltr; unicode-bidi: isolate;
+  font-weight: 800; letter-spacing: 0.04em;
+  color: #E60000 !important;
+}
+.rovgo-brand-text .rovgo-square {
+  width: 0.28em; height: 0.28em;
+  min-width: 0.28em; min-height: 0.28em;
+  margin: 0;
+  background: #E60000;
+  border-radius: 1px;
+  align-self: flex-end;
+  transform: none;
+}
+footer .rovgo-brand { color: #E60000 !important; }
+footer .rovgo-brand .rovgo-square { background: #E60000; }
 
-/* ROVGO + suffix lockup: red ROVGO, dark suffix, square red dot after the last word. */
+/* ROVGO + word lockup: the whole name is red, with no trailing square. */
 .rovgo-mark {
   display: inline-flex; align-items: baseline; gap: 0;
   direction: ltr; unicode-bidi: isolate;
   font-weight: 800; letter-spacing: 0.3px;
-  color: #E60000; text-decoration: none;
+  color: #E05A50; text-decoration: none;
 }
-.rovgo-mark-name { color: #E60000; }
-.rovgo-mark-suffix { color: #1c1f23; font-weight: 800; margin-inline-start: 0.28em; }
-.rovgo-mark .rovgo-square {
-  width: 0.38em; height: 0.38em; min-width: 6px; min-height: 6px;
-  margin: 0;
-  background: #E60000; border-radius: 1px;
-  transform: translateY(-0.08em);
-}
+.rovgo-mark-name,
+.rovgo-mark-suffix { color: inherit; font-weight: 800; }
+.rovgo-mark-suffix { margin-inline-start: 0.28em; }
 h1 .rovgo-mark, h2 .rovgo-mark, .rovgo-sheet-card h2 .rovgo-mark,
-.app-download-page h1 .rovgo-mark, .app-download-page h2 .rovgo-mark {
+.app-download-page h1 .rovgo-mark, .app-download-page h2 .rovgo-mark,
+.offline-card .rovgo-mark {
   color: #E60000;
 }
+.rovgo-app-link .rovgo-mark,
+.footer-app-install .rovgo-app-link .rovgo-mark,
+.rovgo-app-link .rovgo-mark-name,
+.rovgo-app-link .rovgo-mark-suffix {
+  color: #ffffff;
+}
+.rovgo-app-nav .rovgo-mark,
+.rovgo-app-nav .rovgo-mark-name,
+.rovgo-app-nav .rovgo-mark-suffix { color: inherit; }
 
 /* Inputs. #7d8791 is darker than #9aa3ad so the 1.5px edge stays at least 3:1
    against the field fill, the white card, and the page background. */

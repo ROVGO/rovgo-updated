@@ -355,8 +355,13 @@
     }
     if (parts[0]) el.appendChild(document.createTextNode(parts[0]));
     var brand = document.createElement("span");
-    brand.className = "rovgo-inline";
-    brand.textContent = "ROVGO.";
+    brand.className = "rovgo-brand rovgo-brand-text";
+    brand.setAttribute("dir", "ltr");
+    brand.appendChild(document.createTextNode("ROVGO"));
+    var square = document.createElement("span");
+    square.className = "rovgo-square";
+    square.setAttribute("aria-hidden", "true");
+    brand.appendChild(square);
     el.appendChild(brand);
     if (parts[1]) el.appendChild(document.createTextNode(parts[1]));
   }
