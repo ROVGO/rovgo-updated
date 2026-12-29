@@ -1,3 +1,7 @@
+## CRITICAL RULE: Inspect Before Building (Zero Duplicate Work)
+- **Mandatory Codebase Inspection:** Much of the platform (sectors, 20 languages, Stripe integration, AI endpoints, PWA, and dynamic pages) is ALREADY built. Before writing or modifying any code, you MUST first inspect the existing files, routes, and functions in the repository.
+- **Enhance, Do Not Overwrite:** Never rebuild or replace existing working features from scratch. Only fix broken parts, connect missing links, or build what is genuinely absent while preserving 100% of existing work.
+
 # ROVGO — Universal Economy & Work Operating System (Master Blueprint)
 
 ## 1. Core Vision & Parent Ecosystem (Ahead of Its Time)
