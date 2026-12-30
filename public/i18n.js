@@ -8027,3 +8027,29 @@ const FLEXIBLE_SIGNUP_I18N = {
 Object.keys(FLEXIBLE_SIGNUP_I18N).forEach(function(lang) {
   Object.assign(window.ROVGO_I18N[lang], FLEXIBLE_SIGNUP_I18N[lang]);
 });
+
+const SIGNUP_PAYMENT_UNAVAILABLE = {
+  de: "Onlinezahlung ist derzeit nicht verfügbar. Ihr Abo ist nicht aktiv. Bitte kontaktieren Sie uns:",
+  en: "Online payment is currently unavailable. Your subscription is not active. Please contact us:",
+  fr: "Le paiement en ligne est momentanément indisponible. Votre abonnement n'est pas actif. Contactez-nous :",
+  it: "Il pagamento online non è attualmente disponibile. L'abbonamento non è attivo. Contattateci:",
+  es: "El pago en línea no está disponible. Su suscripción no está activa. Contáctenos:",
+  ar: "الدفع الإلكتروني غير متاح حاليًا. اشتراكك غير مفعّل. يرجى التواصل معنا:",
+  pt: "O pagamento online está indisponível. A sua subscrição não está ativa. Contacte-nos:",
+  tr: "Çevrimiçi ödeme şu anda kullanılamıyor. Aboneliğiniz aktif değil. Bize ulaşın:",
+  nl: "Online betalen is momenteel niet beschikbaar. Uw abonnement is niet actief. Neem contact met ons op:",
+  pl: "Płatność online jest obecnie niedostępna. Subskrypcja nie jest aktywna. Skontaktuj się z nami:",
+  ru: "Онлайн-оплата временно недоступна. Подписка не активна. Свяжитесь с нами:",
+  uk: "Онлайн-оплата зараз недоступна. Підписка не активна. Зв'яжіться з нами:",
+  zh: "在线支付暂不可用。您的订阅尚未生效。请联系我们：",
+  ja: "現在オンライン決済を利用できません。サブスクリプションは有効ではありません。お問い合わせください：",
+  ko: "현재 온라인 결제를 이용할 수 없습니다. 구독이 활성화되지 않았습니다. 문의해 주세요:",
+  hi: "ऑनलाइन भुगतान अभी उपलब्ध नहीं है। आपकी सदस्यता सक्रिय नहीं है। कृपया हमसे संपर्क करें:",
+  sv: "Onlinebetalning är inte tillgänglig just nu. Din prenumeration är inte aktiv. Kontakta oss:",
+  el: "Η ηλεκτρονική πληρωμή δεν είναι διαθέσιμη. Η συνδρομή σας δεν είναι ενεργή. Επικοινωνήστε μαζί μας:",
+  sq: "Pagesa online nuk është e disponueshme. Abonimi juaj nuk është aktiv. Na kontaktoni:",
+  id: "Pembayaran online saat ini tidak tersedia. Langganan Anda belum aktif. Hubungi kami:"
+};
+Object.keys(SIGNUP_PAYMENT_UNAVAILABLE).forEach(function(lang) {
+  window.ROVGO_I18N[lang].signupPaymentUnavailable = SIGNUP_PAYMENT_UNAVAILABLE[lang];
+});

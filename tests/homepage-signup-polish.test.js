@@ -23,6 +23,49 @@ function loadI18n() {
 }
 
 describe('homepage partner CTA, signup model, and payment modal', () => {
+  it('explains unavailable checkout without affecting other billing choices', async () => {
+    const source = read('rovgo-homepage.js');
+    const start = source.indexOf('async function submitHomepageSignup(');
+    const end = source.indexOf('document.getElementById("mainForm").addEventListener', start);
+    assert.ok(start !== -1 && end !== -1);
+    async function submit(data, billingMethod = 'subscription') {
+      const confirm = { innerHTML: '', children: [], style: {}, appendChild(child) { this.children.push(child); } };
+      const form = {
+        querySelector(selector) {
+          if (selector === '[name="consent"]') return { checked: true };
+          return null;
+        },
+        reset() {}
+      };
+      const noop = () => {};
+      const context = {
+        validateForm: () => true,
+        collectMainForm: () => ({ billingMethod }),
+        currentLang: 'en',
+        fetch: async () => ({ ok: true, json: async () => data }),
+        tget: (key) => key,
+        escapeHtml: String,
+        document: { createElement: (tag) => ({ tag }) },
+        populateCountryAndDial: noop, syncDialFromCountry: noop, syncCompanyFields: noop,
+        syncBillingChoice: noop, syncTriCard: noop
+      };
+      vm.runInNewContext(source.slice(start, end), context);
+      assert.equal(await context.submitHomepageSignup(form, confirm), true);
+      return confirm;
+    }
+
+    const unavailable = await submit({ created: true, payment_link: '', payment_error: 'stripe_not_configured' });
+    assert.ok(unavailable.children.some((node) => node.textContent === 'signupPaymentUnavailable'));
+    assert.ok(unavailable.children.some((node) => node.href === 'mailto:info@rovgo.ch'));
+    const success = await submit({ created: true, payment_link: 'https://checkout.stripe.com/test' });
+    assert.ok(success.children.some((node) => node.href === 'https://checkout.stripe.com/test'));
+    assert.equal(success.children.some((node) => node.textContent === 'signupPaymentUnavailable'), false);
+    const commission = await submit({ created: true, payment_link: '' }, 'commission');
+    assert.equal(commission.children.some((node) => node.textContent === 'signupPaymentUnavailable'), false);
+    const review = await submit({ created: true, billing_review_required: true });
+    assert.equal(review.children.some((node) => node.textContent === 'signupPaymentUnavailable'), false);
+  });
+
   it('restores Partner werden, opens the pricing modal, and leads that modal to homepage signup', () => {
     const index = read('index.html');
     const homepage = read('rovgo-homepage.js');
@@ -147,6 +190,7 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     assert.match(v7, /data-legacy-price/);
     assert.match(index, /Ihr Tarif: 14\.90 CHF \/ Monat \(monatlich kündbar\) oder 99.– CHF \/ Jahr/);
     for (const lang of LANGS) {
+      assert.ok(pack[lang].signupPaymentUnavailable, `${lang}.signupPaymentUnavailable`);
       assert.equal(pack[lang].paymentTierLabel === 'Preisstufe wählen', false);
       assert.ok(pack[lang].geoPriceLine.includes('{monthly}'), `${lang}.geoPriceLine`);
       assert.ok(pack[lang].geoPriceLine.includes('{yearly}'), `${lang}.geoPriceLine yearly`);
