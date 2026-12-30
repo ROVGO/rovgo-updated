@@ -212,7 +212,8 @@ describe('multilingual local SEO pages', () => {
       })
     });
     assert.equal(response.status, 200);
-    assert.equal(response.headers.get('Cache-Control'), CACHE_CONTROL);
+    assert.equal(response.headers.get('Cache-Control'), 'no-cache, max-age=0, must-revalidate');
+    assert.equal(response.headers.get('CDN-Cache-Control'), 'no-store');
     assert.equal(response.headers.get('Strict-Transport-Security'), 'max-age=31536000; includeSubDomains; preload');
   });
 });

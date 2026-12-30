@@ -182,9 +182,6 @@
       if (note) note.hidden = false;
     });
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(function () {});
-    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind);

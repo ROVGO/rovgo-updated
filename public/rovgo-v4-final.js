@@ -730,24 +730,6 @@
     if (document.body) observer.observe(document.body, { attributes: true, attributeFilter: ["lang", "dir"] });
   }
 
-  function registerServiceWorker() {
-    if (!("serviceWorker" in navigator)) return;
-    try {
-      navigator.serviceWorker.register("/sw.js").catch(function () {});
-      navigator.serviceWorker.addEventListener("controllerchange", function () {
-        if (window.__rovgoReloading) return;
-        var standalone = false;
-        try { standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch (err) {}
-        if (standalone) {
-          window.dispatchEvent(new Event("rovgo-sw-updated"));
-          return;
-        }
-        window.__rovgoReloading = true;
-        window.location.reload();
-      });
-    } catch (err) {}
-  }
-
   function boot() {
     injectStyles();
     var faqWrap = document.querySelector("[data-i18n='faqTitle']");
@@ -759,7 +741,6 @@
     ensureVoiceInputs();
     refreshLocalizedUi();
     observeLanguage();
-    registerServiceWorker();
   }
 
   if (document.readyState === "loading") {

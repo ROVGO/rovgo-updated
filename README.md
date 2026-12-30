@@ -22,6 +22,25 @@ PWA ready: manifest.json + icons in public/.
 ## Cloudflare Pages
 The live site is the static root `index.html`. `_redirects`, `llms.txt`, `sitemap.xml`, `impressum.html`, `datenschutz.html`, and `agb.html` live next to `index.html` and are also copied into `public/` so a Vite `dist/` build keeps them.
 
+For the Git-connected Pages project, select `main` as the production branch,
+set the build command to `npm run build`, and set the output directory to
+`dist`. Keep Pages Functions enabled: the `functions/` directory provides the
+API. The build runs `npm test` first and only stamps the service worker after a
+successful Vite build. GitHub Actions also runs the same build for pull
+requests and pushes to `main`; it does not itself deploy or gate an independent
+hosting integration. Apply the same build command to any other production
+hosting integration, or disable that integration's production deployments.
+
+The service worker checks for updates every 30 seconds in visible, online tabs
+and on return to a tab. It reloads clean pages after an update; a page with
+edited form fields is not reloaded automatically, to avoid losing work. Static
+assets use network-first revalidation with an offline fallback. Browser and
+downstream CDN caches are instructed to revalidate; the Pages Functions edge
+cache uses a deployment-specific key and is bypassed if the deployment identity
+is unavailable. A deployment cannot guarantee a sub-second global update:
+tests, building, provider deployment, browser checks, and propagation all take
+time. Existing tabs running older code and offline visitors may update later.
+
 Public configuration is the `ROVGO_CONFIG` block at the top of the `index.html` script:
 - `firebaseDatabaseUrl`
 - `web3formsAccessKey`

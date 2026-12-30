@@ -243,7 +243,7 @@ describe('footer, modal, standorte, cache, and mirrors', () => {
     assert.match(headers, /\/\n  Cache-Control: no-cache, no-store, must-revalidate\n  CDN-Cache-Control: no-store/);
     assert.match(headers, /\/index\.html\n  Cache-Control: no-cache, no-store, must-revalidate\n  CDN-Cache-Control: no-store/);
     assert.match(headers, /\/sw\.js\n  Cache-Control: no-cache, no-store, must-revalidate\n  CDN-Cache-Control: no-store/);
-    assert.match(read('rovgo-homepage.js'), /controllerchange/);
+    assert.match(read('rovgo-live-update.js'), /controllerchange/);
     assert.equal(read('i18n.js'), read('public/i18n.js'));
     assert.equal(read('rovgo-homepage.js'), read('public/rovgo-homepage.js'));
     assert.equal(read('rovgo-engine.js'), read('public/rovgo-engine.js'));

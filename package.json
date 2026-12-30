@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "node --test",
+    "prebuild": "npm test",
     "build": "vite build",
+    "postbuild": "node scripts/stamp-service-worker.js",
     "preview": "vite preview"
   },
   "dependencies": {

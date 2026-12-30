@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -11,6 +12,78 @@ function read(rel) {
 }
 
 describe('PWA preview fixes', () => {
+  it('updates clean pages automatically but preserves edited forms', async () => {
+    async function setup() {
+      const handlers = {};
+      let reloads = 0;
+      let notices = 0;
+      let checks = 0;
+      let interval;
+      const document = {
+        visibilityState: 'visible',
+        addEventListener(type, handler) { handlers[type] = handler; }
+      };
+      const serviceWorker = {
+        controller: {},
+        addEventListener(type, handler) { handlers[type] = handler; },
+        register: async () => ({ update: async () => { checks++; } })
+      };
+      const window = {
+        location: { reload() { reloads++; } },
+        setInterval(handler, delay) { interval = { handler, delay }; },
+        dispatchEvent() { notices++; }
+      };
+      runInNewContext(read('rovgo-live-update.js'), {
+        document, navigator: { serviceWorker, onLine: true }, window, Event
+      });
+      await Promise.resolve();
+      return { handlers, interval, counts: () => ({ reloads, notices, checks }) };
+    }
+
+    const clean = await setup();
+    assert.equal(clean.interval.delay, 30000);
+    await clean.interval.handler();
+    clean.handlers.controllerchange();
+    assert.deepEqual(clean.counts(), { reloads: 1, notices: 0, checks: 1 });
+
+    const edited = await setup();
+    edited.handlers.input({ target: { matches: () => true } });
+    edited.handlers.controllerchange();
+    assert.deepEqual(edited.counts(), { reloads: 0, notices: 1, checks: 0 });
+    assert.equal(read('rovgo-live-update.js'), read('public/rovgo-live-update.js'));
+  });
+
+  it('uses the network for static assets and falls back to the offline copy', async () => {
+    let fetchHandler;
+    let offline = false;
+    let cached = new Response('old');
+    const cache = {
+      match: async () => cached.clone(),
+      put: async (_request, response) => { cached = response; }
+    };
+    const self = {
+      location: { origin: 'https://rovgo.ch' },
+      addEventListener(type, handler) {
+        if (type === 'fetch') fetchHandler = handler;
+      }
+    };
+    runInNewContext(read('sw.js'), {
+      self, URL, caches: { open: async () => cache },
+      fetch: async (_request, options) => {
+        assert.equal(options.cache, 'no-cache');
+        if (offline) throw new Error('offline');
+        return new Response('new');
+      }
+    });
+    const request = new Request('https://rovgo.ch/site.css');
+    let result;
+    fetchHandler({ request, respondWith(promise) { result = promise; } });
+    assert.equal(await (await result).text(), 'new');
+    offline = true;
+    fetchHandler({ request, respondWith(promise) { result = promise; } });
+    assert.equal(await (await result).text(), 'new');
+  });
+
   it('drops the .html rewrites that looped /app and /offline on Cloudflare Pages', () => {
     const redirects = read('_redirects');
     assert.equal(redirects, read('public/_redirects'));

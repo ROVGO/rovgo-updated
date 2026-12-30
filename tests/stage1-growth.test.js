@@ -109,7 +109,8 @@ describe('feature 2 legal owner name', () => {
     });
     const body = await response.text();
     assert.match(body, /Max Muster, Inhaberin ROVGO, Koppigenstrasse/);
-    assert.equal(response.headers.get('Cache-Control'), 'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400');
+    assert.equal(response.headers.get('Cache-Control'), 'no-cache, max-age=0, must-revalidate');
+    assert.equal(response.headers.get('CDN-Cache-Control'), 'no-store');
     assert.equal(response.headers.get('Strict-Transport-Security'), 'max-age=31536000; includeSubDomains; preload');
   });
 

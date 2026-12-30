@@ -2,7 +2,7 @@
 # Cloudflare Pages Functions middleware also sets these headers and stores
 # responses in the Cache API, because middleware-handled responses are otherwise
 # marked DYNAMIC and are not served from the edge cache.
-# Browser max-age stays short so a new deploy is not stuck in browsers.
+# Browser pages and scripts revalidate before reuse after a deployment.
 #
 # Query strings such as ?ref= and ?track= are personalized: middleware sets
 # cookies on those responses and forces Cache-Control: no-store. Do not rely on
@@ -21,34 +21,60 @@
   CDN-Cache-Control: no-store
 
 /partner-werden
-  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
 
 /partner-werden.html
-  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
 
 /app
-  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
 
 /app.html
-  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/remote
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/remote.html
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
 
 /impressum
-  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
 
 /impressum.html
-  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
 
 /datenschutz
-  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
 
 /datenschutz.html
-  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
 
 /agb
-  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
 
 /agb.html
-  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/*.js
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/*.css
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
 
 /sitemap.xml
   Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400

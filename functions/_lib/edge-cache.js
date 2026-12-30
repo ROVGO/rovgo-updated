@@ -10,6 +10,8 @@ const STATIC_PAGE_PATHS = new Set([
 ]);
 
 export const STATIC_CACHE_CONTROL =
+  'no-cache, max-age=0, must-revalidate';
+const EDGE_STORAGE_CACHE_CONTROL =
   'public, max-age=60, s-maxage=3600, stale-while-revalidate=86400';
 export const NO_STORE_CACHE_CONTROL = 'no-store';
 export const EDGE_CACHE_FRESH_SECONDS = 3600;
@@ -122,7 +124,7 @@ function cachedAtMs(response) {
 
 export async function matchEdgeCache(request, env) {
   const cache = edgeCache();
-  if (!cache || !isEdgeCacheableRequest(request)) return null;
+  if (!cache || deploymentCacheId(env) === 'local' || !isEdgeCacheableRequest(request)) return null;
 
   try {
     const hit = await cache.match(cacheKeyFor(request, env));
@@ -135,6 +137,8 @@ export async function matchEdgeCache(request, env) {
     }
 
     const headers = stripInternalHeaders(hit.headers);
+    headers.set('Cache-Control', STATIC_CACHE_CONTROL);
+    headers.set('CDN-Cache-Control', 'no-store');
     const body = request.method === 'HEAD' ? null : hit.body;
     return {
       response: new Response(body, {
@@ -161,11 +165,12 @@ export function shouldStoreEdgeCache(request, response) {
 
 export async function putEdgeCache(request, response, env) {
   const cache = edgeCache();
-  if (!cache || !shouldStoreEdgeCache(request, response)) return false;
+  if (!cache || deploymentCacheId(env) === 'local' || !shouldStoreEdgeCache(request, response)) return false;
 
   try {
     const headers = new Headers(response.headers);
-    headers.set('Cache-Control', STATIC_CACHE_CONTROL);
+    headers.set('Cache-Control', EDGE_STORAGE_CACHE_CONTROL);
+    headers.delete('CDN-Cache-Control');
     headers.set(CACHED_AT_HEADER, String(Date.now()));
     const stored = new Response(response.body, {
       status: response.status,
@@ -206,6 +211,7 @@ export function applyEdgeCacheHeaders(request, headers) {
 
   if (isEdgeCacheableRequest(request)) {
     headers.set('Cache-Control', STATIC_CACHE_CONTROL);
+    headers.set('CDN-Cache-Control', 'no-store');
     return headers;
   }
 

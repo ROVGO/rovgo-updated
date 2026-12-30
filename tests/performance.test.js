@@ -118,9 +118,7 @@ describe('edge cache headers', () => {
       await pending.flush();
       assert.equal(response.status, 200);
       assert.equal(response.headers.get('Cache-Control'), STATIC_CACHE_CONTROL);
-      assert.match(response.headers.get('Cache-Control'), /s-maxage=3600/);
-      assert.match(response.headers.get('Cache-Control'), /stale-while-revalidate=86400/);
-      assert.match(response.headers.get('Cache-Control'), /max-age=60/);
+      assert.equal(response.headers.get('CDN-Cache-Control'), 'no-store');
       assert.equal(
         response.headers.get('Strict-Transport-Security'),
         'max-age=31536000; includeSubDomains; preload'
@@ -169,6 +167,7 @@ describe('edge cache headers', () => {
         return new Response('partner-page', { status: 200 });
       }
     });
+
     await pending.flush();
     assert.equal(await first.text(), 'partner-page');
     assert.equal(originHits, 1);
@@ -184,6 +183,7 @@ describe('edge cache headers', () => {
     assert.equal(await second.text(), 'partner-page');
     assert.equal(originHits, 1);
     assert.equal(second.headers.get('Cache-Control'), STATIC_CACHE_CONTROL);
+    assert.equal(second.headers.get('CDN-Cache-Control'), 'no-store');
 
     const nextDeploy = await middleware({
       env: { CF_PAGES_COMMIT_SHA: 'deploy-bbb' },
@@ -194,6 +194,21 @@ describe('edge cache headers', () => {
       }
     });
     assert.equal(await nextDeploy.text(), 'partner-page-v2');
+    assert.equal(originHits, 2);
+  });
+
+  it('does not reuse edge cache entries when the deployment identity is unavailable', async () => {
+    let originHits = 0;
+    for (let i = 0; i < 2; i++) {
+      const pending = await collectWaitUntil();
+      await middleware({
+        env: {},
+        request: new Request('https://rovgo.ch/partner-werden'),
+        waitUntil: pending.waitUntil,
+        next: async () => new Response(String(++originHits), { status: 200 })
+      });
+      await pending.flush();
+    }
     assert.equal(originHits, 2);
   });
 
@@ -515,7 +530,7 @@ describe('homepage global bindings', () => {
     const homepage = readFileSync(join(ROOT, 'rovgo-homepage.js'), 'utf8');
     assert.equal(homepage, readFileSync(join(ROOT, 'public/rovgo-homepage.js'), 'utf8'));
     assert.equal(index.includes('bootRovgoHomepage'), false);
-    assert.match(index, /<script src="\/countries\.js\?v=20261228g" defer><\/script>\s*<script src="\/i18n\.js\?v=20261230a" defer><\/script>\s*<script src="\/pricingConfig\.js\?v=20261228g" defer><\/script>\s*<script src="\/efz-eba-data\.js\?v=20261229m" defer><\/script>\s*<script src="\/rovgo-homepage\.js\?v=20261230a" defer><\/script>\s*<script src="\/rovgo-v4-final\.js\?v=20261229x" defer><\/script>/);
+    assert.match(index, /<script src="\/countries\.js\?v=20261228g" defer><\/script>\s*<script src="\/i18n\.js\?v=20261230a" defer><\/script>\s*<script src="\/pricingConfig\.js\?v=20261228g" defer><\/script>\s*<script src="\/efz-eba-data\.js\?v=20261229m" defer><\/script>\s*<script src="\/rovgo-homepage\.js\?v=20261230b" defer><\/script>\s*<script src="\/rovgo-v4-final\.js\?v=20261230b" defer><\/script>/);
     assert.match(homepage, /^\s*const ROVGO_CONFIG = \{/m);
     for (const name of [
       'resolveSectorParam',
@@ -652,6 +667,6 @@ describe('AI discovery registration path', () => {
     assert.match(index, /countries\.js\?v=20261228g" defer/);
     assert.match(index, /i18n\.js\?v=20261230a" defer/);
     assert.match(index, /pricingConfig\.js\?v=20261228g" defer/);
-    assert.match(index, /rovgo-homepage\.js\?v=20261230a" defer/);
+    assert.match(index, /rovgo-homepage\.js\?v=20261230b" defer/);
   });
 });
