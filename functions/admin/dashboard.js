@@ -100,6 +100,14 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
       article.appendChild(span);
       return article;
     }
+    function formatCurrencyTotals(rows, key) {
+      const values = (rows || []).filter((row) => Number(row[key]) !== 0).map((row) => {
+        const currency = /^[A-Z]{3}$/.test(String(row.currency || "")) ? row.currency : "???";
+        const amount = new Intl.NumberFormat("de-CH", { maximumFractionDigits: 2 }).format(Number(row[key]));
+        return currency + " " + amount;
+      });
+      return values.length ? values.join(" · ") : "—";
+    }
     async function loadAnalytics(key) {
       const response = await fetch("/api/v1/admin/analytics", {
         headers: { Authorization: "Bearer " + key }
@@ -184,7 +192,10 @@ const DASHBOARD_HTML = `<!DOCTYPE html>
         metric("Anfragen Agent", data.requests && data.requests.agent),
         metric("Outreach Leads", data.outreach && data.outreach.leads),
         metric("Outreach gesendet", data.outreach && data.outreach.deliveries_sent),
-        metric("MRR CHF", data.revenue && data.revenue.mrr_chf)
+        metric("Geschätztes MRR CHF", data.revenue && data.revenue.mrr_chf),
+        metric("Erfasst bezahlt (30 T.)", formatCurrencyTotals(data.revenue && data.revenue.recorded_30d, "gross_collected")),
+        metric("Rückerstattung offen", formatCurrencyTotals(data.revenue && data.revenue.recorded_30d, "refund_pending")),
+        metric("Abgelaufene Checkouts (30 T.)", data.revenue && data.revenue.expired_checkouts_30d)
       );
       const series = document.getElementById("series");
       if (series) {
