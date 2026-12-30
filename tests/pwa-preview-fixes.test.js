@@ -112,6 +112,10 @@ describe('PWA preview fixes', () => {
     assert.match(index, /class="tri-tagline-red tri-tagline-zero"/);
     assert.match(css, /#headerSignupCta/);
     assert.match(css, /\.header-actions \.rovgo-app-link/);
+    assert.match(css, /\.header-actions \.rovgo-app-link,\s*\.header-actions \.btn-partner,[\s\S]*?min-height: var\(--rg-btn-h\); height: var\(--rg-btn-h\);/);
+    assert.match(css, /\.header-actions \.rovgo-app-link \{\s*background: #E60000; color: #ffffff; border: 1px solid #E60000;/);
+    assert.match(css, /\.header-actions \.rovgo-app-link:hover \{\s*background: var\(--rg-red-dark\); color: #ffffff; border-color: var\(--rg-red-dark\);/);
+    assert.match(css, /\.header-actions \.rovgo-app-link \.rovgo-mark,[\s\S]*?\.header-actions \.rovgo-app-link \.rovgo-mark-suffix \{ color: #ffffff; \}/);
     assert.match(css, /\.rovgo-mark \{/);
     assert.match(css, /\.rovgo-mark-suffix \{ margin-inline-start: 0\.28em; \}/);
     assert.match(index, /href="#partner" class="btn-partner js-partner-cta" id="headerSignupCta" data-i18n="partner">Partner werden</);

@@ -707,15 +707,15 @@ footer .privacy-note { color: #d1d5db; max-width: 860px; margin: 18px auto 0; li
   text-align: center; white-space: nowrap;
 }
 .header-actions .rovgo-app-link {
-  background: #ffffff; color: #E60000; border: 1px solid #cfd5db;
+  background: #E60000; color: #ffffff; border: 1px solid #E60000;
 }
 .header-actions .rovgo-app-link:hover {
-  background: #ffffff; color: #E60000; border-color: #9aa3ab;
+  background: var(--rg-red-dark); color: #ffffff; border-color: var(--rg-red-dark);
 }
 .header-actions .rovgo-app-link .rovgo-inline,
 .header-actions .rovgo-app-link .rovgo-mark,
 .header-actions .rovgo-app-link .rovgo-mark-name,
-.header-actions .rovgo-app-link .rovgo-mark-suffix { color: #E60000; }
+.header-actions .rovgo-app-link .rovgo-mark-suffix { color: #ffffff; }
 @media (max-width: 640px) {
   .header-actions { width: 100%; min-width: 0; }
   .header-actions .rovgo-app-link,
