@@ -217,7 +217,7 @@
       "  margin: 24px auto;",
       "  padding: 20px 24px;",
       "  background: #FFFFFF;",
-      "  border: 1px solid #E05A50;",
+      "  border: 2px solid #E05A50;",
       "  border-radius: 16px;",
       "  box-sizing: border-box;",
       "  width: calc(100% - 24px);",
@@ -243,6 +243,7 @@
       "  line-height: 1.55;",
       "  color: #4b5563;",
       "}",
+      "#rovgo-ref-become { display: flex; width: fit-content; margin: 16px auto 0; }",
       "#rovgo-referral-hub .rovgo-ref-row {",
       "  display: flex;",
       "  gap: 10px;",
@@ -409,7 +410,7 @@
       var partnerBtn = document.createElement("button");
       partnerBtn.type = "button";
       partnerBtn.id = "rovgo-ref-become";
-      partnerBtn.className = "btn-secondary";
+      partnerBtn.className = "btn-primary";
       partnerBtn.addEventListener("click", function () {
         var cta = document.querySelector(".js-partner-cta");
         if (cta) cta.click();
@@ -421,7 +422,7 @@
       hub.appendChild(eyebrow);
       hub.appendChild(heading);
       var accent = document.createElement("span");
-      accent.className = "heading-accent heading-accent-start";
+      accent.className = "heading-accent";
       accent.setAttribute("aria-hidden", "true");
       hub.appendChild(accent);
       hub.appendChild(body);

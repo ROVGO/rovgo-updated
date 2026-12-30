@@ -310,6 +310,10 @@ header {
   border: 0;
   border-radius: 1px;
 }
+.hero > .heading-accent {
+  width: 72px; height: 4px;
+  border-radius: 2px;
+}
 .heading-accent-start {
   margin-inline: 0 auto;
 }
@@ -610,10 +614,11 @@ footer .privacy-note { color: #d1d5db; max-width: 860px; margin: 18px auto 0; li
 .whatsapp-wrap { display: flex; justify-content: center; margin: 8px 0 18px; }
 #rovgo-referral-hub {
   max-width: 920px; margin: 24px auto; padding: 20px;
-  background: var(--rg-white); border: 1px solid var(--rg-border); border-radius: var(--rg-radius-lg);
+  background: var(--rg-white); border: 2px solid var(--rg-red-soft); border-radius: var(--rg-radius-lg);
 }
 #rovgo-referral-hub .rovgo-ref-heading { color: var(--rg-red-soft); font-size: var(--rg-fs-xl); margin: 0 0 8px; }
 #rovgo-referral-hub .rovgo-ref-row { display: flex; gap: 8px; }
+#rovgo-ref-become { display: flex; width: fit-content; margin: 16px auto 0; }
 #rovgo-referral-hub[hidden], #rovgo-ref-become[hidden], #rovgo-ref-partner-row[hidden] { display: none !important; }
 .whatsapp-link { color: #e5e7eb; border-color: #4b5563; background: transparent; }
 

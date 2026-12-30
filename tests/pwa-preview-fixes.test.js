@@ -161,6 +161,7 @@ describe('PWA preview fixes', () => {
     assert.match(css, /\.hero \.hero-title \{[\s\S]*color: #E05A50;/);
     assert.match(css, /\.hero-period \{[\s\S]*background: #E60000;/);
     assert.match(css, /\.heading-accent \{[\s\S]*width: 48px; height: 3px;/);
+    assert.match(css, /\.hero > \.heading-accent \{\s*width: 72px; height: 4px;/);
     assert.match(index, /class="heading-accent"/);
     assert.match(index, /aria-label="Jede Branche\. Jeder Beruf\. Jedes Projekt\. Von A bis Z\."/);
     assert.match(index, /<span class="hero-period">\.<\/span>/);
@@ -168,6 +169,19 @@ describe('PWA preview fixes', () => {
     assert.match(homepage, /hero-period/);
     assert.equal(homepage, read('public/rovgo-homepage.js'));
     assert.equal(css, read('public/rovgo-ds.css'));
+  });
+
+  it('highlights and centers the referral card and its Partner werden CTA', () => {
+    const css = read('rovgo-ds.css');
+    const referral = read('rovgo-v6-hypergrowth.js');
+    assert.match(css, /#rovgo-referral-hub \{[\s\S]*border: 2px solid var\(--rg-red-soft\)/);
+    assert.match(css, /#rovgo-ref-become \{ display: flex; width: fit-content; margin: 16px auto 0; \}/);
+    assert.match(referral, /border: 2px solid #E05A50;/);
+    assert.match(referral, /#rovgo-ref-become \{ display: flex; width: fit-content; margin: 16px auto 0; \}/);
+    assert.match(referral, /accent\.className = "heading-accent"/);
+    assert.match(referral, /partnerBtn\.className = "btn-primary"/);
+    assert.equal(css, read('public/rovgo-ds.css'));
+    assert.equal(referral, read('public/rovgo-v6-hypergrowth.js'));
   });
 
   it('places the heading accent under section titles without changing heading colour or adding dots', () => {
@@ -182,7 +196,7 @@ describe('PWA preview fixes', () => {
     assert.match(index, /data-i18n="reviewTitle"[\s\S]*?<span class="heading-accent"/);
     assert.match(index, /data-i18n="trackTitle"[\s\S]*?<span class="heading-accent"/);
     assert.match(app, /data-suffix="App"[\s\S]*?<span class="heading-accent heading-accent-start"/);
-    assert.match(growth, /heading-accent heading-accent-start/);
+    assert.match(growth, /accent\.className = "heading-accent"/);
     assert.equal(index.includes('faqTitle">Häufige Fragen<span class="hero-period"'), false);
     assert.match(read('rovgo-ds.css'), /\.heading-accent-start \{\s*margin-inline: 0 auto;/);
     assert.equal(growth, read('public/rovgo-v6-hypergrowth.js'));
