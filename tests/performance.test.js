@@ -545,7 +545,9 @@ describe('homepage global bindings', () => {
     assert.equal(/function bootRovgoHomepage/.test(homepage), false);
   });
 
-  it('exposes ROVGO_CONFIG and engine hooks on the live homepage global scope', async () => {
+  it('exposes ROVGO_CONFIG and engine hooks on the live homepage global scope', {
+    skip: process.env.VERCEL === '1' ? 'Vercel build image has no Chrome; browser test runs in GitHub Actions' : false
+  }, async () => {
     const mime = {
       '.html': 'text/html; charset=utf-8',
       '.js': 'text/javascript; charset=utf-8',

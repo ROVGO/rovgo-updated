@@ -26,7 +26,9 @@ For the Git-connected Pages project, select `main` as the production branch,
 set the build command to `npm run build`, and set the output directory to
 `dist`. Keep Pages Functions enabled: the `functions/` directory provides the
 API. The build runs `npm test` first and only stamps the service worker after a
-successful Vite build. GitHub Actions also runs the same build for pull
+successful Vite build. Vercel builds explicitly skip the Chrome-based browser
+test because its build image does not include Chrome; GitHub Actions requires
+Chrome and runs that test. GitHub Actions also runs the same build for pull
 requests and pushes to `main`; it does not itself deploy or gate an independent
 hosting integration. Apply the same build command to any other production
 hosting integration, or disable that integration's production deployments.

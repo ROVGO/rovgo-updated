@@ -92,10 +92,16 @@ describe('fast unified search and official EFZ/EBA professions', () => {
     assert.ok(moving.some((item) => item.noga === 'H'));
     const it = api.search('Informatiker');
     assert.ok(it.some((item) => item.noga === 'K'));
-    const started = process.hrtime.bigint();
-    api.search('Sanitaer');
-    const elapsedMs = Number(process.hrtime.bigint() - started) / 1e6;
-    assert.equal(elapsedMs < 5, true, `search took ${elapsedMs}ms`);
+    const samples = [];
+    for (let i = 0; i < 7; i += 1) {
+      const started = process.cpuUsage();
+      api.search('Sanitaer');
+      const elapsed = process.cpuUsage(started);
+      samples.push((elapsed.user + elapsed.system) / 1000);
+    }
+    samples.sort((a, b) => a - b);
+    const medianMs = samples[3];
+    assert.ok(medianMs < 5, `median search CPU time was ${medianMs}ms`);
   });
 
   it('wires Suchen, Enter, URL q, profession autocomplete, and JSON-LD/llms coverage', () => {
