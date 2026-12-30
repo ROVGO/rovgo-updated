@@ -96,6 +96,15 @@
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 13px; color: var(--muted); }
     .consent input { width: 18px; min-height: 18px; margin-top: 2px; }
+    fieldset.signup-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    fieldset.signup-options legend { padding: 0 6px; font-size: 13px; font-weight: 800; }
+    fieldset.signup-options label { display: flex; align-items: flex-start; gap: 8px; margin: 0; }
+    fieldset.signup-options input { width: 18px; min-height: 18px; margin: 2px 0 0; }
+    fieldset.signup-options .span-2 { grid-column: 1 / -1; }
+    .inline-choice { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+    .inline-choice label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+    .inline-choice input { width: 18px; min-height: 18px; }
+    .custom-choice-field[hidden], #billingIntervalChoices[hidden] { display: none !important; }
     .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
     button.submit { display: block; width: min(100%, 420px); margin: 16px auto 0; background: var(--red); color: #fff; border: none; min-height: 48px; padding: 10px 16px; border-radius: 8px; font-weight: 800; font-size: 15px; line-height: 1.3; cursor: pointer; }
     button.submit:hover { background: var(--red-dark); }
@@ -166,6 +175,7 @@
       <button type="button" data-lang="it">IT</button>
       <button type="button" data-lang="en">EN</button>
     </div>
+    <p class="muted" id="billingReviewCalcNote" data-i18n="billingCalcPending" hidden>Usage-based and custom pricing is reviewed before activation.</p>
   </header>
   <main>
     <section class="hero">
@@ -189,7 +199,7 @@
         <input id="dealValue" type="range" min="200" max="10000" step="50" value="1500" />
         <label for="dealsPerMonth"><span data-i18n="calcDeals">Abschlüsse pro Monat:</span> <span class="range-value" id="dealsPerMonthLabel">5</span></label>
         <input id="dealsPerMonth" type="range" min="1" max="40" step="1" value="5" />
-        <div class="calc-out">
+        <div class="calc-out" id="calcOutput">
           <div class="calc-grid">
             <div><span data-i18n="calcVolume">Monatliches Deal-Volumen</span><strong id="dealVolume">7'500 CHF</strong></div>
             <div><span data-i18n="calcCommission">ROVGO Provision</span><strong id="dealCommission" data-i18n="calcCommissionValue">0 CHF · 0% Provision im Abo</strong></div>
@@ -207,7 +217,18 @@
           <h2 data-i18n="formTitle">Direkt registrieren</h2>
           <p class="muted" data-i18n="formLead">Firmenname, Kontakt und Einsatzort genügen. Die Registrierung speichert Ihr Unternehmen bei ROVGO und erzeugt Ihren persönlichen GOLD PARTNER Empfehlungscode.</p>
           <form id="partnerForm" novalidate>
-            <label for="company_name" data-i18n="company">Firmenname</label>
+            <fieldset class="signup-options">
+              <legend data-i18n="accountType">Art des Kontos</legend>
+              <label><input type="radio" name="entity_type" value="human" /><span data-i18n="accountHuman">Individual / Human</span></label>
+              <label><input type="radio" name="entity_type" value="business" checked /><span data-i18n="accountBusiness">Company / Business</span></label>
+              <label><input type="radio" name="entity_type" value="ai_agent" /><span data-i18n="accountAi">AI agent or robot</span></label>
+              <label><input type="radio" name="entity_type" value="other" /><span data-i18n="accountOther">Other identity</span></label>
+            </fieldset>
+            <div class="custom-choice-field" id="customEntityTypeField" hidden>
+              <label for="custom_entity_type" data-i18n="customAccountTypeLabel">Describe your account type</label>
+              <input id="custom_entity_type" name="custom_entity_type" maxlength="80" />
+            </div>
+            <label for="company_name" id="providerNameLabel" data-i18n="providerBusinessName">Firmenname</label>
             <input id="company_name" name="company_name" autocomplete="organization" required maxlength="160" />
 
             <label for="email" data-i18n="email">E-Mail</label>
@@ -222,10 +243,23 @@
             <label for="professions" data-i18n="professions">Berufe (EFZ / EBA, optional)</label>
             <input id="professions" name="professions" maxlength="240" />
 
-            <fieldset class="consent">
+            <fieldset class="signup-options">
               <legend data-i18n="earningModel">Vergütungsmodell für einen Monat</legend>
-              <label><input type="radio" name="earning_model" value="subscription" checked /> <span data-i18n="modelSubscription">Abo ohne Provision</span></label>
+              <label><input type="radio" name="earning_model" value="subscription" checked /> <span data-i18n="billingSubscriptionLabel">Monthly or yearly subscription · 0% commission</span></label>
               <label><input type="radio" name="earning_model" value="commission" /> <span data-i18n="modelCommission">5% Provision pro Seite und Auftrag</span></label>
+              <label><input type="radio" name="earning_model" value="payg" /> <span data-i18n="billingPayg">Usage-based credit (pay as you go)</span></label>
+              <label><input type="radio" name="earning_model" value="custom" /> <span data-i18n="billingCustom">Another payment method or offer</span></label>
+              <div class="custom-choice-field span-2" id="billingIntervalChoices">
+                <span data-i18n="billingIntervalLabel">Billing interval</span>
+                <div class="inline-choice">
+                  <label><input type="radio" name="billing_interval" value="monthly" checked /><span data-i18n="billingMonthly">Monthly</span></label>
+                  <label><input type="radio" name="billing_interval" value="yearly" /><span data-i18n="billingYearly">Yearly</span></label>
+                </div>
+              </div>
+              <div class="custom-choice-field span-2" id="customBillingOfferField" hidden>
+                <label for="custom_billing_offer" data-i18n="customBillingLabel">Describe your preferred pricing or payment method</label>
+                <textarea id="custom_billing_offer" name="custom_billing_offer" rows="3" maxlength="1000"></textarea>
+              </div>
             </fieldset>
 
             <label class="consent">
@@ -400,7 +434,19 @@
         company: "Firmenname", email: "E-Mail", phone: "Telefon", sector: "Branche", city: "Ort", postal: "PLZ",
         professions: "Berufe (EFZ / EBA, optional)",
         receiveRequests: "Ich möchte Projektanfragen erhalten, auch bevor ein Abonnement aktiv ist.",
-        earningModel: "Vergütungsmodell für einen Monat",
+        accountType: "Art des Kontos", accountHuman: "Einzelperson / Mensch", accountBusiness: "Unternehmen",
+        accountAi: "KI-Agent oder Roboter", accountOther: "Andere Identität",
+        providerHumanName: "Vor- und Nachname", providerBusinessName: "Firmenname",
+        providerAiName: "Name des KI-Agenten oder Roboters", providerOtherName: "Name des Kontos oder der Organisation",
+        customAccountTypeLabel: "Eigene Kontoart beschreiben",
+        earningModel: "Zahlungsmodell",
+        billingSubscriptionLabel: "Monats- oder Jahresabo · 0% Provision",
+        billingPayg: "Nutzungsabhängiges Guthaben (Pay-as-you-go)",
+        billingCustom: "Andere Zahlungsart oder Angebot",
+        customBillingLabel: "Gewünschte Preis- oder Zahlungsart beschreiben",
+        billingReviewSuccess: "Ihre Anmeldung und Ihr Preiswunsch wurden zur Prüfung gespeichert. Es wird nichts berechnet, bevor die Zahlungsart bestätigt ist.",
+        billingCalcPending: "Nutzungsabhängige und individuelle Preise werden vor der Aktivierung geprüft.",
+        billingIntervalLabel: "Abrechnungszeitraum", billingMonthly: "Monatlich", billingYearly: "Jährlich",
         modelSubscription: "Abo ohne Provision",
         modelCommission: "5% Provision pro Seite und Auftrag",
         ref: "Empfehlungscode (optional)",
@@ -449,7 +495,19 @@
         company: "Nom de l'entreprise", email: "E-mail", phone: "Téléphone", sector: "Secteur", city: "Localité", postal: "NPA",
         professions: "Métiers (CFC / AFP, facultatif)",
         receiveRequests: "Je souhaite recevoir des demandes, même avant qu’un abonnement soit actif.",
-        earningModel: "Modèle de rémunération pour un mois",
+        accountType: "Type de compte", accountHuman: "Particulier / personne", accountBusiness: "Entreprise",
+        accountAi: "Agent IA ou robot", accountOther: "Autre identité",
+        providerHumanName: "Nom et prénom", providerBusinessName: "Nom de l’entreprise",
+        providerAiName: "Nom de l’agent IA ou du robot", providerOtherName: "Nom du compte ou de l’organisation",
+        customAccountTypeLabel: "Décrivez le type de compte",
+        earningModel: "Mode de paiement",
+        billingSubscriptionLabel: "Abonnement mensuel ou annuel · 0 % de commission",
+        billingPayg: "Crédit selon l’utilisation (paiement à l’usage)",
+        billingCustom: "Autre moyen de paiement ou offre",
+        customBillingLabel: "Décrivez votre tarif ou moyen de paiement préféré",
+        billingReviewSuccess: "Votre inscription et votre demande tarifaire sont enregistrées pour examen. Aucun paiement ne sera prélevé avant confirmation.",
+        billingCalcPending: "Les tarifs à l’usage et personnalisés sont examinés avant activation.",
+        billingIntervalLabel: "Période de facturation", billingMonthly: "Mensuelle", billingYearly: "Annuelle",
         modelSubscription: "Abonnement sans commission",
         modelCommission: "5 % de commission par partie et par mandat",
         ref: "Code de recommandation (facultatif)",
@@ -498,7 +556,19 @@
         company: "Nome azienda", email: "E-mail", phone: "Telefono", sector: "Settore", city: "Località", postal: "NPA",
         professions: "Professioni (AFC / CFP, facoltativo)",
         receiveRequests: "Desidero ricevere richieste anche prima che un abbonamento sia attivo.",
-        earningModel: "Modello di compenso per un mese",
+        accountType: "Tipo di account", accountHuman: "Persona fisica", accountBusiness: "Azienda",
+        accountAi: "Agente IA o robot", accountOther: "Altra identità",
+        providerHumanName: "Nome e cognome", providerBusinessName: "Nome dell’azienda",
+        providerAiName: "Nome dell’agente IA o del robot", providerOtherName: "Nome dell’account o dell’organizzazione",
+        customAccountTypeLabel: "Descriva il tipo di account",
+        earningModel: "Metodo di pagamento",
+        billingSubscriptionLabel: "Abbonamento mensile o annuale · 0% di commissione",
+        billingPayg: "Credito in base all’uso (pay-as-you-go)",
+        billingCustom: "Altro metodo di pagamento o offerta",
+        customBillingLabel: "Descriva il prezzo o il metodo di pagamento preferito",
+        billingReviewSuccess: "La registrazione e la richiesta tariffaria sono state salvate per la verifica. Non verrà effettuato alcun addebito prima della conferma.",
+        billingCalcPending: "I prezzi a consumo e personalizzati vengono verificati prima dell’attivazione.",
+        billingIntervalLabel: "Intervallo di fatturazione", billingMonthly: "Mensile", billingYearly: "Annuale",
         modelSubscription: "Abbonamento senza commissione",
         modelCommission: "5% di commissione per parte e incarico",
         ref: "Codice di riferimento (facoltativo)",
@@ -547,7 +617,19 @@
         company: "Company name", email: "Email", phone: "Phone", sector: "Sector", city: "City", postal: "Postal code",
         professions: "Professions (EFZ / EBA, optional)",
         receiveRequests: "I want to receive project requests even before a subscription is active.",
-        earningModel: "Earning model for one month",
+        accountType: "Account type", accountHuman: "Individual / Human", accountBusiness: "Company / Business",
+        accountAi: "AI agent or robot", accountOther: "Other identity",
+        providerHumanName: "Full name", providerBusinessName: "Business name",
+        providerAiName: "AI agent or robot name", providerOtherName: "Account or organization name",
+        customAccountTypeLabel: "Describe your account type",
+        earningModel: "Payment model",
+        billingSubscriptionLabel: "Monthly or yearly subscription · 0% commission",
+        billingPayg: "Usage-based credit (pay as you go)",
+        billingCustom: "Another payment method or offer",
+        customBillingLabel: "Describe your preferred pricing or payment method",
+        billingReviewSuccess: "Your registration and pricing request are saved for review. No payment will be taken until the requested option is confirmed.",
+        billingCalcPending: "Usage-based and custom pricing is reviewed before activation.",
+        billingIntervalLabel: "Billing interval", billingMonthly: "Monthly", billingYearly: "Yearly",
         modelSubscription: "Subscription with no commission",
         modelCommission: "5% commission per side and job",
         ref: "Referral code (optional)",
@@ -622,6 +704,10 @@
       const deals = Number(document.getElementById("dealsPerMonth").value) || 5;
       const volume = dealValue * deals;
       const model = (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription";
+      const isReviewModel = model === "payg" || model === "custom";
+      document.getElementById("calcOutput").hidden = isReviewModel;
+      document.getElementById("billingReviewCalcNote").hidden = !isReviewModel;
+      if (isReviewModel) return;
       const commission = model === "commission" ? commissionForDeal(dealValue) * deals : 0;
       const abo = model === "commission" ? 0 : monthlyAbo;
       const net = Math.max(0, volume - commission - abo);
@@ -649,7 +735,33 @@
     });
     document.getElementById("dealValue").addEventListener("input", updateCalc);
     document.getElementById("dealsPerMonth").addEventListener("input", updateCalc);
-    document.querySelectorAll('input[name="earning_model"]').forEach((input) => input.addEventListener("change", updateCalc));
+    function syncSignupChoices() {
+      const accountType = (document.querySelector('input[name="entity_type"]:checked') || {}).value || "business";
+      const model = (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription";
+      const customTypeField = document.getElementById("customEntityTypeField");
+      const customTypeInput = document.getElementById("custom_entity_type");
+      const intervalChoices = document.getElementById("billingIntervalChoices");
+      const customBillingField = document.getElementById("customBillingOfferField");
+      const customBillingInput = document.getElementById("custom_billing_offer");
+      const providerNameLabel = document.getElementById("providerNameLabel");
+      const providerNameKey = {
+        human: "providerHumanName",
+        business: "providerBusinessName",
+        ai_agent: "providerAiName",
+        other: "providerOtherName"
+      }[accountType] || "providerBusinessName";
+      if (providerNameLabel) providerNameLabel.textContent = I18N[lang][providerNameKey];
+      customTypeField.hidden = accountType !== "other";
+      customTypeInput.required = accountType === "other";
+      if (accountType !== "other") customTypeInput.value = "";
+      intervalChoices.hidden = model !== "subscription";
+      customBillingField.hidden = model !== "custom";
+      customBillingInput.required = model === "custom";
+      if (model !== "custom") customBillingInput.value = "";
+      updateCalc();
+    }
+    document.querySelectorAll('input[name="earning_model"], input[name="entity_type"]').forEach((input) => input.addEventListener("change", syncSignupChoices));
+    syncSignupChoices();
 
     document.getElementById("treuForm").addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -721,12 +833,17 @@
       submit.disabled = true;
       const payload = {
         company_name: document.getElementById("company_name").value.trim(),
+        entity_type: (document.querySelector('input[name="entity_type"]:checked') || {}).value || "business",
+        custom_entity_type: document.getElementById("custom_entity_type").value.trim(),
         email: document.getElementById("email").value.trim(),
         phone: document.getElementById("phone").value.trim(),
         sector: document.getElementById("sector").value,
         professions: document.getElementById("professions").value.trim(),
         receive_requests: document.getElementById("receive_requests").checked,
         earning_model: (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription",
+        requested_billing_method: (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription",
+        billing_interval: (document.querySelector('input[name="billing_interval"]:checked') || {}).value || "monthly",
+        custom_billing_offer: document.getElementById("custom_billing_offer").value.trim(),
         city: document.getElementById("city").value.trim(),
         postal_code: document.getElementById("postal_code").value.trim(),
         referred_by: document.getElementById("referred_by").value.trim(),
@@ -735,7 +852,9 @@
         language: lang,
         lead_id: (params.get("lead_id") || "").trim()
       };
-      if (!payload.company_name || !payload.email || !payload.phone || !payload.sector || (!payload.city && !payload.postal_code) || !payload.consent) {
+      if (!payload.company_name || !payload.email || !payload.phone || !payload.sector || (!payload.city && !payload.postal_code) || !payload.consent ||
+          (payload.entity_type === "other" && !payload.custom_entity_type) ||
+          (payload.requested_billing_method === "custom" && !payload.custom_billing_offer)) {
         errorBox.textContent = I18N[lang].missing;
         errorBox.style.display = "block";
         submit.disabled = false;
@@ -770,7 +889,10 @@
           const stripeLink = document.getElementById("stripeLink");
           const qrLink = paymentWrap.querySelector(".secondary");
           const paymentUnavailable = document.getElementById("paymentUnavailable");
-          if (data.earning_model === "commission") {
+          if (data.billing_review_required) {
+            document.getElementById("successLead").textContent = I18N[lang].billingReviewSuccess;
+            paymentWrap.hidden = true;
+          } else if (data.earning_model === "commission") {
             document.getElementById("successLead").textContent = I18N[lang].commissionSuccess;
             paymentWrap.hidden = true;
           } else if (data.payment_link) {
@@ -783,7 +905,9 @@
                 style: "currency",
                 currency: price.currency
               }).format(Number(price.amount));
-              const period = { de: " / Monat", fr: " / mois", it: " / mese", en: " / month" }[lang] || " / month";
+              const period = price.interval === "yearly"
+                ? ({ de: " / Jahr", fr: " / an", it: " / anno", en: " / year" }[lang] || " / year")
+                : ({ de: " / Monat", fr: " / mois", it: " / mese", en: " / month" }[lang] || " / month");
               stripeLink.textContent = I18N[lang].payStripe
                 .replace(/(?:29|14(?:[.,]90)?|7(?:[.,]90)?)\s*(?:CHF|EUR|USD)/i, formatted + period)
                 .replace(/\s*\/\s*TWINT/i, price.currency === "CHF" ? " / TWINT" : "");

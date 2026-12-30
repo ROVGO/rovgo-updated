@@ -472,6 +472,41 @@ export async function sendAdminNotification(env, record) {
   });
 }
 
+export async function sendProviderBillingReviewNotification(env, record) {
+  const details = {
+    email: asTrimmedString(record && record.email),
+    company: asTrimmedString(record && record.company_name),
+    entity: asTrimmedString(record && record.custom_entity_type)
+      || asTrimmedString(record && record.entity_type),
+    billingMethod: asTrimmedString(record && record.requested_billing_method),
+    customOffer: asTrimmedString(record && record.custom_billing_offer)
+  };
+  const rows = [
+    ['Contact email', details.email],
+    ['Business / account name', details.company],
+    ['Account type', details.entity],
+    ['Requested billing method', details.billingMethod],
+    ['Requested offer', details.customOffer || 'Not provided']
+  ];
+  const textContent = [
+    'A ROVGO registration is waiting for billing review.',
+    ...rows.map(([label, value]) => `${label}: ${value}`)
+  ].join('\n');
+  const htmlContent = `<p>A ROVGO registration is waiting for billing review.</p><table>${rows
+    .map(([label, value]) => `<tr><th align="left">${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`)
+    .join('')}</table>`;
+  return sendBrevoEmail(env, {
+    sender: SENDER,
+    to: [{ email: CONTACT_EMAIL, name: 'ROVGO.CH' }],
+    replyTo: isValidEmail(details.email)
+      ? { email: details.email, name: details.company || undefined }
+      : { email: CONTACT_EMAIL, name: 'ROVGO.CH' },
+    subject: 'ROVGO registration: billing review requested',
+    htmlContent,
+    textContent
+  });
+}
+
 export async function dispatchRequestEmails(env, record) {
   const customer = await sendCustomerConfirmation(env, record);
   const admin = await sendAdminNotification(env, record);

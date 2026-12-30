@@ -33,7 +33,7 @@
   <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="icon" href="/icons/favicon-16.png" type="image/png" sizes="16x16" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="stylesheet" href="/rovgo-ds.css?v=20261229y" />
+  <link rel="stylesheet" href="/rovgo-ds.css?v=20261230a" />
   <meta name="theme-color" content="#E05A50" />
   <meta name="msvalidate.01" content="2A8FB52AA7B700126FCED928B83D4268" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -458,9 +458,15 @@
         <span class="field-label" id="accountTypeLabel" data-i18n="accountType">Art des Kontos</span>
         <input type="hidden" name="accountType" id="accountTypeSelect" value="">
         <div class="account-toggle" role="group" aria-labelledby="accountTypeLabel">
-          <button type="button" class="account-toggle-btn" data-account="private" data-i18n="private">Privatperson</button>
+          <button type="button" class="account-toggle-btn" data-account="private" data-i18n="accountHuman">Individual / Human</button>
           <button type="button" class="account-toggle-btn" data-account="company" data-i18n="company">Unternehmen</button>
+          <button type="button" class="account-toggle-btn" data-account="ai_agent" data-i18n="accountAi">AI agent or robot</button>
+          <button type="button" class="account-toggle-btn" data-account="other" data-i18n="accountOther">Other identity</button>
         </div>
+      </div>
+      <div class="form-group span-2 custom-entity-type-block" id="customEntityTypeBlock" hidden>
+        <label for="customEntityTypeInput" data-i18n="customAccountTypeLabel">Describe your account type</label>
+        <input type="text" name="custom_entity_type" id="customEntityTypeInput" maxlength="80">
       </div>
       <div class="company-fields span-2" id="companyFields">
         <div class="form-group"><label for="companyNameInput" data-i18n="companyName">Firmenname</label><input type="text" name="companyName" id="companyNameInput"></div>
@@ -469,8 +475,21 @@
       <div class="earning-model-block span-2" id="earningModelBlock" hidden>
         <span class="field-label" id="earningModelLabel" data-i18n="earningModel">Vergütungsmodell</span>
         <div class="choice-row earning-model-row" role="radiogroup" aria-labelledby="earningModelLabel">
-          <label><input type="radio" name="earning_model" value="subscription" checked> <span data-i18n="modelSubscription">Abo ohne Provision</span></label>
+          <label><input type="radio" name="earning_model" value="subscription" checked> <span data-i18n="billingSubscriptionLabel">Monthly or yearly subscription · 0% commission</span></label>
           <label><input type="radio" name="earning_model" value="commission"> <span data-i18n="modelCommission">5% Provision pro Seite und Auftrag</span></label>
+          <label><input type="radio" name="earning_model" value="payg"> <span data-i18n="billingPayg">Usage-based credit (pay as you go)</span></label>
+          <label><input type="radio" name="earning_model" value="custom"> <span data-i18n="billingCustom">Another payment method or offer</span></label>
+        </div>
+        <fieldset class="billing-interval-block" id="billingIntervalBlock">
+          <legend data-i18n="billingIntervalLabel">Billing interval</legend>
+          <div class="choice-row">
+            <label><input type="radio" name="billing_interval" value="monthly" checked> <span data-i18n="billingMonthly">Monthly</span></label>
+            <label><input type="radio" name="billing_interval" value="yearly"> <span data-i18n="billingYearly">Yearly</span></label>
+          </div>
+        </fieldset>
+        <div class="form-group custom-billing-offer-block" id="customBillingOfferBlock" hidden>
+          <label for="customBillingOfferInput" data-i18n="customBillingLabel">Describe your preferred pricing or payment method</label>
+          <textarea name="custom_billing_offer" id="customBillingOfferInput" rows="3" maxlength="1000"></textarea>
         </div>
         <p class="muted earning-model-hint" data-i18n="earningModelHint">Die Wahl gilt für einen Monat. Im Abo 0% Provision, ohne Abo 5% pro Seite und Auftrag (mindestens CHF 5, höchstens CHF 99).</p>
       </div>
@@ -773,10 +792,10 @@
         <label for="paymentCountrySelect" data-i18n="paymentTierLabel">Land</label>
         <select id="paymentCountrySelect" aria-label="Land"></select>
         <select id="paymentTierSelect" class="visually-hidden" hidden aria-hidden="true" tabindex="-1">
-          <option value="TIER_1_CH">TIER_1_CH</option>
-          <option value="TIER_2_EU_GULF_US">TIER_2_EU_GULF_US</option>
-          <option value="TIER_3_EMERGING">TIER_3_EMERGING</option>
-          <option value="TIER_4_DEVELOPING_DEFAULT">TIER_4_DEVELOPING_DEFAULT</option>
+          <option value="TIER_1_CH" data-i18n="tierCH">Schweiz und Liechtenstein</option>
+          <option value="TIER_2_EU_GULF_US" data-i18n="tierEU">Europa, Golfregion und USA</option>
+          <option value="TIER_3_EMERGING" data-i18n="tierEmerging">Aufstrebende Märkte</option>
+          <option value="TIER_4_DEVELOPING_DEFAULT" data-i18n="tierDeveloping">Weitere Regionen</option>
         </select>
       </div>
       <p class="geo-tiers" data-i18n="pricingModelNote">0% Provision im Abo oder 5% pro Seite und Auftrag, für einen Monat gewählt.</p>
@@ -799,10 +818,10 @@
     window.ROVGO_PHONE_E164 = "41799031499";
   </script>
   <script src="/countries.js?v=20261228g" defer></script>
-  <script src="/i18n.js?v=20261229x" defer></script>
+  <script src="/i18n.js?v=20261230a" defer></script>
   <script src="/pricingConfig.js?v=20261228g" defer></script>
   <script src="/efz-eba-data.js?v=20261229m" defer></script>
-  <script src="/rovgo-homepage.js?v=20261229x" defer></script>
+  <script src="/rovgo-homepage.js?v=20261230a" defer></script>
   <script src="/rovgo-v4-final.js?v=20261229x" defer></script>
   <script src="/rovgo-v5-engine.js?v=20261229x" defer></script>
   <script src="/rovgo-v6-hypergrowth.js?v=20261229x" defer></script>

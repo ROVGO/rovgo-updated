@@ -103,9 +103,9 @@ export function subscriptionPriceForCountry(country, accountType = 'business', i
   };
 }
 
-export async function providerSubscriptionPrice(env, country) {
-  const pricing = subscriptionPriceForCountry(country, 'business', 'monthly');
-  if (pricing.tier_id !== 'TIER_1_CH') return pricing;
+export async function providerSubscriptionPrice(env, country, interval = 'monthly', accountType = 'business') {
+  const pricing = subscriptionPriceForCountry(country, accountType, interval);
+  if (pricing.account_type !== 'business' || pricing.tier_id !== 'TIER_1_CH' || pricing.interval === 'yearly') return pricing;
   const config = await readPricingConfig(env);
   return { ...pricing, amount: config.prices.tier1, currency: 'CHF' };
 }

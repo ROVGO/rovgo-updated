@@ -130,6 +130,7 @@ export async function createProviderSubscriptionCheckout(env, input = {}, pricin
     subscription_plan_id: pricing.tier_id,
     subscription_amount_minor: amount,
     subscription_currency: pricing.currency,
+    subscription_interval: pricing.interval === 'yearly' ? 'yearly' : 'monthly',
     country: pricing.country,
     account_type: pricing.account_type,
     email,
@@ -150,7 +151,7 @@ export async function createProviderSubscriptionCheckout(env, input = {}, pricin
     'line_items[0][quantity]': '1',
     'line_items[0][price_data][currency]': pricing.currency.toLowerCase(),
     'line_items[0][price_data][unit_amount]': String(amount),
-    'line_items[0][price_data][recurring][interval]': 'month',
+    'line_items[0][price_data][recurring][interval]': pricing.interval === 'yearly' ? 'year' : 'month',
     'line_items[0][price_data][product_data][name]': 'ROVGO Partner subscription'
   });
   for (const [key, value] of Object.entries(metadata)) {
@@ -979,6 +980,7 @@ function extractCheckoutDetails(object) {
     amount_chf: amount,
     currency: asTrimmedString(object.currency).toUpperCase() || 'CHF',
     subscription_plan_id: sanitizeLimited(metadata.subscription_plan_id, 80, ''),
+    subscription_interval: metadata.subscription_interval === 'yearly' ? 'yearly' : 'monthly',
     payment_method: paymentMethodFromSession(object),
     source_platform: sourcePlatformFrom(object, metadata)
   };
@@ -1029,6 +1031,7 @@ function extractInvoiceDetails(object) {
     amount_chf: amount,
     currency: asTrimmedString(object.currency).toUpperCase() || 'CHF',
     subscription_plan_id: sanitizeLimited(metadata.subscription_plan_id, 80, ''),
+    subscription_interval: metadata.subscription_interval === 'yearly' ? 'yearly' : 'monthly',
     payment_method: 'Stripe',
     source_platform: sourcePlatformFrom(object, metadata)
   };
@@ -1048,7 +1051,7 @@ async function handlePaidEvent(env, event, details) {
     ? {
       tier: 'partner-pro',
       amount: details.amount_chf,
-      label: `${details.amount_chf} ${details.currency || 'CHF'} / Monat`
+      label: `${details.amount_chf} ${details.currency || 'CHF'} / ${details.subscription_interval === 'yearly' ? 'Jahr' : 'Monat'}`
     }
     : await tierFromAmountForEnv(env, details.amount_chf);
   const activated = await upsertActivePartner(env, {
@@ -1159,7 +1162,7 @@ async function handleExpiredCheckout(env, event, session) {
     ? {
       tier: 'partner-pro',
       amount: details.amount_chf,
-      label: `${details.amount_chf} ${details.currency || 'CHF'} / Monat`
+      label: `${details.amount_chf} ${details.currency || 'CHF'} / ${details.subscription_interval === 'yearly' ? 'Jahr' : 'Monat'}`
     }
     : await tierFromAmountForEnv(env, details.amount_chf);
   await insertPayment(env, {

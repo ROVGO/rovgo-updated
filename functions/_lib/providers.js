@@ -63,8 +63,36 @@ export function validateProviderRegistration(body) {
   const language = sanitizeLang(body.language || body.lang);
   const contact_name = sanitizeLimited(body.contact_name, 120, '');
   const professions = serializeProfessions(body.professions || body.profession || body.beruf || '');
+  const rawEntityType = sanitizeLimited(body.entity_type || body.account_type, 24, 'business').toLowerCase();
+  const entityTypeAliases = {
+    private: 'human',
+    human: 'human',
+    company: 'business',
+    business: 'business',
+    ai_agent: 'ai_agent',
+    bot: 'ai_agent',
+    other: 'other'
+  };
+  const entity_type = entityTypeAliases[rawEntityType] || '';
+  const custom_entity_type = entity_type === 'other'
+    ? sanitizeLimited(body.custom_entity_type || body.account_type_custom, 80, '')
+    : '';
   const receiveRaw = body.receive_requests ?? body.receiveRequests ?? body.opt_in_requests;
-  const earning_model = String(body.earning_model || body.earningModel || 'subscription').toLowerCase() === 'commission' ? 'commission' : 'subscription';
+  const legacyEarningModel = String(body.earning_model || body.earningModel || 'subscription').toLowerCase();
+  const requestedBillingMethod = String(
+    body.requested_billing_method || body.billing_method || legacyEarningModel
+  ).toLowerCase();
+  const billingMethods = new Set(['subscription', 'commission', 'payg', 'custom']);
+  const requested_billing_method = billingMethods.has(requestedBillingMethod) ? requestedBillingMethod : '';
+  const custom_billing_offer = requested_billing_method === 'custom'
+    ? sanitizeLimited(body.custom_billing_offer || body.billing_offer, 1000, '')
+    : '';
+  const billing_review_status = requested_billing_method === 'payg' || requested_billing_method === 'custom'
+    ? 'pending'
+    : 'not_required';
+  const earning_model = requested_billing_method === 'commission' || (
+    !requested_billing_method && legacyEarningModel === 'commission'
+  ) ? 'commission' : 'subscription';
   const receive_requests = earning_model === 'commission' || receiveRaw === true || receiveRaw === 1 || receiveRaw === '1' || receiveRaw === 'true' || receiveRaw === 'on' ? 1 : 0;
 
   if (!company_name) errors.push('company_name');
@@ -73,6 +101,10 @@ export function validateProviderRegistration(body) {
   if (!sector) errors.push('sector');
   if (!city && !postal_code) errors.push('location');
   if (!consentGiven(body)) errors.push('consent');
+  if (!entity_type) errors.push('entity_type');
+  if (entity_type === 'other' && !custom_entity_type) errors.push('custom_entity_type');
+  if (!requested_billing_method) errors.push('billing_method');
+  if (requested_billing_method === 'custom' && !custom_billing_offer) errors.push('custom_billing_offer');
   if (earning_model === 'commission' && sector && ['R', 'L', 'P', 'V'].includes(sector.key)) {
     errors.push('earning_model');
   }
@@ -95,7 +127,13 @@ export function validateProviderRegistration(body) {
       contact_name,
       professions,
       receive_requests,
-      earning_model
+      earning_model,
+      entity_type,
+      custom_entity_type,
+      requested_billing_method,
+      custom_billing_offer,
+      billing_review_status,
+      billing_interval: String(body.billing_interval || body.billingInterval || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly'
     }
   };
 }
@@ -203,10 +241,15 @@ function successPayload(record, extras = {}) {
     payment_price: extras.payment_amount == null ? null : {
       amount: extras.payment_amount,
       currency: extras.payment_currency || 'CHF',
-      interval: 'monthly'
+      interval: extras.payment_interval || 'monthly'
     },
     payment_error: extras.payment_error || '',
     earning_model: record.earning_model || 'subscription',
+    entity_type: record.entity_type || 'business',
+    custom_entity_type: record.custom_entity_type || '',
+    requested_billing_method: record.requested_billing_method || record.earning_model || 'subscription',
+    billing_interval: record.billing_interval || 'monthly',
+    billing_review_required: record.billing_review_status === 'pending',
     qr_bill: {
       iban: SWISS_QR_BILL.iban,
       creditor: SWISS_QR_BILL.creditor
@@ -264,7 +307,13 @@ export async function registerProvider(env, body) {
 
   const slug = await uniqueSlug(env, record.company_name || record.email);
   const referralCode = await uniqueReferralCode(env);
-  const locked = await providerSubscriptionPrice(env, record.country);
+  const pricingAccountType = record.entity_type === 'human' ? 'private' : 'business';
+  const locked = await providerSubscriptionPrice(
+    env,
+    record.country,
+    record.billing_interval,
+    pricingAccountType
+  );
 
   const providerInsert = await safeRun(
     env,
@@ -272,7 +321,8 @@ export async function registerProvider(env, body) {
       company_name, email, phone, category, city, country, is_founding_member,
       slug, contact_name, sector, postal_code, tier, status, subscription_status,
       referral_code, referred_by, source_platform, partner_role, locked_price, locked_currency, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 'free', 'pending', 'free', ?, ?, 'rovgo', 'provider', ?, ?, datetime('now'))`,
+      , entity_type, custom_entity_type, requested_billing_method, billing_interval, custom_billing_offer, billing_review_status
+    ) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 'free', 'pending', 'free', ?, ?, 'rovgo', 'provider', ?, ?, datetime('now'), ?, ?, ?, ?, ?, ?)`,
     [
       record.company_name,
       record.email,
@@ -287,7 +337,13 @@ export async function registerProvider(env, body) {
       referralCode,
       record.referred_by,
       locked.amount,
-      locked.currency
+      locked.currency,
+      record.entity_type,
+      record.custom_entity_type,
+      record.requested_billing_method,
+      record.billing_interval,
+      record.custom_billing_offer,
+      record.billing_review_status
     ]
   );
 
@@ -304,8 +360,9 @@ export async function registerProvider(env, body) {
     `INSERT INTO partners (
       slug, company_name, contact_name, email, phone, sector, postal_code, city, canton, country,
       tier, status, referral_code, referred_by, source_platform, subscription_status,
-      partner_role, locked_price, locked_currency
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', ?, 'free', 'pending', ?, ?, 'rovgo', 'free', 'provider', ?, ?)`,
+      partner_role, locked_price, locked_currency, entity_type, custom_entity_type,
+      requested_billing_method, billing_interval, custom_billing_offer, billing_review_status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', ?, 'free', 'pending', ?, ?, 'rovgo', 'free', 'provider', ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       slug,
       record.company_name,
@@ -319,7 +376,13 @@ export async function registerProvider(env, body) {
       referralCode,
       record.referred_by,
       locked.amount,
-      locked.currency
+      locked.currency,
+      record.entity_type,
+      record.custom_entity_type,
+      record.requested_billing_method,
+      record.billing_interval,
+      record.custom_billing_offer,
+      record.billing_review_status
     ]
   );
 
@@ -370,7 +433,7 @@ export async function registerProvider(env, body) {
     }
   }
 
-  const isSubscription = record.earning_model !== 'commission';
+  const isSubscription = record.requested_billing_method === 'subscription';
   const checkout = isSubscription
     ? await createProviderSubscriptionCheckout(env, {
       ...record,
@@ -382,9 +445,20 @@ export async function registerProvider(env, body) {
     referred,
     payment_amount: isSubscription ? locked.amount : null,
     payment_currency: locked.currency,
+    payment_interval: locked.interval,
     payment_link: checkout && checkout.ok ? checkout.url : '',
     payment_error: checkout && !checkout.ok ? checkout.error : ''
   });
+  if (record.billing_review_status === 'pending') {
+    payload.admin_notification = {
+      email: record.email,
+      company_name: record.company_name,
+      entity_type: record.entity_type,
+      custom_entity_type: record.custom_entity_type,
+      requested_billing_method: record.requested_billing_method,
+      custom_billing_offer: record.custom_billing_offer
+    };
+  }
   if (leadClaim && leadClaim.ok && leadClaim.request) {
     payload.lead_claimed = true;
     payload.lead_request = leadClaim.request;

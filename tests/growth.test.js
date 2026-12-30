@@ -327,6 +327,32 @@ describe('provider registration', () => {
     assert.equal(body.payment_link, 'https://checkout.stripe.com/c/pay/cs_test_country');
   });
 
+  it('uses the private regional price for a human account', async () => {
+    const env = createEnv({ STRIPE_SECRET_KEY: 'test-stripe-key' });
+    let params;
+    globalThis.fetch = async (url, options = {}) => {
+      if (String(url).includes('api.stripe.com/v1/checkout/sessions')) {
+        params = new URLSearchParams(options.body);
+        return Response.json({ url: 'https://checkout.stripe.com/c/pay/cs_private' });
+      }
+      return originalFetch(url, options);
+    };
+    const response = await registerPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration({
+        country: 'IT',
+        entity_type: 'human'
+      }))
+    });
+    const body = await response.json();
+    assert.equal(response.status, 201);
+    assert.equal(body.payment_price.amount, 7.9);
+    assert.equal(params.get('line_items[0][price_data][unit_amount]'), '790');
+    assert.equal(params.get('subscription_data[metadata][account_type]'), 'private');
+    assert.equal(env.DB.sqlite.prepare('SELECT entity_type, locked_price FROM partners WHERE email = ?')
+      .get('new.partner@example.com').locked_price, 7.9);
+  });
+
   it('uses the locked configured price for both the registration and Stripe checkout', async () => {
     const env = createEnv({ STRIPE_SECRET_KEY: 'test-stripe-key', PRICE_TIER_1_CHF: '31' });
     let params;
@@ -348,6 +374,70 @@ describe('provider registration', () => {
     assert.equal(params.get('subscription_data[metadata][subscription_amount_minor]'), '3100');
     assert.equal(env.DB.sqlite.prepare('SELECT locked_price FROM partners WHERE email = ?')
       .get('new.partner@example.com').locked_price, 31);
+  });
+
+  it('creates and stores a yearly regional subscription when selected', async () => {
+    const env = createEnv({ STRIPE_SECRET_KEY: 'test-stripe-key' });
+    let params;
+    globalThis.fetch = async (url, options = {}) => {
+      if (String(url).includes('api.stripe.com/v1/checkout/sessions')) {
+        params = new URLSearchParams(options.body);
+        return Response.json({ url: 'https://checkout.stripe.com/c/pay/cs_yearly' });
+      }
+      return originalFetch(url, options);
+    };
+    const response = await registerPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration({
+        country: 'IT',
+        billing_interval: 'yearly'
+      }))
+    });
+    const body = await response.json();
+    assert.equal(response.status, 201);
+    assert.equal(body.payment_price.amount, 129);
+    assert.equal(body.payment_price.currency, 'EUR');
+    assert.equal(body.payment_price.interval, 'yearly');
+    assert.equal(params.get('line_items[0][price_data][recurring][interval]'), 'year');
+    assert.equal(params.get('subscription_data[metadata][subscription_interval]'), 'yearly');
+    assert.equal(env.DB.sqlite.prepare('SELECT billing_interval, locked_price FROM partners WHERE email = ?')
+      .get('new.partner@example.com').billing_interval, 'yearly');
+  });
+
+  it('emails admin when a custom billing offer is submitted and never charges before review', async () => {
+    const env = createEnv({ BREVO_API_KEY: 'test-brevo-key' });
+    const pending = [];
+    let brevoPayload;
+    const priorFetch = globalThis.fetch;
+    globalThis.fetch = async (url, options = {}) => {
+      if (String(url).includes('api.brevo.com/v3/smtp/email')) {
+        brevoPayload = JSON.parse(options.body);
+        return Response.json({ messageId: 'billing-review-test' }, { status: 201 });
+      }
+      return priorFetch(url, options);
+    };
+    const response = await registerPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration({
+        email: 'custom-billing@example.com',
+        entity_type: 'other',
+        custom_entity_type: 'Autonomous task agent',
+        requested_billing_method: 'custom',
+        custom_billing_offer: '<img src=x> per completed task'
+      })),
+      waitUntil(promise) {
+        pending.push(promise);
+      }
+    });
+    await Promise.all(pending);
+    const body = await response.json();
+    assert.equal(response.status, 201);
+    assert.equal(body.billing_review_required, true);
+    assert.equal(body.payment_link, '');
+    assert.equal(Object.hasOwn(body, 'admin_notification'), false);
+    assert.equal(brevoPayload.to[0].email, 'info@rovgo.ch');
+    assert.match(brevoPayload.textContent, /<img src=x> per completed task/);
+    assert.match(brevoPayload.htmlContent, /&lt;img src=x&gt; per completed task/);
   });
 
   it('does not return a subscription payment link for commission registrations', async () => {

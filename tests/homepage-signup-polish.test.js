@@ -42,9 +42,16 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     assert.match(index, /id="earningModelBlock" hidden/);
     assert.match(index, /name="earning_model" value="subscription"/);
     assert.match(index, /name="earning_model" value="commission"/);
+    assert.match(index, /name="earning_model" value="payg"/);
+    assert.match(index, /name="earning_model" value="custom"/);
+    assert.match(index, /name="billing_interval" value="yearly"/);
+    assert.match(index, /data-account="ai_agent"/);
+    assert.match(index, /data-account="other"/);
     assert.match(homepage, /earningModelBlock\.hidden = tab !== "anmeldung"/);
     assert.match(homepage, /fetch\("\/api\/v1\/providers\/register"/);
-    assert.match(homepage, /earning_model: \(\(form\.querySelector\('input\[name="earning_model"\]:checked'\)/);
+    assert.match(homepage, /requested_billing_method: order\.billingMethod/);
+    assert.match(homepage, /custom_billing_offer: order\.customBillingOffer/);
+    assert.match(homepage, /custom_entity_type: order\.customEntityType/);
 
     const env = createEnv();
     await ensureSchema(env.DB);
@@ -71,6 +78,56 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     assert.equal(provider.earning_model, 'commission');
   });
 
+  it('stores custom identity and routes pay-as-you-go or custom billing to review without checkout', async () => {
+    const env = createEnv();
+    await ensureSchema(env.DB);
+    const invalid = await registerProvider(env, {
+      company_name: 'Automation Studio',
+      email: 'incomplete-custom@example.com',
+      phone: '+41791234568',
+      sector: 'K',
+      city: 'Utzenstorf',
+      consent: true,
+      entity_type: 'other',
+      requested_billing_method: 'custom'
+    });
+    assert.equal(invalid.status, 400);
+    assert.ok(invalid.fields.includes('custom_entity_type'));
+    assert.ok(invalid.fields.includes('custom_billing_offer'));
+    const created = await registerProvider(env, {
+      company_name: 'Automation Studio',
+      contact_name: 'Automation Studio',
+      email: 'custom-billing@example.com',
+      phone: '+41791234568',
+      sector: 'K',
+      city: 'Utzenstorf',
+      postal_code: '3427',
+      country: 'CH',
+      language: 'en',
+      entity_type: 'other',
+      custom_entity_type: 'Autonomous task agent',
+      requested_billing_method: 'custom',
+      earning_model: 'subscription',
+      custom_billing_offer: 'Charge only for completed tasks',
+      consent: true
+    });
+    assert.equal(created.status, 201);
+    assert.equal(created.body.billing_review_required, true);
+    assert.equal(created.body.payment_link, '');
+    assert.equal(created.body.admin_notification.custom_billing_offer, 'Charge only for completed tasks');
+    const stored = await env.DB.prepare(
+      `SELECT entity_type, custom_entity_type, requested_billing_method, custom_billing_offer, billing_review_status
+       FROM providers WHERE email = ?`
+    ).bind('custom-billing@example.com').first();
+    assert.deepEqual(stored, {
+      entity_type: 'other',
+      custom_entity_type: 'Autonomous task agent',
+      requested_billing_method: 'custom',
+      custom_billing_offer: 'Charge only for completed tasks',
+      billing_review_status: 'pending'
+    });
+  });
+
   it('localizes the payment country picker, price line, and signup CTA in all 20 languages', () => {
     const index = read('index.html');
     const homepage = read('rovgo-homepage.js');
@@ -80,6 +137,8 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     assert.match(index, /id="paymentTierSelect"/);
     assert.match(index, /value="TIER_1_CH"/);
     assert.match(index, /value="TIER_4_DEVELOPING_DEFAULT"/);
+    assert.match(index, /value="TIER_1_CH" data-i18n="tierCH">Schweiz und Liechtenstein/);
+    assert.equal(index.includes('>TIER_1_CH</option>'), false);
     assert.equal(index.includes('>Emerging'), false);
     assert.equal(index.includes('>Developing'), false);
     assert.equal(index.includes('Preisstufe wählen'), false);
@@ -92,6 +151,9 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
       assert.ok(pack[lang].geoPriceLine.includes('{monthly}'), `${lang}.geoPriceLine`);
       assert.ok(pack[lang].geoPriceLine.includes('{yearly}'), `${lang}.geoPriceLine yearly`);
       assert.ok(pack[lang].paymentCtaSignup, `${lang}.paymentCtaSignup`);
+      for (const key of ['accountHuman', 'accountAi', 'accountOther', 'customAccountTypeLabel', 'billingSubscriptionLabel', 'billingPayg', 'billingCustom', 'customBillingLabel', 'billingReviewSuccess', 'billingIntervalLabel', 'billingMonthly', 'billingYearly', 'tierCH', 'tierEU', 'tierEmerging', 'tierDeveloping']) {
+        assert.ok(pack[lang][key], `${lang}.${key}`);
+      }
       assert.equal(/gratis|kostenlos|\bfree\b|3 Monate/i.test(pack[lang].paymentCtaLive), false, `${lang}.paymentCtaLive`);
       assert.equal(/Emerging|Developing|Default|Preisstufe/.test(pack[lang].paymentTierLabel), false);
       assert.equal(pack[lang].phone.includes('*'), false, `${lang}.phone`);
@@ -104,6 +166,9 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
 
   it('keeps partner-werden coherent and mirrors public assets', () => {
     const page = read('partner-werden.html');
+    assert.match(page, /name="entity_type" value="ai_agent"/);
+    assert.match(page, /name="earning_model" value="payg"/);
+    assert.match(page, /name="earning_model" value="custom"/);
     assert.equal(page, read('public/partner-werden.html'));
     assert.equal(page.includes('Gratis'), false);
     assert.equal(page.includes('Gratuit'), false);
