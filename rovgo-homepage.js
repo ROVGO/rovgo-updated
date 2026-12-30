@@ -663,10 +663,12 @@
       return fallbackPricingForCountry(countryIso);
     }
 
-    function stripeKeyForTierId(tierId) {
-      if (tierId === "TIER_2_EU_GULF_US") return "tier2_14chf";
-      if (tierId === "TIER_3_EMERGING" || tierId === "TIER_4_DEVELOPING_DEFAULT") return "tier3_7chf";
-      return "tier1_29chf";
+    function stripeKeyForPrice(price, currency) {
+      if (currency !== "CHF") return "";
+      if (Number(price) === 29) return "tier1_29chf";
+      if (Number(price) === 14) return "tier2_14chf";
+      if (Number(price) === 7) return "tier3_7chf";
+      return "";
     }
 
     function selectedPlan(pricing) {
@@ -683,7 +685,7 @@
       const pricing = getCountryPricing(countryIso);
       const plan = selectedPlan(pricing);
       return {
-        key: stripeKeyForTierId(pricing.tierId),
+        key: stripeKeyForPrice(plan.monthly, pricing.currency),
         price: plan.monthly,
         yearly: plan.yearly,
         currency: pricing.currency,
@@ -693,14 +695,37 @@
       };
     }
 
+    const billingPeriodLabels = {
+      de: { month: "Monat", year: "Jahr gesamt" },
+      en: { month: "month", year: "year total" },
+      ar: { month: "شهريًا", year: "إجمالي السنة" },
+      fr: { month: "mois", year: "année au total" },
+      it: { month: "mese", year: "anno totale" },
+      es: { month: "mes", year: "año total" },
+      pt: { month: "mês", year: "ano total" },
+      tr: { month: "ay", year: "yıl toplamı" },
+      nl: { month: "maand", year: "jaar totaal" },
+      pl: { month: "miesiąc", year: "rok łącznie" },
+      ru: { month: "месяц", year: "год всего" },
+      uk: { month: "місяць", year: "рік загалом" },
+      zh: { month: "月", year: "年总计" },
+      ja: { month: "月", year: "年合計" },
+      ko: { month: "월", year: "연간 합계" },
+      hi: { month: "महीना", year: "वर्ष कुल" },
+      sv: { month: "månad", year: "år totalt" },
+      el: { month: "μήνα", year: "έτος συνολικά" },
+      sq: { month: "muaj", year: "vit gjithsej" },
+      id: { month: "bulan", year: "tahun total" }
+    };
+
     function formatGeoPrice(price, yearly, currency) {
       const label = tget("geoPriceMonth");
       const safeLabel = label && label !== "geoPriceMonth" ? label.replace("{price}", String(price)) : "";
-      if (yearly == null || !currency) {
-        if (safeLabel.indexOf("{price}") === -1 && String(price).indexOf(" ") !== -1) return String(price);
-        return (safeLabel ? safeLabel + " " : "") + String(price);
-      }
-      return (safeLabel ? safeLabel + " " : "") + formatMoney(price, currency) + " · " + formatMoney(yearly, currency);
+      if (!currency) return (safeLabel ? safeLabel + " " : "") + String(price);
+      const periods = billingPeriodLabels[currentLang] || billingPeriodLabels.en;
+      return (safeLabel ? safeLabel + " " : "")
+        + formatMoney(price, currency) + " / " + periods.month
+        + " · " + formatMoney(yearly, currency) + " / " + periods.year;
     }
 
     function withRovgoCheckoutRef(url) {
@@ -721,11 +746,11 @@
       const links = ROVGO_CONFIG.stripeLinks || {};
       const specific = String((tier && links[tier.key]) || "").trim();
       if (specific) return withRovgoCheckoutRef(specific);
-      return withRovgoCheckoutRef(String(ROVGO_CONFIG.stripePaymentLink || "").trim());
+      return "";
     }
 
-    function geoMailto(price) {
-      return "mailto:info@rovgo.ch?subject=ROVGO%20Partner%20Pro%20(" + price + "%20CHF)";
+    function geoMailto(price, currency) {
+      return "mailto:info@rovgo.ch?subject=ROVGO%20Partner%20Pro%20(" + encodeURIComponent(price + " " + currency) + ")";
     }
 
     function currentFormCountryIso() {
@@ -740,7 +765,7 @@
       const tier = tiers[tierId] || FALLBACK_PRICING_TIERS.TIER_1_CH;
       const plan = paymentAccountType === "business" ? tier.business : tier.private;
       return {
-        key: stripeKeyForTierId(tierId),
+        key: stripeKeyForPrice(plan.monthly, tier.currency),
         price: plan.monthly,
         yearly: plan.yearly,
         currency: tier.currency,
@@ -785,7 +810,10 @@
         const info = tiers[tierId];
         if (!option || !info) return;
         const plan = paymentAccountType === "business" ? info.business : info.private;
-        option.textContent = tierId.replace("TIER_", "").replace(/_/g, " ") + " · " + formatMoney(plan.monthly, info.currency) + " / " + formatMoney(plan.yearly, info.currency);
+        const periods = billingPeriodLabels[currentLang] || billingPeriodLabels.en;
+        option.textContent = tierId.replace("TIER_", "").replace(/_/g, " ")
+          + " · " + formatMoney(plan.monthly, info.currency) + " / " + periods.month
+          + " · " + formatMoney(plan.yearly, info.currency) + " / " + periods.year;
       });
       select.value = tier.tierId || "TIER_1_CH";
     }
@@ -824,7 +852,7 @@
           payLink.rel = "noopener noreferrer";
           payLink.textContent = tget("paymentCtaLive");
         } else {
-          payLink.href = geoMailto(tier.price);
+          payLink.href = geoMailto(tier.price, tier.currency);
           payLink.removeAttribute("target");
           payLink.removeAttribute("rel");
           payLink.textContent = tget("paymentCta");

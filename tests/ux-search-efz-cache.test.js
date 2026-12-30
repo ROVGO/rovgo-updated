@@ -164,7 +164,7 @@ describe('form UX cleanup and zero repetition', () => {
     assert.equal((index.match(/data-i18n="privacy"/g) || []).length, 1);
     assert.match(index, /<footer>[\s\S]*data-i18n="privacy"/);
     const pack = loadI18n();
-    assert.match(index, /id="headerSignupCta" data-i18n="headerCta">Anmeldung</);
+    assert.match(index, /href="\/partner-werden" class="btn-partner" id="headerPartnerCta" data-i18n="partner">Partner werden</);
     assert.match(index, /<footer>[\s\S]*data-i18n="partner">Partner werden</);
     assert.equal(pack.de.headerCta, 'Anmeldung');
     assert.equal(pack.en.headerCta, 'Registration');

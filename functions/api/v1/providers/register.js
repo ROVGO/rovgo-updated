@@ -24,7 +24,9 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Invalid JSON' }, 400);
   }
 
-  const result = await registerProvider(context.env, body);
+  const edgeCountry = context.request && context.request.cf && context.request.cf.country;
+  const registration = edgeCountry ? { ...body, country: edgeCountry } : body;
+  const result = await registerProvider(context.env, registration);
   if (!result.ok) {
     return jsonResponse({
       ok: false,

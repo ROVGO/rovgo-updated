@@ -265,6 +265,68 @@ describe('provider registration', () => {
     resetSchemaCache(env.DB);
   });
 
+  it('uses the country-tier EUR price and never substitutes a CHF Payment Link', async () => {
+    const env = createEnv();
+    await ensureSchema(env.DB);
+
+    const response = await registerPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration({
+        company_name: 'Milano Service SRL',
+        email: 'milano@example.com',
+        city: 'Milano',
+        postal_code: '20100',
+        country: 'IT'
+      }))
+    });
+    const body = await response.json();
+
+    assert.equal(response.status, 201);
+    assert.equal(body.payment_price.amount, 14.90);
+    assert.equal(body.payment_price.currency, 'EUR');
+    assert.equal(body.payment_price.interval, 'monthly');
+    assert.equal(body.payment_link, '');
+  });
+
+  it('creates an exact EUR 14.90 monthly Stripe Checkout for an Italian business', async () => {
+    const env = createEnv({ STRIPE_SECRET_KEY: 'sk_test_rovgo_country_pricing' });
+    await ensureSchema(env.DB);
+    let stripeRequest = null;
+    globalThis.fetch = async (url, options = {}) => {
+      if (String(url).includes('api.stripe.com/v1/checkout/sessions')) {
+        stripeRequest = { url: String(url), options };
+        return new Response(JSON.stringify({
+          id: 'cs_test_country',
+          url: 'https://checkout.stripe.com/c/pay/cs_test_country'
+        }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+      return originalFetch(url, options);
+    };
+
+    const response = await registerPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration({
+        company_name: 'Milano Service SRL',
+        email: 'milano-checkout@example.com',
+        city: 'Milano',
+        postal_code: '20100',
+        country: 'IT'
+      }))
+    });
+    const body = await response.json();
+    const params = new URLSearchParams(stripeRequest.options.body);
+
+    assert.equal(response.status, 201);
+    assert.equal(params.get('mode'), 'subscription');
+    assert.equal(params.get('line_items[0][price_data][currency]'), 'eur');
+    assert.equal(params.get('line_items[0][price_data][unit_amount]'), '1490');
+    assert.equal(params.get('line_items[0][price_data][recurring][interval]'), 'month');
+    assert.equal(body.payment_link, 'https://checkout.stripe.com/c/pay/cs_test_country');
+  });
+
   it('returns validation errors for incomplete or unsanitary input', async () => {
     const env = createEnv();
     const response = await registerPost({

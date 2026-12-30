@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 
 import { ensureSchema } from '../functions/_lib/db.js';
 import { sha256Hex } from '../functions/_lib/crypto.js';
-import { FEATURED_LOCAL_PATHS, allLocalLandingPaths } from '../functions/_lib/local-pages.js';
+import { allLocalLandingPaths } from '../functions/_lib/local-pages.js';
 import { buildRepeatRequestUrl } from '../functions/_lib/platform.js';
 import { onRequestGet as statsGet } from '../functions/.well-known/rovgo-stats.json.js';
 import { onRequestGet as bookGet } from '../functions/appointments/book.js';
@@ -228,8 +228,7 @@ describe('local sitemap count in stats', () => {
     const body = await response.json();
     assert.equal(body.local_seo_pages_count, 582);
     assert.equal(body.local_seo_pages_count, allLocalLandingPaths().length);
-    assert.equal(body.local_sitemap_pages_count, 111);
-    assert.equal(body.local_sitemap_pages_count, FEATURED_LOCAL_PATHS.length);
+    assert.equal(body.local_sitemap_pages_count, allLocalLandingPaths().length);
   });
 });
 

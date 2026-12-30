@@ -640,6 +640,14 @@ footer .privacy-note { color: #d1d5db; max-width: 860px; margin: 18px auto 0; li
   color: #ffffff;
 }
 .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; justify-content: flex-end; }
+.header-actions #headerPartnerCta,
+.header-actions #rovgoAppInstallHeader {
+  flex: 1 1 0;
+  min-width: 150px;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+}
 @media (max-width: 640px) {
   .header-actions { width: 100%; justify-content: stretch; }
   .header-actions .rovgo-app-link,

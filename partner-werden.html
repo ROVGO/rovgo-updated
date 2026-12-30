@@ -126,7 +126,9 @@
 </head>
 <body>
   <header>
-    <a class="brand" href="/">ROVGO<span></span></a>
+    <a class="brand" href="/" aria-label="ROVGO.">
+      <img src="/icons/rovgo-logo.svg" alt="ROVGO." width="168" height="34" style="width:168px;height:34px" />
+    </a>
     <div class="lang-bar" role="navigation" aria-label="Language">
       <button type="button" data-lang="de">DE</button>
       <button type="button" data-lang="fr">FR</button>
@@ -242,6 +244,7 @@
             <a class="btn" id="stripeLink" href="https://buy.stripe.com/00w7sKdmP117eaB5HJ9R601?client_reference_id=rovgo" target="_blank" rel="noopener noreferrer" data-i18n="payStripe">Jetzt 29 CHF mit Stripe / TWINT bezahlen</a>
             <a class="btn secondary" href="mailto:info@rovgo.ch?subject=ROVGO%20Swiss%20QR-Rechnung" data-i18n="payQr">Swiss QR-Rechnung anfordern</a>
           </div>
+          <p class="muted" id="paymentUnavailable" hidden></p>
           <p class="muted" id="qrNote">IBAN CH11 8080 8006 7340 0966 3 · ROVGO, 3427 Utzenstorf, Bern</p>
         </div>
       </article>
@@ -374,6 +377,8 @@
         submit: "Jetzt als ROVGO Partner registrieren",
         successTitle: "Willkommen bei ROVGO",
         successLead: "Ihre Registrierung ist gespeichert. Ihr Abo ist noch nicht aktiv. Sie können jetzt 29 CHF mit Stripe / TWINT oder per Swiss QR-Rechnung bezahlen.",
+        commissionSuccess: "Ihre Registrierung ist gespeichert. Sie haben 5% Provision pro Auftrag gewählt; jetzt ist keine Abo-Zahlung nötig.",
+        paymentUnavailable: "Onlinezahlung ist gerade nicht verfügbar. Bitte kontaktieren Sie ROVGO, bevor Sie bezahlen.",
         duplicateLead: "Vielen Dank. Wenn diese Registrierung möglich ist, erhalten Sie die nächsten Schritte. Falls Sie bereits bei ROVGO registriert sind, nutzen Sie bitte Ihren bestehenden Zugang.",
         yourCode: "Ihr GOLD PARTNER Empfehlungscode",
         yourLink: "Ihr Empfehlungslink",
@@ -421,6 +426,8 @@
         submit: "S'inscrire maintenant comme partenaire ROVGO",
         successTitle: "Bienvenue chez ROVGO",
         successLead: "Votre inscription est enregistrée. Votre abonnement n'est pas encore actif. Vous pouvez payer 29 CHF avec Stripe / TWINT ou par QR-facture suisse.",
+        commissionSuccess: "Votre inscription est enregistrée. Vous avez choisi une commission de 5 % par mandat; aucun abonnement n'est à payer maintenant.",
+        paymentUnavailable: "Le paiement en ligne est momentanément indisponible. Contactez ROVGO avant de payer.",
         duplicateLead: "Merci. Si cette inscription peut être finalisée, vous recevrez la suite. Si vous êtes déjà inscrit chez ROVGO, veuillez utiliser votre accès existant.",
         yourCode: "Votre code de recommandation GOLD PARTNER",
         yourLink: "Votre lien de recommandation",
@@ -468,6 +475,8 @@
         submit: "Registrati ora come partner ROVGO",
         successTitle: "Benvenuti su ROVGO",
         successLead: "La registrazione è salvata. L'abbonamento non è ancora attivo. Potete pagare 29 CHF con Stripe / TWINT o con QR-fattura svizzera.",
+        commissionSuccess: "La registrazione è salvata. Avete scelto una commissione del 5% per incarico; ora non è necessario pagare un abbonamento.",
+        paymentUnavailable: "Il pagamento online non è disponibile al momento. Contattate ROVGO prima di pagare.",
         duplicateLead: "Grazie. Se questa registrazione può essere completata, riceverete i prossimi passi. Se siete già registrati su ROVGO, usate il vostro accesso esistente.",
         yourCode: "Il vostro codice GOLD PARTNER",
         yourLink: "Il vostro link di riferimento",
@@ -515,6 +524,8 @@
         submit: "Register now as a ROVGO partner",
         successTitle: "Welcome to ROVGO",
         successLead: "Your registration is stored. Your subscription is not active yet. You can now pay 29 CHF with Stripe / TWINT or by Swiss QR-bill.",
+        commissionSuccess: "Your registration is saved. You chose 5% commission per job; no subscription payment is due now.",
+        paymentUnavailable: "Online payment is unavailable right now. Please contact ROVGO before paying.",
         duplicateLead: "Thank you. If this registration can be completed, you will receive the next steps. If you already registered with ROVGO, please use your existing access.",
         yourCode: "Your GOLD PARTNER referral code",
         yourLink: "Your referral link",
@@ -715,7 +726,35 @@
           document.getElementById("referralCode").textContent = data.referral_code;
           document.getElementById("referralUrl").textContent = data.referral_url;
           document.getElementById("referralUrl").href = data.referral_url;
-          if (data.payment_link) document.getElementById("stripeLink").href = data.payment_link;
+          const paymentWrap = document.querySelector("#successWrap .pay");
+          const stripeLink = document.getElementById("stripeLink");
+          const qrLink = paymentWrap.querySelector(".secondary");
+          const paymentUnavailable = document.getElementById("paymentUnavailable");
+          if (data.earning_model === "commission") {
+            document.getElementById("successLead").textContent = I18N[lang].commissionSuccess;
+            paymentWrap.hidden = true;
+          } else if (data.payment_link) {
+            stripeLink.href = data.payment_link;
+            stripeLink.hidden = false;
+            paymentUnavailable.hidden = true;
+            const price = data.payment_price;
+            if (price && Number.isFinite(Number(price.amount)) && price.currency) {
+              const formatted = new Intl.NumberFormat(lang, {
+                style: "currency",
+                currency: price.currency
+              }).format(Number(price.amount));
+              const period = { de: " / Monat", fr: " / mois", it: " / mese", en: " / month" }[lang] || " / month";
+              stripeLink.textContent = I18N[lang].payStripe
+                .replace(/(?:29|14(?:[.,]90)?|7(?:[.,]90)?)\s*(?:CHF|EUR|USD)/i, formatted + period)
+                .replace(/\s*\/\s*TWINT/i, price.currency === "CHF" ? " / TWINT" : "");
+            }
+            if (qrLink) qrLink.hidden = data.country !== "CH";
+          } else {
+            stripeLink.hidden = true;
+            if (qrLink) qrLink.hidden = true;
+            paymentUnavailable.hidden = false;
+            paymentUnavailable.textContent = I18N[lang].paymentUnavailable;
+          }
           if (data.lead_claimed && data.lead_request) {
             const lead = data.lead_request;
             const box = document.createElement("div");

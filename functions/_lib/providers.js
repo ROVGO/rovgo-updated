@@ -1,11 +1,15 @@
-import { looksLikeReferralCode, uniqueReferralCode } from './billing.js';
+import {
+  createProviderSubscriptionCheckout,
+  looksLikeReferralCode,
+  uniqueReferralCode
+} from './billing.js';
 import {
   ensureSchemaForEnv,
   hasDb,
   safeFirst,
   safeRun
 } from './db.js';
-import { lockPriceForAccount } from './pricing.js';
+import { readPricingConfig, subscriptionPriceForCountry } from './pricing.js';
 import {
   SITE_ORIGIN,
   STRIPE_PAYMENT_LINKS,
@@ -184,8 +188,10 @@ async function recordPendingReferral(env, referrer, referredPartner) {
   return { recorded: true, bonus_months: 1 };
 }
 
-function paymentLink29() {
-  const href = STRIPE_PAYMENT_LINKS[29];
+function paymentLinkForPrice(price) {
+  const amount = Number(price);
+  if (![7, 14, 29].includes(amount)) return '';
+  const href = STRIPE_PAYMENT_LINKS[amount];
   try {
     const parsed = new URL(href);
     if (!parsed.searchParams.get('client_reference_id')) {
@@ -203,12 +209,20 @@ function successPayload(record, extras = {}) {
     ok: true,
     created: true,
     company_name: record.company_name,
+    country: record.country,
     subscription_status: 'free',
     tier: 'free',
     referral_code: referralCode,
     referral_url: `${SITE_ORIGIN}/partner-werden?ref=${encodeURIComponent(referralCode)}`,
     referred: Boolean(extras.referred),
-    payment_link: paymentLink29(),
+    payment_link: extras.payment_link || paymentLinkForPrice(extras.payment_price),
+    payment_price: extras.payment_amount == null ? null : {
+      amount: extras.payment_amount,
+      currency: extras.payment_currency || 'CHF',
+      interval: 'monthly'
+    },
+    payment_error: extras.payment_error || '',
+    earning_model: record.earning_model || 'subscription',
     qr_bill: {
       iban: SWISS_QR_BILL.iban,
       creditor: SWISS_QR_BILL.creditor
@@ -266,7 +280,16 @@ export async function registerProvider(env, body) {
 
   const slug = await uniqueSlug(env, record.company_name || record.email);
   const referralCode = await uniqueReferralCode(env);
-  const locked = await lockPriceForAccount(env, { country: record.country, email: '' });
+  let locked = subscriptionPriceForCountry(record.country, 'business', 'monthly');
+  if (['CH', 'LI', 'NO', 'LU'].includes(record.country)) {
+    const config = await readPricingConfig(env);
+    locked = {
+      ...locked,
+      amount: config.prices.tier1,
+      currency: 'CHF',
+      price_chf: config.prices.tier1
+    };
+  }
 
   const providerInsert = await safeRun(
     env,
@@ -288,7 +311,7 @@ export async function registerProvider(env, body) {
       record.postal_code,
       referralCode,
       record.referred_by,
-      locked.price_chf,
+      locked.amount,
       locked.currency
     ]
   );
@@ -320,7 +343,7 @@ export async function registerProvider(env, body) {
       record.country,
       referralCode,
       record.referred_by,
-      locked.price_chf,
+      locked.amount,
       locked.currency
     ]
   );
@@ -372,7 +395,22 @@ export async function registerProvider(env, body) {
     }
   }
 
-  const payload = successPayload(record, { referral_code: referralCode, referred });
+  const isSubscription = record.earning_model !== 'commission';
+  const checkout = isSubscription
+    ? await createProviderSubscriptionCheckout(env, {
+      ...record,
+      account_type: 'business'
+    })
+    : null;
+  const payload = successPayload(record, {
+    referral_code: referralCode,
+    referred,
+    payment_price: locked.amount,
+    payment_amount: isSubscription ? locked.amount : null,
+    payment_currency: locked.currency,
+    payment_link: checkout && checkout.ok ? checkout.url : '',
+    payment_error: checkout && !checkout.ok ? checkout.error : ''
+  });
   if (leadClaim && leadClaim.ok && leadClaim.request) {
     payload.lead_claimed = true;
     payload.lead_request = leadClaim.request;
