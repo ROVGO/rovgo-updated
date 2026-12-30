@@ -126,7 +126,6 @@
   }
 
   function showUpdateNotice() {
-    if (!isStandalone()) return;
     var notice = document.getElementById("rovgoUpdateNotice");
     if (notice) notice.hidden = false;
   }

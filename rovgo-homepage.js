@@ -1662,20 +1662,6 @@
     }
     setupPlzCantonAutofill();
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.addEventListener("controllerchange", function() {
-        if (window.__rovgoReloading) return;
-        var standalone = false;
-        try { standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch (err) {}
-        if (standalone) {
-          window.dispatchEvent(new Event("rovgo-sw-updated"));
-          return;
-        }
-        window.__rovgoReloading = true;
-        window.location.reload();
-      });
-    }
-
     const LEGAL_PAGES = {
       impressum: {
         title: "Impressum",

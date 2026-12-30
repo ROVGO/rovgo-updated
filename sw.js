@@ -1,4 +1,4 @@
-/* ROVGO PWA shell — HTML network-first, static stale-while-revalidate, never cache APIs or POSTs. */
+/* ROVGO PWA shell — network-first, never cache APIs or POSTs. */
 const CACHE = "rovgo-v31-pwa";
 const PRECACHE = [
   "/",
@@ -16,6 +16,7 @@ const PRECACHE = [
   "/pricingConfig.js",
   "/efz-eba-data.js",
   "/rovgo-homepage.js",
+  "/rovgo-live-update.js",
   "/rovgo-pwa.js",
   "/rovgo-engine.js",
   "/rovgo-v4-final.js",
@@ -137,13 +138,19 @@ self.addEventListener("fetch", function(event) {
     event.respondWith(
       caches.open(CACHE).then(function(cache) {
         return cache.match(req).then(function(cached) {
-          const fetched = fetch(req).then(function(res) {
-            if (res && res.ok) cache.put(req, res.clone());
+          return fetch(req, { cache: "no-cache" }).then(function(res) {
+            if (res && res.ok) {
+              return cache.put(req, res.clone()).then(function() {
+                return res;
+              }, function(error) {
+                console.warn("ROVGO offline cache update failed:", error);
+                return res;
+              });
+            }
             return res;
           }).catch(function() {
             return cached;
           });
-          return cached || fetched;
         });
       })
     );
