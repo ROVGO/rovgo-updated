@@ -149,7 +149,7 @@ describe('form UX cleanup and zero repetition', () => {
     const homepage = read('rovgo-homepage.js');
     assert.equal((index.match(/class="tri-tab(?: |")/g) || []).length, 2);
     assert.match(index, /id="tabAnfrage"[\s\S]*Anfrage senden/);
-    assert.match(index, /id="tabAnmeldung"[\s\S]*Anmeldung/);
+    assert.match(index, /id="tabAnmeldung"[\s\S]*Für Unternehmen &amp; Privat/);
     assert.equal(index.includes('id="tabSchnell"'), false);
     assert.equal(index.includes('Schnell anfragen'), false);
     assert.match(index, /data-account="private"/);
@@ -164,14 +164,19 @@ describe('form UX cleanup and zero repetition', () => {
     assert.equal((index.match(/data-i18n="privacy"/g) || []).length, 1);
     assert.match(index, /<footer>[\s\S]*data-i18n="privacy"/);
     const pack = loadI18n();
-    assert.match(index, /href="\/partner-werden" class="btn-partner" id="headerPartnerCta" data-i18n="partner">Partner werden</);
+    assert.match(index, /id="headerSignupCta" data-i18n="partner">Partner werden</);
+    assert.match(index, /id="headerSignupCta"[^>]*js-partner-cta|class="btn-partner js-partner-cta" id="headerSignupCta"/);
     assert.match(index, /<footer>[\s\S]*data-i18n="partner">Partner werden</);
-    assert.equal(pack.de.headerCta, 'Anmeldung');
-    assert.equal(pack.en.headerCta, 'Registration');
-    assert.equal(pack.ar.headerCta, 'التسجيل');
     assert.equal(pack.de.partner, 'Partner werden');
+    assert.equal(pack.en.partner, 'Become a Partner');
+    assert.equal(pack.ar.partner, 'كن شريكًا');
+    assert.equal(pack.de.tabFreeSignup, 'Für Unternehmen & Privat');
+    assert.equal(pack.en.tabFreeSignup, 'For Business & Private');
+    assert.equal(pack.ar.tabFreeSignup, 'للشركات والأفراد');
     for (const lang of LANGS) {
-      assert.ok(pack[lang].headerCta, `${lang}.headerCta`);
+      assert.ok(pack[lang].partner, `${lang}.partner`);
+      assert.ok(pack[lang].tabFreeSignup, `${lang}.tabFreeSignup`);
+      assert.ok(pack[lang].earningModel, `${lang}.earningModel`);
     }
     assert.equal(pack.de.launchBadge, 'Offizieller Start: Januar 2027');
     assert.equal(pack.en.launchBadge, 'Official Launch: January 2027');
@@ -231,7 +236,7 @@ describe('footer, modal, standorte, cache, and mirrors', () => {
     const headers = read('_headers');
     assert.equal(sw, read('public/sw.js'));
     assert.equal(headers, read('public/_headers'));
-    assert.match(sw, /rovgo-v30-pwa/);
+    assert.match(sw, /rovgo-v31-pwa/);
     assert.match(sw, /self\.skipWaiting\(\)/);
     assert.match(sw, /self\.clients\.claim\(\)/);
     assert.match(sw, /endsWith\("\.css"\)/);
