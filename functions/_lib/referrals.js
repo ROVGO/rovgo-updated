@@ -34,7 +34,6 @@ export async function readReferralStats(env, code) {
     [partner.row.id]
   );
   const rows = listed.ok ? listed.rows : [];
-  const bonus = rows.reduce((sum, row) => sum + (Number(row.bonus_months) || 1), 0);
   return {
     ok: true,
     status: 200,
@@ -42,11 +41,11 @@ export async function readReferralStats(env, code) {
     partner_slug: partner.row.slug,
     company_name: partner.row.company_name || '',
     referral_count: rows.length,
-    bonus_months_earned: listed.ok ? bonus : 0,
+    bonus_months_earned: Number(partner.row.free_months_earned) || 0,
     referrals: rows.map((row) => ({
       status: row.status || 'pending',
       rewarded: Number(row.rewarded || 0),
-      bonus_months: Number(row.bonus_months || 1)
+      bonus_months: Number(row.rewarded) ? Number(row.bonus_months || 0) : 0
     }))
   };
 }

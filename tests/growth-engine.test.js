@@ -11,7 +11,8 @@ import { persistAndNotify, validateIntake } from '../functions/_lib/intake.js';
 import { listVerifiedReviews } from '../functions/_lib/reviews.js';
 import { runOwnerWeeklyDigest, runTrialReminder } from '../functions/_lib/cron-jobs.js';
 import { onRequestGet as partnerPageGet } from '../functions/p/[slug].js';
-import { onRequestGet as badgeGet } from '../functions/api/v1/badge/[slug].js';
+import { onRequestGet as badgeGet, onRequest as badgeRequest } from '../functions/api/v1/badge/[slug].js';
+import { onRequest as middleware } from '../functions/_middleware.js';
 import { onRequestGet as reviewsGet, onRequestPost as reviewsPost } from '../functions/api/v1/reviews.js';
 import { onRequestGet as referralsGet } from '../functions/api/v1/referrals.js';
 import { onRequestPost as registerPost } from '../functions/api/v1/providers/register.js';
@@ -208,10 +209,11 @@ describe('public partner profiles and badge', () => {
     assert.match(html, /Mueller IT GmbH/);
     assert.match(html, /Kanton BE/);
     assert.match(html, /NOGA 2025/);
-    assert.match(html, /Verifiziert/);
+    assert.match(html, /Registriertes Partnerprofil/);
     assert.match(html, /AggregateRating/);
     assert.match(html, /https:\/\/rovgo\.ch\/\?sector=K&amp;country=CH/);
-    assert.match(html, /Verifiziert auf ROVGO/);
+    assert.match(html, /Registriert bei ROVGO/);
+    assert.doesNotMatch(html, /verifizierter ROVGO Partner|Verifiziertes Partnerprofil/);
     assert.match(html, /\/api\/v1\/badge\/mueller-it\.svg/);
     assert.match(html, /Koppigenstrasse 13, 3427 Utzenstorf/);
     assert.match(html, /rovgo\.com/);
@@ -226,8 +228,11 @@ describe('public partner profiles and badge', () => {
     assert.equal(read('_redirects').includes('/p/* /index.html'), false);
   });
 
-  it('returns a cacheable SVG badge with CORS', async () => {
+  it('returns a registered badge for an active business, without caching or verification claims', async () => {
+    const env = createEnv();
+    await seedPartner(env);
     const response = await badgeGet({
+      env,
       params: { slug: 'mueller-it.svg' },
       request: new Request('https://rovgo.ch/api/v1/badge/mueller-it.svg')
     });
@@ -235,13 +240,93 @@ describe('public partner profiles and badge', () => {
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('Content-Type'), 'image/svg+xml; charset=utf-8');
     assert.equal(response.headers.get('Access-Control-Allow-Origin'), '*');
-    assert.match(response.headers.get('Cache-Control'), /max-age=/);
-    const { applyEdgeCacheHeaders } = await import('../functions/_lib/edge-cache.js');
-    const headers = new Headers({ 'Cache-Control': 'no-store' });
-    applyEdgeCacheHeaders(new Request('https://rovgo.ch/api/v1/badge/mueller-it.svg'), headers);
-    assert.match(headers.get('Cache-Control'), /public/);
-    assert.match(svg, /Verifiziert auf ROVGO/);
+    assert.equal(response.headers.get('Cache-Control'), 'no-store');
+    assert.equal(response.headers.get('CDN-Cache-Control'), 'no-store');
+    assert.match(svg, /Registriert bei ROVGO/);
+    assert.doesNotMatch(svg, /verifiziert|verified/i);
     assert.match(svg, /<svg /);
+
+    const request = new Request('https://rovgo.ch/api/v1/badge/mueller-it.svg');
+    const decorated = await middleware({ env, request, next: () => badgeGet({
+      env, request, params: { slug: 'mueller-it.svg' }
+    }) });
+    assert.equal(decorated.headers.get('Cache-Control'), 'no-store');
+    assert.equal(decorated.headers.get('CDN-Cache-Control'), 'no-store');
+  });
+
+  it('fails closed for inactive, missing, non-business and unavailable records', async () => {
+    const env = createEnv();
+    await seedPartner(env);
+    const get = (slug, environment = env, method = 'GET') => badgeRequest({
+      env: environment,
+      params: { slug: `${slug}.svg` },
+      request: new Request(`https://rovgo.ch/api/v1/badge/${slug}.svg`, { method })
+    });
+    const update = (status, type) => env.DB.sqlite.prepare(
+      'UPDATE partners SET status = ?, entity_type = ? WHERE slug = ?'
+    ).run(status, type, 'mueller-it');
+
+    for (const [status, type] of [['pending', 'business'], ['inactive', 'business'], ['verified', 'business'], ['active', 'human'], ['active', 'ai_agent'], ['active', 'other']]) {
+      update(status, type);
+      const response = await get('mueller-it');
+      assert.equal(response.status, 404, `${status}/${type}`);
+      assert.equal(response.headers.get('Cache-Control'), 'no-store');
+      assert.doesNotMatch(await response.text(), /registriert|verifiziert|verified/i);
+    }
+    assert.equal((await get('unknown')).status, 404);
+    assert.equal((await get('mueller-it', {})).status, 503);
+    const request = new Request('https://rovgo.ch/api/v1/badge/mueller-it.svg');
+    const unavailable = await middleware({ env: {}, request, next: () => get('mueller-it', {}) });
+    assert.equal(unavailable.status, 503);
+    assert.equal(unavailable.headers.get('Cache-Control'), 'no-store');
+    assert.equal(unavailable.headers.get('CDN-Cache-Control'), 'no-store');
+
+    update('active', null);
+    assert.equal((await get('mueller-it')).status, 404);
+    update('active', 'business');
+    env.DB.sqlite.prepare("UPDATE partners SET banned = 1 WHERE slug = 'mueller-it'").run();
+    assert.equal((await get('mueller-it')).status, 404);
+    env.DB.sqlite.prepare("UPDATE partners SET banned = 0, suspended_until = '2999-01-01' WHERE slug = 'mueller-it'").run();
+    assert.equal((await get('mueller-it')).status, 404);
+    env.DB.sqlite.prepare("UPDATE partners SET suspended_until = NULL WHERE slug = 'mueller-it'").run();
+    const head = await get('mueller-it', env, 'HEAD');
+    assert.equal(head.status, 200);
+    assert.equal(await head.text(), '');
+    update('pending', 'business');
+    assert.equal((await get('mueller-it', env, 'HEAD')).status, 404);
+
+    const originalPrepare = env.DB.prepare;
+    env.DB.prepare = (sql) => {
+      if (sql.includes('FROM partners WHERE LOWER(slug)')) throw new Error('database unavailable');
+      return originalPrepare(sql);
+    };
+    const failed = await get('mueller-it');
+    assert.equal(failed.status, 503);
+    assert.equal(await failed.text(), '');
+    assert.equal(failed.headers.get('Cache-Control'), 'no-store');
+  });
+
+  it('checks linked provider records for conflicting status or individual account type', async () => {
+    const env = createEnv();
+    await seedPartner(env);
+    env.DB.sqlite.prepare(
+      `INSERT INTO providers (slug, company_name, email, category, city, status, entity_type)
+       VALUES ('mueller-it', 'Mueller IT GmbH', 'ada@mueller-it.example', 'K', 'Bern', 'active', 'business')`
+    ).run();
+    const get = () => badgeGet({
+      env, params: { slug: 'mueller-it.svg' },
+      request: new Request('https://rovgo.ch/api/v1/badge/mueller-it.svg')
+    });
+    assert.equal((await get()).status, 200);
+    env.DB.sqlite.prepare("UPDATE providers SET status = 'pending'").run();
+    assert.equal((await get()).status, 404);
+    env.DB.sqlite.prepare("UPDATE providers SET status = 'active', entity_type = 'human'").run();
+    assert.equal((await get()).status, 404);
+    env.DB.sqlite.prepare("UPDATE providers SET entity_type = 'business'").run();
+    env.DB.sqlite.prepare("UPDATE partners SET slug = 'other-slug', entity_type = 'human'").run();
+    assert.equal((await get()).status, 404);
+    env.DB.sqlite.prepare("UPDATE partners SET entity_type = 'business'").run();
+    assert.equal((await get()).status, 200);
   });
 });
 
@@ -307,7 +392,7 @@ describe('verified reviews and partner referrals', () => {
     assert.equal(body.ratingValue, null);
   });
 
-  it('records a partner referral with +1 bonus month and reports counts by code', async () => {
+  it('does not report pending referrals as earned bonus months', async () => {
     const env = createEnv();
     await seedPartner(env);
     const registered = await registerPost({
@@ -334,7 +419,14 @@ describe('verified reviews and partner referrals', () => {
     const body = await stats.json();
     assert.equal(stats.status, 200);
     assert.equal(body.referral_count, 1);
-    assert.equal(body.bonus_months_earned, 1);
+    assert.equal(body.bonus_months_earned, 0);
+    assert.equal(body.referrals[0].bonus_months, 0);
+    env.DB.sqlite.prepare('UPDATE partners SET free_months_earned = 3 WHERE referral_code = ?').run('RVGMUEL1');
+    const earned = await referralsGet({
+      env,
+      request: new Request('https://rovgo.ch/api/v1/referrals?code=RVGMUEL1')
+    });
+    assert.equal((await earned.json()).bonus_months_earned, 3);
 
     const engine = read('rovgo-engine.js');
     assert.match(engine, /sessionStorage/);
