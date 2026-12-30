@@ -2388,6 +2388,14 @@
           pay.textContent = tget("paymentCtaLive") || "Konto eröffnen";
           confirmEl.appendChild(document.createElement("br"));
           confirmEl.appendChild(pay);
+        } else if (!reviewRequired && data && data.created && payload.requested_billing_method === "subscription") {
+          const warning = document.createElement("p");
+          warning.textContent = tget("signupPaymentUnavailable");
+          confirmEl.appendChild(warning);
+          const contact = document.createElement("a");
+          contact.href = "mailto:info@rovgo.ch";
+          contact.textContent = "info@rovgo.ch";
+          confirmEl.appendChild(contact);
         }
         confirmEl.style.display = "block";
         form.reset();
