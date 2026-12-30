@@ -33,6 +33,10 @@ requests and pushes to `main`; it does not itself deploy or gate an independent
 hosting integration. Apply the same build command to any other production
 hosting integration, or disable that integration's production deployments.
 
+Node.js 26 is pinned for local, GitHub Actions, and Vercel build consistency.
+The search performance test uses a 50 ms median CPU budget to tolerate shared
+build-machine variance while catching severe regressions.
+
 The service worker checks for updates every 30 seconds in visible, online tabs
 and on return to a tab. It reloads clean pages after an update; a page with
 edited form fields is not reloaded automatically, to avoid losing work. Static
