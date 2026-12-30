@@ -42,11 +42,11 @@ describe('PWA preview fixes', () => {
     assert.match(css, /\.rovgo-mark \{/);
     assert.match(css, /\.rovgo-mark-suffix \{ margin-inline-start: 0\.28em; \}/);
     assert.match(index, /href="#partner" class="btn-partner js-partner-cta" id="headerSignupCta" data-i18n="partner">Partner werden</);
-    assert.match(index, /href="\/app" class="rovgo-app-link" id="rovgoAppInstallHeader"/);
+    assert.match(index, /href="\/app" class="rovgo-app-link rovgo-app-install" id="rovgoAppInstallHeader"/);
     assert.match(index, /href="\/app" class="rovgo-app-link rovgo-app-install" id="rovgoAppInstallFooter"/);
     assert.match(read('sitemap-core.xml'), /<loc>https:\/\/rovgo\.ch\/app<\/loc>/);
     assert.equal(read('sitemap-core.xml'), read('public/sitemap-core.xml'));
-    assert.match(index, /href="\/app" class="rovgo-app-link" id="rovgoAppInstallHeader"/);
+    assert.match(index, /href="\/app" class="rovgo-app-link rovgo-app-install" id="rovgoAppInstallHeader"/);
     assert.match(index, /href="\/app" class="rovgo-app-link rovgo-app-install" id="rovgoAppInstallFooter"/);
     assert.match(index, /id="rovgoIosSheetTitle"><span class="rovgo-mark" data-suffix="App"/);
     assert.match(index, /class="logo header-logo app-official-logo"[^>]*>[\s\S]*\/icons\/rovgo-logo\.svg/);
