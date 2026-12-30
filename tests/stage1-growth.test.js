@@ -418,7 +418,7 @@ describe('feature 7 partner ROI calculator', () => {
     assert.equal(html, readFileSync(join(ROOT, 'public/partner-werden.html'), 'utf8'));
     assert.match(html, /id="dealValue"[^>]*type="range"[^>]*min="200"[^>]*max="10000"/);
     assert.match(html, /id="dealsPerMonth"[^>]*type="range"[^>]*min="1"[^>]*max="40"/);
-    assert.match(html, /0% Provision im Abo oder 5% pro Auftrag ohne Abo/);
+    assert.match(html, /0% Provision im Abo oder 5% pro Seite und Auftrag/);
     assert.match(html, /calcYear/);
     assert.equal(/\b(competitor|vergleich mit|compared with)\b/i.test(html), false);
     for (const lang of ['de', 'fr', 'it', 'en']) {

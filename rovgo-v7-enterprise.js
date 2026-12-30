@@ -344,7 +344,7 @@
     var selected = selectedTierAmount();
     if (selected) return selected;
     var priceEl = document.getElementById("paymentGeoPrice");
-    var text = priceEl ? String(priceEl.textContent || "") : "";
+    var text = priceEl ? String(priceEl.getAttribute("data-legacy-price") || priceEl.textContent || "") : "";
     var match = text.match(/\b(29|14|7)\b/);
     if (match) return match[1] + ".00";
     var iso = "";
@@ -762,9 +762,10 @@
       "#" + GRID_ID + ".is-expanded .rovgo-city-extra { display: list-item; }",
       "#" + GRID_ID + " .cities-toggle { margin-top: 10px; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid #E05A50; background: #fff; color: #111; font-weight: 700; cursor: pointer; }",
       "#" + QR_BTN_ID + " {",
-      "  display: block; width: 100%; margin: 12px 0 0; padding: 10px 14px;",
-      "  background: #fff; color: #E05A50; border: 1px solid #f0b8b3; border-radius: 8px;",
-      "  font-weight: 700; font-size: 13px; cursor: pointer;",
+      "  display: inline-flex; align-items: center; justify-content: center;",
+      "  width: auto; min-height: 44px; height: 44px; margin: 12px 0 0; padding: 0 16px;",
+      "  background: #fff; color: #1c1f23; border: 1px solid #9aa3ab; border-radius: 8px;",
+      "  font-weight: 650; font-size: 14px; cursor: pointer;",
       "}",
       "#" + QR_BTN_ID + ":hover { background: #fff8f7; }",
       "#" + QR_MODAL_ID + " {",
