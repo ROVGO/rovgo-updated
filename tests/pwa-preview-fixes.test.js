@@ -58,6 +58,20 @@ describe('PWA preview fixes', () => {
     assert.equal(read('rovgo-app-page.js'), read('public/rovgo-app-page.js'));
   });
 
+  it('centers primary headings and action groups without breaking page mirrors', () => {
+    const css = read('rovgo-ds.css');
+    const partner = read('partner-werden.html');
+    assert.equal(css, read('public/rovgo-ds.css'));
+    assert.match(css, /main h1,[\s\S]*?main h2,[\s\S]*?main h3,[\s\S]*?text-align: center;/);
+    assert.match(css, /\.form-actions,[\s\S]*?\.modal-actions,[\s\S]*?justify-content: center;/);
+    assert.match(css, /:focus-visible[\s\S]*?outline: 3px solid/);
+    assert.match(css, /\.header-actions \.rovgo-app-link,[\s\S]*?white-space: normal;/);
+    assert.match(partner, /\.hero \{[^}]*text-align: center;/);
+    assert.match(partner, /button\.submit \{[^}]*margin: 16px auto 0;/);
+    assert.match(partner, /\.pay \{[^}]*justify-content: center;/);
+    assert.equal(partner, read('public/partner-werden.html'));
+  });
+
   it('renders hero sentence periods as square red dots and a reusable heading accent', () => {
     const css = read('rovgo-ds.css');
     const index = read('index.html');

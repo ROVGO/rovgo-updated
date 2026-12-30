@@ -705,6 +705,62 @@ footer .privacy-note { color: #d1d5db; max-width: 860px; margin: 18px auto 0; li
   .header-actions .btn-partner { flex: 1 1 0; width: 100%; min-width: 0; }
 }
 
+/* Consistent, centered section hierarchy and unclipped actions */
+main h1,
+main h2,
+main h3,
+.modal-card h2 {
+  text-align: center;
+  text-wrap: balance;
+  margin-inline: auto;
+}
+.heading-accent, .heading-accent-start { margin-inline: auto; }
+.hero h1.tri-tagline { text-align: center; }
+.card h3 { max-width: 100%; }
+.form-actions,
+.modal-actions,
+.desc-assist-actions,
+.track-actions,
+.feedback-actions,
+.ai-quick-replies,
+.pay-row {
+  justify-content: center;
+}
+.form-actions > .btn-submit {
+  width: min(100%, 380px);
+}
+.modal-actions > *,
+.desc-assist-actions > *,
+.track-actions > *,
+.feedback-actions > * {
+  max-width: 100%;
+}
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-partner:focus-visible,
+.btn-submit:focus-visible,
+.main-search button:focus-visible,
+#trackBtn:focus-visible,
+#aiApplyBtn:focus-visible,
+.sticky-start:focus-visible,
+.sticky-track:focus-visible {
+  outline: 3px solid rgba(224, 90, 80, 0.35);
+  outline-offset: 3px;
+}
+.header-actions .rovgo-app-link,
+.header-actions .btn-partner,
+.header-actions #headerSignupCta {
+  height: auto;
+  min-height: var(--rg-btn-h);
+  padding-block: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .form-actions > .btn-submit { width: 100%; }
+  .modal-actions { align-items: stretch; }
+}
+
 .rovgo-app-nav, .rovgo-update-notice { display: none; }
 .rovgo-sheet {
   display: none; position: fixed; inset: 0; z-index: 500;

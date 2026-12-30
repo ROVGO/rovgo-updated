@@ -78,17 +78,17 @@
     .lang-bar { display: flex; gap: 6px; background: #fff; padding: 6px; border-radius: 30px; border: 1px solid var(--border); }
     .lang-bar button { background: none; border: none; cursor: pointer; color: var(--muted); font-weight: 700; padding: 6px 10px; border-radius: 12px; font-size: 12px; }
     .lang-bar button.active { background: var(--red); color: #fff; }
-    .hero { background: #111; color: #fff; border-radius: 18px; padding: 36px 28px; margin-bottom: 22px; }
+    .hero { background: #111; color: #fff; border-radius: 18px; padding: 36px 28px; margin-bottom: 22px; text-align: center; }
     .hero .badge { display: inline-block; color: #fff; background: rgba(224,90,80,0.2); border: 1px solid rgba(224,90,80,0.45); padding: 5px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 700; margin-bottom: 14px; }
-    .hero h1 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; }
-    .hero p { margin: 0; color: #d7dbe0; max-width: 680px; }
+    .hero h1 { max-width: 760px; margin: 0 auto 10px; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; text-wrap: balance; }
+    .hero p { margin: 0 auto; color: #d7dbe0; max-width: 680px; text-wrap: pretty; }
     .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 22px 0; }
     .stat { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
     .stat strong { display: block; color: var(--red); font-size: 20px; margin-bottom: 4px; }
     .stat span { color: var(--muted); font-size: 13px; }
     .layout { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; }
     .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
-    .card h2 { margin: 0 0 8px; color: var(--red); font-size: 20px; }
+    .card h2 { max-width: 620px; margin: 0 auto 8px; color: var(--red); font-size: 20px; text-align: center; text-wrap: balance; }
     .muted { color: var(--muted); font-size: 14px; }
     label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 6px; }
     input, select { width: 100%; min-height: 44px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 15px; }
@@ -97,7 +97,7 @@
     .consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 13px; color: var(--muted); }
     .consent input { width: 18px; min-height: 18px; margin-top: 2px; }
     .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
-    button.submit { width: 100%; margin-top: 16px; background: var(--red); color: #fff; border: none; min-height: 48px; border-radius: 8px; font-weight: 800; font-size: 15px; cursor: pointer; }
+    button.submit { display: block; width: min(100%, 420px); margin: 16px auto 0; background: var(--red); color: #fff; border: none; min-height: 48px; padding: 10px 16px; border-radius: 8px; font-weight: 800; font-size: 15px; line-height: 1.3; cursor: pointer; }
     button.submit:hover { background: var(--red-dark); }
     button.submit:disabled { opacity: 0.65; cursor: wait; }
     .calc-out { margin-top: 12px; background: #fff7f6; border: 1px solid rgba(224,90,80,0.25); border-radius: 12px; padding: 14px; }
@@ -113,9 +113,10 @@
     .success.show, .form-wrap.hide { display: block; }
     .form-wrap.hide { display: none; }
     .success-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px; margin: 12px 0; }
-    .pay { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; background: var(--red); color: #fff; text-decoration: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 14px; }
+    .pay { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; background: var(--red); color: #fff; text-align: center; text-wrap: balance; text-decoration: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 14px; line-height: 1.3; }
     .btn.secondary { background: #fff; color: var(--red); border: 1px solid var(--red); }
+    button:focus-visible, a.btn:focus-visible { outline: 3px solid rgba(224,90,80,0.4); outline-offset: 3px; }
     footer { color: var(--muted); font-size: 14px; }
     footer nav a { margin-right: 12px; }
     @media (max-width: 860px) {
