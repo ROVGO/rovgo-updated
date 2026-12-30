@@ -761,6 +761,118 @@ main h3,
   .modal-actions { align-items: stretch; }
 }
 
+/* Responsive polish across phone, tablet, laptop and desktop */
+*, *::before, *::after { box-sizing: border-box; }
+body { max-width: 100%; overflow-x: hidden; }
+img, svg { max-width: 100%; }
+.header-inner,
+.main-search,
+.ai-row,
+.track-row,
+.form-grid,
+.payment-account-grid,
+.sector-grid,
+.cities-grid,
+.footer-links,
+.mobile-sticky {
+  min-width: 0;
+}
+@media (max-width: 1024px) {
+  .header-inner { padding-inline: 4px; }
+  .header-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 260px; }
+  .tri-card, .rovgo-ai, #rovgo-referral-hub { width: auto; }
+  .form-grid { gap: 12px; }
+}
+@media (max-width: 768px) {
+  header { padding: 10px 12px; }
+  .header-inner { flex-wrap: wrap; justify-content: center; text-align: center; }
+  .header-logo { margin-inline: auto; }
+  .header-actions { width: 100%; min-width: 0; }
+  .lang-bar { margin-inline: auto; }
+  .hero { width: 100%; max-width: 820px; margin-inline: auto; }
+  .hero .hero-title { overflow-wrap: anywhere; }
+  .main-search { width: calc(100% - 24px); }
+  .main-search input, .main-search button { width: 100%; }
+  .tri-request, .tri-card, .section-wrap, .rovgo-ai, #rovgo-referral-hub {
+    max-width: 100%;
+  }
+  .tri-tabs { width: 100%; }
+  .tri-tab { flex: 1 1 50%; min-width: 0; }
+  .form-grid { grid-template-columns: 1fr; }
+  .form-grid .span-2, .desc-box, .account-block, .company-fields.open,
+  .form-alert, .confirmation, .form-actions, .earning-model-block,
+  .prefer-row, .signup-consent { grid-column: 1; }
+  .choice-row { align-items: flex-start; }
+  .ai-row, .track-row { width: 100%; }
+  .ai-row > *, .track-row > * { width: 100%; }
+  .chat-messages:not(.is-empty) { max-height: 220px; }
+  .modal-overlay { align-items: flex-end; padding: 8px; }
+  .modal-card { max-height: calc(100dvh - 16px); border-radius: 16px; padding: 20px 16px; }
+  .modal-actions { width: 100%; }
+  .modal-actions > * { width: 100%; }
+  .payment-account-grid { grid-template-columns: 1fr; }
+  .footer-links { row-gap: 10px; }
+  .footer-app-install { display: flex; justify-content: center; width: 100%; }
+  .footer-app-install .rovgo-app-link { width: min(100%, 420px); }
+  .pay-row { padding-inline: 8px; }
+  .mobile-sticky { height: auto; }
+  .mobile-sticky button { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 640px) {
+  :root { --rg-btn-h: 46px; --rg-input-h: 46px; }
+  header { padding: 8px 10px; }
+  .header-inner { gap: 8px; }
+  .header-logo img { width: 148px; height: auto; }
+  .header-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .header-actions .rovgo-app-link,
+  .header-actions .btn-partner,
+  .header-actions #headerSignupCta {
+    min-height: 44px;
+    height: 44px;
+    font-size: 13px;
+    line-height: 1.15;
+  }
+  .lang-bar { max-width: 100%; overflow-x: auto; justify-content: center; }
+  .hero { margin-top: 20px; padding-inline: 12px; }
+  .hero .hero-title { font-size: clamp(24px, 8vw, 32px); }
+  .hero h1.tri-tagline, .tri-tagline { font-size: 17px; }
+  .hero p { font-size: 15px; }
+  .swiss-trust-strip { padding-inline: 4px; }
+  .swiss-trust-badge { max-width: 100%; }
+  .main-search { width: 100%; padding: 5px; }
+  .sector-grid { grid-template-columns: 1fr; }
+  .tri-card, .rovgo-ai, #rovgo-referral-hub {
+    margin-left: 8px !important;
+    margin-right: 8px !important;
+  }
+  .tri-tabs { overflow-x: auto; }
+  .tri-tab { padding-inline: 8px; font-size: 13px; }
+  .form-box { padding: 14px 12px; }
+  input, select, textarea { max-width: 100%; }
+  .choice-row { flex-direction: column; }
+  .phone-row { width: 100%; }
+  .phone-row .combo { width: 100%; }
+  .pay-line, .pay-secure-line, .payment-badges { justify-content: center; }
+  .track-row .track-field { width: 100%; }
+  .feedback-actions, .desc-assist-actions, .ai-quick-replies { align-items: stretch; }
+  .feedback-actions > *, .desc-assist-actions > *, .ai-quick-replies > * { width: 100%; }
+  .stars { justify-content: center; }
+  footer { padding-inline: 14px; }
+  .footer-links a { text-align: center; }
+}
+@media (max-width: 390px) {
+  .header-actions { grid-template-columns: 1fr 1fr; }
+  .header-actions .rovgo-app-link,
+  .header-actions .btn-partner,
+  .header-actions #headerSignupCta { font-size: 12px; padding-inline: 6px; }
+  .header-logo img { width: 136px; }
+  .hero .hero-title { font-size: 23px; }
+  .tri-tagline { font-size: 16px; }
+  .swiss-trust-badge { width: 100%; justify-content: center; }
+  .mobile-sticky { padding-inline: 8px; }
+  .mobile-sticky button { font-size: 13px; padding-inline: 8px; }
+}
+
 .rovgo-app-nav, .rovgo-update-notice { display: none; }
 .rovgo-sheet {
   display: none; position: fixed; inset: 0; z-index: 500;

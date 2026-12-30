@@ -66,6 +66,10 @@ describe('PWA preview fixes', () => {
     assert.match(css, /\.form-actions,[\s\S]*?\.modal-actions,[\s\S]*?justify-content: center;/);
     assert.match(css, /:focus-visible[\s\S]*?outline: 3px solid/);
     assert.match(css, /\.header-actions \.rovgo-app-link,[\s\S]*?white-space: normal;/);
+    assert.match(css, /Responsive polish across phone, tablet, laptop and desktop/);
+    assert.match(css, /@media \(max-width: 768px\)[\s\S]*?\.header-inner \{ flex-wrap: wrap;/);
+    assert.match(css, /@media \(max-width: 640px\)[\s\S]*?\.main-search \{ width: 100%;/);
+    assert.match(css, /@media \(max-width: 390px\)[\s\S]*?\.mobile-sticky/);
     assert.match(partner, /\.hero \{[^}]*text-align: center;/);
     assert.match(partner, /button\.submit \{[^}]*margin: 16px auto 0;/);
     assert.match(partner, /\.pay \{[^}]*justify-content: center;/);
