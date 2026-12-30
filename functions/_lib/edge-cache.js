@@ -193,7 +193,7 @@ function isFounderReadPath(pathname) {
 }
 
 export const BADGE_CACHE_CONTROL =
-  'public, max-age=300, s-maxage=86400, stale-while-revalidate=604800';
+  'no-store';
 
 function isBadgePath(pathname) {
   const path = normalizePath(pathname).toLowerCase();
@@ -247,6 +247,7 @@ export function applyEdgeCacheHeaders(request, headers) {
     && !hasPersonalQuery(url)
   ) {
     headers.set('Cache-Control', BADGE_CACHE_CONTROL);
+    headers.set('CDN-Cache-Control', 'no-store');
     return headers;
   }
 

@@ -26,7 +26,7 @@ function uidLooksChecked(partner) {
 }
 
 export function partnerBadges(partner) {
-  const badges = ['Verifiziert'];
+  const badges = ['Registriert'];
   const sector = asTrimmedString(partner && partner.sector).toUpperCase();
   if (TRADE_SECTORS.has(sector) || Number(partner && partner.efz_eba) === 1) {
     badges.push('EFZ & EBA');
@@ -35,7 +35,7 @@ export function partnerBadges(partner) {
   return badges;
 }
 
-export async function loadVerifiedPartner(env, slug) {
+export async function loadVerifiedPartner(env, slug, { strict = false } = {}) {
   const clean = asTrimmedString(slug).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 64);
   if (!clean) return { ok: true, partner: null };
   const partner = await safeFirst(
@@ -43,6 +43,7 @@ export async function loadVerifiedPartner(env, slug) {
     `SELECT * FROM partners WHERE LOWER(slug) = LOWER(?) LIMIT 1`,
     [clean]
   );
+  if (strict && !partner.ok) return { ok: false, partner: null, slug: clean };
   if (partner.ok && partner.row) {
     const status = asTrimmedString(partner.row.status).toLowerCase();
     if (status && status !== 'active' && status !== 'verified') {
@@ -55,6 +56,7 @@ export async function loadVerifiedPartner(env, slug) {
     `SELECT * FROM providers WHERE LOWER(slug) = LOWER(?) LIMIT 1`,
     [clean]
   );
+  if (strict && !provider.ok) return { ok: false, partner: null, slug: clean };
   if (provider.ok && provider.row) {
     const status = asTrimmedString(provider.row.status).toLowerCase() || 'active';
     if (status !== 'active' && status !== 'verified') {
@@ -119,7 +121,7 @@ export function renderPartnerNotFound(slug) {
     status: 404,
     body: `<div class="card">
       <h1>Partnerprofil nicht gefunden</h1>
-      <p class="meta">Für «${safeSlug}» liegt kein verifiziertes ROVGO Partnerprofil vor.</p>
+      <p class="meta">Für «${safeSlug}» liegt kein ROVGO Partnerprofil vor.</p>
       <p><a class="cta" href="https://rovgo.ch/?country=CH">Zur ROVGO Startseite</a></p>
     </div>`
   });
@@ -137,7 +139,7 @@ export async function renderPartnerProfilePage(env, partner) {
   const canonical = `${SITE_ORIGIN}/p/${encodeURIComponent(slug)}`;
   const cta = `${SITE_ORIGIN}/?sector=${encodeURIComponent(sector.key || '')}&country=CH`;
   const badgeUrl = `${SITE_ORIGIN}/api/v1/badge/${encodeURIComponent(slug)}.svg`;
-  const embed = `<a href="${canonical}"><img src="${badgeUrl}" alt="Verifiziert auf ROVGO" width="280" height="48"></a>`;
+  const embed = `<a href="${canonical}"><img src="${badgeUrl}" alt="Registriert bei ROVGO" width="280" height="48"></a>`;
   const place = [plz, city, canton ? `Kanton ${canton}` : ''].filter(Boolean).join(' · ') || 'Schweiz';
   const reviewsHtml = (stats.reviews || []).map((review) => (
     `<article class="review"><strong>${escapeHtml(String(review.rating))} / 5</strong> · ${escapeHtml(review.reviewer_display_name || 'Kunde')}<p>${escapeHtml(review.comment || '')}</p></article>`
@@ -173,12 +175,12 @@ export async function renderPartnerProfilePage(env, partner) {
   }
 
   const html = pageShell({
-    title: `${name} · Verifiziert auf ROVGO`,
-    description: `${name} ist ein verifizierter ROVGO Partner in ${place}. 0% Provision im Abo oder 5% pro Auftrag ohne Abo.`,
+    title: `${name} · Registriert bei ROVGO`,
+    description: `${name} ist ein registrierter ROVGO Partner in ${place}. 0% Provision im Abo oder 5% pro Auftrag ohne Abo.`,
     canonical,
     jsonLd,
     body: `<div class="card">
-      <p class="meta">Verifiziertes Partnerprofil</p>
+      <p class="meta">Registriertes Partnerprofil</p>
       <h1>${escapeHtml(name)}</h1>
       <p class="meta">${escapeHtml(place)} · NOGA 2025 ${escapeHtml(sector.noga)} · ${escapeHtml(sector.name || '')}</p>
       <div class="badges">${badges.map((badge) => `<span class="badge">${escapeHtml(badge)}</span>`).join('')}</div>
@@ -189,9 +191,9 @@ export async function renderPartnerProfilePage(env, partner) {
         ${reviewsHtml}
       </section>
       <section class="embed">
-        <h2>Verifiziert auf ROVGO</h2>
+        <h2>Registriert bei ROVGO</h2>
         <p class="meta">Betten Sie das Badge auf Ihrer Website ein. Der Link führt zurück auf dieses Profil.</p>
-        <p><img src="${escapeHtml(badgeUrl)}" alt="Verifiziert auf ROVGO" width="280" height="48"></p>
+        <p><img src="${escapeHtml(badgeUrl)}" alt="Registriert bei ROVGO" width="280" height="48"></p>
         <label for="badgeEmbed">HTML-Snippet</label>
         <textarea id="badgeEmbed" readonly>${escapeHtml(embed)}</textarea>
         <button type="button" class="copy" id="copyBadge">Snippet kopieren</button>
@@ -218,12 +220,12 @@ export async function renderPartnerProfilePage(env, partner) {
 export function renderBadgeSvg(slug) {
   const safe = escapeHtml(asTrimmedString(slug) || 'partner');
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="280" height="48" viewBox="0 0 280 48" role="img" aria-label="Verifiziert auf ROVGO">
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="48" viewBox="0 0 280 48" role="img" aria-label="Registriert bei ROVGO">
   <rect width="280" height="48" rx="8" fill="#ffffff" stroke="#D52B1E" stroke-width="2"/>
   <rect x="0" y="0" width="8" height="48" rx="2" fill="#D52B1E"/>
   <circle cx="28" cy="24" r="9" fill="#16a34a"/>
   <path d="M24 24.5 l2.6 2.6 6-6.2" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="44" y="21" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#111827">Verifiziert auf ROVGO</text>
+  <text x="44" y="21" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" fill="#111827">Registriert bei ROVGO</text>
   <text x="44" y="36" font-family="Arial, Helvetica, sans-serif" font-size="10" fill="#4b5563">${safe}</text>
 </svg>`;
 }
