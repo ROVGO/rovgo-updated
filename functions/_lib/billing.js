@@ -20,8 +20,7 @@ import { notifyActivatedPartnerIndexNow } from './indexnow.js';
 import {
   SERVICE_COUNTRY_TIERS,
   lockPriceForAccount,
-  readPricingConfig,
-  subscriptionPriceForCountry
+  readPricingConfig
 } from './pricing.js';
 import {
   STRIPE_PAYMENT_LINKS,
@@ -115,20 +114,22 @@ export function paymentLinkForAmount(amountChf) {
   return STRIPE_PAYMENT_LINKS[29];
 }
 
-export async function createProviderSubscriptionCheckout(env, input = {}) {
+export async function createProviderSubscriptionCheckout(env, input = {}, pricing) {
   const secret = asTrimmedString(env && env.STRIPE_SECRET_KEY);
   if (!secret) return { ok: false, error: 'stripe_not_configured' };
 
   const email = sanitizeLimited(input.email, 254, '').toLowerCase();
   if (!isValidEmail(email)) return { ok: false, error: 'invalid_email' };
 
-  const pricing = subscriptionPriceForCountry(input.country, input.account_type, 'monthly');
+  if (!pricing || !pricing.tier_id || !pricing.currency) return { ok: false, error: 'invalid_price' };
   const amount = Math.round(Number(pricing.amount) * 100);
   if (!Number.isInteger(amount) || amount < 50) return { ok: false, error: 'invalid_price' };
 
   const metadata = {
     rovgo_kind: 'subscription',
     subscription_plan_id: pricing.tier_id,
+    subscription_amount_minor: amount,
+    subscription_currency: pricing.currency,
     country: pricing.country,
     account_type: pricing.account_type,
     email,
@@ -950,7 +951,8 @@ function extractCheckoutDetails(object) {
     ? object.customer_details
     : {};
   const email = sanitizeLimited(
-    details.email || object.customer_email || object.receipt_email || metadata.email,
+    (metadata.rovgo_kind === 'subscription' && metadata.email) ||
+      details.email || object.customer_email || object.receipt_email || metadata.email,
     254,
     ''
   ).toLowerCase();
@@ -982,7 +984,13 @@ function extractCheckoutDetails(object) {
   };
 }
 
-function extractInvoiceDetails(object) {
+function invoiceMetadata(object) {
+  const legacySubscriptionMetadata = object
+    && object.subscription_details
+    && object.subscription_details.metadata
+    && typeof object.subscription_details.metadata === 'object'
+    ? object.subscription_details.metadata
+    : {};
   const subscriptionMetadata = object
     && object.parent
     && object.parent.subscription_details
@@ -990,11 +998,20 @@ function extractInvoiceDetails(object) {
     && typeof object.parent.subscription_details.metadata === 'object'
     ? object.parent.subscription_details.metadata
     : {};
-  const metadata = {
+  return {
+    ...legacySubscriptionMetadata,
     ...subscriptionMetadata,
     ...(object && object.metadata && typeof object.metadata === 'object' ? object.metadata : {})
   };
-  const email = sanitizeLimited(object.customer_email || metadata.email, 254, '').toLowerCase();
+}
+
+function extractInvoiceDetails(object) {
+  const metadata = invoiceMetadata(object);
+  const email = sanitizeLimited(
+    (metadata.rovgo_kind === 'subscription' && metadata.email) || object.customer_email || metadata.email,
+    254,
+    ''
+  ).toLowerCase();
   const name = sanitizeLimited(object.customer_name || metadata.name, 160, '');
   const amount = amountToChf(object.amount_paid != null ? object.amount_paid : object.amount_due, object.currency);
   return {
@@ -1008,7 +1025,7 @@ function extractInvoiceDetails(object) {
     country: sanitizeLimited(metadata.country, 8, 'CH'),
     referred_by: looksLikeReferralCode(metadata.referred_by || metadata.referral_code),
     stripe_customer_id: sanitizeLimited(object.customer, 80, ''),
-    session_id: sanitizeLimited(object.subscription || object.id, 120, ''),
+    session_id: sanitizeLimited(object.id, 120, ''),
     amount_chf: amount,
     currency: asTrimmedString(object.currency).toUpperCase() || 'CHF',
     subscription_plan_id: sanitizeLimited(metadata.subscription_plan_id, 80, ''),
@@ -1040,6 +1057,9 @@ async function handlePaidEvent(env, event, details) {
     tier: tierInfo.tier
   });
 
+  if (!activated.ok || !activated.partner) {
+    return { ok: false, status: 500, error: 'partner activation failed' };
+  }
   const partner = activated.ok ? activated.partner : null;
   const inserted = await insertPayment(env, {
     stripe_event_id: event.id,
@@ -1186,7 +1206,23 @@ export async function processStripeEvent(env, event) {
   const object = event && event.data && event.data.object ? event.data.object : {};
 
   if (type === 'checkout.session.completed' || type === 'invoice.paid') {
-    const metadata = object && object.metadata && typeof object.metadata === 'object' ? object.metadata : {};
+    const metadata = type === 'invoice.paid'
+      ? invoiceMetadata(object)
+      : (object && object.metadata && typeof object.metadata === 'object' ? object.metadata : {});
+    if (metadata.rovgo_kind === 'subscription') {
+      if (type === 'checkout.session.completed') {
+        return { ok: true, ignored: true, awaiting_invoice: true };
+      }
+      const expected = Number(metadata.subscription_amount_minor);
+      const expectedCurrency = asTrimmedString(metadata.subscription_currency).toUpperCase();
+      const knownPlan = Object.values(SERVICE_COUNTRY_TIERS)
+        .some((tier) => tier.id === metadata.subscription_plan_id);
+      if (!knownPlan || !Number.isInteger(expected) || expected <= 0 ||
+          object.status !== 'paid' || object.amount_paid !== expected ||
+          asTrimmedString(object.currency).toUpperCase() !== expectedCurrency) {
+        return { ok: false, status: 400, error: 'subscription invoice does not match checkout' };
+      }
+    }
     if (
       type === 'checkout.session.completed'
       && asTrimmedString(metadata.rovgo_kind) === 'commission'

@@ -103,6 +103,13 @@ export function subscriptionPriceForCountry(country, accountType = 'business', i
   };
 }
 
+export async function providerSubscriptionPrice(env, country) {
+  const pricing = subscriptionPriceForCountry(country, 'business', 'monthly');
+  if (pricing.tier_id !== 'TIER_1_CH') return pricing;
+  const config = await readPricingConfig(env);
+  return { ...pricing, amount: config.prices.tier1, currency: 'CHF' };
+}
+
 export function tierKeyForCountry(country) {
   const iso = normalizeCountryIso(country);
   if (TIER1_SET.has(iso)) return 'tier1';

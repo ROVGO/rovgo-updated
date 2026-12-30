@@ -25,7 +25,7 @@ export async function onRequestPost(context) {
   }
 
   const edgeCountry = context.request && context.request.cf && context.request.cf.country;
-  const registration = edgeCountry ? { ...body, country: edgeCountry } : body;
+  const registration = edgeCountry && !body.country ? { ...body, country: edgeCountry } : body;
   const result = await registerProvider(context.env, registration);
   if (!result.ok) {
     return jsonResponse({

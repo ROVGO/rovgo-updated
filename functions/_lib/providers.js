@@ -9,10 +9,9 @@ import {
   safeFirst,
   safeRun
 } from './db.js';
-import { readPricingConfig, subscriptionPriceForCountry } from './pricing.js';
+import { providerSubscriptionPrice } from './pricing.js';
 import {
   SITE_ORIGIN,
-  STRIPE_PAYMENT_LINKS,
   SWISS_QR_BILL,
   asTrimmedString,
   isValidEmail,
@@ -188,21 +187,6 @@ async function recordPendingReferral(env, referrer, referredPartner) {
   return { recorded: true, bonus_months: 1 };
 }
 
-function paymentLinkForPrice(price) {
-  const amount = Number(price);
-  if (![7, 14, 29].includes(amount)) return '';
-  const href = STRIPE_PAYMENT_LINKS[amount];
-  try {
-    const parsed = new URL(href);
-    if (!parsed.searchParams.get('client_reference_id')) {
-      parsed.searchParams.set('client_reference_id', 'rovgo');
-    }
-    return parsed.toString();
-  } catch {
-    return href;
-  }
-}
-
 function successPayload(record, extras = {}) {
   const referralCode = extras.referral_code;
   return {
@@ -215,7 +199,7 @@ function successPayload(record, extras = {}) {
     referral_code: referralCode,
     referral_url: `${SITE_ORIGIN}/partner-werden?ref=${encodeURIComponent(referralCode)}`,
     referred: Boolean(extras.referred),
-    payment_link: extras.payment_link || paymentLinkForPrice(extras.payment_price),
+    payment_link: extras.payment_link || '',
     payment_price: extras.payment_amount == null ? null : {
       amount: extras.payment_amount,
       currency: extras.payment_currency || 'CHF',
@@ -280,16 +264,7 @@ export async function registerProvider(env, body) {
 
   const slug = await uniqueSlug(env, record.company_name || record.email);
   const referralCode = await uniqueReferralCode(env);
-  let locked = subscriptionPriceForCountry(record.country, 'business', 'monthly');
-  if (['CH', 'LI', 'NO', 'LU'].includes(record.country)) {
-    const config = await readPricingConfig(env);
-    locked = {
-      ...locked,
-      amount: config.prices.tier1,
-      currency: 'CHF',
-      price_chf: config.prices.tier1
-    };
-  }
+  const locked = await providerSubscriptionPrice(env, record.country);
 
   const providerInsert = await safeRun(
     env,
@@ -400,12 +375,11 @@ export async function registerProvider(env, body) {
     ? await createProviderSubscriptionCheckout(env, {
       ...record,
       account_type: 'business'
-    })
+    }, locked)
     : null;
   const payload = successPayload(record, {
     referral_code: referralCode,
     referred,
-    payment_price: locked.amount,
     payment_amount: isSubscription ? locked.amount : null,
     payment_currency: locked.currency,
     payment_link: checkout && checkout.ok ? checkout.url : '',
