@@ -79,25 +79,57 @@ export async function collectAdminAnalytics(env) {
     `SELECT COUNT(*) AS total FROM outreach_deliveries WHERE status = 'sent' OR status = 'claimed' OR status = 'pending'`
   );
 
-  const partners = await safeAll(env, `SELECT status, subscription_status, tier, locked_price, country, subscription_free_until, partner_role, treuhaender_reward_granted, stripe_customer_id FROM partners`);
-  let estimated = 0;
+  const partners = await safeAll(env, `SELECT status, subscription_status, tier, locked_price, locked_currency, billing_interval, country, subscription_free_until, partner_role, treuhaender_reward_granted, stripe_customer_id FROM partners`);
+  const estimatedMrrByCurrency = new Map();
   for (const row of partners.rows || []) {
+    let monthly = 0;
     if (treuhaenderNeedsStandardRenewal(row)) {
-      estimated += row.locked_price != null && Number(row.locked_price) > 0
+      monthly = row.locked_price != null && Number(row.locked_price) > 0
         ? Number(row.locked_price)
         : pricing.prices.tier1;
-      continue;
-    }
-    if (!isActiveSubscriber(row)) continue;
-    const until = row.subscription_free_until ? Date.parse(row.subscription_free_until) : NaN;
-    if (Number.isFinite(until) && until > Date.now()) continue;
-    if (row.locked_price != null && Number(row.locked_price) > 0) {
-      estimated += Number(row.locked_price);
     } else {
-      estimated += pricing.prices.tier1;
+      if (!isActiveSubscriber(row)) continue;
+      const until = row.subscription_free_until ? Date.parse(row.subscription_free_until) : NaN;
+      if (Number.isFinite(until) && until > Date.now()) continue;
+      monthly = row.locked_price != null && Number(row.locked_price) > 0
+        ? Number(row.locked_price)
+        : pricing.prices.tier1;
     }
+    if (String(row.billing_interval || '').toLowerCase() === 'yearly') monthly /= 12;
+    const currency = asTrimmedString(row.locked_currency).toUpperCase() || pricing.currency || 'CHF';
+    estimatedMrrByCurrency.set(currency, (estimatedMrrByCurrency.get(currency) || 0) + monthly);
   }
 
+  const recordedPayments = await safeAll(
+    env,
+    `SELECT UPPER(COALESCE(NULLIF(currency, ''), 'CHF')) AS currency,
+            SUM(CASE WHEN status IN ('paid', 'commission_paid') THEN COALESCE(amount_chf, 0) ELSE 0 END) AS gross_collected,
+            SUM(CASE WHEN status = 'refunded' THEN COALESCE(amount_chf, 0) ELSE 0 END) AS refunded,
+            SUM(CASE WHEN status = 'refund_pending' THEN COALESCE(amount_chf, 0) ELSE 0 END) AS refund_pending,
+            COUNT(CASE WHEN status IN ('paid', 'commission_paid') THEN 1 END) AS successful_payments,
+            COUNT(CASE WHEN status = 'expired' THEN 1 END) AS expired_checkouts
+     FROM payments
+     WHERE created_at >= datetime('now', '-30 days')
+     GROUP BY UPPER(COALESCE(NULLIF(currency, ''), 'CHF'))
+     ORDER BY currency`
+  );
+  if (!recordedPayments.ok) {
+    return { ok: false, status: 503, error: 'Payment analytics are not available' };
+  }
+
+  const roundMoney = (value) => Math.round((Number(value) || 0) * 100) / 100;
+  const estimatedMrr = Object.fromEntries(
+    [...estimatedMrrByCurrency.entries()].map(([currency, amount]) => [currency, roundMoney(amount)])
+  );
+  const recorded30d = (recordedPayments.rows || []).map((row) => ({
+    currency: row.currency,
+    gross_collected: roundMoney(row.gross_collected),
+    refunded: roundMoney(row.refunded),
+    refund_pending: roundMoney(row.refund_pending),
+    successful_payments: Number(row.successful_payments) || 0,
+    expired_checkouts: Number(row.expired_checkouts) || 0
+  }));
+  const expiredCheckouts30d = recorded30d.reduce((total, row) => total + row.expired_checkouts, 0);
   const paidPartners = (partners.rows || []).filter((row) => isActiveSubscriber(row)).length;
   const sourceRows = await safeAll(
     env,
@@ -143,9 +175,12 @@ export async function collectAdminAnalytics(env) {
       deliveries_sent: outreachSent
     },
     revenue: {
-      currency: pricing.currency,
-      estimated_monthly_chf: Math.round(estimated * 100) / 100,
-      mrr_chf: Math.round(estimated * 100) / 100,
+      currency: 'CHF',
+      estimated_monthly_chf: estimatedMrr.CHF || 0,
+      mrr_chf: estimatedMrr.CHF || 0,
+      estimated_mrr_by_currency: estimatedMrr,
+      recorded_30d: recorded30d,
+      expired_checkouts_30d: expiredCheckouts30d,
       pricing: pricing.prices
     },
     series: sourceRows.ok ? sourceRows.rows : []

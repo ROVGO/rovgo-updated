@@ -491,6 +491,30 @@ describe('feature 9 admin dashboard and export', () => {
 
     const env = createEnv({ OUTREACH_ADMIN_KEY: ADMIN_KEY });
     await ensureSchema(env.DB);
+    env.DB.sqlite.prepare(
+      `INSERT INTO partners (
+        slug, company_name, email, sector, country, tier, status, subscription_status,
+        locked_price, locked_currency, billing_interval
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run('mrr-chf-yearly', 'Yearly CH', 'yearly-ch@example.com', 'K', 'CH', 'partner-pro', 'active', 'active', 120, 'CHF', 'yearly');
+    env.DB.sqlite.prepare(
+      `INSERT INTO partners (
+        slug, company_name, email, sector, country, tier, status, subscription_status,
+        locked_price, locked_currency, billing_interval
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).run('mrr-eur-monthly', 'Monthly EU', 'monthly-eu@example.com', 'K', 'DE', 'partner-pro', 'active', 'active', 18, 'EUR', 'monthly');
+    env.DB.sqlite.prepare(
+      `INSERT INTO payments (stripe_event_id, amount_chf, currency, status) VALUES (?, ?, ?, ?)`
+    ).run('evt-paid-chf', 29, 'CHF', 'paid');
+    env.DB.sqlite.prepare(
+      `INSERT INTO payments (stripe_event_id, amount_chf, currency, status) VALUES (?, ?, ?, ?)`
+    ).run('evt-commission-eur', 8, 'EUR', 'commission_paid');
+    env.DB.sqlite.prepare(
+      `INSERT INTO payments (stripe_event_id, amount_chf, currency, status) VALUES (?, ?, ?, ?)`
+    ).run('evt-refund-pending-eur', 5, 'EUR', 'refund_pending');
+    env.DB.sqlite.prepare(
+      `INSERT INTO payments (stripe_event_id, amount_chf, currency, status) VALUES (?, ?, ?, ?)`
+    ).run('evt-expired-usd', 7, 'USD', 'expired');
 
     const missing = await analyticsGet({
       env,
@@ -518,6 +542,35 @@ describe('feature 9 admin dashboard and export', () => {
     assert.equal(ok.headers.get('X-Robots-Tag'), 'noindex, nofollow');
     assert.equal(typeof analytics.requests.total, 'number');
     assert.equal(typeof analytics.revenue.estimated_monthly_chf, 'number');
+    assert.equal(analytics.revenue.estimated_mrr_by_currency.CHF, 10);
+    assert.equal(analytics.revenue.estimated_mrr_by_currency.EUR, 18);
+    assert.deepEqual(analytics.revenue.recorded_30d, [
+      {
+        currency: 'CHF',
+        gross_collected: 29,
+        refunded: 0,
+        refund_pending: 0,
+        successful_payments: 1,
+        expired_checkouts: 0
+      },
+      {
+        currency: 'EUR',
+        gross_collected: 8,
+        refunded: 0,
+        refund_pending: 5,
+        successful_payments: 1,
+        expired_checkouts: 0
+      },
+      {
+        currency: 'USD',
+        gross_collected: 0,
+        refunded: 0,
+        refund_pending: 0,
+        successful_payments: 0,
+        expired_checkouts: 1
+      }
+    ]);
+    assert.equal(analytics.revenue.expired_checkouts_30d, 1);
 
     const exported = await exportGet({
       env,
@@ -540,6 +593,8 @@ describe('feature 9 admin dashboard and export', () => {
     assert.equal(dash.headers.get('X-Robots-Tag'), 'noindex, nofollow');
     assert.match(dashHtml, /type="password"/);
     assert.match(dashHtml, /Export D1 Backup \(JSON\)/);
+    assert.match(dashHtml, /Erfasst bezahlt \(30 T\.\)/);
+    assert.match(dashHtml, /Geschätztes MRR CHF/);
     assert.match(dashHtml, /textContent/);
     assert.equal(dashHtml.includes('innerHTML'), false);
     assert.equal(dashHtml.includes(ADMIN_KEY), false);
