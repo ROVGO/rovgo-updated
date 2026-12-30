@@ -465,6 +465,97 @@
         }
       }
     },
+    "/api/v1/pricing": {
+      "get": {
+        "operationId": "getPartnerPricing",
+        "summary": "Get current subscription and country-tier pricing",
+        "description": "Returns current list prices, the founder-offer state, and the country/account-type pricing catalog. Currency and account type are provided per service-country tier.",
+        "responses": {
+          "200": {
+            "description": "Pricing and country-tier catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok", "currency", "tiers", "founder_offer", "service_country_tiers"],
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "currency": { "type": "string", "example": "CHF" },
+                    "tiers": { "type": "object" },
+                    "prices_chf": { "type": "array", "items": { "type": "number" } },
+                    "founder_offer": { "type": "object" },
+                    "founder_spots": { "type": "object" },
+                    "service_country_tiers": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/anfrage/gebuehr": {
+      "get": {
+        "operationId": "viewDealCommissionPayment",
+        "summary": "View the payment gate for an accepted marketplace deal",
+        "description": "A signed, short-lived token identifies the customer or provider side. Request and partner contact details remain gated until every applicable commission fee is paid.",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment status, confirmation, or fee page",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "401": { "description": "Invalid token" },
+          "410": { "description": "Expired token" },
+          "503": { "description": "Matching token secret is not configured" }
+        }
+      },
+      "post": {
+        "operationId": "startDealCommissionCheckout",
+        "summary": "Create or resume a Stripe checkout for the deal commission",
+        "description": "Accepts a signed payment token and redirects to a Stripe Checkout Session. The current deal commission is charged in CHF; a 5% rate is subject to configured minimum and maximum fees.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": ["token"],
+                "properties": { "token": { "type": "string" } }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["token"],
+                "properties": { "token": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Already paid or fee page returned",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "303": { "description": "Redirect to Stripe Checkout" },
+          "401": { "description": "Invalid token" },
+          "410": { "description": "Expired token" },
+          "502": { "description": "Stripe Checkout could not be created" },
+          "503": { "description": "Stripe secret or matching token secret is not configured" }
+        }
+      }
+    },
     "/api/webhooks/stripe": {
       "post": {
         "operationId": "stripeWebhook",

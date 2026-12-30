@@ -78,17 +78,17 @@
     .lang-bar { display: flex; gap: 6px; background: #fff; padding: 6px; border-radius: 30px; border: 1px solid var(--border); }
     .lang-bar button { background: none; border: none; cursor: pointer; color: var(--muted); font-weight: 700; padding: 6px 10px; border-radius: 12px; font-size: 12px; }
     .lang-bar button.active { background: var(--red); color: #fff; }
-    .hero { background: #111; color: #fff; border-radius: 18px; padding: 36px 28px; margin-bottom: 22px; }
+    .hero { background: #111; color: #fff; border-radius: 18px; padding: 36px 28px; margin-bottom: 22px; text-align: center; }
     .hero .badge { display: inline-block; color: #fff; background: rgba(224,90,80,0.2); border: 1px solid rgba(224,90,80,0.45); padding: 5px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 700; margin-bottom: 14px; }
-    .hero h1 { margin: 0 0 10px; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; }
-    .hero p { margin: 0; color: #d7dbe0; max-width: 680px; }
+    .hero h1 { max-width: 760px; margin: 0 auto 10px; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; text-wrap: balance; }
+    .hero p { margin: 0 auto; color: #d7dbe0; max-width: 680px; text-wrap: pretty; }
     .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 22px 0; }
     .stat { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
     .stat strong { display: block; color: var(--red); font-size: 20px; margin-bottom: 4px; }
     .stat span { color: var(--muted); font-size: 13px; }
     .layout { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; }
     .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
-    .card h2 { margin: 0 0 8px; color: var(--red); font-size: 20px; }
+    .card h2 { max-width: 620px; margin: 0 auto 8px; color: var(--red); font-size: 20px; text-align: center; text-wrap: balance; }
     .muted { color: var(--muted); font-size: 14px; }
     label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 6px; }
     input, select { width: 100%; min-height: 44px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 15px; }
@@ -96,8 +96,17 @@
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 13px; color: var(--muted); }
     .consent input { width: 18px; min-height: 18px; margin-top: 2px; }
+    fieldset.signup-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    fieldset.signup-options legend { padding: 0 6px; font-size: 13px; font-weight: 800; }
+    fieldset.signup-options label { display: flex; align-items: flex-start; gap: 8px; margin: 0; }
+    fieldset.signup-options input { width: 18px; min-height: 18px; margin: 2px 0 0; }
+    fieldset.signup-options .span-2 { grid-column: 1 / -1; }
+    .inline-choice { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+    .inline-choice label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+    .inline-choice input { width: 18px; min-height: 18px; }
+    .custom-choice-field[hidden], #billingIntervalChoices[hidden] { display: none !important; }
     .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
-    button.submit { width: 100%; margin-top: 16px; background: var(--red); color: #fff; border: none; min-height: 48px; border-radius: 8px; font-weight: 800; font-size: 15px; cursor: pointer; }
+    button.submit { display: block; width: min(100%, 420px); margin: 16px auto 0; background: var(--red); color: #fff; border: none; min-height: 48px; padding: 10px 16px; border-radius: 8px; font-weight: 800; font-size: 15px; line-height: 1.3; cursor: pointer; }
     button.submit:hover { background: var(--red-dark); }
     button.submit:disabled { opacity: 0.65; cursor: wait; }
     .calc-out { margin-top: 12px; background: #fff7f6; border: 1px solid rgba(224,90,80,0.25); border-radius: 12px; padding: 14px; }
@@ -113,26 +122,60 @@
     .success.show, .form-wrap.hide { display: block; }
     .form-wrap.hide { display: none; }
     .success-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px; margin: 12px 0; }
-    .pay { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; background: var(--red); color: #fff; text-decoration: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 14px; }
+    .pay { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; background: var(--red); color: #fff; text-align: center; text-wrap: balance; text-decoration: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 14px; line-height: 1.3; }
     .btn.secondary { background: #fff; color: var(--red); border: 1px solid var(--red); }
+    button:focus-visible, a.btn:focus-visible { outline: 3px solid rgba(224,90,80,0.4); outline-offset: 3px; }
     footer { color: var(--muted); font-size: 14px; }
     footer nav a { margin-right: 12px; }
     @media (max-width: 860px) {
       .grid, .layout, .row, .calc-grid { grid-template-columns: 1fr; }
       .hero { padding: 28px 20px; }
+      .grid { gap: 10px; }
+      .layout { gap: 14px; }
+      header { padding-inline: 16px; }
+      .brand img { max-width: 150px; }
+      .lang-bar { flex-wrap: wrap; justify-content: center; }
+    }
+    @media (max-width: 640px) {
+      body { padding: 12px 10px; }
+      header { flex-wrap: wrap; justify-content: center; gap: 8px; }
+      .brand { margin-inline: auto; }
+      .lang-bar { width: 100%; }
+      .lang-bar button { flex: 1 1 20%; padding-inline: 6px; }
+      .hero { padding: 24px 14px; }
+      .hero h1 { font-size: clamp(24px, 8vw, 32px); }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat { text-align: center; padding: 14px 10px; }
+      .card { padding: 16px 12px; }
+      .pay { width: 100%; }
+      .pay .btn { width: 100%; }
+      button.submit { width: 100%; }
+      .row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 390px) {
+      .grid { grid-template-columns: 1fr; }
+      .hero { border-radius: 14px; }
+      .hero h1 { font-size: 23px; }
+      .hero p { font-size: 14px; }
+      .brand img { width: 136px; }
+      .card h2 { font-size: 18px; }
+      input, select { font-size: 16px; }
     }
   </style>
 </head>
 <body>
   <header>
-    <a class="brand" href="/">ROVGO<span></span></a>
+    <a class="brand" href="/" aria-label="ROVGO.">
+      <img src="/icons/rovgo-logo.svg" alt="ROVGO." width="168" height="34" style="width:168px;height:34px" />
+    </a>
     <div class="lang-bar" role="navigation" aria-label="Language">
       <button type="button" data-lang="de">DE</button>
       <button type="button" data-lang="fr">FR</button>
       <button type="button" data-lang="it">IT</button>
       <button type="button" data-lang="en">EN</button>
     </div>
+    <p class="muted" id="billingReviewCalcNote" data-i18n="billingCalcPending" hidden>Usage-based and custom pricing is reviewed before activation.</p>
   </header>
   <main>
     <section class="hero">
@@ -156,7 +199,7 @@
         <input id="dealValue" type="range" min="200" max="10000" step="50" value="1500" />
         <label for="dealsPerMonth"><span data-i18n="calcDeals">Abschlüsse pro Monat:</span> <span class="range-value" id="dealsPerMonthLabel">5</span></label>
         <input id="dealsPerMonth" type="range" min="1" max="40" step="1" value="5" />
-        <div class="calc-out">
+        <div class="calc-out" id="calcOutput">
           <div class="calc-grid">
             <div><span data-i18n="calcVolume">Monatliches Deal-Volumen</span><strong id="dealVolume">7'500 CHF</strong></div>
             <div><span data-i18n="calcCommission">ROVGO Provision</span><strong id="dealCommission" data-i18n="calcCommissionValue">0 CHF · 0% Provision im Abo</strong></div>
@@ -174,7 +217,18 @@
           <h2 data-i18n="formTitle">Direkt registrieren</h2>
           <p class="muted" data-i18n="formLead">Firmenname, Kontakt und Einsatzort genügen. Die Registrierung speichert Ihr Unternehmen bei ROVGO und erzeugt Ihren persönlichen GOLD PARTNER Empfehlungscode.</p>
           <form id="partnerForm" novalidate>
-            <label for="company_name" data-i18n="company">Firmenname</label>
+            <fieldset class="signup-options">
+              <legend data-i18n="accountType">Art des Kontos</legend>
+              <label><input type="radio" name="entity_type" value="human" /><span data-i18n="accountHuman">Individual / Human</span></label>
+              <label><input type="radio" name="entity_type" value="business" checked /><span data-i18n="accountBusiness">Company / Business</span></label>
+              <label><input type="radio" name="entity_type" value="ai_agent" /><span data-i18n="accountAi">AI agent or robot</span></label>
+              <label><input type="radio" name="entity_type" value="other" /><span data-i18n="accountOther">Other identity</span></label>
+            </fieldset>
+            <div class="custom-choice-field" id="customEntityTypeField" hidden>
+              <label for="custom_entity_type" data-i18n="customAccountTypeLabel">Describe your account type</label>
+              <input id="custom_entity_type" name="custom_entity_type" maxlength="80" />
+            </div>
+            <label for="company_name" id="providerNameLabel" data-i18n="providerBusinessName">Firmenname</label>
             <input id="company_name" name="company_name" autocomplete="organization" required maxlength="160" />
 
             <label for="email" data-i18n="email">E-Mail</label>
@@ -189,10 +243,23 @@
             <label for="professions" data-i18n="professions">Berufe (EFZ / EBA, optional)</label>
             <input id="professions" name="professions" maxlength="240" />
 
-            <fieldset class="consent">
+            <fieldset class="signup-options">
               <legend data-i18n="earningModel">Vergütungsmodell für einen Monat</legend>
-              <label><input type="radio" name="earning_model" value="subscription" checked /> <span data-i18n="modelSubscription">Abo ohne Provision</span></label>
+              <label><input type="radio" name="earning_model" value="subscription" checked /> <span data-i18n="billingSubscriptionLabel">Monthly or yearly subscription · 0% commission</span></label>
               <label><input type="radio" name="earning_model" value="commission" /> <span data-i18n="modelCommission">5% Provision pro Seite und Auftrag</span></label>
+              <label><input type="radio" name="earning_model" value="payg" /> <span data-i18n="billingPayg">Usage-based credit (pay as you go)</span></label>
+              <label><input type="radio" name="earning_model" value="custom" /> <span data-i18n="billingCustom">Another payment method or offer</span></label>
+              <div class="custom-choice-field span-2" id="billingIntervalChoices">
+                <span data-i18n="billingIntervalLabel">Billing interval</span>
+                <div class="inline-choice">
+                  <label><input type="radio" name="billing_interval" value="monthly" checked /><span data-i18n="billingMonthly">Monthly</span></label>
+                  <label><input type="radio" name="billing_interval" value="yearly" /><span data-i18n="billingYearly">Yearly</span></label>
+                </div>
+              </div>
+              <div class="custom-choice-field span-2" id="customBillingOfferField" hidden>
+                <label for="custom_billing_offer" data-i18n="customBillingLabel">Describe your preferred pricing or payment method</label>
+                <textarea id="custom_billing_offer" name="custom_billing_offer" rows="3" maxlength="1000"></textarea>
+              </div>
             </fieldset>
 
             <label class="consent">
@@ -242,6 +309,7 @@
             <a class="btn" id="stripeLink" href="https://buy.stripe.com/00w7sKdmP117eaB5HJ9R601?client_reference_id=rovgo" target="_blank" rel="noopener noreferrer" data-i18n="payStripe">Jetzt 29 CHF mit Stripe / TWINT bezahlen</a>
             <a class="btn secondary" href="mailto:info@rovgo.ch?subject=ROVGO%20Swiss%20QR-Rechnung" data-i18n="payQr">Swiss QR-Rechnung anfordern</a>
           </div>
+          <p class="muted" id="paymentUnavailable" hidden></p>
           <p class="muted" id="qrNote">IBAN CH11 8080 8006 7340 0966 3 · ROVGO, 3427 Utzenstorf, Bern</p>
         </div>
       </article>
@@ -366,7 +434,19 @@
         company: "Firmenname", email: "E-Mail", phone: "Telefon", sector: "Branche", city: "Ort", postal: "PLZ",
         professions: "Berufe (EFZ / EBA, optional)",
         receiveRequests: "Ich möchte Projektanfragen erhalten, auch bevor ein Abonnement aktiv ist.",
-        earningModel: "Vergütungsmodell für einen Monat",
+        accountType: "Art des Kontos", accountHuman: "Einzelperson / Mensch", accountBusiness: "Unternehmen",
+        accountAi: "KI-Agent oder Roboter", accountOther: "Andere Identität",
+        providerHumanName: "Vor- und Nachname", providerBusinessName: "Firmenname",
+        providerAiName: "Name des KI-Agenten oder Roboters", providerOtherName: "Name des Kontos oder der Organisation",
+        customAccountTypeLabel: "Eigene Kontoart beschreiben",
+        earningModel: "Zahlungsmodell",
+        billingSubscriptionLabel: "Monats- oder Jahresabo · 0% Provision",
+        billingPayg: "Nutzungsabhängiges Guthaben (Pay-as-you-go)",
+        billingCustom: "Andere Zahlungsart oder Angebot",
+        customBillingLabel: "Gewünschte Preis- oder Zahlungsart beschreiben",
+        billingReviewSuccess: "Ihre Anmeldung und Ihr Preiswunsch wurden zur Prüfung gespeichert. Es wird nichts berechnet, bevor die Zahlungsart bestätigt ist.",
+        billingCalcPending: "Nutzungsabhängige und individuelle Preise werden vor der Aktivierung geprüft.",
+        billingIntervalLabel: "Abrechnungszeitraum", billingMonthly: "Monatlich", billingYearly: "Jährlich",
         modelSubscription: "Abo ohne Provision",
         modelCommission: "5% Provision pro Seite und Auftrag",
         ref: "Empfehlungscode (optional)",
@@ -374,6 +454,8 @@
         submit: "Jetzt als ROVGO Partner registrieren",
         successTitle: "Willkommen bei ROVGO",
         successLead: "Ihre Registrierung ist gespeichert. Ihr Abo ist noch nicht aktiv. Sie können jetzt 29 CHF mit Stripe / TWINT oder per Swiss QR-Rechnung bezahlen.",
+        commissionSuccess: "Ihre Registrierung ist gespeichert. Sie haben 5% Provision pro Auftrag gewählt; jetzt ist keine Abo-Zahlung nötig.",
+        paymentUnavailable: "Onlinezahlung ist gerade nicht verfügbar. Bitte kontaktieren Sie ROVGO, bevor Sie bezahlen.",
         duplicateLead: "Vielen Dank. Wenn diese Registrierung möglich ist, erhalten Sie die nächsten Schritte. Falls Sie bereits bei ROVGO registriert sind, nutzen Sie bitte Ihren bestehenden Zugang.",
         yourCode: "Ihr GOLD PARTNER Empfehlungscode",
         yourLink: "Ihr Empfehlungslink",
@@ -413,7 +495,19 @@
         company: "Nom de l'entreprise", email: "E-mail", phone: "Téléphone", sector: "Secteur", city: "Localité", postal: "NPA",
         professions: "Métiers (CFC / AFP, facultatif)",
         receiveRequests: "Je souhaite recevoir des demandes, même avant qu’un abonnement soit actif.",
-        earningModel: "Modèle de rémunération pour un mois",
+        accountType: "Type de compte", accountHuman: "Particulier / personne", accountBusiness: "Entreprise",
+        accountAi: "Agent IA ou robot", accountOther: "Autre identité",
+        providerHumanName: "Nom et prénom", providerBusinessName: "Nom de l’entreprise",
+        providerAiName: "Nom de l’agent IA ou du robot", providerOtherName: "Nom du compte ou de l’organisation",
+        customAccountTypeLabel: "Décrivez le type de compte",
+        earningModel: "Mode de paiement",
+        billingSubscriptionLabel: "Abonnement mensuel ou annuel · 0 % de commission",
+        billingPayg: "Crédit selon l’utilisation (paiement à l’usage)",
+        billingCustom: "Autre moyen de paiement ou offre",
+        customBillingLabel: "Décrivez votre tarif ou moyen de paiement préféré",
+        billingReviewSuccess: "Votre inscription et votre demande tarifaire sont enregistrées pour examen. Aucun paiement ne sera prélevé avant confirmation.",
+        billingCalcPending: "Les tarifs à l’usage et personnalisés sont examinés avant activation.",
+        billingIntervalLabel: "Période de facturation", billingMonthly: "Mensuelle", billingYearly: "Annuelle",
         modelSubscription: "Abonnement sans commission",
         modelCommission: "5 % de commission par partie et par mandat",
         ref: "Code de recommandation (facultatif)",
@@ -421,6 +515,8 @@
         submit: "S'inscrire maintenant comme partenaire ROVGO",
         successTitle: "Bienvenue chez ROVGO",
         successLead: "Votre inscription est enregistrée. Votre abonnement n'est pas encore actif. Vous pouvez payer 29 CHF avec Stripe / TWINT ou par QR-facture suisse.",
+        commissionSuccess: "Votre inscription est enregistrée. Vous avez choisi une commission de 5 % par mandat; aucun abonnement n'est à payer maintenant.",
+        paymentUnavailable: "Le paiement en ligne est momentanément indisponible. Contactez ROVGO avant de payer.",
         duplicateLead: "Merci. Si cette inscription peut être finalisée, vous recevrez la suite. Si vous êtes déjà inscrit chez ROVGO, veuillez utiliser votre accès existant.",
         yourCode: "Votre code de recommandation GOLD PARTNER",
         yourLink: "Votre lien de recommandation",
@@ -460,7 +556,19 @@
         company: "Nome azienda", email: "E-mail", phone: "Telefono", sector: "Settore", city: "Località", postal: "NPA",
         professions: "Professioni (AFC / CFP, facoltativo)",
         receiveRequests: "Desidero ricevere richieste anche prima che un abbonamento sia attivo.",
-        earningModel: "Modello di compenso per un mese",
+        accountType: "Tipo di account", accountHuman: "Persona fisica", accountBusiness: "Azienda",
+        accountAi: "Agente IA o robot", accountOther: "Altra identità",
+        providerHumanName: "Nome e cognome", providerBusinessName: "Nome dell’azienda",
+        providerAiName: "Nome dell’agente IA o del robot", providerOtherName: "Nome dell’account o dell’organizzazione",
+        customAccountTypeLabel: "Descriva il tipo di account",
+        earningModel: "Metodo di pagamento",
+        billingSubscriptionLabel: "Abbonamento mensile o annuale · 0% di commissione",
+        billingPayg: "Credito in base all’uso (pay-as-you-go)",
+        billingCustom: "Altro metodo di pagamento o offerta",
+        customBillingLabel: "Descriva il prezzo o il metodo di pagamento preferito",
+        billingReviewSuccess: "La registrazione e la richiesta tariffaria sono state salvate per la verifica. Non verrà effettuato alcun addebito prima della conferma.",
+        billingCalcPending: "I prezzi a consumo e personalizzati vengono verificati prima dell’attivazione.",
+        billingIntervalLabel: "Intervallo di fatturazione", billingMonthly: "Mensile", billingYearly: "Annuale",
         modelSubscription: "Abbonamento senza commissione",
         modelCommission: "5% di commissione per parte e incarico",
         ref: "Codice di riferimento (facoltativo)",
@@ -468,6 +576,8 @@
         submit: "Registrati ora come partner ROVGO",
         successTitle: "Benvenuti su ROVGO",
         successLead: "La registrazione è salvata. L'abbonamento non è ancora attivo. Potete pagare 29 CHF con Stripe / TWINT o con QR-fattura svizzera.",
+        commissionSuccess: "La registrazione è salvata. Avete scelto una commissione del 5% per incarico; ora non è necessario pagare un abbonamento.",
+        paymentUnavailable: "Il pagamento online non è disponibile al momento. Contattate ROVGO prima di pagare.",
         duplicateLead: "Grazie. Se questa registrazione può essere completata, riceverete i prossimi passi. Se siete già registrati su ROVGO, usate il vostro accesso esistente.",
         yourCode: "Il vostro codice GOLD PARTNER",
         yourLink: "Il vostro link di riferimento",
@@ -507,7 +617,19 @@
         company: "Company name", email: "Email", phone: "Phone", sector: "Sector", city: "City", postal: "Postal code",
         professions: "Professions (EFZ / EBA, optional)",
         receiveRequests: "I want to receive project requests even before a subscription is active.",
-        earningModel: "Earning model for one month",
+        accountType: "Account type", accountHuman: "Individual / Human", accountBusiness: "Company / Business",
+        accountAi: "AI agent or robot", accountOther: "Other identity",
+        providerHumanName: "Full name", providerBusinessName: "Business name",
+        providerAiName: "AI agent or robot name", providerOtherName: "Account or organization name",
+        customAccountTypeLabel: "Describe your account type",
+        earningModel: "Payment model",
+        billingSubscriptionLabel: "Monthly or yearly subscription · 0% commission",
+        billingPayg: "Usage-based credit (pay as you go)",
+        billingCustom: "Another payment method or offer",
+        customBillingLabel: "Describe your preferred pricing or payment method",
+        billingReviewSuccess: "Your registration and pricing request are saved for review. No payment will be taken until the requested option is confirmed.",
+        billingCalcPending: "Usage-based and custom pricing is reviewed before activation.",
+        billingIntervalLabel: "Billing interval", billingMonthly: "Monthly", billingYearly: "Yearly",
         modelSubscription: "Subscription with no commission",
         modelCommission: "5% commission per side and job",
         ref: "Referral code (optional)",
@@ -515,6 +637,8 @@
         submit: "Register now as a ROVGO partner",
         successTitle: "Welcome to ROVGO",
         successLead: "Your registration is stored. Your subscription is not active yet. You can now pay 29 CHF with Stripe / TWINT or by Swiss QR-bill.",
+        commissionSuccess: "Your registration is saved. You chose 5% commission per job; no subscription payment is due now.",
+        paymentUnavailable: "Online payment is unavailable right now. Please contact ROVGO before paying.",
         duplicateLead: "Thank you. If this registration can be completed, you will receive the next steps. If you already registered with ROVGO, please use your existing access.",
         yourCode: "Your GOLD PARTNER referral code",
         yourLink: "Your referral link",
@@ -580,6 +704,10 @@
       const deals = Number(document.getElementById("dealsPerMonth").value) || 5;
       const volume = dealValue * deals;
       const model = (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription";
+      const isReviewModel = model === "payg" || model === "custom";
+      document.getElementById("calcOutput").hidden = isReviewModel;
+      document.getElementById("billingReviewCalcNote").hidden = !isReviewModel;
+      if (isReviewModel) return;
       const commission = model === "commission" ? commissionForDeal(dealValue) * deals : 0;
       const abo = model === "commission" ? 0 : monthlyAbo;
       const net = Math.max(0, volume - commission - abo);
@@ -607,7 +735,33 @@
     });
     document.getElementById("dealValue").addEventListener("input", updateCalc);
     document.getElementById("dealsPerMonth").addEventListener("input", updateCalc);
-    document.querySelectorAll('input[name="earning_model"]').forEach((input) => input.addEventListener("change", updateCalc));
+    function syncSignupChoices() {
+      const accountType = (document.querySelector('input[name="entity_type"]:checked') || {}).value || "business";
+      const model = (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription";
+      const customTypeField = document.getElementById("customEntityTypeField");
+      const customTypeInput = document.getElementById("custom_entity_type");
+      const intervalChoices = document.getElementById("billingIntervalChoices");
+      const customBillingField = document.getElementById("customBillingOfferField");
+      const customBillingInput = document.getElementById("custom_billing_offer");
+      const providerNameLabel = document.getElementById("providerNameLabel");
+      const providerNameKey = {
+        human: "providerHumanName",
+        business: "providerBusinessName",
+        ai_agent: "providerAiName",
+        other: "providerOtherName"
+      }[accountType] || "providerBusinessName";
+      if (providerNameLabel) providerNameLabel.textContent = I18N[lang][providerNameKey];
+      customTypeField.hidden = accountType !== "other";
+      customTypeInput.required = accountType === "other";
+      if (accountType !== "other") customTypeInput.value = "";
+      intervalChoices.hidden = model !== "subscription";
+      customBillingField.hidden = model !== "custom";
+      customBillingInput.required = model === "custom";
+      if (model !== "custom") customBillingInput.value = "";
+      updateCalc();
+    }
+    document.querySelectorAll('input[name="earning_model"], input[name="entity_type"]').forEach((input) => input.addEventListener("change", syncSignupChoices));
+    syncSignupChoices();
 
     document.getElementById("treuForm").addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -679,12 +833,17 @@
       submit.disabled = true;
       const payload = {
         company_name: document.getElementById("company_name").value.trim(),
+        entity_type: (document.querySelector('input[name="entity_type"]:checked') || {}).value || "business",
+        custom_entity_type: document.getElementById("custom_entity_type").value.trim(),
         email: document.getElementById("email").value.trim(),
         phone: document.getElementById("phone").value.trim(),
         sector: document.getElementById("sector").value,
         professions: document.getElementById("professions").value.trim(),
         receive_requests: document.getElementById("receive_requests").checked,
         earning_model: (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription",
+        requested_billing_method: (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription",
+        billing_interval: (document.querySelector('input[name="billing_interval"]:checked') || {}).value || "monthly",
+        custom_billing_offer: document.getElementById("custom_billing_offer").value.trim(),
         city: document.getElementById("city").value.trim(),
         postal_code: document.getElementById("postal_code").value.trim(),
         referred_by: document.getElementById("referred_by").value.trim(),
@@ -693,7 +852,9 @@
         language: lang,
         lead_id: (params.get("lead_id") || "").trim()
       };
-      if (!payload.company_name || !payload.email || !payload.phone || !payload.sector || (!payload.city && !payload.postal_code) || !payload.consent) {
+      if (!payload.company_name || !payload.email || !payload.phone || !payload.sector || (!payload.city && !payload.postal_code) || !payload.consent ||
+          (payload.entity_type === "other" && !payload.custom_entity_type) ||
+          (payload.requested_billing_method === "custom" && !payload.custom_billing_offer)) {
         errorBox.textContent = I18N[lang].missing;
         errorBox.style.display = "block";
         submit.disabled = false;
@@ -724,7 +885,40 @@
           document.getElementById("referralCode").textContent = data.referral_code;
           document.getElementById("referralUrl").textContent = data.referral_url;
           document.getElementById("referralUrl").href = data.referral_url;
-          if (data.payment_link) document.getElementById("stripeLink").href = data.payment_link;
+          const paymentWrap = document.querySelector("#successWrap .pay");
+          const stripeLink = document.getElementById("stripeLink");
+          const qrLink = paymentWrap.querySelector(".secondary");
+          const paymentUnavailable = document.getElementById("paymentUnavailable");
+          if (data.billing_review_required) {
+            document.getElementById("successLead").textContent = I18N[lang].billingReviewSuccess;
+            paymentWrap.hidden = true;
+          } else if (data.earning_model === "commission") {
+            document.getElementById("successLead").textContent = I18N[lang].commissionSuccess;
+            paymentWrap.hidden = true;
+          } else if (data.payment_link) {
+            stripeLink.href = data.payment_link;
+            stripeLink.hidden = false;
+            paymentUnavailable.hidden = true;
+            const price = data.payment_price;
+            if (price && Number.isFinite(Number(price.amount)) && price.currency) {
+              const formatted = new Intl.NumberFormat(lang, {
+                style: "currency",
+                currency: price.currency
+              }).format(Number(price.amount));
+              const period = price.interval === "yearly"
+                ? ({ de: " / Jahr", fr: " / an", it: " / anno", en: " / year" }[lang] || " / year")
+                : ({ de: " / Monat", fr: " / mois", it: " / mese", en: " / month" }[lang] || " / month");
+              stripeLink.textContent = I18N[lang].payStripe
+                .replace(/(?:29|14(?:[.,]90)?|7(?:[.,]90)?)\s*(?:CHF|EUR|USD)/i, formatted + period)
+                .replace(/\s*\/\s*TWINT/i, price.currency === "CHF" ? " / TWINT" : "");
+            }
+            if (qrLink) qrLink.hidden = data.country !== "CH";
+          } else {
+            stripeLink.hidden = true;
+            if (qrLink) qrLink.hidden = true;
+            paymentUnavailable.hidden = false;
+            paymentUnavailable.textContent = I18N[lang].paymentUnavailable;
+          }
           if (data.lead_claimed && data.lead_request) {
             const lead = data.lead_request;
             const box = document.createElement("div");

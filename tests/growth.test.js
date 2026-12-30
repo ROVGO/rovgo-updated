@@ -231,8 +231,8 @@ describe('provider registration', () => {
     assert.match(body.referral_code, /^RVG[A-F0-9]+$/);
     assert.equal(body.referral_url, `https://rovgo.ch/partner-werden?ref=${body.referral_code}`);
     assert.equal(body.subscription_status, 'free');
-    assert.match(body.payment_link, /buy\.stripe\.com\/00w7sKdmP117eaB5HJ9R601/);
-    assert.match(body.payment_link, /client_reference_id=rovgo/);
+    assert.equal(body.payment_link, '');
+    assert.equal(body.payment_error, 'stripe_not_configured');
     assert.equal(body.qr_bill.iban, 'CH11 8080 8006 7340 0966 3');
     assert.equal(body.referred, true);
 
@@ -263,6 +263,260 @@ describe('provider registration', () => {
     assert.equal(referral.status, 'pending');
     assert.equal(Number(referral.rewarded), 0);
     resetSchemaCache(env.DB);
+  });
+
+  it('uses the country-tier EUR price and never substitutes a CHF Payment Link', async () => {
+    const env = createEnv();
+    await ensureSchema(env.DB);
+
+    const response = await registerPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration({
+        company_name: 'Milano Service SRL',
+        email: 'milano@example.com',
+        city: 'Milano',
+        postal_code: '20100',
+        country: 'IT'
+      }))
+    });
+    const body = await response.json();
+
+    assert.equal(response.status, 201);
+    assert.equal(body.payment_price.amount, 14.90);
+    assert.equal(body.payment_price.currency, 'EUR');
+    assert.equal(body.payment_price.interval, 'monthly');
+    assert.equal(body.payment_link, '');
+  });
+
+  it('creates an exact EUR 14.90 monthly Stripe Checkout for an Italian business', async () => {
+    const env = createEnv({ STRIPE_SECRET_KEY: 'sk_test_rovgo_country_pricing' });
+    await ensureSchema(env.DB);
+    let stripeRequest = null;
+    globalThis.fetch = async (url, options = {}) => {
+      if (String(url).includes('api.stripe.com/v1/checkout/sessions')) {
+        stripeRequest = { url: String(url), options };
+        return new Response(JSON.stringify({
+          id: 'cs_test_country',
+          url: 'https://checkout.stripe.com/c/pay/cs_test_country'
+        }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+      return originalFetch(url, options);
+    };
+
+    const response = await registerPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration({
+        company_name: 'Milano Service SRL',
+        email: 'milano-checkout@example.com',
+        city: 'Milano',
+        postal_code: '20100',
+        country: 'IT'
+      }))
+    });
+    const body = await response.json();
+    const params = new URLSearchParams(stripeRequest.options.body);
+
+    assert.equal(response.status, 201);
+    assert.equal(params.get('mode'), 'subscription');
+    assert.equal(params.get('line_items[0][price_data][currency]'), 'eur');
+    assert.equal(params.get('line_items[0][price_data][unit_amount]'), '1490');
+    assert.equal(params.get('line_items[0][price_data][recurring][interval]'), 'month');
+    assert.equal(body.payment_link, 'https://checkout.stripe.com/c/pay/cs_test_country');
+  });
+
+  it('uses the private regional price for a human account', async () => {
+    const env = createEnv({ STRIPE_SECRET_KEY: 'test-stripe-key' });
+    let params;
+    globalThis.fetch = async (url, options = {}) => {
+      if (String(url).includes('api.stripe.com/v1/checkout/sessions')) {
+        params = new URLSearchParams(options.body);
+        return Response.json({ url: 'https://checkout.stripe.com/c/pay/cs_private' });
+      }
+      return originalFetch(url, options);
+    };
+    const response = await registerPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration({
+        country: 'IT',
+        entity_type: 'human'
+      }))
+    });
+    const body = await response.json();
+    assert.equal(response.status, 201);
+    assert.equal(body.payment_price.amount, 7.9);
+    assert.equal(params.get('line_items[0][price_data][unit_amount]'), '790');
+    assert.equal(params.get('subscription_data[metadata][account_type]'), 'private');
+    assert.equal(env.DB.sqlite.prepare('SELECT entity_type, locked_price FROM partners WHERE email = ?')
+      .get('new.partner@example.com').locked_price, 7.9);
+  });
+
+  it('uses the locked configured price for both the registration and Stripe checkout', async () => {
+    const env = createEnv({ STRIPE_SECRET_KEY: 'test-stripe-key', PRICE_TIER_1_CHF: '31' });
+    let params;
+    globalThis.fetch = async (url, options = {}) => {
+      if (String(url).includes('api.stripe.com/v1/checkout/sessions')) {
+        params = new URLSearchParams(options.body);
+        return Response.json({ url: 'https://checkout.stripe.com/c/pay/cs_configured' });
+      }
+      return originalFetch(url, options);
+    };
+    const response = await registerPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration())
+    });
+    const body = await response.json();
+    assert.equal(body.payment_price.amount, 31);
+    assert.equal(body.payment_price.currency, 'CHF');
+    assert.equal(params.get('line_items[0][price_data][unit_amount]'), '3100');
+    assert.equal(params.get('subscription_data[metadata][subscription_amount_minor]'), '3100');
+    assert.equal(env.DB.sqlite.prepare('SELECT locked_price FROM partners WHERE email = ?')
+      .get('new.partner@example.com').locked_price, 31);
+  });
+
+  it('creates and stores a yearly regional subscription when selected', async () => {
+    const env = createEnv({ STRIPE_SECRET_KEY: 'test-stripe-key' });
+    let params;
+    globalThis.fetch = async (url, options = {}) => {
+      if (String(url).includes('api.stripe.com/v1/checkout/sessions')) {
+        params = new URLSearchParams(options.body);
+        return Response.json({ url: 'https://checkout.stripe.com/c/pay/cs_yearly' });
+      }
+      return originalFetch(url, options);
+    };
+    const response = await registerPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration({
+        country: 'IT',
+        billing_interval: 'yearly'
+      }))
+    });
+    const body = await response.json();
+    assert.equal(response.status, 201);
+    assert.equal(body.payment_price.amount, 129);
+    assert.equal(body.payment_price.currency, 'EUR');
+    assert.equal(body.payment_price.interval, 'yearly');
+    assert.equal(params.get('line_items[0][price_data][recurring][interval]'), 'year');
+    assert.equal(params.get('subscription_data[metadata][subscription_interval]'), 'yearly');
+    assert.equal(env.DB.sqlite.prepare('SELECT billing_interval, locked_price FROM partners WHERE email = ?')
+      .get('new.partner@example.com').billing_interval, 'yearly');
+  });
+
+  it('emails admin when a custom billing offer is submitted and never charges before review', async () => {
+    const env = createEnv({ BREVO_API_KEY: 'test-brevo-key' });
+    const pending = [];
+    let brevoPayload;
+    const priorFetch = globalThis.fetch;
+    globalThis.fetch = async (url, options = {}) => {
+      if (String(url).includes('api.brevo.com/v3/smtp/email')) {
+        brevoPayload = JSON.parse(options.body);
+        return Response.json({ messageId: 'billing-review-test' }, { status: 201 });
+      }
+      return priorFetch(url, options);
+    };
+    const response = await registerPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration({
+        email: 'custom-billing@example.com',
+        entity_type: 'other',
+        custom_entity_type: 'Autonomous task agent',
+        requested_billing_method: 'custom',
+        custom_billing_offer: '<img src=x> per completed task'
+      })),
+      waitUntil(promise) {
+        pending.push(promise);
+      }
+    });
+    await Promise.all(pending);
+    const body = await response.json();
+    assert.equal(response.status, 201);
+    assert.equal(body.billing_review_required, true);
+    assert.equal(body.payment_link, '');
+    assert.equal(Object.hasOwn(body, 'admin_notification'), false);
+    assert.equal(brevoPayload.to[0].email, 'info@rovgo.ch');
+    assert.match(brevoPayload.textContent, /<img src=x> per completed task/);
+    assert.match(brevoPayload.htmlContent, /&lt;img src=x&gt; per completed task/);
+  });
+
+  it('does not return a subscription payment link for commission registrations', async () => {
+    const env = createEnv();
+    const response = await registerPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration({
+        earning_model: 'commission'
+      }))
+    });
+    const body = await response.json();
+    assert.equal(body.earning_model, 'commission');
+    assert.equal(body.payment_link, '');
+    assert.equal(body.payment_price, null);
+  });
+
+  it('preserves the selected country rather than overriding it with the visitor location', async () => {
+    const env = createEnv();
+    const request = jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration({
+      country: 'IT'
+    }));
+    request.cf = { country: 'CH' };
+    const response = await registerPost({ env, request });
+    const body = await response.json();
+    assert.equal(body.country, 'IT');
+    assert.equal(body.payment_price.currency, 'EUR');
+  });
+
+  it('activates a regional subscription only after a matching paid invoice', async () => {
+    const env = createEnv();
+    const metadata = {
+      rovgo_kind: 'subscription',
+      subscription_plan_id: 'TIER_2_EU_GULF_US',
+      subscription_amount_minor: '1490',
+      subscription_currency: 'EUR',
+      country: 'IT',
+      email: 'invoice@example.com'
+    };
+    const checkout = await processStripeEvent(env, {
+      id: 'evt_regional_checkout',
+      type: 'checkout.session.completed',
+      data: { object: { id: 'cs_regional', payment_status: 'unpaid', metadata } }
+    });
+    assert.equal(checkout.awaiting_invoice, true);
+    assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM partners').get().n, 0);
+
+    const invoice = {
+      id: 'in_regional_1',
+      status: 'paid',
+      amount_paid: 1490,
+      currency: 'eur',
+      customer: 'cus_regional',
+      customer_email: 'other@example.com',
+      subscription_details: { metadata }
+    };
+    const bad = await processStripeEvent(env, {
+      id: 'evt_regional_bad', type: 'invoice.paid',
+      data: { object: { ...invoice, amount_paid: 100 } }
+    });
+    assert.equal(bad.ok, false);
+    assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM partners').get().n, 0);
+
+    const paid = await processStripeEvent(env, {
+      id: 'evt_regional_paid', type: 'invoice.paid', data: { object: invoice }
+    });
+    assert.equal(paid.activated, true);
+    const partner = env.DB.sqlite.prepare('SELECT status, tier FROM partners WHERE email = ?')
+      .get('invoice@example.com');
+    assert.equal(partner.status, 'active');
+    assert.equal(partner.tier, 'partner-pro');
+    assert.equal(env.DB.sqlite.prepare('SELECT COUNT(*) AS n FROM partners WHERE email = ?')
+      .get('other@example.com').n, 0);
+
+    const renewal = await processStripeEvent(env, {
+      id: 'evt_regional_renewal', type: 'invoice.paid',
+      data: { object: { ...invoice, id: 'in_regional_2', parent: { subscription_details: { metadata } }, subscription_details: undefined } }
+    });
+    assert.equal(renewal.activated, true);
+    assert.equal(env.DB.sqlite.prepare("SELECT COUNT(*) AS n FROM payments WHERE status = 'paid'").get().n, 2);
   });
 
   it('returns validation errors for incomplete or unsanitary input', async () => {

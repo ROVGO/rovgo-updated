@@ -663,10 +663,12 @@
       return fallbackPricingForCountry(countryIso);
     }
 
-    function stripeKeyForTierId(tierId) {
-      if (tierId === "TIER_2_EU_GULF_US") return "tier2_14chf";
-      if (tierId === "TIER_3_EMERGING" || tierId === "TIER_4_DEVELOPING_DEFAULT") return "tier3_7chf";
-      return "tier1_29chf";
+    function stripeKeyForPrice(price, currency) {
+      if (currency !== "CHF") return "";
+      if (Number(price) === 29) return "tier1_29chf";
+      if (Number(price) === 14) return "tier2_14chf";
+      if (Number(price) === 7) return "tier3_7chf";
+      return "";
     }
 
     function selectedPlan(pricing) {
@@ -683,7 +685,7 @@
       const pricing = getCountryPricing(countryIso);
       const plan = selectedPlan(pricing);
       return {
-        key: stripeKeyForTierId(pricing.tierId),
+        key: stripeKeyForPrice(plan.monthly, pricing.currency),
         price: plan.monthly,
         yearly: plan.yearly,
         currency: pricing.currency,
@@ -691,6 +693,39 @@
         tierId: pricing.tierId,
         pricing: pricing
       };
+    }
+
+    const billingPeriodLabels = {
+      de: { month: "Monat", year: "Jahr gesamt" },
+      en: { month: "month", year: "year total" },
+      ar: { month: "شهريًا", year: "إجمالي السنة" },
+      fr: { month: "mois", year: "année au total" },
+      it: { month: "mese", year: "anno totale" },
+      es: { month: "mes", year: "año total" },
+      pt: { month: "mês", year: "ano total" },
+      tr: { month: "ay", year: "yıl toplamı" },
+      nl: { month: "maand", year: "jaar totaal" },
+      pl: { month: "miesiąc", year: "rok łącznie" },
+      ru: { month: "месяц", year: "год всего" },
+      uk: { month: "місяць", year: "рік загалом" },
+      zh: { month: "月", year: "年总计" },
+      ja: { month: "月", year: "年合計" },
+      ko: { month: "월", year: "연간 합계" },
+      hi: { month: "महीना", year: "वर्ष कुल" },
+      sv: { month: "månad", year: "år totalt" },
+      el: { month: "μήνα", year: "έτος συνολικά" },
+      sq: { month: "muaj", year: "vit gjithsej" },
+      id: { month: "bulan", year: "tahun total" }
+    };
+
+    function formatGeoPrice(price, yearly, currency) {
+      const label = tget("geoPriceMonth");
+      const safeLabel = label && label !== "geoPriceMonth" ? label.replace("{price}", String(price)) : "";
+      if (!currency) return (safeLabel ? safeLabel + " " : "") + String(price);
+      const periods = billingPeriodLabels[currentLang] || billingPeriodLabels.en;
+      return (safeLabel ? safeLabel + " " : "")
+        + formatMoney(price, currency) + " / " + periods.month
+        + " · " + formatMoney(yearly, currency) + " / " + periods.year;
     }
 
     function formatGeoPriceLegacy(price, yearly, currency) {
@@ -729,11 +764,11 @@
       const links = ROVGO_CONFIG.stripeLinks || {};
       const specific = String((tier && links[tier.key]) || "").trim();
       if (specific) return withRovgoCheckoutRef(specific);
-      return withRovgoCheckoutRef(String(ROVGO_CONFIG.stripePaymentLink || "").trim());
+      return "";
     }
 
-    function geoMailto(price) {
-      return "mailto:info@rovgo.ch?subject=ROVGO%20Partner%20Pro%20(" + price + "%20CHF)";
+    function geoMailto(price, currency) {
+      return "mailto:info@rovgo.ch?subject=ROVGO%20Partner%20Pro%20(" + encodeURIComponent(price + " " + currency) + ")";
     }
 
     function currentFormCountryIso() {
@@ -748,7 +783,7 @@
       const tier = tiers[tierId] || FALLBACK_PRICING_TIERS.TIER_1_CH;
       const plan = paymentAccountType === "business" ? tier.business : tier.private;
       return {
-        key: stripeKeyForTierId(tierId),
+        key: stripeKeyForPrice(plan.monthly, tier.currency),
         price: plan.monthly,
         yearly: plan.yearly,
         currency: tier.currency,
@@ -826,6 +861,10 @@
       const wrapLabel = document.querySelector('label[for="paymentCountrySelect"]');
       const countrySelect = document.getElementById("paymentCountrySelect");
       if (wrapLabel && label && label !== "paymentTierLabel") wrapLabel.textContent = label;
+      if (select) {
+        select.value = tier.tierId || "TIER_1_CH";
+        if (label && label !== "paymentTierLabel") select.setAttribute("aria-label", label);
+      }
       if (countrySelect && label && label !== "paymentTierLabel") countrySelect.setAttribute("aria-label", label);
       fillPaymentCountrySelect();
       if (countrySelect) countrySelect.value = activePricingCountryIso || currentFormCountryIso() || "CH";
@@ -860,10 +899,17 @@
       const contactEl = document.getElementById("paymentModalContactLine") || document.querySelector('#paymentModal [data-i18n="paymentModalContact"]');
       if (contactEl) contactEl.textContent = tget("paymentModalContact");
       if (payLink) {
-        payLink.href = "#partner";
-        payLink.removeAttribute("target");
-        payLink.removeAttribute("rel");
-        payLink.textContent = tget("paymentCtaSignup") || tget("partner");
+        if (liveCheckout) {
+          payLink.href = checkout;
+          payLink.target = "_blank";
+          payLink.rel = "noopener noreferrer";
+          payLink.textContent = tget("paymentCtaLive");
+        } else {
+          payLink.href = "#partner";
+          payLink.removeAttribute("target");
+          payLink.removeAttribute("rel");
+          payLink.textContent = tget("paymentCtaSignup") || tget("partner");
+        }
       }
       const upsellPrice = document.getElementById("upsellGeoPrice");
       if (upsellPrice && lastUpsellCountryIso) {
@@ -1115,20 +1161,29 @@
       const box = document.getElementById("companyFields");
       if (!select || !box) return;
       const isCompany = select.value === "company";
+      const customTypeBlock = document.getElementById("customEntityTypeBlock");
+      const customTypeInput = document.getElementById("customEntityTypeInput");
+      if (customTypeBlock) customTypeBlock.hidden = select.value !== "other";
+      if (customTypeInput) {
+        customTypeInput.required = select.value === "other";
+        if (select.value !== "other") customTypeInput.value = "";
+      }
       box.classList.toggle("open", isCompany);
       box.querySelectorAll("input").forEach(function(input) {
         input.disabled = !isCompany;
         if (!isCompany) input.value = "";
       });
       document.querySelectorAll(".account-toggle-btn").forEach(function(btn) {
-        btn.classList.toggle("is-active", btn.getAttribute("data-account") === select.value);
+        const active = btn.getAttribute("data-account") === select.value;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
       });
     }
 
     function setAccountType(value) {
       const select = document.getElementById("accountTypeSelect");
       if (!select) return;
-      select.value = value === "company" || value === "private" ? value : "";
+      select.value = ["company", "private", "ai_agent", "other"].indexOf(value) !== -1 ? value : "";
       select.dispatchEvent(new Event("change", { bubbles: true }));
       syncCompanyFields();
     }
@@ -1141,6 +1196,24 @@
       });
       syncCompanyFields();
     }
+
+    function syncBillingChoice() {
+      const model = (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription";
+      const intervalBlock = document.getElementById("billingIntervalBlock");
+      const customBlock = document.getElementById("customBillingOfferBlock");
+      const customInput = document.getElementById("customBillingOfferInput");
+      if (intervalBlock) intervalBlock.hidden = model !== "subscription";
+      if (customBlock) customBlock.hidden = model !== "custom";
+      if (customInput) {
+        customInput.required = model === "custom";
+        if (model !== "custom") customInput.value = "";
+      }
+    }
+
+    document.querySelectorAll('input[name="earning_model"]').forEach(function(input) {
+      input.addEventListener("change", syncBillingChoice);
+    });
+    syncBillingChoice();
 
     function applyLang(lang) {
       currentLang = lang;
@@ -1883,6 +1956,10 @@
         phone: combinePhone(form),
         contactMethod: (form.querySelector('input[name="contact"]:checked') || {}).value || "email",
         accountType: (form.querySelector('[name="accountType"]') || {}).value || "",
+        customEntityType: (form.querySelector('[name="custom_entity_type"]') || {}).value || "",
+        billingMethod: (form.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription",
+        billingInterval: (form.querySelector('input[name="billing_interval"]:checked') || {}).value || "monthly",
+        customBillingOffer: (form.querySelector('[name="custom_billing_offer"]') || {}).value || "",
         companyName: (form.querySelector('[name="companyName"]') || {}).value || "",
         uid: (form.querySelector('[name="uid"]') || {}).value || "",
         sector: (form.querySelector('[name="sector"]') || {}).value || "",
@@ -2286,7 +2363,12 @@
           country: order.countryIso || "CH",
           language: currentLang || "de",
           referred_by: order.referredBy || "",
-          earning_model: ((form.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription"),
+          earning_model: order.billingMethod === "commission" ? "commission" : "subscription",
+          requested_billing_method: order.billingMethod,
+          billing_interval: order.billingInterval,
+          entity_type: ({ private: "human", company: "business", ai_agent: "ai_agent", other: "other" })[accountType] || "business",
+          custom_entity_type: order.customEntityType,
+          custom_billing_offer: order.customBillingOffer,
           receive_requests: true,
           consent: Boolean((form.querySelector('[name="consent"]') || {}).checked),
           website: ((form.querySelector('[name="honeypot"]') || {}).value || "")
@@ -2305,11 +2387,13 @@
           }
           return false;
         }
-        confirmEl.innerHTML = "<strong>" + tget("confirmTitle") + "</strong><br><br>" + (tget("signupSuccess") || "");
+        const reviewRequired = Boolean(data && data.billing_review_required);
+        confirmEl.innerHTML = "<strong>" + tget("confirmTitle") + "</strong><br><br>"
+          + (reviewRequired ? tget("billingReviewSuccess") : (tget("signupSuccess") || ""));
         if (data && data.created && data.referral_code) {
           confirmEl.innerHTML += "<br><br><strong>" + escapeHtml(data.referral_code) + "</strong>";
         }
-        if (data && data.created && payload.earning_model === "subscription" && data.payment_link) {
+        if (!reviewRequired && data && data.created && payload.requested_billing_method === "subscription" && data.payment_link) {
           const pay = document.createElement("a");
           pay.className = "btn-submit btn-primary";
           pay.href = data.payment_link;
@@ -2324,6 +2408,7 @@
         populateCountryAndDial();
         syncDialFromCountry();
         syncCompanyFields();
+        syncBillingChoice();
         syncTriCard();
         return true;
       } catch (err) {

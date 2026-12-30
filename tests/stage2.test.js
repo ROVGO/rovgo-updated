@@ -668,7 +668,7 @@ describe('live site preservation', () => {
     const locCount = (sitemapCore.match(/<loc>/g) || []).length + (sitemapCities.match(/<loc>/g) || []).length;
     assert.equal((sitemapCities.match(/<loc>/g) || []).length, 432);
     assert.equal(sitemapCore.includes('https://rovgo.ch/partner-werden'), true);
-    assert.equal(locCount, 441);
+    assert.equal(locCount, 442);
     assert.equal(readFileSync(join(ROOT, 'sitemap-core.xml'), 'utf8'), readFileSync(join(ROOT, 'public/sitemap-core.xml'), 'utf8'));
     assert.equal(readFileSync(join(ROOT, 'partner-werden.html'), 'utf8'), readFileSync(join(ROOT, 'public/partner-werden.html'), 'utf8'));
 

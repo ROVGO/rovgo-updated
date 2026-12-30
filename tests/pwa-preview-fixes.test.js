@@ -37,18 +37,43 @@ describe('PWA preview fixes', () => {
     assert.equal(css, read('public/rovgo-ds.css'));
     assert.match(css, /\.tri-tagline-zero \{ white-space: normal; \}/);
     assert.match(index, /class="tri-tagline-red tri-tagline-zero"/);
-    assert.match(css, /#headerSignupCta \{ display: none !important; \}/);
+    assert.match(css, /#headerSignupCta/);
+    assert.match(css, /\.header-actions \.rovgo-app-link/);
     assert.match(css, /\.rovgo-mark \{/);
     assert.match(css, /\.rovgo-mark-suffix \{ margin-inline-start: 0\.28em; \}/);
-    assert.match(index, /id="headerSignupCta"/);
+    assert.match(index, /href="#partner" class="btn-partner js-partner-cta" id="headerSignupCta" data-i18n="partner">Partner werden</);
+    assert.match(index, /href="\/app" class="rovgo-app-link rovgo-app-install" id="rovgoAppInstallHeader"/);
+    assert.match(index, /href="\/app" class="rovgo-app-link rovgo-app-install" id="rovgoAppInstallFooter"/);
+    assert.match(read('sitemap-core.xml'), /<loc>https:\/\/rovgo\.ch\/app<\/loc>/);
+    assert.equal(read('sitemap-core.xml'), read('public/sitemap-core.xml'));
+    assert.match(index, /href="\/app" class="rovgo-app-link rovgo-app-install" id="rovgoAppInstallHeader"/);
+    assert.match(index, /href="\/app" class="rovgo-app-link rovgo-app-install" id="rovgoAppInstallFooter"/);
     assert.match(index, /id="rovgoIosSheetTitle"><span class="rovgo-mark" data-suffix="App"/);
-    assert.match(index, /class="logo rovgo-brand header-logo"[^>]*>ROVGO<span class="rovgo-square"><\/span>/);
+    assert.match(index, /class="logo header-logo app-official-logo"[^>]*>[\s\S]*\/icons\/rovgo-logo\.svg/);
     assert.match(read('app.html'), /<h1><span class="rovgo-mark" data-suffix="App"/);
     assert.match(read('offline.html'), /class="rovgo-mark" data-suffix="App"/);
     assert.equal(read('app.html'), read('public/app.html'));
     assert.equal(read('offline.html'), read('public/offline.html'));
     assert.equal(read('rovgo-homepage.js'), read('public/rovgo-homepage.js'));
     assert.equal(read('rovgo-app-page.js'), read('public/rovgo-app-page.js'));
+  });
+
+  it('centers primary headings and action groups without breaking page mirrors', () => {
+    const css = read('rovgo-ds.css');
+    const partner = read('partner-werden.html');
+    assert.equal(css, read('public/rovgo-ds.css'));
+    assert.match(css, /main h1,[\s\S]*?main h2,[\s\S]*?main h3,[\s\S]*?text-align: center;/);
+    assert.match(css, /\.form-actions,[\s\S]*?\.modal-actions,[\s\S]*?justify-content: center;/);
+    assert.match(css, /:focus-visible[\s\S]*?outline: 3px solid/);
+    assert.match(css, /\.header-actions \.rovgo-app-link,[\s\S]*?white-space: normal;/);
+    assert.match(css, /Responsive polish across phone, tablet, laptop and desktop/);
+    assert.match(css, /@media \(max-width: 768px\)[\s\S]*?\.header-inner \{ flex-wrap: wrap;/);
+    assert.match(css, /@media \(max-width: 640px\)[\s\S]*?\.main-search \{ width: 100%;/);
+    assert.match(css, /@media \(max-width: 390px\)[\s\S]*?\.mobile-sticky/);
+    assert.match(partner, /\.hero \{[^}]*text-align: center;/);
+    assert.match(partner, /button\.submit \{[^}]*margin: 16px auto 0;/);
+    assert.match(partner, /\.pay \{[^}]*justify-content: center;/);
+    assert.equal(partner, read('public/partner-werden.html'));
   });
 
   it('renders hero sentence periods as square red dots and a reusable heading accent', () => {
@@ -96,7 +121,7 @@ describe('PWA preview fixes', () => {
     assert.match(css, /accent-color: #E60000;/);
     assert.match(css, /\.prefer-row \{[\s\S]*grid-column: 1 \/ -1;/);
     assert.match(index, /<\/div>\s*<label class="prefer-row" id="preferEfzRow">/);
-    assert.match(index, /rovgo-ds\.css\?v=20261229x/);
+    assert.match(index, /rovgo-ds\.css\?v=20261230a/);
     assert.match(read('sw.js'), /rovgo-v31-pwa/);
     assert.match(read('rovgo-homepage.js'), /\[A-Z\]\[A-Za-z0-9\+\]/);
     assert.match(read('rovgo-homepage.js'), /rovgo-brand rovgo-brand-text/);

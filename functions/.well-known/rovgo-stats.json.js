@@ -1,5 +1,5 @@
 import { safeFirst } from '../_lib/db.js';
-import { FEATURED_LOCAL_PATHS, allLocalLandingPaths } from '../_lib/local-pages.js';
+import { allLocalLandingPaths } from '../_lib/local-pages.js';
 import { DEFAULT_CURRENCY, DEFAULT_TIER_PRICES, FOUNDER_OFFER, SERVICE_COUNTRY_TIERS } from '../_lib/pricing.js';
 import {
   LANGUAGES,
@@ -31,7 +31,7 @@ function catalogFacts() {
     sectors_count: SECTORS.length,
     languages_count: LANGUAGES.length,
     local_seo_pages_count: allLocalLandingPaths().length,
-    local_sitemap_pages_count: FEATURED_LOCAL_PATHS.length,
+    local_sitemap_pages_count: allLocalLandingPaths().length,
     pricing_chf: {
       tier1: DEFAULT_TIER_PRICES.tier1,
       tier2: DEFAULT_TIER_PRICES.tier2,

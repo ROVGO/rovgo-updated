@@ -17,7 +17,11 @@ import {
   safeRun
 } from './db.js';
 import { notifyActivatedPartnerIndexNow } from './indexnow.js';
-import { lockPriceForAccount, readPricingConfig } from './pricing.js';
+import {
+  SERVICE_COUNTRY_TIERS,
+  lockPriceForAccount,
+  readPricingConfig
+} from './pricing.js';
 import {
   STRIPE_PAYMENT_LINKS,
   SWISS_QR_BILL,
@@ -108,6 +112,71 @@ export function paymentLinkForAmount(amountChf) {
   if (amount === 14) return STRIPE_PAYMENT_LINKS[14];
   if (amount === 7) return STRIPE_PAYMENT_LINKS[7];
   return STRIPE_PAYMENT_LINKS[29];
+}
+
+export async function createProviderSubscriptionCheckout(env, input = {}, pricing) {
+  const secret = asTrimmedString(env && env.STRIPE_SECRET_KEY);
+  if (!secret) return { ok: false, error: 'stripe_not_configured' };
+
+  const email = sanitizeLimited(input.email, 254, '').toLowerCase();
+  if (!isValidEmail(email)) return { ok: false, error: 'invalid_email' };
+
+  if (!pricing || !pricing.tier_id || !pricing.currency) return { ok: false, error: 'invalid_price' };
+  const amount = Math.round(Number(pricing.amount) * 100);
+  if (!Number.isInteger(amount) || amount < 50) return { ok: false, error: 'invalid_price' };
+
+  const metadata = {
+    rovgo_kind: 'subscription',
+    subscription_plan_id: pricing.tier_id,
+    subscription_amount_minor: amount,
+    subscription_currency: pricing.currency,
+    subscription_interval: pricing.interval === 'yearly' ? 'yearly' : 'monthly',
+    country: pricing.country,
+    account_type: pricing.account_type,
+    email,
+    company_name: sanitizeLimited(input.company_name, 160, ''),
+    phone: sanitizeLimited(input.phone, 32, ''),
+    sector: sanitizeLimited(input.sector, 80, ''),
+    postal_code: sanitizeLimited(input.postal_code, 16, ''),
+    city: sanitizeLimited(input.city, 80, ''),
+    referred_by: looksLikeReferralCode(input.referred_by),
+    source_platform: 'rovgo'
+  };
+  const form = new URLSearchParams({
+    mode: 'subscription',
+    customer_email: email,
+    client_reference_id: email,
+    success_url: `https://rovgo.ch/partner-werden?checkout=success&lang=${encodeURIComponent(input.language || 'de')}`,
+    cancel_url: `https://rovgo.ch/partner-werden?checkout=cancelled&lang=${encodeURIComponent(input.language || 'de')}`,
+    'line_items[0][quantity]': '1',
+    'line_items[0][price_data][currency]': pricing.currency.toLowerCase(),
+    'line_items[0][price_data][unit_amount]': String(amount),
+    'line_items[0][price_data][recurring][interval]': pricing.interval === 'yearly' ? 'year' : 'month',
+    'line_items[0][price_data][product_data][name]': 'ROVGO Partner subscription'
+  });
+  for (const [key, value] of Object.entries(metadata)) {
+    if (!value) continue;
+    form.set(`metadata[${key}]`, String(value));
+    form.set(`subscription_data[metadata][${key}]`, String(value));
+  }
+
+  try {
+    const response = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${secret}`,
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: form.toString()
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || !payload.url) {
+      return { ok: false, error: 'stripe_checkout_failed', status: 502 };
+    }
+    return { ok: true, url: payload.url, pricing };
+  } catch {
+    return { ok: false, error: 'stripe_checkout_unavailable', status: 502 };
+  }
 }
 
 function slugify(value) {
@@ -883,7 +952,8 @@ function extractCheckoutDetails(object) {
     ? object.customer_details
     : {};
   const email = sanitizeLimited(
-    details.email || object.customer_email || object.receipt_email || metadata.email,
+    (metadata.rovgo_kind === 'subscription' && metadata.email) ||
+      details.email || object.customer_email || object.receipt_email || metadata.email,
     254,
     ''
   ).toLowerCase();
@@ -909,14 +979,41 @@ function extractCheckoutDetails(object) {
     session_id: sanitizeLimited(object.id, 120, ''),
     amount_chf: amount,
     currency: asTrimmedString(object.currency).toUpperCase() || 'CHF',
+    subscription_plan_id: sanitizeLimited(metadata.subscription_plan_id, 80, ''),
+    subscription_interval: metadata.subscription_interval === 'yearly' ? 'yearly' : 'monthly',
     payment_method: paymentMethodFromSession(object),
     source_platform: sourcePlatformFrom(object, metadata)
   };
 }
 
+function invoiceMetadata(object) {
+  const legacySubscriptionMetadata = object
+    && object.subscription_details
+    && object.subscription_details.metadata
+    && typeof object.subscription_details.metadata === 'object'
+    ? object.subscription_details.metadata
+    : {};
+  const subscriptionMetadata = object
+    && object.parent
+    && object.parent.subscription_details
+    && object.parent.subscription_details.metadata
+    && typeof object.parent.subscription_details.metadata === 'object'
+    ? object.parent.subscription_details.metadata
+    : {};
+  return {
+    ...legacySubscriptionMetadata,
+    ...subscriptionMetadata,
+    ...(object && object.metadata && typeof object.metadata === 'object' ? object.metadata : {})
+  };
+}
+
 function extractInvoiceDetails(object) {
-  const metadata = object && object.metadata && typeof object.metadata === 'object' ? object.metadata : {};
-  const email = sanitizeLimited(object.customer_email || metadata.email, 254, '').toLowerCase();
+  const metadata = invoiceMetadata(object);
+  const email = sanitizeLimited(
+    (metadata.rovgo_kind === 'subscription' && metadata.email) || object.customer_email || metadata.email,
+    254,
+    ''
+  ).toLowerCase();
   const name = sanitizeLimited(object.customer_name || metadata.name, 160, '');
   const amount = amountToChf(object.amount_paid != null ? object.amount_paid : object.amount_due, object.currency);
   return {
@@ -930,9 +1027,11 @@ function extractInvoiceDetails(object) {
     country: sanitizeLimited(metadata.country, 8, 'CH'),
     referred_by: looksLikeReferralCode(metadata.referred_by || metadata.referral_code),
     stripe_customer_id: sanitizeLimited(object.customer, 80, ''),
-    session_id: sanitizeLimited(object.subscription || object.id, 120, ''),
+    session_id: sanitizeLimited(object.id, 120, ''),
     amount_chf: amount,
     currency: asTrimmedString(object.currency).toUpperCase() || 'CHF',
+    subscription_plan_id: sanitizeLimited(metadata.subscription_plan_id, 80, ''),
+    subscription_interval: metadata.subscription_interval === 'yearly' ? 'yearly' : 'monthly',
     payment_method: 'Stripe',
     source_platform: sourcePlatformFrom(object, metadata)
   };
@@ -945,13 +1044,25 @@ async function handlePaidEvent(env, event, details) {
   }
 
   const priorSession = await findSuccessfulSessionPayment(env, details.session_id);
-  const tierInfo = await tierFromAmountForEnv(env, details.amount_chf);
+  const isRegionalSubscription = Boolean(details.subscription_plan_id)
+    && Object.values(SERVICE_COUNTRY_TIERS)
+      .some((tier) => tier.id === details.subscription_plan_id);
+  const tierInfo = isRegionalSubscription
+    ? {
+      tier: 'partner-pro',
+      amount: details.amount_chf,
+      label: `${details.amount_chf} ${details.currency || 'CHF'} / ${details.subscription_interval === 'yearly' ? 'Jahr' : 'Monat'}`
+    }
+    : await tierFromAmountForEnv(env, details.amount_chf);
   const activated = await upsertActivePartner(env, {
     ...details,
     amount_chf: tierInfo.amount,
     tier: tierInfo.tier
   });
 
+  if (!activated.ok || !activated.partner) {
+    return { ok: false, status: 500, error: 'partner activation failed' };
+  }
   const partner = activated.ok ? activated.partner : null;
   const inserted = await insertPayment(env, {
     stripe_event_id: event.id,
@@ -977,7 +1088,7 @@ async function handlePaidEvent(env, event, details) {
       date: new Date().toISOString().slice(0, 10),
       tier_label: tierInfo.label,
       amount_chf: tierInfo.amount,
-      currency: 'CHF',
+      currency: details.currency || 'CHF',
       payment_method: details.payment_method || 'Stripe'
     };
     try {
@@ -1044,7 +1155,16 @@ async function handleExpiredCheckout(env, event, session) {
   }
 
   const details = extractCheckoutDetails(session);
-  const tierInfo = await tierFromAmountForEnv(env, details.amount_chf);
+  const isRegionalSubscription = Boolean(details.subscription_plan_id)
+    && Object.values(SERVICE_COUNTRY_TIERS)
+      .some((tier) => tier.id === details.subscription_plan_id);
+  const tierInfo = isRegionalSubscription
+    ? {
+      tier: 'partner-pro',
+      amount: details.amount_chf,
+      label: `${details.amount_chf} ${details.currency || 'CHF'} / ${details.subscription_interval === 'yearly' ? 'Jahr' : 'Monat'}`
+    }
+    : await tierFromAmountForEnv(env, details.amount_chf);
   await insertPayment(env, {
     stripe_event_id: event.id,
     stripe_session_id: details.session_id,
@@ -1056,7 +1176,7 @@ async function handleExpiredCheckout(env, event, session) {
     source_platform: details.source_platform || 'rovgo'
   });
 
-  if (details.email) {
+  if (details.email && !isRegionalSubscription) {
     try {
       await sendCheckoutReminderEmail(env, {
         email: details.email,
@@ -1089,7 +1209,23 @@ export async function processStripeEvent(env, event) {
   const object = event && event.data && event.data.object ? event.data.object : {};
 
   if (type === 'checkout.session.completed' || type === 'invoice.paid') {
-    const metadata = object && object.metadata && typeof object.metadata === 'object' ? object.metadata : {};
+    const metadata = type === 'invoice.paid'
+      ? invoiceMetadata(object)
+      : (object && object.metadata && typeof object.metadata === 'object' ? object.metadata : {});
+    if (metadata.rovgo_kind === 'subscription') {
+      if (type === 'checkout.session.completed') {
+        return { ok: true, ignored: true, awaiting_invoice: true };
+      }
+      const expected = Number(metadata.subscription_amount_minor);
+      const expectedCurrency = asTrimmedString(metadata.subscription_currency).toUpperCase();
+      const knownPlan = Object.values(SERVICE_COUNTRY_TIERS)
+        .some((tier) => tier.id === metadata.subscription_plan_id);
+      if (!knownPlan || !Number.isInteger(expected) || expected <= 0 ||
+          object.status !== 'paid' || object.amount_paid !== expected ||
+          asTrimmedString(object.currency).toUpperCase() !== expectedCurrency) {
+        return { ok: false, status: 400, error: 'subscription invoice does not match checkout' };
+      }
+    }
     if (
       type === 'checkout.session.completed'
       && asTrimmedString(metadata.rovgo_kind) === 'commission'

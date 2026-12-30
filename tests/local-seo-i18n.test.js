@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 
 import {
   EXISTING_FEATURED_LOCAL_PATHS,
-  FEATURED_LOCAL_PATHS,
+  allLocalLandingPaths,
   LOCAL_CITIES_FR,
   LOCAL_CITIES_IT,
   LOCAL_SERVICES_FR,
@@ -133,7 +133,7 @@ describe('multilingual local SEO pages', () => {
     }
   });
 
-  it('lists every DE, FR, and IT local SEO URL in sitemap-local.xml without duplicates', async () => {
+  it('lists every generated DE, FR, and IT local SEO URL in sitemap-local.xml without duplicates', async () => {
     const pending = [];
     const response = await sitemapLocalGet({
       env: createEnv(),
@@ -148,10 +148,13 @@ describe('multilingual local SEO pages', () => {
     assert.match(xml, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
 
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-    assert.equal(locs.length, FEATURED_LOCAL_PATHS.length);
+    assert.equal(locs.length, allLocalLandingPaths().length);
     assert.equal(new Set(locs).size, locs.length);
-    assert.equal(FEATURED_LOCAL_PATHS.length, 111);
+    assert.equal(allLocalLandingPaths().length, 582);
 
+    for (const path of allLocalLandingPaths()) {
+      assert.equal(locs.includes(`https://rovgo.ch${path}`), true, path);
+    }
     for (const path of EXISTING_FEATURED_LOCAL_PATHS) {
       assert.equal(locs.includes(`https://rovgo.ch${path}`), true, path);
     }
@@ -172,7 +175,7 @@ describe('multilingual local SEO pages', () => {
     }
     assert.match(xml, /<changefreq>weekly<\/changefreq>/);
     assert.match(xml, /<priority>0.8<\/priority>/);
-    assert.equal((xml.match(/<url>/g) || []).length, FEATURED_LOCAL_PATHS.length);
+    assert.equal((xml.match(/<url>/g) || []).length, allLocalLandingPaths().length);
   });
 
   it('does not treat unknown slugs as local SEO pages', async () => {

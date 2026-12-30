@@ -86,6 +86,30 @@ export function normalizeCountryIso(value) {
   return iso || 'CH';
 }
 
+export function subscriptionPriceForCountry(country, accountType = 'business', interval = 'monthly') {
+  const iso = normalizeCountryIso(country);
+  const serviceTier = Object.values(SERVICE_COUNTRY_TIERS).find((tier) => (
+    tier.countries.includes(iso)
+  )) || SERVICE_COUNTRY_TIERS.TIER_4_DEVELOPING_DEFAULT;
+  const account = accountType === 'private' ? 'private' : 'business';
+  const billingInterval = interval === 'yearly' ? 'yearly' : 'monthly';
+  return {
+    tier_id: serviceTier.id,
+    country: iso,
+    account_type: account,
+    interval: billingInterval,
+    amount: serviceTier[account][billingInterval],
+    currency: serviceTier.currency
+  };
+}
+
+export async function providerSubscriptionPrice(env, country, interval = 'monthly', accountType = 'business') {
+  const pricing = subscriptionPriceForCountry(country, accountType, interval);
+  if (pricing.account_type !== 'business' || pricing.tier_id !== 'TIER_1_CH' || pricing.interval === 'yearly') return pricing;
+  const config = await readPricingConfig(env);
+  return { ...pricing, amount: config.prices.tier1, currency: 'CHF' };
+}
+
 export function tierKeyForCountry(country) {
   const iso = normalizeCountryIso(country);
   if (TIER1_SET.has(iso)) return 'tier1';
