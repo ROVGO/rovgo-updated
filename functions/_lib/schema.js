@@ -4,7 +4,7 @@
 // schema_meta.schema_version is written only after a successful migration so
 // older live databases never skip needed column additions.
 
-export const SCHEMA_VERSION = '14';
+export const SCHEMA_VERSION = '15';
 
 export const SCHEMA_META_DDL = `CREATE TABLE IF NOT EXISTS schema_meta (
   key TEXT PRIMARY KEY,
@@ -187,6 +187,13 @@ export const CREATE_TABLE_STATEMENTS = [
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE(referrer_partner_id, reward_index),
   FOREIGN KEY (referrer_partner_id) REFERENCES partners(id)
+)`,
+  `CREATE TABLE IF NOT EXISTS stripe_free_credits (
+  reward_key TEXT PRIMARY KEY,
+  partner_id INTEGER NOT NULL,
+  days INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
 )`,
   `CREATE TABLE IF NOT EXISTS rate_limits (
   key TEXT PRIMARY KEY,

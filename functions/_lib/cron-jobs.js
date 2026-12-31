@@ -5,6 +5,7 @@ import { partnerReviewStats } from './reviews.js';
 import { runSlowRequestEscalation } from './escalate.js';
 import { MATCHING_TIMER_TASK } from './matching-config.js';
 import { runMatchingTimers } from './matching-standard.js';
+import { runStripeFreeCredits } from './stripe-credits.js';
 import { CONTACT_EMAIL, SITE_ORIGIN, asTrimmedString, isValidEmail } from './platform.js';
 
 const ALL_TASKS = [
@@ -14,7 +15,8 @@ const ALL_TASKS = [
   'leads_nudge',
   'trial_reminder',
   'owner_weekly_digest',
-  'escalate_slow_requests'
+  'escalate_slow_requests',
+  'stripe_free_credits'
 ];
 const KNOWN_TASKS = ALL_TASKS.concat([MATCHING_TIMER_TASK]);
 const LAWFUL_BASES = new Set(['opt_in', 'existing_relationship']);
@@ -544,6 +546,9 @@ export async function runCronTasks(env, body = {}) {
   }
   if (requested.includes('owner_weekly_digest')) {
     output.tasks.owner_weekly_digest = await runOwnerWeeklyDigest(env, { dryRun, force: forceOwnerDigest });
+  }
+  if (requested.includes('stripe_free_credits')) {
+    output.tasks.stripe_free_credits = await runStripeFreeCredits(env, { dryRun });
   }
   if (requested.includes('escalate_slow_requests')) {
     output.tasks.escalate_slow_requests = await runSlowRequestEscalation(env, { dryRun });
