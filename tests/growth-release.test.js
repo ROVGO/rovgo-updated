@@ -15,6 +15,7 @@ import { onRequestPost as trackPost } from '../functions/api/v1/track.js';
 import { onRequestPost as cronPost } from '../functions/api/v1/cron/run.js';
 import { describeRequest, resetAiDescribeRateLimit } from '../functions/_lib/ai-describe.js';
 import { runSlowRequestEscalation } from '../functions/_lib/escalate.js';
+import { buildPartnerMatchEmail } from '../functions/_lib/brevo.js';
 import { createEnv } from './d1-mock.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,6 +34,24 @@ function jsonRequest(url, body, headers = {}) {
 }
 
 describe('batched growth release', () => {
+  it('does not disclose customer contact details or raw translations in pre-acceptance partner mail', () => {
+    const email = buildPartnerMatchEmail({
+      partner: { company_name: 'Service GmbH' },
+      request: {
+        tracking_id: '10001', sector: 'K', city: 'Bern',
+        customer_name: 'Private Customer', customer_email: 'private@example.com',
+        customer_phone: '+41 79 123 45 67'
+      },
+      acceptUrl: 'https://rovgo.ch/accept-token',
+      summary: 'Service request [email] [phone]',
+      translation: { translated: true, translatedText: 'private@example.com', originalText: 'private@example.com', sourceLang: 'en' }
+    });
+    for (const body of [email.text, email.html]) {
+      assert.doesNotMatch(body, /Private Customer|private@example\.com|\+41 79 123 45 67/);
+      assert.match(body, /Service request/);
+      assert.match(body, /https:\/\/rovgo\.ch\/accept-token/);
+    }
+  });
   it('keeps the official profession catalog aligned and rejects invented titles', () => {
     require('../efz-eba-data.js');
     const browser = globalThis.ROVGO_EFZ_EBA.PROFESSIONS.map((job) => job.title);
