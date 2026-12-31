@@ -436,6 +436,42 @@ describe('idempotent GOLD PARTNER reward', () => {
     resetSchemaCache(env.DB);
   });
 
+  it('moves the Stripe billing date once per reward and ignores the 0 invoice', async () => {
+    const env = createEnv();
+    env.STRIPE_SECRET_KEY = 'sk_test_x';
+    const referrer = await seedReferrer(env, 'RVGSTRIP');
+    env.DB.sqlite.prepare(`UPDATE partners SET stripe_customer_id = 'cus_ref' WHERE id = ?`).run(referrer.id);
+    const periodEnd = 1900000000;
+    const updates = [];
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (url, options = {}) => {
+      if (!String(url).includes('api.stripe.com')) return originalFetch(url, options);
+      if (options.method === 'POST') updates.push(new URLSearchParams(options.body));
+      return Response.json(options.method === 'POST'
+        ? {}
+        : { data: [{ id: 'sub_1', status: 'active', metadata: {}, items: { data: [{ current_period_end: periodEnd }] } }] });
+    };
+    try {
+      for (let i = 1; i <= 3; i += 1) await payReferral(env, 'RVGSTRIP', i);
+      await rewardGoldPartner(env, referrer);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+
+    assert.equal(updates.length, 1);
+    assert.equal(Number(updates[0].get('trial_end')), periodEnd + 90 * 86400);
+    assert.equal(updates[0].get('proration_behavior'), 'none');
+
+    const zero = await processStripeEvent(env, {
+      id: 'evt_zero',
+      type: 'invoice.paid',
+      data: { object: { id: 'in_zero', customer: 'cus_ref', amount_paid: 0, currency: 'chf', metadata: { rovgo_kind: 'subscription' } } }
+    });
+    assert.equal(zero.ok, true);
+    assert.equal(zero.ignored, true);
+    resetSchemaCache(env.DB);
+  });
+
   it('does not double-grant when rewardGoldPartner is retried concurrently', async () => {
     const env = createEnv();
     const referrer = await seedReferrer(env, 'RVGRACE1');

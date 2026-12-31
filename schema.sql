@@ -182,6 +182,14 @@ CREATE TABLE IF NOT EXISTS gold_partner_rewards (
   FOREIGN KEY (referrer_partner_id) REFERENCES partners(id)
 );
 
+CREATE TABLE IF NOT EXISTS stripe_free_credits (
+  reward_key TEXT PRIMARY KEY,
+  partner_id INTEGER NOT NULL,
+  days INTEGER NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS rate_limits (
   key TEXT PRIMARY KEY,
   count INTEGER NOT NULL,

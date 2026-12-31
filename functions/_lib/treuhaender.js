@@ -7,6 +7,7 @@ import {
   safeRun
 } from './db.js';
 import { isIdentityBanned } from './bans.js';
+import { creditStripeFreeDays } from './stripe-credits.js';
 import { lockPriceForAccount } from './pricing.js';
 import {
   SITE_ORIGIN,
@@ -317,6 +318,8 @@ export async function rewardTreuhaenderIfEligible(env, referrerInput) {
       [nextUntil, partner.email]
     );
   }
+
+  await creditStripeFreeDays(env, { partnerId: partner.id, rewardKey: `treu:${partner.id}`, days: 90 });
 
   return {
     rewarded: true,

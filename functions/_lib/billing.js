@@ -17,6 +17,7 @@ import {
   safeRun
 } from './db.js';
 import { notifyActivatedPartnerIndexNow } from './indexnow.js';
+import { creditStripeFreeDays } from './stripe-credits.js';
 import {
   SERVICE_COUNTRY_TIERS,
   lockPriceForAccount,
@@ -685,7 +686,8 @@ async function markGoldPartnerFlag(env, partner) {
   }
 }
 
-async function extendGoldPartnerSubscription(env, partner, days) {
+async function extendGoldPartnerSubscription(env, partner, days, rewardIndex) {
+  await creditStripeFreeDays(env, { partnerId: partner.id, rewardKey: `gold:${partner.id}:${rewardIndex}`, days });
   const email = asTrimmedString(partner.email).toLowerCase();
   const nextUntil = addUtcDays(partner.subscription_free_until, days);
 
@@ -830,7 +832,7 @@ export async function rewardGoldPartner(env, referrerInput) {
         continue;
       }
       const refreshedLegacy = await safeFirst(env, `SELECT * FROM partners WHERE id = ? LIMIT 1`, [partner.id]);
-      await extendGoldPartnerSubscription(env, refreshedLegacy.row || partner, 90);
+      await extendGoldPartnerSubscription(env, refreshedLegacy.row || partner, 90, legacyIndex);
       await markNextReferralsRewarded(env, partner.id);
       continue;
     }
@@ -875,7 +877,7 @@ export async function rewardGoldPartner(env, referrerInput) {
     }
 
     const refreshedForDays = await safeFirst(env, `SELECT * FROM partners WHERE id = ? LIMIT 1`, [partner.id]);
-    await extendGoldPartnerSubscription(env, refreshedForDays.row || partner, 90);
+    await extendGoldPartnerSubscription(env, refreshedForDays.row || partner, 90, nextIndex);
     await markNextReferralsRewarded(env, partner.id);
 
     if (grantMonths) {
@@ -1208,7 +1210,10 @@ export async function processStripeEvent(env, event) {
   const type = asTrimmedString(event.type);
   const object = event && event.data && event.data.object ? event.data.object : {};
 
-  if (type === 'checkout.session.completed' || type === 'invoice.paid') {
+  // Free reward periods make Stripe emit 0-value invoices; they are not payments.
+  const zeroInvoice = type === 'invoice.paid' && object.amount_paid === 0;
+
+  if (type === 'checkout.session.completed' || (type === 'invoice.paid' && !zeroInvoice)) {
     const metadata = type === 'invoice.paid'
       ? invoiceMetadata(object)
       : (object && object.metadata && typeof object.metadata === 'object' ? object.metadata : {});
