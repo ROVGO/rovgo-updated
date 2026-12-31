@@ -532,7 +532,7 @@ function wrapHtml(lang, inner) {
 </html>`;
 }
 
-export function buildPartnerMatchEmail({ partner, request, acceptUrl, summary, translation }) {
+export function buildPartnerMatchEmail({ partner, request, acceptUrl, summary }) {
   const name = asTrimmedString(partner.contact_name || partner.company_name) || 'Partner';
   const trackingId = request.tracking_id;
   const place = [request.postal_code, request.city].filter(Boolean).join(' ') || request.country || 'CH';
@@ -544,16 +544,7 @@ export function buildPartnerMatchEmail({ partner, request, acceptUrl, summary, t
     `Auftragsnummer: ${trackingId}`,
     `Sektor: ${request.sector || '-'}`,
     `Ort: ${place}`,
-    request.customer_name ? `Kunde: ${request.customer_name}` : '',
-    request.customer_email ? `E-Mail: ${request.customer_email}` : '',
-    request.customer_phone ? `Telefon: ${request.customer_phone}` : '',
     summary ? `Zusammenfassung: ${summary}` : '',
-    translation && translation.translated && translation.translatedText
-      ? `Deutsch: ${translation.translatedText}`
-      : '',
-    translation && translation.originalText && translation.sourceLang && translation.sourceLang !== 'de'
-      ? `Original (${translation.sourceLang}): ${translation.originalText}`
-      : '',
     '',
     'Auftrag mit einem Klick annehmen (Link 48 Stunden gültig):',
     acceptUrl,
@@ -570,17 +561,8 @@ export function buildPartnerMatchEmail({ partner, request, acceptUrl, summary, t
   <p>auf ROVGO.CH ist eine neue Anfrage in Ihrem Sektor eingegangen.</p>
   <p><strong>Auftragsnummer:</strong> ${escapeHtml(trackingId)}<br>
      <strong>Sektor:</strong> ${escapeHtml(request.sector || '-')}<br>
-     <strong>Ort:</strong> ${escapeHtml(place)}<br>
-     <strong>Kunde:</strong> ${escapeHtml(request.customer_name || '-')}<br>
-     <strong>E-Mail:</strong> ${escapeHtml(request.customer_email || '-')}<br>
-     <strong>Telefon:</strong> ${escapeHtml(request.customer_phone || '-')}</p>
+     <strong>Ort:</strong> ${escapeHtml(place)}</p>
   ${summary ? `<p>${textToHtml(summary)}</p>` : ''}
-  ${translation && translation.translated && translation.translatedText
-    ? `<p><strong>Deutsch:</strong><br>${textToHtml(translation.translatedText)}</p>`
-    : ''}
-  ${translation && translation.originalText && translation.sourceLang && translation.sourceLang !== 'de'
-    ? `<p><strong>Original (${escapeHtml(translation.sourceLang)}):</strong><br>${textToHtml(translation.originalText)}</p>`
-    : ''}
   <p><a href="${escapeHtml(acceptUrl)}" style="display:inline-block;background:#D52B1E;color:#fff;padding:10px 16px;text-decoration:none;border-radius:4px;">Auftrag annehmen</a></p>
   <p>Bitte behandeln Sie die Kundendaten vertraulich nach nDSG / FADP. Der Link ist 48 Stunden gültig.</p>
   ${swissFooterHtml()}
@@ -593,14 +575,7 @@ export async function sendPartnerMatchEmail(env, { partner, request, acceptUrl, 
   if (!isValidEmail(partner.email)) {
     return { ok: false, skipped: true, reason: 'invalid partner email' };
   }
-  let translation = null;
-  try {
-    const translator = await import('./translate.js');
-    translation = await translator.translateForPartnerEmail(env, request);
-  } catch {
-    translation = null;
-  }
-  const email = buildPartnerMatchEmail({ partner, request, acceptUrl, summary, translation });
+  const email = buildPartnerMatchEmail({ partner, request, acceptUrl, summary });
   return sendBrevoEmail(env, {
     sender: SENDER,
     to: [{ email: partner.email, name: partner.company_name || partner.contact_name || undefined }],

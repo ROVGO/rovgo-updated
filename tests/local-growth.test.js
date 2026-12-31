@@ -564,7 +564,7 @@ describe('review fixes for partner page and activated routing', () => {
     assert.equal(html, readFileSync(join(ROOT, 'public/partner-werden.html'), 'utf8'));
   });
 
-  it('sends full customer details only to activated companies in the same region', async () => {
+  it('sends anonymized notifications only to activated companies in the same region', async () => {
     const env = createEnv();
     await ensureSchema(env.DB);
     env.DB.sqlite.prepare(
@@ -600,7 +600,10 @@ describe('review fixes for partner page and activated routing', () => {
     assert.equal(emails.includes('pending@example.com'), false);
     assert.equal(emails.includes('zurich@example.com'), false);
     const localMail = sentMail.find((mail) => (mail.to || []).some((item) => item.email === 'local@example.com'));
-    assert.match(localMail.htmlContent, /lara@example.com/);
+    for (const body of [localMail.htmlContent, localMail.textContent]) {
+      assert.doesNotMatch(body, /Lara Muster|lara@example\.com|\+41 79 000 00 00/);
+      assert.match(body, /Reinigung in Bern/);
+    }
     resetSchemaCache(env.DB);
   });
 });
