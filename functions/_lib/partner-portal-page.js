@@ -50,6 +50,7 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
   <main>
     <h1 id="pageTitle">Partner-Portal</h1>
     <p class="muted" id="pageLead">Sicherer Zugang für registrierte ROVGO Partner.</p>
+    <p><a href="/dashboard/affiliate">Affiliate-Dashboard</a></p>
 
     <section class="card" id="loginCard">
       <form id="loginForm">
@@ -70,6 +71,7 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
 
       <div class="tabs" id="tabs">
         <button type="button" data-tab="profile" class="active">Profil</button>
+        <button type="button" data-tab="leads">Kundenanfragen</button>
         <button type="button" data-tab="invoice">QR-Rechnung</button>
         <button type="button" data-tab="flyer">QR Flyer</button>
         <button type="button" data-tab="certificate">Leistungsnachweis</button>
@@ -106,6 +108,16 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
           <p class="error hidden" id="profileError"></p>
         </form>
         <div id="reviewsList"></div>
+      </section>
+
+      <section class="card hidden" id="tab-leads">
+        <h2>Verifizierte Kundenanfragen</h2>
+        <p class="muted">Vorschauen verbergen Kundendaten. Die Kontaktfreigabe erfolgt nach bestätigter Zahlung und ist auf drei Unternehmen pro Anfrage begrenzt.</p>
+        <p><button type="button" id="vipCheckoutBtn">VIP 499 · Monatsabo</button></p>
+        <p class="ok hidden" id="vipCheckoutOk"></p>
+        <p class="error hidden" id="vipCheckoutError"></p>
+        <div id="leadList"></div>
+        <p class="error hidden" id="leadLoadError"></p>
       </section>
 
       <section class="card hidden" id="tab-invoice">
@@ -304,6 +316,7 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
       fillProfile(body.partner || {});
       renderReviews(body.reviews || {});
       loadAppointments();
+      loadLeads();
       return true;
     }
     async function consumeToken() {
@@ -365,10 +378,79 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
     document.querySelectorAll("#tabs button").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#tabs button").forEach((other) => other.classList.toggle("active", other === btn));
-        ["profile", "invoice", "flyer", "certificate", "appointments", "alerts"].forEach((name) => {
+        ["profile", "leads", "invoice", "flyer", "certificate", "appointments", "alerts"].forEach((name) => {
           document.getElementById("tab-" + name).classList.toggle("hidden", name !== btn.getAttribute("data-tab"));
         });
       });
+    });
+    function renderLeads(rows) {
+      const list = document.getElementById("leadList");
+      list.replaceChildren();
+      (rows || []).forEach((lead) => {
+        const item = document.createElement("article");
+        item.className = "review";
+        const title = document.createElement("strong");
+        title.textContent = [lead.sector, lead.city, lead.postal_code].filter(Boolean).join(" · ");
+        const summary = document.createElement("p");
+        summary.textContent = lead.summary || "";
+        const budget = document.createElement("p");
+        budget.textContent = "Budget: " + (lead.budget_range || "Not specified") + " · " + lead.unlock_count + "/3";
+        const action = document.createElement("button");
+        action.type = "button";
+        action.textContent = lead.unlock_status === "unlocked" ? "Kontaktdaten anzeigen" : "Kontaktdaten freischalten";
+        action.addEventListener("click", async () => {
+          action.disabled = true;
+          if (lead.unlock_status === "unlocked") {
+            const { response, body } = await api("/api/v1/leads/" + encodeURIComponent(lead.id));
+            if (response.ok && body.lead && body.lead.contact) {
+              const contact = document.createElement("p");
+              contact.textContent = [
+                body.lead.contact.customer_name,
+                body.lead.contact.customer_email,
+                body.lead.contact.customer_phone,
+                body.lead.contact.description
+              ].filter(Boolean).join(" · ");
+              item.appendChild(contact);
+            } else {
+              action.disabled = false;
+            }
+            return;
+          }
+          const { response, body } = await api("/api/v1/leads/" + encodeURIComponent(lead.id) + "/checkout", { method: "POST" });
+          if (response.ok && body.checkout_url) {
+            window.location.assign(body.checkout_url);
+            return;
+          }
+          action.disabled = false;
+          show(document.getElementById("leadLoadError"), body.error || "Freigabe nicht verfügbar", "error");
+        });
+        item.append(title, summary, budget, action);
+        list.appendChild(item);
+      });
+    }
+    async function loadLeads() {
+      const { response, body } = await api("/api/v1/leads");
+      if (response.ok) renderLeads(body.leads || []);
+      else show(document.getElementById("leadLoadError"), (body && body.error) || "Anfragen konnten nicht geladen werden", "error");
+    }
+    document.getElementById("vipCheckoutBtn").addEventListener("click", async () => {
+      show(document.getElementById("vipCheckoutError"), "", "error");
+      show(document.getElementById("vipCheckoutOk"), "", "ok");
+      const { response, body } = await api("/api/v1/partner/vip-checkout", { method: "POST" });
+      if (response.ok && body.checkout_url) {
+        window.location.assign(body.checkout_url);
+        return;
+      }
+      if (response.ok && body.active) {
+        show(document.getElementById("vipCheckoutOk"), "Ihr VIP 499-Abo ist aktiv.", "ok");
+        return;
+      }
+      const message = body.error === "VIP_SLOTS_FULL_ADDED_TO_WAITLIST"
+        ? "Alle drei Plätze sind belegt. Ihr Unternehmen wurde automatisch auf die Warteliste gesetzt."
+        : body.error === "VIP_UPGRADE_REQUIRES_CURRENT_SUBSCRIPTION_CHANGE"
+          ? "Bitte lassen Sie Ihr aktuelles Abo anpassen, bevor Sie VIP 499 aktivieren, um eine Doppelbelastung zu vermeiden."
+          : (body.error || "VIP-Checkout ist nicht verfügbar.");
+      show(document.getElementById("vipCheckoutError"), message, "error");
     });
     document.getElementById("invoiceForm").addEventListener("submit", async (event) => {
       event.preventDefault();

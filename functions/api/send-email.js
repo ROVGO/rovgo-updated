@@ -1,5 +1,6 @@
-import { persistAndNotify, validateIntake } from '../_lib/intake.js';
+import { normalizeFormType, persistAndNotify, validateIntake } from '../_lib/intake.js';
 import { ensureSchemaForEnv } from '../_lib/db.js';
+import { startLeadOtp } from '../_lib/paid-leads.js';
 import {
   jsonResponse,
   optionsResponse,
@@ -20,11 +21,12 @@ export async function onRequestGet() {
       { id: 'herzensprojekt', label: 'ROVGO Herzensprojekt' },
       { id: 'partner_anmeldung', label: 'Partner-Anmeldung' }
     ],
-    required_fields: ['customer_name', 'customer_email'],
+    required_fields: ['customer_name', 'customer_email', 'city', 'sector'],
     notes: [
       'description is required for anfrage and herzensprojekt.',
       'company_name is required for partner_anmeldung.',
-      'A tracking ID starting at 10001 is stored when D1 is available.',
+      'anfrage requests send an email OTP and are not persisted or matched until the customer verifies it.',
+      'Verified leads keep customer identity encrypted and expose contacts only after paid unlock.',
       'Confirmation mail goes to the customer; an alert goes to info@rovgo.ch when BREVO_API_KEY is configured.'
     ]
   });
@@ -36,7 +38,11 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Invalid JSON or form body' }, 400);
   }
 
-  const formType = String(body.form_type || body.type || 'anfrage');
+  const formType = normalizeFormType(body.form_type || body.type || 'anfrage');
+  if (formType === 'anfrage') {
+    const result = await startLeadOtp(context.env, body, { request: context.request });
+    return jsonResponse(result, Number.isInteger(result.status) ? result.status : 200);
+  }
   const validation = validateIntake(body, {
     source: 'send-email',
     requireSector: false,

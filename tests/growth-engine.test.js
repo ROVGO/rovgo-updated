@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, it } from 'node:test';
+import { afterEach, beforeEach, describe, it } from 'node:test';
 import vm from 'node:vm';
 
 import { ensureSchema, resetSchemaCache } from '../functions/_lib/db.js';
@@ -22,6 +22,20 @@ import { createEnv } from './d1-mock.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LANGS = ['de', 'en', 'fr', 'it', 'es', 'ar', 'pt', 'tr', 'nl', 'pl', 'ru', 'uk', 'zh', 'ja', 'ko', 'hi', 'sv', 'el', 'sq', 'id'];
+const originalFetch = globalThis.fetch;
+
+beforeEach(() => {
+  globalThis.fetch = async (url, options = {}) => {
+    if (String(url).includes('api.brevo.com')) {
+      return new Response(JSON.stringify({ messageId: 'msg_growth_engine' }), { status: 201 });
+    }
+    return originalFetch(url, options);
+  };
+});
+
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+});
 
 function read(rel) {
   return readFileSync(join(ROOT, rel), 'utf8');
@@ -115,8 +129,11 @@ describe('recurring service requests', () => {
     assert.ok(Number(stored.tracking_id) >= 10001);
   });
 
-  it('accepts recurrence on POST /api/v1/requests and falls back when the column is missing', async () => {
-    const env = createEnv();
+  it('requires OTP for POST /api/v1/requests and falls back when the recurrence column is missing', async () => {
+    const env = createEnv({
+      LEAD_ENCRYPTION_KEY: '22'.repeat(32),
+      LEAD_OTP_SECRET: 'test-lead-otp-secret'
+    });
     const response = await requestsPost({
       env,
       request: jsonRequest('https://rovgo.ch/api/v1/requests', {
@@ -132,7 +149,9 @@ describe('recurring service requests', () => {
     });
     const body = await response.json();
     assert.equal(response.status, 200);
-    assert.equal(body.recurrence, 'monthly');
+    assert.equal(body.status, 'OTP_SENT');
+    assert.match(body.challenge_id, /^[a-f0-9]{48}$/);
+    assert.equal(env.DB.sqlite.prepare(`SELECT COUNT(*) AS count FROM requests`).get().count, 0);
 
     const legacy = createEnv();
     legacy.DB.sqlite.exec(`CREATE TABLE requests (

@@ -1,5 +1,5 @@
 import { ensureSchemaForEnv } from '../../_lib/db.js';
-import { submitInstantRequest } from '../../_lib/instant-request.js';
+import { startLeadOtp } from '../../_lib/paid-leads.js';
 import {
   jsonResponse,
   optionsResponse,
@@ -15,10 +15,10 @@ export async function onRequestGet() {
     ok: true,
     endpoint: 'https://rovgo.ch/api/v1/requests',
     methods: ['GET', 'POST', 'OPTIONS'],
-    description: 'Create a ROVGO customer request through the shared intake, spam shield, and dual-routing pipeline.',
-    required_fields: ['description', 'customer_name'],
-    contact_rule: 'Provide customer_email and/or customer_phone.',
-    optional_fields: ['city', 'postal_code', 'sector', 'language', 'recurrence']
+    description: 'Start a verified ROVGO lead request. The request is not visible to businesses until its email OTP is verified.',
+    required_fields: ['description', 'customer_name', 'customer_email', 'city', 'sector'],
+    contact_rule: 'A valid customer_email is required for OTP verification; phone is optional.',
+    optional_fields: ['postal_code', 'language', 'recurrence']
   });
 }
 
@@ -28,10 +28,7 @@ export async function onRequestPost(context) {
     return jsonResponse({ ok: false, error: 'Invalid JSON' }, 400);
   }
   await ensureSchemaForEnv(context.env);
-  const result = await submitInstantRequest(context.env, body, {
-    waitUntil: typeof context.waitUntil === 'function' ? context.waitUntil.bind(context) : undefined,
-    request: context.request
-  });
+  const result = await startLeadOtp(context.env, body, { request: context.request });
   const headers = result.retry_after ? { 'Retry-After': String(result.retry_after) } : {};
-  return jsonResponse(result.body, result.status, headers);
+  return jsonResponse(result, Number.isInteger(result.status) ? result.status : 200, headers);
 }

@@ -11,6 +11,39 @@
     }
   ],
   "paths": {
+    "/api/v1/universal-search": {
+      "post": {
+        "operationId": "universalSearch",
+        "summary": "Search the Swiss directory or live global web results",
+        "description": "Swiss service searches use D1. Travel and global queries use configured live search providers. Results are not confirmed bookings or prices. Do not send sensitive information.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["query"],
+                "properties": {
+                  "query": { "type": "string", "minLength": 1, "maxLength": 2000 },
+                  "lang": { "type": "string" },
+                  "country": { "type": "string" },
+                  "city": { "type": "string" },
+                  "sector": { "type": "string" },
+                  "officialCode": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Local directory entries or sourced live web results" },
+          "400": { "description": "Invalid request" },
+          "429": { "description": "Usage limit reached" },
+          "502": { "description": "Search providers unavailable" },
+          "503": { "description": "Search or usage tracking not configured" }
+        }
+      }
+    },
     "/api/v1/deals/match": {
       "post": {
         "operationId": "matchDealRequest",

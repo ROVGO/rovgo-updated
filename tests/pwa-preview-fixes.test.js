@@ -163,7 +163,7 @@ describe('PWA preview fixes', () => {
     assert.match(css, /\.heading-accent \{[\s\S]*width: 48px; height: 3px;/);
     assert.match(css, /\.hero > \.heading-accent \{\s*width: 72px; height: 4px;/);
     assert.match(index, /class="heading-accent"/);
-    assert.match(index, /aria-label="Jede Branche\. Jeder Beruf\. Jedes Projekt\. Von A bis Z\."/);
+    assert.match(index, /aria-label="Direkt finden\. Sofort abschliessen\."/);
     assert.match(index, /<span class="hero-period">\.<\/span>/);
     assert.match(homepage, /function decorateHeroTitle/);
     assert.match(homepage, /hero-period/);

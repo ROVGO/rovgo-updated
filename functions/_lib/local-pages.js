@@ -148,7 +148,7 @@ const COPY = {
     intro: (service, city) => `Finden Sie ${service.name} in ${city.name} über ROVGO. Stellen Sie Ihre Anfrage in einem Satz. Der ROVGO Ai Agent ordnet Sektor und Ort zu. Es gilt <strong>0% Provision im Abo oder 5% pro Auftrag ohne Abo</strong>. Der erste Abschluss ist <strong>100% gratis</strong>.`,
     price: 'Partner-Preise: 0% Provision im Abo oder 5% pro Auftrag ohne Abo · erster Abschluss gratis · danach 29 / 14 / 7 CHF je nach Land',
     formLabel: (city) => `Was brauchen Sie in ${city.name}?`,
-    contactPlaceholder: 'Telefon oder E-Mail',
+    contactPlaceholder: 'E-Mail für den Bestätigungscode',
     submit: 'Sofort anfragen',
     privacy: 'Deine Daten werden gemäss nDSG vertraulich behandelt. Mit dem Absenden stimmen Sie der Bearbeitung Ihrer Angaben zu.',
     requestCta: 'Ausführliche Anfrage stellen',
@@ -163,6 +163,10 @@ const COPY = {
     privacyLink: 'Datenschutz',
     sending: 'Anfrage wird gesendet…',
     sendError: 'Die Anfrage konnte nicht gesendet werden.',
+    otpPrompt: '6-stelligen E-Mail-Code eingeben',
+    otpSent: 'Bestätigungscode gesendet. Bitte E-Mail prüfen:',
+    otpError: 'Bitte eine gültige E-Mail-Adresse für den Bestätigungscode eingeben.',
+    otpVerify: 'Code bestätigen',
     thanks: 'Danke. Ihre Auftragsnummer: ',
     offer: '0% Provision im Abo oder 5% pro Auftrag ohne Abo. Erster Abschluss 100% gratis.',
     faqs: (service, city) => ([
@@ -192,7 +196,7 @@ const COPY = {
     intro: (service, city) => `Trouvez ${service.name} à ${city.name} avec ROVGO. Décrivez votre besoin en une phrase. L'agent IA ROVGO associe le secteur et le lieu. <strong>0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement</strong> à vie. Le premier contrat est <strong>100% gratuit</strong>.`,
     price: 'Tarifs partenaires : 0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement · premier contrat gratuit · ensuite 29 / 14 / 7 CHF selon le pays',
     formLabel: (city) => `De quoi avez-vous besoin à ${city.name} ?`,
-    contactPlaceholder: 'Téléphone ou e-mail',
+    contactPlaceholder: 'E-mail pour le code de vérification',
     submit: 'Demander maintenant',
     privacy: 'Vos données sont traitées de manière confidentielle selon la nLPD. En envoyant le formulaire, vous acceptez le traitement de vos informations.',
     requestCta: 'Faire une demande détaillée',
@@ -207,6 +211,10 @@ const COPY = {
     privacyLink: 'Confidentialité',
     sending: 'Envoi de la demande…',
     sendError: "La demande n'a pas pu être envoyée.",
+    otpPrompt: 'Saisir le code à 6 chiffres envoyé par e-mail',
+    otpSent: 'Code de vérification envoyé. Consultez votre e-mail :',
+    otpError: 'Saisissez une adresse e-mail valide pour recevoir le code.',
+    otpVerify: 'Vérifier le code',
     thanks: 'Merci. Votre numéro de dossier : ',
     offer: '0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement. Premier contrat 100% gratuit.',
     faqs: (service, city) => ([
@@ -236,7 +244,7 @@ const COPY = {
     intro: (service, city) => `Trova ${service.name} a ${city.name} con ROVGO. Descrivi la richiesta in una frase. L'agente IA di ROVGO abbina settore e luogo. Vale lo <strong>0% di commissione per gli abbonati, o 5% per incarico senza abbonamento</strong> a vita. Il primo incarico è <strong>100% gratuito</strong>.`,
     price: 'Prezzi partner: 0% di commissione per gli abbonati, o 5% per incarico senza abbonamento · primo incarico gratuito · poi 29 / 14 / 7 CHF a seconda del Paese',
     formLabel: (city) => `Di cosa hai bisogno a ${city.name}?`,
-    contactPlaceholder: 'Telefono o e-mail',
+    contactPlaceholder: 'E-mail per il codice di verifica',
     submit: 'Richiedi subito',
     privacy: "I tuoi dati sono trattati in modo riservato secondo la nLPD. Inviando il modulo accetti il trattamento delle informazioni.",
     requestCta: 'Invia una richiesta dettagliata',
@@ -251,6 +259,10 @@ const COPY = {
     privacyLink: 'Protezione dei dati',
     sending: 'Invio della richiesta…',
     sendError: 'Non è stato possibile inviare la richiesta.',
+    otpPrompt: 'Inserisci il codice a 6 cifre ricevuto via e-mail',
+    otpSent: 'Codice di verifica inviato. Controlla la tua e-mail:',
+    otpError: 'Inserisci un indirizzo e-mail valido per ricevere il codice.',
+    otpVerify: 'Verifica codice',
     thanks: 'Grazie. Il tuo numero di pratica: ',
     offer: '0% di commissione per gli abbonati, o 5% per incarico senza abbonamento. Primo incarico 100% gratuito.',
     faqs: (service, city) => ([
@@ -523,6 +535,12 @@ export function renderLocalLandingPage(match) {
       event.preventDefault();
       var status = document.getElementById("quickStatus");
       var contact = document.getElementById("quickContact").value.trim();
+      var submitButton = event.target.querySelector('button[type="submit"]');
+      if (contact.indexOf("@") === -1) {
+        status.textContent = ${JSON.stringify(copy.otpError)};
+        return;
+      }
+      if (submitButton) submitButton.disabled = true;
       var payload = {
         description: document.getElementById("quickText").value.trim(),
         city: ${JSON.stringify(city.name)},
@@ -543,14 +561,52 @@ export function renderLocalLandingPage(match) {
           body: JSON.stringify(payload)
         });
         var data = await response.json().catch(function () { return {}; });
-        if (!response.ok) {
+        if (!response.ok || !data.ok || !data.challenge_id) {
           status.textContent = (data && data.error) || ${JSON.stringify(copy.sendError)};
+          if (submitButton) submitButton.disabled = false;
           return;
         }
-        status.textContent = ${JSON.stringify(copy.thanks)} + (data.tracking_id || "");
-        event.target.reset();
+        var otpWrap = document.createElement("div");
+        var otpInput = document.createElement("input");
+        otpInput.type = "text";
+        otpInput.inputMode = "numeric";
+        otpInput.autocomplete = "one-time-code";
+        otpInput.maxLength = 6;
+        otpInput.pattern = "[0-9]{6}";
+        otpInput.placeholder = ${JSON.stringify(copy.otpPrompt)};
+        otpInput.setAttribute("aria-label", ${JSON.stringify(copy.otpPrompt)});
+        var verifyButton = document.createElement("button");
+        verifyButton.type = "button";
+        verifyButton.textContent = ${JSON.stringify(copy.otpVerify)};
+        otpWrap.append(otpInput, verifyButton);
+        event.target.appendChild(otpWrap);
+        status.textContent = ${JSON.stringify(copy.otpSent)};
+        verifyButton.addEventListener("click", async function () {
+          verifyButton.disabled = true;
+          try {
+            var verifiedResponse = await fetch("/api/v1/leads/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ challenge_id: data.challenge_id, code: otpInput.value.trim() })
+            });
+            var verified = await verifiedResponse.json().catch(function () { return {}; });
+            if (!verifiedResponse.ok || !verified.ok) {
+              status.textContent = (verified && verified.error) || ${JSON.stringify(copy.sendError)};
+              verifyButton.disabled = false;
+              return;
+            }
+            status.textContent = ${JSON.stringify(copy.thanks)} + (verified.tracking_id || "");
+            otpWrap.remove();
+            event.target.reset();
+            if (submitButton) submitButton.disabled = false;
+          } catch (err) {
+            status.textContent = ${JSON.stringify(copy.sendError)};
+            verifyButton.disabled = false;
+          }
+        });
       } catch (err) {
         status.textContent = ${JSON.stringify(copy.sendError)};
+        if (submitButton) submitButton.disabled = false;
       }
     });
   </script>

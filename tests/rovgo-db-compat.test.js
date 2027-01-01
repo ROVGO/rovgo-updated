@@ -226,6 +226,7 @@ describe('ecosystem verify and discovery files', () => {
     const mcp = JSON.parse(readFileSync(join(ROOT, '.well-known/mcp.json'), 'utf8'));
     assert.equal(mcp.endpoint, 'https://rovgo.ch/mcp');
     assert.deepEqual(mcp.tools.map((tool) => tool.name), [
+      'universal_search',
       'get_platform_info',
       'search_catalog',
       'suggest_request',
@@ -256,8 +257,7 @@ describe('ecosystem verify and discovery files', () => {
     assert.match(index, /"@type": "Organization"/);
     assert.match(index, /"@type": "Service"/);
     assert.match(index, /"@type": "FAQPage"/);
-    assert.match(index, /0% Provision im Abo oder 5% pro Auftrag ohne Abo/);
-    assert.match(index, /CHF 14\.90/);
+    assert.match(index, /0% Provision im Abo \(ab CHF 29\.–\)/);
     assert.match(index, /CHF 29/);
     assert.match(index, /nDSG/);
     assert.match(`${index}\n${homepage}`, /client_reference_id/);

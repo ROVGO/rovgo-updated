@@ -135,11 +135,11 @@ afterEach(() => {
   globalThis.fetch = originalFetch;
 });
 
-describe('schema version 11', () => {
+describe('schema version 17', () => {
   it('creates appointment, strike, and ban tables', async () => {
     const env = createEnv();
     await ensureSchema(env.DB);
-    assert.equal(SCHEMA_VERSION, '14');
+    assert.equal(SCHEMA_VERSION, '17');
     const tables = env.DB.sqlite.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all().map((row) => row.name);
     for (const name of ['appointments', 'strike_reports', 'banned_identities', 'retention_notices', 'partner_weekly_digests']) {
       assert.equal(tables.includes(name), true, name);
@@ -627,7 +627,10 @@ describe('PR 28 polish', () => {
 
 describe('banned customer intake', () => {
   it('blocks request submission for hashed banned identities', async () => {
-    const env = createEnv();
+    const env = createEnv({
+      LEAD_ENCRYPTION_KEY: '22'.repeat(32),
+      LEAD_OTP_SECRET: 'test-lead-otp-secret'
+    });
     await ensureSchema(env.DB);
     const hash = await hashIdentity('blocked@example.com', 'email');
     await env.DB.prepare(

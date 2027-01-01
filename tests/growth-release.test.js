@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, it } from 'node:test';
+import { afterEach, beforeEach, describe, it } from 'node:test';
 
 import { ensureSchema } from '../functions/_lib/db.js';
 import { PROFESSIONS, resolveProfession } from '../functions/_lib/professions.js';
@@ -20,6 +20,20 @@ import { createEnv } from './d1-mock.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
+const originalFetch = globalThis.fetch;
+
+beforeEach(() => {
+  globalThis.fetch = async (url, options = {}) => {
+    if (String(url).includes('api.brevo.com')) {
+      return new Response(JSON.stringify({ messageId: 'msg_growth_release' }), { status: 201 });
+    }
+    return originalFetch(url, options);
+  };
+});
+
+afterEach(() => {
+  globalThis.fetch = originalFetch;
+});
 
 function read(rel) {
   return readFileSync(join(ROOT, rel), 'utf8');
@@ -179,8 +193,11 @@ describe('batched growth release', () => {
     assert.equal(result.source, 'fallback');
   });
 
-  it('requires consent, rejects an invalid profession, and replays an idempotency key', async () => {
-    const env = createEnv();
+  it('requires consent, rejects an invalid profession, and replays an OTP challenge idempotently', async () => {
+    const env = createEnv({
+      LEAD_ENCRYPTION_KEY: '22'.repeat(32),
+      LEAD_OTP_SECRET: 'test-lead-otp-secret'
+    });
     await ensureSchema(env.DB);
     const base = {
       sector: 'F',
@@ -218,7 +235,9 @@ describe('batched growth release', () => {
     });
     const createdBody = await created.json();
     assert.equal(created.status, 200);
-    assert.ok(Number(createdBody.tracking_id) >= 10001);
+    assert.match(createdBody.challenge_id, /^[a-f0-9]{48}$/);
+    assert.equal(createdBody.status, 'OTP_SENT');
+    assert.equal(env.DB.sqlite.prepare(`SELECT COUNT(*) AS count FROM paid_leads`).get().count, 0);
 
     const replay = await aiRequestPost({
       env,
@@ -230,7 +249,7 @@ describe('batched growth release', () => {
       })
     });
     const replayBody = await replay.json();
-    assert.equal(replayBody.tracking_id, createdBody.tracking_id);
+    assert.equal(replayBody.challenge_id, createdBody.challenge_id);
     assert.equal(replayBody.replayed, true);
   });
 

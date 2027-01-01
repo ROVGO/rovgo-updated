@@ -7,6 +7,7 @@ import {
   runGeoMatch
 } from '../../_lib/matching.js';
 import { requireMatchTokenSecret } from '../../_lib/match-token.js';
+import { startLeadOtp } from '../../_lib/paid-leads.js';
 import {
   jsonResponse,
   optionsResponse,
@@ -29,7 +30,7 @@ export async function onRequestGet(context) {
     ok: true,
     endpoint: 'https://rovgo.ch/api/v1/match',
     methods: ['GET', 'POST', 'OPTIONS'],
-    description: 'Match a ROVGO request to the 5 nearest active partners in the same sector and issue signed one-click accept links.',
+    description: 'Start a new request with email OTP verification, or match an existing verified request.',
     post_fields: {
       existing_request: ['tracking_id', 'request_id'],
       new_request: ['sector', 'postal_code', 'city', 'customer_name', 'customer_email', 'description']
@@ -62,19 +63,22 @@ export async function onRequestPost(context) {
     return matchHtmlResponse(accepted.html, accepted.status, accepted.redirect);
   }
 
+  const body = await readJsonBody(context.request);
+  if (body === null) {
+    return jsonResponse({ ok: false, error: 'Invalid JSON' }, 400);
+  }
+  if (!(body.tracking_id || body.trackingId || body.request_id || body.requestId)) {
+    const result = await startLeadOtp(context.env, body, { request: context.request });
+    return jsonResponse(result, Number.isInteger(result.status) ? result.status : 200);
+  }
+
   const secretCheck = requireMatchTokenSecret(context.env);
   if (!secretCheck.ok) {
     return jsonResponse({ ok: false, error: secretCheck.error }, 503);
   }
-
   await ensureSchemaForEnv(context.env);
   if (!hasDb(context.env)) {
     return jsonResponse({ ok: false, error: 'D1 is not available' }, 503);
-  }
-
-  const body = await readJsonBody(context.request);
-  if (body === null) {
-    return jsonResponse({ ok: false, error: 'Invalid JSON' }, 400);
   }
 
   const loaded = await loadRequestForMatch(context.env, body);

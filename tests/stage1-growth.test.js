@@ -193,7 +193,10 @@ describe('feature 3 dynamic pricing and price lock', () => {
 
 describe('feature 4 MCP instant tools and llms.txt', () => {
   it('creates an instant request and a non-binding estimate', async () => {
-    const env = createEnv();
+    const env = createEnv({
+      LEAD_ENCRYPTION_KEY: '22'.repeat(32),
+      LEAD_OTP_SECRET: 'test-lead-otp-secret'
+    });
     const created = await mcpPost({
       env,
       request: jsonRequest('https://rovgo.ch/mcp', {
@@ -215,10 +218,9 @@ describe('feature 4 MCP instant tools and llms.txt', () => {
     const createdBody = await created.json();
     const result = createdBody.result.structuredContent;
     assert.equal(result.ok, true);
-    assert.ok(Number(result.order_tracking_id) >= 10001);
-    assert.equal(result.sector, 'O');
-    assert.equal(result.city, 'Bern');
-    assert.equal(result.confirmation, 'received');
+    assert.match(result.challenge_id, /^[a-f0-9]{48}$/);
+    assert.equal(result.status, 'OTP_SENT');
+    assert.equal(env.DB.sqlite.prepare(`SELECT COUNT(*) AS count FROM paid_leads`).get().count, 0);
 
     const estimate = await mcpPost({
       env,
@@ -437,7 +439,10 @@ describe('feature 8 AI spam shield', () => {
     assert.equal(validateSpamPhone('0000000000').ok, false);
     assert.equal(validateSpamPhone('12').ok, false);
 
-    const env = createEnv();
+    const env = createEnv({
+      LEAD_ENCRYPTION_KEY: '22'.repeat(32),
+      LEAD_OTP_SECRET: 'test-lead-otp-secret'
+    });
     const first = await requestsPost({
       env,
       request: jsonRequest('https://rovgo.ch/api/v1/requests', {
@@ -449,6 +454,8 @@ describe('feature 8 AI spam shield', () => {
       waitUntil() {}
     });
     assert.equal(first.status, 200);
+    const firstBody = await first.json();
+    assert.match(firstBody.challenge_id, /^[a-f0-9]{48}$/);
 
     const junk = await requestsPost({
       env,

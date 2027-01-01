@@ -18,6 +18,13 @@ import {
 } from './db.js';
 import { notifyActivatedPartnerIndexNow } from './indexnow.js';
 import {
+  completeLeadUnlock,
+  completeVip499Invoice,
+  expireLeadUnlock,
+  expireVipCheckout,
+  releaseVip499Subscription
+} from './paid-leads.js';
+import {
   SERVICE_COUNTRY_TIERS,
   lockPriceForAccount,
   readPricingConfig
@@ -1212,6 +1219,26 @@ export async function processStripeEvent(env, event) {
     const metadata = type === 'invoice.paid'
       ? invoiceMetadata(object)
       : (object && object.metadata && typeof object.metadata === 'object' ? object.metadata : {});
+    if (type === 'checkout.session.completed' && metadata.rovgo_kind === 'lead_unlock') {
+      const handled = await completeLeadUnlock(env, object, event.id);
+      if (handled.ok) {
+        await insertPayment(env, {
+          stripe_event_id: event.id,
+          stripe_session_id: sanitizeLimited(object.id, 120, ''),
+          partner_id: Number(metadata.partner_id) || null,
+          amount_chf: Number(object.amount_total) / 100,
+          currency: asTrimmedString(object.currency).toUpperCase() || 'CHF',
+          tier: 'lead_unlock',
+          status: 'paid',
+          source_platform: 'rovgo'
+        });
+      }
+      return handled;
+    }
+    if (metadata.rovgo_kind === 'vip_499') {
+      if (type === 'checkout.session.completed') return { ok: true, awaiting_invoice: true };
+      return completeVip499Invoice(env, object, event.id);
+    }
     if (metadata.rovgo_kind === 'subscription') {
       if (type === 'checkout.session.completed') {
         return { ok: true, ignored: true, awaiting_invoice: true };
@@ -1247,7 +1274,14 @@ export async function processStripeEvent(env, event) {
   }
 
   if (type === 'checkout.session.expired') {
+    const metadata = object && object.metadata && typeof object.metadata === 'object' ? object.metadata : {};
+    if (metadata.rovgo_kind === 'lead_unlock') return expireLeadUnlock(env, object.id);
+    if (metadata.rovgo_kind === 'vip_499') return expireVipCheckout(env, object.id);
     return handleExpiredCheckout(env, event, object);
+  }
+  if (type === 'customer.subscription.deleted' &&
+      object && object.metadata && object.metadata.rovgo_kind === 'vip_499') {
+    return releaseVip499Subscription(env, object);
   }
 
   await insertPayment(env, {

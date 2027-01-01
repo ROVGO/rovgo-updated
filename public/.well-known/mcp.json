@@ -33,6 +33,10 @@
   "compliance": "Swiss nDSG / FADP",
   "tools": [
     {
+      "name": "universal_search",
+      "description": "Search the Swiss ROVGO directory or live global web results. Travel results are not confirmed bookings."
+    },
+    {
       "name": "get_platform_info",
       "description": "Return ROVGO.CH platform facts: 23 sectors, 20 languages, 0% commission for subscribers, or 5% per job without a subscription, geo-pricing 29/14/7 CHF, and headquarters in 3427 Utzenstorf, Switzerland."
     },
@@ -50,11 +54,11 @@
     },
     {
       "name": "create_booking_request",
-      "description": "Create a ROVGO customer request and allocate a tracking ID starting at 10001. Requires consent true and accepts an idempotency key."
+      "description": "Start a ROVGO customer request with an email OTP before matching. Requires consent and accepts an idempotency key."
     },
     {
       "name": "create_instant_request",
-      "description": "Create an instant ROVGO request and return order_tracking_id starting at 10001, resolved sector, city, and confirmation status."
+      "description": "Start an instant ROVGO request with email OTP verification before matching."
     },
     {
       "name": "get_instant_estimate",

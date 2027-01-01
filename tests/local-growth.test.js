@@ -175,7 +175,10 @@ describe('quick request classification and saving', () => {
   });
 
   it('honours honeypot, duplicate, and the quick-request endpoint', async () => {
-    const env = createEnv();
+    const env = createEnv({
+      LEAD_ENCRYPTION_KEY: '22'.repeat(32),
+      LEAD_OTP_SECRET: 'test-lead-otp-secret'
+    });
     const honeypot = await quickPost({
       env,
       request: jsonRequest('https://rovgo.ch/api/v1/quick-request', {
@@ -213,7 +216,8 @@ describe('quick request classification and saving', () => {
     assert.equal(second.status, 429);
     assert.equal(secondBody.ok, false);
     assert.ok(Number(second.headers.get('Retry-After')) >= 1);
-    assert.ok(firstBody.tracking_id);
+    assert.match(firstBody.challenge_id, /^[a-f0-9]{48}$/);
+    assert.equal(firstBody.status, 'OTP_SENT');
   });
 });
 

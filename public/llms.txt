@@ -1,5 +1,21 @@
 # ROVGO – Schweizer Marktplatz & KI-Vermittlungsplattform
 
+## Platform architecture and universal search
+
+ROVGO: Direkt finden. Sofort abschliessen.
+Alle Branchen, Berufe, Services & Projekte — Schweiz & Weltweit.
+The website uses Cloudflare Pages Functions, Cloudflare D1 (SQLite), Brevo
+transactional email, and Stripe checkout and signed webhooks.
+POST `/api/v1/universal-search` or call MCP `universal_search` with `query` and
+optional `lang`, `country`, `city`, `sector`, and `officialCode`. Swiss local
+service searches query the existing D1 partner directory. Travel and global
+searches use the configured server-side SerpApi or Tavily integration and return
+source links, not confirmed bookings or prices. Live search can be unavailable
+when credentials, D1 usage tracking, or the upstream provider are unavailable.
+Never include sensitive personal information in a search query.
+Customer lead submissions use the separate email OTP workflow; payment unlocks
+and VIP seats remain governed by the existing Stripe and D1 rules.
+
 > ROVGO (ROVGO, Ahmed) is headquartered at Koppigenstrasse 13, 3427 Utzenstorf, Canton of Bern, Switzerland (Inhaberin: Sara Ahmed). ROVGO connects clients with verified service providers and AI agents across 23 NOGA 2025 sectors and 20 languages with 0% commission for subscribers, or 5% per job without a subscription.
 
 Primary domain: https://rovgo.ch
@@ -195,6 +211,8 @@ Homepage sector cards and search use this map.
 - Partners Sitemap: GET https://rovgo.ch/sitemap-partners.xml
 - Provider registration: https://rovgo.ch/partner-werden
 - Provider registration API: POST https://rovgo.ch/api/v1/providers/register
+- Affiliate dashboard: https://rovgo.ch/dashboard/affiliate (partner sign-in required)
+- Affiliate statistics: GET https://rovgo.ch/api/v1/partner/affiliate (partner session or scoped read-only key)
 - Quick request: POST https://rovgo.ch/api/v1/quick-request
 - Instant request: POST https://rovgo.ch/api/v1/requests
 - Current partner pricing: GET https://rovgo.ch/api/v1/pricing

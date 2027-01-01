@@ -149,6 +149,7 @@ CREATE TABLE IF NOT EXISTS subscriptions (
   email TEXT,
   stripe_customer_id TEXT,
   stripe_session_id TEXT,
+  stripe_subscription_id TEXT,
   tier TEXT,
   status TEXT NOT NULL DEFAULT 'active',
   amount_chf REAL,
@@ -186,6 +187,11 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   key TEXT PRIMARY KEY,
   count INTEGER NOT NULL,
   window_start INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS live_search_rate_events (
+  ip_hash TEXT NOT NULL,
+  occurred_at INTEGER NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS outreach_leads (
@@ -262,6 +268,86 @@ CREATE TABLE IF NOT EXISTS partner_magic_links (
   expires_at TEXT NOT NULL,
   used_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (partner_id) REFERENCES partners(id)
+);
+
+CREATE TABLE IF NOT EXISTS lead_otp_challenges (
+  id TEXT PRIMARY KEY,
+  otp_hash TEXT NOT NULL,
+  payload_enc TEXT NOT NULL,
+  email_hash TEXT NOT NULL,
+  idempotency_hash TEXT,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  expires_at TEXT NOT NULL,
+  verified_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS affiliate_api_keys (
+  partner_id INTEGER PRIMARY KEY,
+  key_hash TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (partner_id) REFERENCES partners(id)
+);
+
+CREATE TABLE IF NOT EXISTS paid_leads (
+  id TEXT PRIMARY KEY,
+  otp_challenge_id TEXT NOT NULL UNIQUE,
+  tracking_id TEXT NOT NULL UNIQUE,
+  profession_id TEXT NOT NULL,
+  sector TEXT NOT NULL,
+  city_slug TEXT NOT NULL,
+  city TEXT NOT NULL,
+  postal_code TEXT NOT NULL DEFAULT '',
+  country TEXT NOT NULL DEFAULT 'CH',
+  public_summary TEXT NOT NULL,
+  budget_range TEXT NOT NULL DEFAULT '',
+  identity_enc TEXT NOT NULL,
+  referrer_partner_id INTEGER,
+  unlock_count INTEGER NOT NULL DEFAULT 0,
+  verified_at TEXT NOT NULL DEFAULT (datetime('now')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS lead_unlocks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  lead_id TEXT NOT NULL,
+  partner_id INTEGER NOT NULL,
+  stripe_session_id TEXT UNIQUE,
+  checkout_url TEXT,
+  stripe_event_id TEXT UNIQUE,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  unlocked_at TEXT,
+  UNIQUE(lead_id, partner_id),
+  FOREIGN KEY (lead_id) REFERENCES paid_leads(id),
+  FOREIGN KEY (partner_id) REFERENCES partners(id)
+);
+
+CREATE TABLE IF NOT EXISTS vip_city_slots (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  partner_id INTEGER NOT NULL,
+  city_slug TEXT NOT NULL,
+  profession_id TEXT NOT NULL,
+  stripe_session_id TEXT UNIQUE,
+  checkout_url TEXT,
+  stripe_subscription_id TEXT,
+  previous_tier TEXT,
+  previous_subscription_status TEXT,
+  status TEXT NOT NULL DEFAULT 'reserved',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(partner_id, city_slug, profession_id),
+  FOREIGN KEY (partner_id) REFERENCES partners(id)
+);
+
+CREATE TABLE IF NOT EXISTS vip_waitlist (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  partner_id INTEGER NOT NULL,
+  city_slug TEXT NOT NULL,
+  profession_id TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(partner_id, city_slug, profession_id),
   FOREIGN KEY (partner_id) REFERENCES partners(id)
 );
 
@@ -391,6 +477,7 @@ CREATE INDEX IF NOT EXISTS idx_payments_status ON payments(status);
 CREATE INDEX IF NOT EXISTS idx_subscriptions_email ON subscriptions(email);
 CREATE INDEX IF NOT EXISTS idx_subscriptions_partner_id ON subscriptions(partner_id);
 CREATE INDEX IF NOT EXISTS idx_subscriptions_status ON subscriptions(status);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_subscriptions_stripe_subscription ON subscriptions(stripe_subscription_id) WHERE stripe_subscription_id IS NOT NULL AND stripe_subscription_id != '';
 
 CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_partner_id);
 CREATE INDEX IF NOT EXISTS idx_referrals_referred ON referrals(referred_partner_id);
@@ -399,6 +486,9 @@ CREATE INDEX IF NOT EXISTS idx_referrals_status ON referrals(status);
 CREATE INDEX IF NOT EXISTS idx_gold_partner_rewards_referrer ON gold_partner_rewards(referrer_partner_id);
 
 CREATE INDEX IF NOT EXISTS idx_rate_limits_window_start ON rate_limits(window_start);
+CREATE INDEX IF NOT EXISTS idx_live_search_rate_events_ip_time ON live_search_rate_events(ip_hash, occurred_at);
+CREATE INDEX IF NOT EXISTS idx_live_search_rate_events_time ON live_search_rate_events(occurred_at);
+CREATE INDEX IF NOT EXISTS idx_paid_leads_referrer ON paid_leads(referrer_partner_id);
 CREATE INDEX IF NOT EXISTS idx_outreach_leads_email ON outreach_leads(email);
 CREATE INDEX IF NOT EXISTS idx_outreach_leads_postal ON outreach_leads(postal_code);
 CREATE INDEX IF NOT EXISTS idx_outreach_leads_canton ON outreach_leads(canton);
@@ -411,6 +501,12 @@ CREATE INDEX IF NOT EXISTS idx_partners_partner_role ON partners(partner_role);
 CREATE INDEX IF NOT EXISTS idx_providers_partner_role ON providers(partner_role);
 CREATE INDEX IF NOT EXISTS idx_partner_magic_links_partner ON partner_magic_links(partner_id);
 CREATE INDEX IF NOT EXISTS idx_partner_magic_links_hash ON partner_magic_links(token_hash);
+CREATE INDEX IF NOT EXISTS idx_lead_otp_email_created ON lead_otp_challenges(email_hash, created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_lead_otp_idempotency ON lead_otp_challenges(idempotency_hash) WHERE idempotency_hash IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_paid_leads_city_profession ON paid_leads(city_slug, profession_id, verified_at);
+CREATE INDEX IF NOT EXISTS idx_lead_unlocks_lead_status ON lead_unlocks(lead_id, status);
+CREATE INDEX IF NOT EXISTS idx_vip_city_slots_city_profession ON vip_city_slots(city_slug, profession_id, status);
+CREATE INDEX IF NOT EXISTS idx_vip_waitlist_city_profession ON vip_waitlist(city_slug, profession_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_work_certificates_code ON work_certificates(verification_code);
 CREATE INDEX IF NOT EXISTS idx_work_certificates_order ON work_certificates(order_tracking_id);
 CREATE INDEX IF NOT EXISTS idx_verified_reviews_slug ON verified_reviews(partner_slug);

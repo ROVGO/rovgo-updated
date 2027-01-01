@@ -1,10 +1,11 @@
-import { consentGiven, createAgentRequest } from './_lib/agent-write.js';
-import { submitInstantRequest } from './_lib/instant-request.js';
+import { consentGiven } from './_lib/agent-write.js';
+import { startLeadOtp } from './_lib/paid-leads.js';
 import { describeRequest, enforceAiDescribeRateLimit } from './_lib/ai-describe.js';
 import { ensureSchemaForEnv, searchActivePartners } from './_lib/db.js';
 import { buildInstantEstimate } from './_lib/estimates.js';
 import { searchProfessions } from './_lib/professions.js';
 import { lookupRequestStatus, REQUEST_STATUS_ERROR } from './_lib/request-status.js';
+import { universalSearch } from './_lib/universal-search.js';
 import { SECTORS } from './_lib/platform.js';
 import {
   jsonResponse,
@@ -22,6 +23,23 @@ const SERVER_INFO = {
 };
 
 const TOOLS = [
+  {
+    name: 'universal_search',
+    description: 'Search the Swiss ROVGO directory or live global web results. Travel results are not confirmed bookings.',
+    inputSchema: {
+      type: 'object',
+      required: ['query'],
+      properties: {
+        query: { type: 'string' },
+        lang: { type: 'string' },
+        country: { type: 'string' },
+        city: { type: 'string' },
+        sector: { type: 'string' },
+        officialCode: { type: 'string' }
+      },
+      additionalProperties: false
+    }
+  },
   {
     name: 'get_platform_info',
     description: 'Return ROVGO.CH platform facts: 23 sectors, 20 languages, 0% commission for subscribers, or 5% per job without a subscription, first deal 100% free, geo-pricing 29/14/7 CHF, payment methods, headquarters, and machine endpoints.',
@@ -76,10 +94,10 @@ const TOOLS = [
   },
   {
     name: 'create_booking_request',
-    description: 'Create a ROVGO customer request, allocate a tracking ID starting at 10001, and send confirmation emails when Brevo is configured.',
+    description: 'Start a ROVGO customer request. An email OTP must be verified before businesses are notified.',
     inputSchema: {
       type: 'object',
-      required: ['sector', 'customer_name', 'customer_email', 'description', 'consent'],
+      required: ['sector', 'city', 'customer_name', 'customer_email', 'description', 'consent'],
       properties: {
         sector: { type: 'string' },
         postal_code: { type: 'string' },
@@ -100,10 +118,10 @@ const TOOLS = [
   },
   {
     name: 'create_instant_request',
-    description: 'Create an instant ROVGO request with automatic sector and Swiss city classification. Returns a sequential order_tracking_id starting at 10001.',
+    description: 'Start an instant ROVGO request. Requires email OTP verification before matching or business notification.',
     inputSchema: {
       type: 'object',
-      required: ['description', 'customer_name'],
+      required: ['description', 'customer_name', 'customer_email', 'city', 'sector', 'consent'],
       properties: {
         description: { type: 'string' },
         customer_name: { type: 'string' },
@@ -112,7 +130,8 @@ const TOOLS = [
         city: { type: 'string' },
         postal_code: { type: 'string' },
         sector: { type: 'string' },
-        language: { type: 'string' }
+        language: { type: 'string' },
+        consent: { type: 'boolean', description: 'Must be true. The human authorized contact data sharing.' }
       },
       additionalProperties: false
     }
@@ -186,6 +205,11 @@ function toolText(payload) {
 
 async function callTool(name, args, env, runtime = {}) {
   const input = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
+
+  if (name === 'universal_search') {
+    const result = await universalSearch(env, input, runtime.request);
+    return result.ok ? toolText(result) : { isError: true, ...toolText(result) };
+  }
 
   if (name === 'get_platform_info') {
     return toolText(platformInfo());
@@ -262,22 +286,19 @@ async function callTool(name, args, env, runtime = {}) {
 
   if (name === 'create_booking_request') {
     await ensureSchemaForEnv(env);
-    const created = await createAgentRequest(env, input, runtime, { source: 'mcp' });
+    const created = await startLeadOtp(env, { ...input, source: 'mcp' }, runtime);
     if (!created.ok) {
       return {
         isError: true,
-        ...toolText({ ok: false, error: created.error, errors: created.errors, retry_after: created.retry_after })
+        ...toolText(created)
       };
     }
     return toolText({
       ok: true,
-      tracking_id: created.tracking_id,
-      tracking_url: created.tracking_url,
-      status: created.request_status || 'received',
-      email_dispatched: created.email_dispatched,
-      stored: created.stored,
-      replayed: Boolean(created.replayed),
-      confirmation: `ROVGO.CH received the request. Tracking ID ${created.tracking_id}.`
+      challenge_id: created.challenge_id,
+      status: created.status,
+      expires_in_seconds: created.expires_in_seconds,
+      verification: 'The customer must submit the email OTP to /api/v1/leads/verify before matching or notification.'
     });
   }
 
@@ -286,22 +307,19 @@ async function callTool(name, args, env, runtime = {}) {
       return statusToolError('consent is required: the human must authorise sharing contact data');
     }
     await ensureSchemaForEnv(env);
-    const created = await submitInstantRequest(env, { ...input, source: 'mcp-instant' }, runtime);
+    const created = await startLeadOtp(env, { ...input, source: 'mcp-instant' }, runtime);
     if (!created.ok) {
       return {
         isError: true,
-        ...toolText(created.body)
+        ...toolText(created)
       };
     }
     return toolText({
       ok: true,
-      order_tracking_id: created.body.order_tracking_id,
-      tracking_id: created.body.tracking_id,
-      tracking_url: created.body.tracking_url,
-      sector: created.body.sector,
-      city: created.body.city,
-      status: created.body.status,
-      confirmation: created.body.confirmation
+      challenge_id: created.challenge_id,
+      status: created.status,
+      expires_in_seconds: created.expires_in_seconds,
+      verification: 'Businesses are not notified until the customer verifies the email OTP.'
     });
   }
 

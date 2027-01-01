@@ -110,8 +110,8 @@
 
     const translations = window.ROVGO_I18N || {
       de: {
-        title: "Jede Branche. Jeder Beruf.<br>Jedes Projekt. Von A bis Z.",
-        sub1: "Direkt verbinden. Fair abschliessen – für Kunden & Anbieter weltweit.",
+        title: "Direkt finden. Sofort abschliessen.",
+        sub1: "Alle Branchen, Berufe, Services & Projekte — Schweiz & Weltweit.",
         sub2: "Abo ab dem ersten Monat (100 Firmen & 99 Privatpersonen) – danach faires Abo ohne Provision.",
         search: "Was brauchst du? (z. B. Klempner, Schreiner…)",
         searchBtn: "Suchen",
@@ -1617,14 +1617,79 @@
 
     const mainSearchBtn = document.getElementById("mainSearchBtn");
     const mainSearchInput = document.getElementById("mainSearch");
-    if (mainSearchInput) mainSearchInput.addEventListener("input", function() { searchAiSequence++; });
+    const universalResults = document.getElementById("universalSearchResults");
+    if (mainSearchInput) mainSearchInput.addEventListener("input", function() {
+      searchAiSequence++;
+      if (universalResults) universalResults.replaceChildren();
+    });
+    async function submitUniversalSearch() {
+      const query = String((mainSearchInput && mainSearchInput.value) || "").trim();
+      if (!query) return;
+      const sequence = ++searchAiSequence;
+      if (universalResults) universalResults.replaceChildren();
+      setSearchStatus(currentLang === "ar" ? "جارٍ البحث…" : currentLang === "de" ? "Suche läuft…" : "Searching…");
+      try {
+        const privacy = await import("/rovgo-ai-privacy.js");
+        const response = await fetch("/api/v1/universal-search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ query: privacy.maskAiText(query), lang: currentLang })
+        });
+        const data = await response.json();
+        if (sequence !== searchAiSequence) return;
+        if (!response.ok || !data.ok) throw new Error("search_unavailable");
+        if (data.mode === "SWISS_LOCAL_SERVICE") {
+          const local = searchCatalog(query, { limit: 8 });
+          applySearchResult(local[0] || null, query, false);
+          setSearchStatus(data.providers.length
+            ? (currentLang === "ar" ? "نتائج الشركات المحلية" : currentLang === "de" ? "Lokale Anbieter" : "Local providers")
+            : (currentLang === "ar" ? "لا توجد شركات مطابقة حاليًا" : currentLang === "de" ? "Keine passenden Anbieter gefunden" : "No matching providers found"));
+          data.providers.forEach(function(provider) {
+            if (!universalResults) return;
+            const row = document.createElement("p");
+            const label = [provider.name, provider.city].filter(Boolean).join(" · ");
+            if (/^[a-z0-9-]+$/i.test(provider.slug || "")) {
+              const link = document.createElement("a");
+              link.href = "/p/" + encodeURIComponent(provider.slug);
+              link.textContent = label;
+              row.appendChild(link);
+            } else {
+              row.textContent = label;
+            }
+            universalResults.appendChild(row);
+          });
+          return;
+        }
+        setSearchStatus(data.results.length
+          ? (currentLang === "ar" ? "نتائج بحث حية؛ الأسعار والحجوزات غير مؤكدة" : currentLang === "de" ? "Live-Suchergebnisse; Preise und Buchungen sind nicht bestätigt" : "Live search results; prices and bookings are not confirmed")
+          : (currentLang === "ar" ? "لم يتم العثور على نتائج" : currentLang === "de" ? "Keine Ergebnisse gefunden" : "No results found"));
+        data.results.forEach(function(result) {
+          if (!universalResults) return;
+          let url;
+          try { url = new URL(result.url); } catch (error) { return; }
+          if (url.protocol !== "https:" && url.protocol !== "http:") return;
+          const row = document.createElement("p");
+          const link = document.createElement("a");
+          link.href = url.href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = result.title || url.hostname;
+          row.appendChild(link);
+          if (result.snippet) row.appendChild(document.createTextNode(" — " + result.snippet));
+          universalResults.appendChild(row);
+        });
+      } catch (error) {
+        if (sequence !== searchAiSequence) return;
+        setSearchStatus(currentLang === "ar" ? "البحث غير متاح حاليًا، حاول مجددًا." : currentLang === "de" ? "Suche derzeit nicht verfügbar. Bitte erneut versuchen." : "Search is unavailable. Please try again.");
+      }
+    }
     if (mainSearchBtn) mainSearchBtn.addEventListener("click", function() {
-      runUnifiedSearch((mainSearchInput && mainSearchInput.value) || "", true, true);
+      submitUniversalSearch();
     });
     if (mainSearchInput) mainSearchInput.addEventListener("keydown", function(e) {
       if (e.key === "Enter") {
         e.preventDefault();
-        runUnifiedSearch(mainSearchInput.value || "", true, true);
+        submitUniversalSearch();
       }
     });
 
@@ -2212,6 +2277,88 @@
       styleInlineRovgo(el);
     }
 
+    function showLeadOtpForm(confirmEl, challengeId, onVerified) {
+      if (!confirmEl) return;
+      confirmEl.replaceChildren();
+      const isArabic = String(currentLang || "").toLowerCase().startsWith("ar");
+      const section = document.createElement("section");
+      section.className = "lead-otp-confirm";
+      const heading = document.createElement("strong");
+      heading.textContent = isArabic ? "أدخل رمز التأكيد المرسل إلى بريدك" : "Enter the verification code sent to your email";
+      const note = document.createElement("p");
+      note.textContent = isArabic ? "لن يظهر طلبك للشركات قبل تأكيد الرمز." : "Businesses will not see your request until you verify this code.";
+      const form = document.createElement("form");
+      const input = document.createElement("input");
+      input.type = "text";
+      input.name = "otp";
+      input.inputMode = "numeric";
+      input.autocomplete = "one-time-code";
+      input.pattern = "[0-9]{6}";
+      input.maxLength = 6;
+      input.required = true;
+      input.setAttribute("aria-label", isArabic ? "رمز التأكيد" : "Verification code");
+      const button = document.createElement("button");
+      button.type = "submit";
+      button.className = "btn-submit";
+      button.textContent = isArabic ? "تأكيد الطلب" : "Verify request";
+      const error = document.createElement("p");
+      error.setAttribute("role", "alert");
+      form.append(input, button, error);
+      section.append(heading, note, form);
+      confirmEl.appendChild(section);
+      confirmEl.style.display = "block";
+      input.focus();
+      form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+        if (!/^\d{6}$/.test(input.value.trim())) {
+          error.textContent = isArabic ? "أدخل الرمز المكوّن من 6 أرقام." : "Enter the 6-digit code.";
+          return;
+        }
+        button.disabled = true;
+        error.textContent = "";
+        try {
+          const response = await fetch("/api/v1/leads/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ challenge_id: challengeId, code: input.value.trim() })
+          });
+          const data = await response.json().catch(function() { return {}; });
+          if (!response.ok || !data.ok) {
+            error.textContent = isArabic ? "الرمز غير صحيح أو انتهت صلاحيته. حاول مجددًا." : "The code is invalid or expired. Try again.";
+            button.disabled = false;
+            return;
+          }
+          await onVerified(data);
+        } catch (err) {
+          error.textContent = isArabic ? "تعذّر تأكيد الرمز. تحقق من الاتصال وحاول مجددًا." : "Could not verify the code. Check your connection and try again.";
+          button.disabled = false;
+        }
+      });
+    }
+
+    async function startLeadOtp(payload, endpoint, confirmEl, onVerified) {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json().catch(function() { return {}; });
+      if (!response.ok || !data.ok || !data.challenge_id) {
+        const isArabic = String(currentLang || "").toLowerCase().startsWith("ar");
+        const message = data.error || ((data.errors || []).join(", "));
+        if (confirmEl) {
+          confirmEl.textContent = isArabic
+            ? (message || "تعذّر إرسال رمز التأكيد. تحقق من البريد والمدينة والتخصص.")
+            : (message || "Could not send a verification code. Check your email, city, and profession.");
+          confirmEl.style.display = "block";
+        }
+        return false;
+      }
+      showLeadOtpForm(confirmEl, data.challenge_id, onVerified);
+      return true;
+    }
+
+
     async function persistRequestToBackend(order) {
       const payload = {
         form_type: order.type === "herzensprojekt" ? "herzensprojekt" : "anfrage",
@@ -2288,6 +2435,33 @@
           status: "processing",
           createdAt: new Date().toISOString()
         });
+        if (order.type === "request") {
+          const payload = {
+            description: order.description || "",
+            sector: order.sector || "",
+            customer_name: order.name || "",
+            customer_email: order.email || "",
+            customer_phone: order.phone || "",
+            city: order.city || "",
+            postal_code: order.postalCode || "",
+            profession: order.profession || "",
+            prefer_efz_eba: order.preferEfzEba ? 1 : 0,
+            language: currentLang || "de",
+            source: order.activeTab === "Anfrage senden" ? "Anfrage senden" : "Anmeldung",
+            recurrence: order.recurrence || "once",
+            matching_mode: order.matchingMode || "offerten",
+            remote_service: order.remoteService ? 1 : 0,
+            country: order.countryIso || "CH",
+            referred_by: order.referredBy || ""
+          };
+          return await startLeadOtp(payload, "/api/v1/requests", confirmEl, async function(data) {
+            showConfirm(confirmEl, data.tracking_id, "sent");
+            form.reset();
+            populateCountryAndDial();
+            syncDialFromCountry();
+            syncCompanyFields();
+          });
+        }
         try {
           await saveOrder(order);
         } catch (err) {
@@ -2520,30 +2694,21 @@
           language: currentLang || "de",
           source: "Schnell anfragen",
           active_tab: "Schnell anfragen",
+          referred_by: (function() { try { return sessionStorage.getItem("rovgo_ref") || ""; } catch (err) { return ""; } })(),
           website: ""
         };
         if (contact.indexOf("@") !== -1) payload.customer_email = contact;
         else payload.customer_phone = contact;
         try {
-          const response = await fetch("/api/v1/quick-request", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
+          const started = await startLeadOtp(payload, "/api/v1/quick-request", confirmEl, async function(data) {
+            if (confirmEl) confirmEl.textContent = tget("quickDone") + " " + tget("refNumber") + ": " + (data.tracking_id || "");
+            quickForm.reset();
           });
-          const data = await response.json().catch(function() { return {}; });
-          if (!response.ok) {
-            if (confirmEl) confirmEl.style.display = "none";
-            if (alertBox) {
-              alertBox.textContent = tget("quickError");
-              alertBox.classList.add("open");
-            }
-            return;
+          if (!started && alertBox && confirmEl) {
+            alertBox.textContent = confirmEl.textContent || tget("quickError");
+            alertBox.classList.add("open");
+            confirmEl.style.display = "none";
           }
-          if (confirmEl) {
-            confirmEl.style.display = "block";
-            confirmEl.innerHTML = "<strong>" + tget("quickDone") + " " + escapeHtml(data.tracking_id || "") + "</strong>";
-          }
-          quickForm.reset();
         } catch (err) {
           if (confirmEl) confirmEl.style.display = "none";
           if (alertBox) {

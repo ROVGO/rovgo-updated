@@ -1,4 +1,4 @@
-import { constantTimeEqual } from './crypto.js';
+import { constantTimeEqual, hmacSha256Hex } from './crypto.js';
 import { ensureSchemaForEnv, hasDb, safeFirst } from './db.js';
 import {
   asTrimmedString,
@@ -15,7 +15,7 @@ export function normalizeTrackingNumber(value) {
   const raw = asTrimmedString(value).toUpperCase().replace(/\s+/g, '');
   if (!raw) return '';
   const stripped = raw.replace(/^ROVGO-/, '').replace(/^ROV-/, '');
-  if (/^[0-9]{4,12}$/.test(stripped)) return stripped;
+  if (/^(?:[0-9]{4,12}|L[A-F0-9]{20})$/.test(stripped)) return stripped;
   return '';
 }
 
@@ -54,6 +54,39 @@ export async function lookupRequestStatus(input, env) {
   );
   if (!found.ok) {
     return { ok: false, status: 503, error: 'Database is unavailable' };
+  }
+  if (!found.row && /^L[A-F0-9]{20}$/.test(trackingNumber)) {
+    const lead = await safeFirst(
+      env,
+      `SELECT l.tracking_id, l.sector, l.city, l.verified_at, c.email_hash
+       FROM paid_leads l JOIN lead_otp_challenges c ON c.id = l.otp_challenge_id
+       WHERE l.tracking_id = ? LIMIT 1`,
+      [trackingNumber]
+    );
+    const verificationSecret = asTrimmedString(env.LEAD_OTP_SECRET || env.MATCH_TOKEN_SECRET);
+    if (!verificationSecret) return { ok: false, status: 503, error: 'Request verification is unavailable' };
+    const submittedHash = await hmacSha256Hex(verificationSecret, `lead-email:${customerEmail}`);
+    const storedHash = lead.row
+      ? asTrimmedString(lead.row.email_hash)
+      : await hmacSha256Hex(verificationSecret, `lead-email:${DUMMY_STATUS_EMAIL}`);
+    const emailMatches = await constantTimeEqual(submittedHash, storedHash);
+    if (!lead.ok) return { ok: false, status: 503, error: 'Database is unavailable' };
+    if (!lead.row || !emailMatches) {
+      return { ok: false, status: 404, error: REQUEST_STATUS_ERROR };
+    }
+    const sector = asTrimmedString(lead.row.sector);
+    const city = asTrimmedString(lead.row.city);
+    const payload = {
+      ok: true,
+      tracking_number: lead.row.tracking_id,
+      status: 'matching',
+      sector,
+      created_at: lead.row.verified_at || '',
+      matched_partners_count: 0,
+      matching_mode: 'paid-lead'
+    };
+    if (city) payload.city = city;
+    return payload;
   }
 
   const storedEmail = found.row
