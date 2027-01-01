@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, it } from 'node:test';
@@ -569,19 +570,25 @@ describe('homepage global bindings', () => {
     });
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const { port } = server.address();
-    const debugPort = 9229;
+    const profile = mkdtempSync(join(tmpdir(), 'rovgo-chrome-'));
     const chrome = spawn('google-chrome', [
       '--headless=new',
       '--disable-gpu',
+      '--disable-dev-shm-usage',
       '--no-sandbox',
-      `--remote-debugging-port=${debugPort}`,
+      `--user-data-dir=${profile}`,
+      '--remote-debugging-port=0',
       'about:blank'
     ], { stdio: 'ignore' });
+    const chromeDone = new Promise((resolve) => chrome.once('close', resolve));
+    let launchError;
+    chrome.on('error', (error) => { launchError = error; });
 
     try {
       let version = null;
-      for (let i = 0; i < 40; i += 1) {
+      for (let i = 0; i < 150 && !launchError && chrome.exitCode === null; i += 1) {
         try {
+          const debugPort = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0];
           version = await fetch(`http://127.0.0.1:${debugPort}/json/version`).then((res) => res.json());
           break;
         } catch {
@@ -640,6 +647,8 @@ describe('homepage global bindings', () => {
       ws.close();
     } finally {
       chrome.kill('SIGKILL');
+      await chromeDone;
+      rmSync(profile, { recursive: true, force: true });
       await new Promise((resolve) => server.close(resolve));
     }
   });
