@@ -1059,7 +1059,7 @@
       renderCombo(combo, "");
       if (search) {
         search.value = "";
-        setTimeout(function() { search.focus(); }, 0);
+        search.focus();
       }
     }
 
@@ -1434,19 +1434,15 @@
 
     function setupUnifiedSearch(input, box, options) {
       if (!input || !box) return;
-      let timer = 0;
       const opts = options || {};
       input.addEventListener("input", function() {
-        window.clearTimeout(timer);
-        timer = window.setTimeout(function() {
-          const v = input.value.trim();
-          if (v.length < 2) { box.style.display = "none"; return; }
-          const results = searchCatalog(v, { limit: 8, noga: opts.nogaFromForm ? ((document.getElementById("sectorSelect") || {}).value || "") : "" });
-          renderSuggestionBox(box, results, function(item) {
-            input.value = item.title;
-            if (opts.applyOnPick) applySearchResult(item, item.title, true);
-          });
-        }, 80);
+        const v = input.value.trim();
+        if (!v) { box.style.display = "none"; return; }
+        const results = searchCatalog(v, { limit: 8, noga: opts.nogaFromForm ? ((document.getElementById("sectorSelect") || {}).value || "") : "" });
+        renderSuggestionBox(box, results, function(item) {
+          input.value = item.title;
+          if (opts.applyOnPick) applySearchResult(item, item.title, true);
+        });
       });
     }
 

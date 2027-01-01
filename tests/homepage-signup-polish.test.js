@@ -46,6 +46,31 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     }
   });
 
+  it('updates search suggestions immediately from the first character', () => {
+    const source = read('rovgo-homepage.js');
+    const start = source.indexOf('function setupUnifiedSearch(');
+    const end = source.indexOf('function setupSuggestions(', start);
+    assert.ok(start !== -1 && end !== -1);
+    let onInput;
+    const input = { value: '', addEventListener: (_, listener) => { onInput = listener; } };
+    const box = { style: { display: 'block' } };
+    const queries = [];
+    const context = {
+      document: { getElementById: () => ({ value: 'F' }) },
+      searchCatalog: (query, options) => { queries.push([query, options.noga]); return []; },
+      renderSuggestionBox: () => {}
+    };
+    vm.runInNewContext(source.slice(start, end), context);
+    context.setupUnifiedSearch(input, box, { nogaFromForm: true });
+    input.value = 'a';
+    onInput();
+    assert.deepEqual(queries, [['a', 'F']]);
+    input.value = ' ';
+    onInput();
+    assert.equal(box.style.display, 'none');
+    assert.equal(queries.length, 1);
+  });
+
   it('finds countries by their localized names and calling codes', () => {
     const source = read('rovgo-homepage.js');
     const start = source.indexOf('function renderCombo(');
