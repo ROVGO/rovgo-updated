@@ -53,6 +53,7 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
       currentLang: 'ar',
       orderedCountries: () => countries,
       countryByIso: (iso) => countries.find((country) => country.iso === iso),
+      countryRegionNames: () => new Intl.DisplayNames(['ar'], { type: 'region' }),
       comboLabel: (_, country) => country.en
     };
     vm.runInNewContext(source.slice(start, end), context);
@@ -61,6 +62,19 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     assert.doesNotMatch(list.innerHTML, /data-iso="CH"/);
     context.renderCombo(combo, '+41');
     assert.match(list.innerHTML, /data-iso="CH"/);
+  });
+
+  it('shows country names in the chosen language', () => {
+    const source = read('rovgo-homepage.js');
+    const start = source.indexOf('let regionNamesLanguage =');
+    const end = source.indexOf('function orderedCountries(', start);
+    assert.ok(start !== -1 && end !== -1);
+    const context = { currentLang: 'ar' };
+    vm.runInNewContext(source.slice(start, end), context);
+    const egypt = { iso: 'EG', de: 'Ägypten', en: 'Egypt' };
+    assert.equal(context.countryLabel(egypt), 'مصر');
+    context.currentLang = 'fr';
+    assert.equal(context.countryLabel(egypt), 'Égypte');
   });
 
   it('explains unconfirmed signup without clearing the form on server or network errors', async () => {

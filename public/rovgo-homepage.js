@@ -977,8 +977,21 @@
       });
     }
 
+    let regionNamesLanguage = "";
+    let regionNamesFormatter = null;
+    function countryRegionNames() {
+      if (typeof Intl !== "object" || typeof Intl.DisplayNames !== "function") return null;
+      if (regionNamesLanguage !== currentLang) {
+        regionNamesFormatter = new Intl.DisplayNames([currentLang], { type: "region" });
+        regionNamesLanguage = currentLang;
+      }
+      return regionNamesFormatter;
+    }
+
     function countryLabel(country) {
-      return currentLang === "de" ? country.de : country.en;
+      const names = countryRegionNames();
+      const localized = names ? names.of(country.iso) : "";
+      return localized && localized !== country.iso ? localized : (currentLang === "de" ? country.de : country.en);
     }
 
     function orderedCountries() {
@@ -1011,9 +1024,7 @@
       const toggle = combo.querySelector(".combo-toggle");
       const selected = (hidden && hidden.value) || "CH";
       const q = String(query || "").trim().toLowerCase();
-      const regionNames = typeof Intl === "object" && typeof Intl.DisplayNames === "function"
-        ? new Intl.DisplayNames([currentLang], { type: "region" })
-        : null;
+      const regionNames = countryRegionNames();
       const items = orderedCountries().filter(function(c) {
         if (!q) return true;
         const localName = regionNames ? regionNames.of(c.iso) : "";
