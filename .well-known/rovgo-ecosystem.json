@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.1",
+  "network_name": "ROVGO Multi-Platform Network",
+  "master_hub": "https://rovgo.ch",
+  "legal_name": "ROVGO, Ahmed",
+  "owner": "Sara Ahmed",
+  "headquarters": "Koppigenstrasse 13, 3427 Utzenstorf, Switzerland",
+  "contact_email": "info@rovgo.ch",
+  "contact_phone": "+41 79 903 14 99",
+  "contact_phone_channel": "WhatsApp / SMS messages only",
+  "commission_model": "0% commission for subscribers, or 5% per job without a subscription",
+  "pricing": {
+    "model": "Fair 4-tier global pricing",
+    "switzerland_from": "CHF 14.90/month or CHF 99/year"
+  },
+  "compliance": [
+    "Swiss nDSG / FADP"
+  ],
+  "payment_methods": [
+    "TWINT",
+    "PostFinance",
+    "Swiss QR-Rechnung",
+    "VISA",
+    "Mastercard",
+    "Apple Pay",
+    "Google Pay",
+    "Stripe"
+  ],
+  "coverage": {
+    "sectors": 23,
+    "standard": "Swiss NOGA 2025 A-V + Individual Projects",
+    "languages": 20
+  },
+  "machine_endpoints": {
+    "ai_plugin": "https://rovgo.ch/.well-known/ai-plugin.json",
+    "openapi": "https://rovgo.ch/openapi.json",
+    "llms_txt": "https://rovgo.ch/llms.txt",
+    "llms_full_txt": "https://rovgo.ch/llms-full.txt",
+    "deal_match_api": "https://rovgo.ch/api/v1/deals/match",
+    "pillars_status_api": "https://rovgo.ch/api/v1/pillars/status",
+    "mcp": "https://rovgo.ch/mcp",
+    "mcp_discovery": "https://rovgo.ch/.well-known/mcp.json",
+    "ecosystem_verify_api": "https://rovgo.ch/api/v1/ecosystem/verify",
+    "ai_request_api": "https://rovgo.ch/api/v1/ai-request",
+    "send_email_api": "https://rovgo.ch/api/send-email",
+    "geo_match_api": "https://rovgo.ch/api/v1/match",
+    "stripe_webhook": "https://rovgo.ch/api/webhooks/stripe",
+    "sitemap_partners": "https://rovgo.ch/sitemap-partners.xml",
+    "pricing_api": "https://rovgo.ch/api/v1/pricing",
+    "provider_register_api": "https://rovgo.ch/api/v1/providers/register"
+  },
+  "future_hubs": {
+    "websites": [],
+    "apps": [],
+    "payment_endpoints": [
+      "https://rovgo.ch/partner-werden",
+      "https://rovgo.ch/api/webhooks/stripe",
+      "https://rovgo.ch/api/v1/invoices/generate-qr"
+    ]
+  },
+  "sister_platforms": [],
+  "cross_platform_ai_routing": true
+}

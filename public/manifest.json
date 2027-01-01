@@ -1,21 +1,94 @@
 {
-  "name": "ROVGO – Alles finden. Direkt vergleichen. Fair abschliessen.",
+  "id": "/",
+  "name": "ROVGO",
   "short_name": "ROVGO",
-  "description": "Schweizer Plattform für faire Rückwärtsauktionen in Utzenstorf, Bern. Alles finden, direkt vergleichen, fair abschliessen in CHF.",
-  "start_url": "/",
+  "description": "ROVGO verbindet Auftraggebende mit passenden Anbietenden in allen Branchen. Senden Sie eine Anfrage, verfolgen Sie Ihren Auftrag und nutzen Sie ROVGO Ai.",
+  "lang": "de-CH",
+  "dir": "auto",
+  "start_url": "/?source=pwa",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#D52B1E",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#f6f6f4",
+  "theme_color": "#E05A50",
+  "categories": ["business", "productivity", "lifestyle"],
   "icons": [
     {
-      "src": "/icon-192.jpg",
+      "src": "/icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "/icon-512.jpg",
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-monochrome.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
+    },
+    {
+      "src": "/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Anfrage senden",
+      "short_name": "Anfrage",
+      "description": "Eine neue Anfrage an ROVGO senden.",
+      "url": "/?source=pwa#quickRequestSection",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Auftrag verfolgen",
+      "short_name": "Auftrag",
+      "description": "Den Status eines bestehenden Auftrags prüfen.",
+      "url": "/?source=pwa#trackSection",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "ROVGO Ai",
+      "short_name": "ROVGO Ai",
+      "description": "Ein Projekt mit ROVGO Ai beschreiben.",
+      "url": "/?source=pwa#aiChatSection",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Anmeldung",
+      "short_name": "Anmeldung",
+      "description": "Als Anbieterin oder Anbieter anmelden.",
+      "url": "/?source=pwa#partner",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/icons/screenshot-narrow.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "ROVGO auf dem Smartphone"
+    },
+    {
+      "src": "/icons/screenshot-wide.png",
+      "sizes": "1440x900",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "ROVGO auf dem Desktop"
     }
   ]
 }

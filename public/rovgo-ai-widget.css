@@ -1,0 +1,26 @@
+.rovgo-ai-widget {
+  position: fixed; z-index: 390; inset-inline-end: 16px; bottom: 88px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+.rovgo-ai-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 8px 16px; border: 1px solid #c4453b;
+  border-radius: 8px; background: #fff7f6; color: #a83930;
+  font: inherit; font-weight: 700; direction: ltr; unicode-bidi: isolate;
+  text-transform: none; cursor: pointer;
+}
+.rovgo-ai-button:disabled { opacity: .6; cursor: wait; }
+.rovgo-ai-widget .rovgo-ai-widget-apply { direction: inherit; unicode-bidi: normal; }
+.rovgo-ai-widget-panel {
+  box-sizing: border-box; width: min(340px, calc(100vw - 32px));
+  max-height: min(70vh, 550px); overflow: auto; padding: 16px;
+  background: #fff; color: #20252b; border: 1px solid #d5d9dd;
+  border-radius: 12px; box-shadow: 0 8px 28px #0003;
+}
+.rovgo-ai-widget-panel[hidden] { display: none; }
+.rovgo-ai-widget-brand { margin: 0 0 12px; direction: ltr; unicode-bidi: isolate; text-transform: none; font-size: 18px; color: #a83930; }
+.rovgo-ai-widget label { display: block; margin-bottom: 4px; font-weight: 600; }
+.rovgo-ai-widget textarea { box-sizing: border-box; width: 100%; padding: 8px; border: 1px solid #858d95; border-radius: 6px; font: inherit; }
+.rovgo-ai-widget-notice { margin: 4px 0 10px; color: #626b73; font-size: 12px; }
+.rovgo-ai-widget-status, .rovgo-ai-widget-result { margin: 8px 0 0; white-space: pre-wrap; }

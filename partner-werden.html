@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <script src="/rovgo-live-update.js?v=20261230b" defer></script>
+  <script src="/i18n.js?v=20261230c" defer></script>
+  <script type="module" src="/rovgo-ai-widget.js"></script>
+  <link rel="stylesheet" href="/rovgo-ai-widget.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Partner werden – ROVGO</title>
+  <meta name="description" content="ROVGO Partner werden: 0% Provision im Abo oder 5% pro Seite und Auftrag (mindestens CHF 5, höchstens CHF 99), 4-Stufen-Abo ab dem ersten Monat (CH/LI Privat CHF 14.90 / Firma CHF 29.–)." />
+  <link rel="canonical" href="https://rovgo.ch/partner-werden" />
+  <link rel="alternate" hreflang="de" href="https://rovgo.ch/partner-werden" />
+  <link rel="alternate" hreflang="fr" href="https://rovgo.ch/partner-werden?lang=fr" />
+  <link rel="alternate" hreflang="it" href="https://rovgo.ch/partner-werden?lang=it" />
+  <link rel="alternate" hreflang="en" href="https://rovgo.ch/partner-werden?lang=en" />
+  <link rel="alternate" hreflang="x-default" href="https://rovgo.ch/partner-werden" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#E05A50" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ROVGO" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta property="og:title" content="Partner werden – ROVGO" />
+  <meta property="og:description" content="0% Provision im Abo oder 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99. 4-Stufen-Abo ab dem ersten Monat, CH/LI Privat CHF 14.90 / Firma CHF 29.–." />
+  <meta property="og:url" content="https://rovgo.ch/partner-werden" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://rovgo.ch/og-image.png" />
+  <meta property="og:locale" content="de_CH" />
+  <meta property="og:site_name" content="ROVGO" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": "https://rovgo.ch/partner-werden#webpage",
+        "url": "https://rovgo.ch/partner-werden",
+        "name": "Partner werden – ROVGO",
+        "description": "0% Provision im Abo oder 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99. 4-Stufen-Abo ab dem ersten Monat, CH/LI Privat CHF 14.90 / Firma CHF 29.–.",
+        "inLanguage": ["de", "fr", "it", "en"],
+        "isPartOf": { "@id": "https://rovgo.ch/#website" },
+        "about": { "@id": "https://rovgo.ch/#organization" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://rovgo.ch/#organization",
+        "name": "ROVGO",
+        "url": "https://rovgo.ch/",
+        "email": "info@rovgo.ch",
+        "address": {
+          "@type": "PostalAddress",
+          "postalCode": "3427",
+          "addressLocality": "Utzenstorf",
+          "addressRegion": "Bern",
+          "addressCountry": "CH"
+        }
+      },
+      {
+        "@type": "Offer",
+        "name": "ROVGO Partner Pro",
+        "url": "https://rovgo.ch/partner-werden",
+        "price": "29",
+        "priceCurrency": "CHF",
+        "description": "Abo ab dem ersten Monat, 0% Provision im Abo oder 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99. Der aktive Stripe-Zahlungslink belastet 29 CHF.",
+        "seller": { "@id": "https://rovgo.ch/#organization" }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --red: #E05A50; --red-dark: #c94b42; --bg: #f6f6f4; --text: #1c1f23; --muted: #646c73; --border: #dfe3e8; --white: #fff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+    a { color: var(--red); }
+    header, main, footer { max-width: 980px; margin: 0 auto; padding: 20px 24px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { display: inline-flex; align-items: baseline; gap: 3px; font-weight: 900; color: var(--red); text-decoration: none; font-size: 26px; letter-spacing: 0.4px; }
+    .brand span { display: inline-block; width: 7px; height: 7px; background: var(--red); border-radius: 1.5px; }
+    .lang-bar { display: flex; gap: 6px; background: #fff; padding: 6px; border-radius: 30px; border: 1px solid var(--border); }
+    .lang-bar button { background: none; border: none; cursor: pointer; color: var(--muted); font-weight: 700; padding: 6px 10px; border-radius: 12px; font-size: 12px; }
+    .lang-bar button.active { background: var(--red); color: #fff; }
+    .hero { background: #111; color: #fff; border-radius: 18px; padding: 36px 28px; margin-bottom: 22px; text-align: center; }
+    .hero .badge { display: inline-block; color: #fff; background: rgba(224,90,80,0.2); border: 1px solid rgba(224,90,80,0.45); padding: 5px 12px; border-radius: 20px; font-size: 12.5px; font-weight: 700; margin-bottom: 14px; }
+    .hero h1 { max-width: 760px; margin: 0 auto 10px; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; text-wrap: balance; }
+    .hero p { margin: 0 auto; color: #d7dbe0; max-width: 680px; text-wrap: pretty; }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 22px 0; }
+    .stat { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .stat strong { display: block; color: var(--red); font-size: 20px; margin-bottom: 4px; }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .layout { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .card h2 { max-width: 620px; margin: 0 auto 8px; color: var(--red); font-size: 20px; text-align: center; text-wrap: balance; }
+    .muted { color: var(--muted); font-size: 14px; }
+    label { display: block; font-size: 13px; font-weight: 700; margin: 12px 0 6px; }
+    input, select { width: 100%; min-height: 44px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 15px; }
+    input:focus, select:focus { outline: 2px solid rgba(224,90,80,0.35); border-color: var(--red); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 13px; color: var(--muted); }
+    .consent input { width: 18px; min-height: 18px; margin-top: 2px; }
+    fieldset.signup-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    fieldset.signup-options legend { padding: 0 6px; font-size: 13px; font-weight: 800; }
+    fieldset.signup-options label { display: flex; align-items: flex-start; gap: 8px; margin: 0; }
+    fieldset.signup-options input { width: 18px; min-height: 18px; margin: 2px 0 0; }
+    fieldset.signup-options .span-2 { grid-column: 1 / -1; }
+    .inline-choice { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+    .inline-choice label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+    .inline-choice input { width: 18px; min-height: 18px; }
+    .custom-choice-field[hidden], #billingIntervalChoices[hidden] { display: none !important; }
+    .hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+    button.submit { display: block; width: min(100%, 420px); margin: 16px auto 0; background: var(--red); color: #fff; border: none; min-height: 48px; padding: 10px 16px; border-radius: 8px; font-weight: 800; font-size: 15px; line-height: 1.3; cursor: pointer; }
+    button.submit:hover { background: var(--red-dark); }
+    button.submit:disabled { opacity: 0.65; cursor: wait; }
+    .calc-out { margin-top: 12px; background: #fff7f6; border: 1px solid rgba(224,90,80,0.25); border-radius: 12px; padding: 14px; }
+    .calc-out strong { color: var(--red); font-size: 22px; }
+    .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin-top: 12px; }
+    .calc-grid span { color: var(--muted); font-size: 13px; }
+    .calc-grid strong { display: block; color: var(--text); font-size: 16px; }
+    input[type="range"] { width: 100%; min-height: 28px; padding: 0; }
+    .range-value { font-weight: 800; color: var(--red); }
+    .treu-card { margin-top: 18px; }
+    .error { color: #9a3412; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 10px 12px; margin-top: 12px; display: none; }
+    .success { display: none; }
+    .success.show, .form-wrap.hide { display: block; }
+    .form-wrap.hide { display: none; }
+    .success-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 14px; margin: 12px 0; }
+    .pay { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; background: var(--red); color: #fff; text-align: center; text-wrap: balance; text-decoration: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 14px; line-height: 1.3; }
+    .btn.secondary { background: #fff; color: var(--red); border: 1px solid var(--red); }
+    button:focus-visible, a.btn:focus-visible { outline: 3px solid rgba(224,90,80,0.4); outline-offset: 3px; }
+    footer { color: var(--muted); font-size: 14px; }
+    footer nav a { margin-right: 12px; }
+    @media (max-width: 860px) {
+      .grid, .layout, .row, .calc-grid { grid-template-columns: 1fr; }
+      .hero { padding: 28px 20px; }
+      .grid { gap: 10px; }
+      .layout { gap: 14px; }
+      header { padding-inline: 16px; }
+      .brand img { max-width: 150px; }
+      .lang-bar { flex-wrap: wrap; justify-content: center; }
+    }
+    @media (max-width: 640px) {
+      body { padding: 12px 10px; }
+      header { flex-wrap: wrap; justify-content: center; gap: 8px; }
+      .brand { margin-inline: auto; }
+      .lang-bar { width: 100%; }
+      .lang-bar button { flex: 1 1 20%; padding-inline: 6px; }
+      .hero { padding: 24px 14px; }
+      .hero h1 { font-size: clamp(24px, 8vw, 32px); }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat { text-align: center; padding: 14px 10px; }
+      .card { padding: 16px 12px; }
+      .pay { width: 100%; }
+      .pay .btn { width: 100%; }
+      button.submit { width: 100%; }
+      .row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 390px) {
+      .grid { grid-template-columns: 1fr; }
+      .hero { border-radius: 14px; }
+      .hero h1 { font-size: 23px; }
+      .hero p { font-size: 14px; }
+      .brand img { width: 136px; }
+      .card h2 { font-size: 18px; }
+      input, select { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/" aria-label="ROVGO.">
+      <img src="/icons/rovgo-logo.svg" alt="ROVGO." width="168" height="34" style="width:168px;height:34px" />
+    </a>
+    <div class="lang-bar" role="navigation" aria-label="Language">
+      <button type="button" data-lang="de">DE</button>
+      <button type="button" data-lang="fr">FR</button>
+      <button type="button" data-lang="it">IT</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <p class="muted" id="billingReviewCalcNote" data-i18n="billingCalcPending" hidden>Usage-based and custom pricing is reviewed before activation.</p>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="badge" data-i18n="badge">ROVGO Partner Pro · 3427 Utzenstorf, Bern</div>
+      <h1 data-i18n="title">0% Provision im Abo oder 5% pro Seite und Auftrag.</h1>
+      <p data-i18n="lead">ROVGO bringt passende Anfragen zu Ihrem Betrieb. Im Abo gilt 0% Provision. Ohne Abo gilt 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99. Das Abo gilt ab dem ersten Monat nach Land und Kontotyp, in CH/LI Privat CHF 14.90 / Firma CHF 29.–.</p>
+    </section>
+
+    <section class="grid">
+      <article class="stat"><strong data-i18n="stat1Title">0%</strong><span data-i18n="stat1">Provision im Abo</span></article>
+      <article class="stat"><strong data-i18n="stat2Title">5%</strong><span data-i18n="stat2">pro Seite und Auftrag, mind. CHF 5, max. CHF 99</span></article>
+      <article class="stat"><strong data-i18n="stat3Title">Abo</strong><span data-i18n="stat3">ab dem ersten Monat</span></article>
+      <article class="stat"><strong data-i18n="stat4Title">29 CHF</strong><span data-i18n="stat4">CH/LI Firmenabo pro Monat; aktiver Stripe-Link</span></article>
+    </section>
+
+    <section class="layout">
+      <article class="card">
+        <h2 data-i18n="calcTitle">ROI-Rechner für Ihr Unternehmen</h2>
+        <p class="muted" data-i18n="calcLead">Stellen Sie den durchschnittlichen Deal-Wert und die Anzahl Abschlüsse pro Monat ein. Im Abo zieht ROVGO 0% Provision ab. Ohne Abo gilt 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99.</p>
+        <label for="dealValue"><span data-i18n="calcLabel">Durchschnittlicher Deal-Wert in CHF:</span> <span class="range-value" id="dealValueLabel">1'500 CHF</span></label>
+        <input id="dealValue" type="range" min="200" max="10000" step="50" value="1500" />
+        <label for="dealsPerMonth"><span data-i18n="calcDeals">Abschlüsse pro Monat:</span> <span class="range-value" id="dealsPerMonthLabel">5</span></label>
+        <input id="dealsPerMonth" type="range" min="1" max="40" step="1" value="5" />
+        <div class="calc-out" id="calcOutput">
+          <div class="calc-grid">
+            <div><span data-i18n="calcVolume">Monatliches Deal-Volumen</span><strong id="dealVolume">7'500 CHF</strong></div>
+            <div><span data-i18n="calcCommission">ROVGO Provision</span><strong id="dealCommission" data-i18n="calcCommissionValue">0 CHF · 0% Provision im Abo</strong></div>
+            <div><span data-i18n="calcAbo">Festes Monatsabo</span><strong id="dealAbo">29 CHF</strong></div>
+            <div><span data-i18n="calcStay">Nettoerlös Ihres Unternehmens</span><strong id="dealStay">7'471 CHF</strong></div>
+            <div><span data-i18n="calcYear">Jahreserlös Ihres Unternehmens</span><strong id="dealYear">89'652 CHF</strong></div>
+          </div>
+          <p class="muted" data-i18n="calcNote">Im Abo beträgt der ROVGO-Anteil 0 CHF. Ohne Abo gilt 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99. Das Abo gilt ab dem ersten Monat; der aktive Stripe-Link belastet 29 CHF.</p>
+        </div>
+        <p class="muted" style="margin-top:16px;" data-i18n="gold">GOLD PARTNER: Wenn 3 geworbene Unternehmen aktiv werden, erhalten Sie 3 Bonusmonate.</p>
+      </article>
+
+      <article class="card">
+        <div class="form-wrap" id="formWrap">
+          <h2 data-i18n="formTitle">Direkt registrieren</h2>
+          <p class="muted" data-i18n="formLead">Firmenname, Kontakt und Einsatzort genügen. Die Registrierung speichert Ihr Unternehmen bei ROVGO und erzeugt Ihren persönlichen GOLD PARTNER Empfehlungscode.</p>
+          <form id="partnerForm" novalidate>
+            <fieldset class="signup-options">
+              <legend data-i18n="accountType">Art des Kontos</legend>
+              <label><input type="radio" name="entity_type" value="human" /><span data-i18n="accountHuman">Individual / Human</span></label>
+              <label><input type="radio" name="entity_type" value="business" checked /><span data-i18n="accountBusiness">Company / Business</span></label>
+              <label><input type="radio" name="entity_type" value="ai_agent" /><span data-i18n="accountAi">AI agent or robot</span></label>
+              <label><input type="radio" name="entity_type" value="other" /><span data-i18n="accountOther">Other identity</span></label>
+            </fieldset>
+            <div class="custom-choice-field" id="customEntityTypeField" hidden>
+              <label for="custom_entity_type" data-i18n="customAccountTypeLabel">Describe your account type</label>
+              <input id="custom_entity_type" name="custom_entity_type" maxlength="80" />
+            </div>
+            <label for="company_name" id="providerNameLabel" data-i18n="providerBusinessName">Firmenname</label>
+            <input id="company_name" name="company_name" autocomplete="organization" required maxlength="160" />
+
+            <label for="email" data-i18n="email">E-Mail</label>
+            <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" />
+
+            <label for="phone" data-i18n="phone">Telefon</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="32" />
+
+            <label for="sector" data-i18n="sector">Branche</label>
+            <select id="sector" name="sector" required></select>
+
+            <label for="professions" data-i18n="professions">Berufe (EFZ / EBA, optional)</label>
+            <input id="professions" name="professions" maxlength="240" />
+            <button type="button" class="rovgo-ai-button" dir="ltr" data-rovgo-ai-open data-ai-target="partner" data-ai-source="#professions">ROVGO Ai</button>
+
+            <fieldset class="signup-options">
+              <legend data-i18n="earningModel">Vergütungsmodell für einen Monat</legend>
+              <label><input type="radio" name="earning_model" value="subscription" checked /> <span data-i18n="billingSubscriptionLabel">Monthly or yearly subscription · 0% commission</span></label>
+              <label><input type="radio" name="earning_model" value="commission" /> <span data-i18n="modelCommission">5% Provision pro Seite und Auftrag</span></label>
+              <label><input type="radio" name="earning_model" value="payg" /> <span data-i18n="billingPayg">Usage-based credit (pay as you go)</span></label>
+              <label><input type="radio" name="earning_model" value="custom" /> <span data-i18n="billingCustom">Another payment method or offer</span></label>
+              <div class="custom-choice-field span-2" id="billingIntervalChoices">
+                <span data-i18n="billingIntervalLabel">Billing interval</span>
+                <div class="inline-choice">
+                  <label><input type="radio" name="billing_interval" value="monthly" checked /><span data-i18n="billingMonthly">Monthly</span></label>
+                  <label><input type="radio" name="billing_interval" value="yearly" /><span data-i18n="billingYearly">Yearly</span></label>
+                </div>
+              </div>
+              <div class="custom-choice-field span-2" id="customBillingOfferField" hidden>
+                <label for="custom_billing_offer" data-i18n="customBillingLabel">Describe your preferred pricing or payment method</label>
+                <textarea id="custom_billing_offer" name="custom_billing_offer" rows="3" maxlength="1000"></textarea>
+              </div>
+            </fieldset>
+
+            <label class="consent">
+              <input id="receive_requests" name="receive_requests" type="checkbox" />
+              <span data-i18n="receiveRequests">Ich möchte Projektanfragen erhalten, auch bevor ein Abonnement aktiv ist.</span>
+            </label>
+
+            <div class="row">
+              <div>
+                <label for="city" data-i18n="city">Ort</label>
+                <input id="city" name="city" autocomplete="address-level2" maxlength="80" />
+              </div>
+              <div>
+                <label for="postal_code" data-i18n="postal">PLZ</label>
+                <input id="postal_code" name="postal_code" autocomplete="postal-code" maxlength="16" />
+              </div>
+            </div>
+
+            <label for="referred_by" data-i18n="ref">Empfehlungscode (optional)</label>
+            <input id="referred_by" name="referred_by" maxlength="64" autocomplete="off" />
+
+            <div class="hp" aria-hidden="true">
+              <label for="website">Website</label>
+              <input id="website" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <label class="consent">
+              <input id="consent" name="consent" type="checkbox" required />
+              <span data-i18n="consent">Ich habe die <a href="/datenschutz">Datenschutzerklärung (nDSG)</a> und die <a href="/agb">AGB</a> gelesen und stimme der Bearbeitung meiner Angaben zu.</span>
+            </label>
+
+            <div class="error" id="formError"></div>
+            <button class="submit" type="submit" data-i18n="submit">Jetzt als ROVGO Partner registrieren</button>
+          </form>
+        </div>
+
+        <div class="success" id="successWrap">
+          <h2 data-i18n="successTitle">Willkommen bei ROVGO</h2>
+          <p class="muted" id="successLead" data-i18n="successLead">Ihre Registrierung ist gespeichert. Ihr Abo ist noch nicht aktiv. Sie können jetzt 29 CHF mit Stripe / TWINT oder per Swiss QR-Rechnung bezahlen.</p>
+          <div class="success-box" id="referralBox">
+            <div class="muted" data-i18n="yourCode">Ihr GOLD PARTNER Empfehlungscode</div>
+            <strong id="referralCode"></strong>
+            <p class="muted" data-i18n="yourLink">Ihr Empfehlungslink</p>
+            <a id="referralUrl" href="#"></a>
+          </div>
+          <div class="pay">
+            <a class="btn" id="stripeLink" href="https://buy.stripe.com/00w7sKdmP117eaB5HJ9R601?client_reference_id=rovgo" target="_blank" rel="noopener noreferrer" data-i18n="payStripe">Jetzt 29 CHF mit Stripe / TWINT bezahlen</a>
+            <a class="btn secondary" href="mailto:info@rovgo.ch?subject=ROVGO%20Swiss%20QR-Rechnung" data-i18n="payQr">Swiss QR-Rechnung anfordern</a>
+          </div>
+          <p class="muted" id="paymentUnavailable" hidden></p>
+          <p class="muted" id="qrNote">IBAN CH11 8080 8006 7340 0966 3 · ROVGO, 3427 Utzenstorf, Bern</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="card treu-card" id="treuhaenderSection">
+      <h2 data-i18n="treuTitle">Treuhänder-Programm für Schweizer Berater</h2>
+      <p class="muted" data-i18n="treuLead">Treuhänder und Wirtschaftsberater erhalten einen persönlichen TH-Empfehlungscode. Wenn 3 empfohlene Unternehmen aktiviert sind, gibt es einmalig 90 Bonustage. 0% Provision im Abo oder 5% pro Seite und Auftrag, keine Barvergütung.</p>
+      <form id="treuForm" novalidate>
+        <div class="row">
+          <div>
+            <label for="treu_company" data-i18n="company">Firmenname</label>
+            <input id="treu_company" maxlength="160" required />
+          </div>
+          <div>
+            <label for="treu_name" data-i18n="treuContact">Kontaktperson</label>
+            <input id="treu_name" maxlength="120" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="treu_email" data-i18n="email">E-Mail</label>
+            <input id="treu_email" type="email" maxlength="254" required />
+          </div>
+          <div>
+            <label for="treu_phone" data-i18n="phone">Telefon</label>
+            <input id="treu_phone" type="tel" maxlength="32" required />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="treu_city" data-i18n="city">Ort</label>
+            <input id="treu_city" maxlength="80" />
+          </div>
+          <div>
+            <label for="treu_postal" data-i18n="postal">PLZ</label>
+            <input id="treu_postal" maxlength="16" />
+          </div>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="treu_website">Website</label>
+          <input id="treu_website" tabindex="-1" autocomplete="off" />
+        </div>
+        <label class="consent">
+          <input id="treu_consent" type="checkbox" required />
+          <span data-i18n="consent">Ich habe die <a href="/datenschutz">Datenschutzerklärung (nDSG)</a> und die <a href="/agb">AGB</a> gelesen und stimme der Bearbeitung meiner Angaben zu.</span>
+        </label>
+        <div class="error" id="treuError"></div>
+        <button class="submit" type="submit" data-i18n="treuSubmit">Als Treuhänder registrieren</button>
+      </form>
+      <div class="success-box" id="treuSuccess" style="display:none;">
+        <div class="muted" data-i18n="treuCode">Ihr Treuhänder-Empfehlungscode</div>
+        <strong id="treuReferralCode"></strong>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <nav>
+      <a href="/partner/portal">Partner-Login</a>
+      <a href="/impressum">Impressum</a>
+      <a href="/datenschutz">Datenschutz (nDSG)</a>
+      <a href="/agb">AGB</a>
+      <a href="mailto:info@rovgo.ch">info@rovgo.ch</a>
+    </nav>
+    <p>ROVGO · 3427 Utzenstorf · Bern, Schweiz</p>
+  </footer>
+  <script>
+    const SECTORS = [
+      { key: "A", de: "Land- und Forstwirtschaft, Fischerei", fr: "Agriculture, sylviculture et pêche", it: "Agricoltura, silvicoltura e pesca", en: "Agriculture, forestry and fishing" },
+      { key: "B", de: "Bergbau und Gewinnung von Steinen und Erden", fr: "Industries extractives", it: "Attività estrattiva", en: "Mining and quarrying" },
+      { key: "C", de: "Verarbeitendes Gewerbe / Herstellung von Waren", fr: "Industrie manufacturière", it: "Attività manifatturiere", en: "Manufacturing" },
+      { key: "D", de: "Energieversorgung", fr: "Production et distribution d'énergie", it: "Fornitura di energia", en: "Energy supply" },
+      { key: "E", de: "Wasserversorgung; Abwasser- und Abfallentsorgung", fr: "Eau, assainissement et déchets", it: "Acqua, reti fognarie e rifiuti", en: "Water, sewerage and waste" },
+      { key: "F", de: "Baugewerbe / Bau", fr: "Construction", it: "Costruzioni", en: "Construction" },
+      { key: "G", de: "Handel", fr: "Commerce", it: "Commercio", en: "Trade" },
+      { key: "H", de: "Verkehr und Lagerei", fr: "Transport et entreposage", it: "Trasporto e magazzinaggio", en: "Transport and storage" },
+      { key: "I", de: "Gastgewerbe / Beherbergung und Gastronomie", fr: "Hébergement et restauration", it: "Alloggio e ristorazione", en: "Hospitality and food service" },
+      { key: "J", de: "Verlagswesen, Rundfunk sowie Medieninhalte", fr: "Édition, audiovisuel et médias", it: "Editoria, audiovisivo e media", en: "Publishing, broadcasting and media" },
+      { key: "K", de: "Telekommunikation, Softwareentwicklung, IT-Beratung", fr: "Télécommunications, logiciels et conseil IT", it: "Telecomunicazioni, software e consulenza IT", en: "Telecom, software and IT consulting" },
+      { key: "L", de: "Finanz- und Versicherungsdienstleistungen", fr: "Finance et assurance", it: "Finanza e assicurazioni", en: "Finance and insurance" },
+      { key: "M", de: "Grundstücks- und Wohnungswesen", fr: "Immobilier", it: "Attività immobiliari", en: "Real estate" },
+      { key: "N", de: "Wissenschaftliche und technische Dienstleistungen", fr: "Activités scientifiques et techniques", it: "Attività scientifiche e tecniche", en: "Professional, scientific and technical services" },
+      { key: "O", de: "Sonstige wirtschaftliche Dienstleistungen", fr: "Autres services économiques", it: "Altri servizi alle imprese", en: "Other business services" },
+      { key: "P", de: "Öffentliche Verwaltung, Verteidigung; Sozialversicherung", fr: "Administration publique", it: "Amministrazione pubblica", en: "Public administration" },
+      { key: "Q", de: "Erziehung und Unterricht", fr: "Enseignement", it: "Istruzione", en: "Education" },
+      { key: "R", de: "Gesundheits- und Sozialwesen", fr: "Santé et action sociale", it: "Sanità e assistenza sociale", en: "Health and social work" },
+      { key: "S", de: "Kunst, Sport und Erholung", fr: "Arts, sports et loisirs", it: "Arte, sport e tempo libero", en: "Arts, sport and recreation" },
+      { key: "T", de: "Erbringung von sonstigen Dienstleistungen", fr: "Autres services", it: "Altri servizi", en: "Other services" },
+      { key: "U", de: "Private Haushalte mit Hauspersonal", fr: "Ménages employeurs", it: "Famiglie con personale domestico", en: "Households as employers" },
+      { key: "V", de: "Exterritoriale Organisationen", fr: "Organisations extraterritoriales", it: "Organizzazioni extraterritoriali", en: "Extraterritorial organisations" },
+      { key: "ROVGO", de: "Sonstiges & Individuelle Projekte", fr: "Autres et projets individuels", it: "Altro e progetti individuali", en: "Other and individual projects" }
+    ];
+
+    const I18N = {
+      de: {
+        badge: "ROVGO Partner Pro · 3427 Utzenstorf, Bern",
+        title: "0% Provision im Abo oder 5% pro Seite und Auftrag.",
+        lead: "ROVGO bringt passende Anfragen zu Ihrem Betrieb. Im Abo gilt 0% Provision. Ohne Abo gilt 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99. Das Abo gilt ab dem ersten Monat nach Land und Kontotyp, in CH/LI Privat CHF 14.90 / Firma CHF 29.–.",
+        stat1Title: "0%", stat1: "Provision im Abo",
+        stat2Title: "5%", stat2: "pro Seite und Auftrag, mind. CHF 5, max. CHF 99",
+        stat3Title: "Abo", stat3: "ab dem ersten Monat",
+        stat4Title: "29 CHF", stat4: "CH/LI Firmenabo pro Monat; aktiver Stripe-Link",
+        calcTitle: "ROI-Rechner für Ihr Unternehmen",
+        calcLead: "Stellen Sie den durchschnittlichen Deal-Wert und die Anzahl Abschlüsse pro Monat ein. Im Abo zieht ROVGO 0% Provision ab. Ohne Abo gilt 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99.",
+        calcLabel: "Durchschnittlicher Deal-Wert in CHF:",
+        calcDeals: "Abschlüsse pro Monat:",
+        calcVolume: "Monatliches Deal-Volumen",
+        calcCommission: "ROVGO Provision",
+        calcCommissionValue: "0 CHF · 0% Provision im Abo",
+        calcAbo: "Festes Monatsabo",
+        calcStay: "Nettoerlös Ihres Unternehmens",
+        calcYear: "Jahreserlös Ihres Unternehmens",
+        calcNote: "Im Abo beträgt der ROVGO-Anteil 0 CHF. Ohne Abo gilt 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99. Das Abo gilt ab dem ersten Monat; der aktive Stripe-Link belastet 29 CHF.",
+        treuTitle: "Treuhänder-Programm für Schweizer Berater",
+        treuLead: "Treuhänder und Wirtschaftsberater erhalten einen persönlichen TH-Empfehlungscode. Wenn 3 empfohlene Unternehmen aktiviert sind, gibt es einmalig 90 Bonustage. 0% Provision im Abo oder 5% pro Seite und Auftrag, keine Barvergütung.",
+        treuContact: "Kontaktperson",
+        treuSubmit: "Als Treuhänder registrieren",
+        treuCode: "Ihr Treuhänder-Empfehlungscode",
+        gold: "GOLD PARTNER: Wenn 3 geworbene Unternehmen aktiv werden, erhalten Sie 3 Bonusmonate.",
+        formTitle: "Direkt registrieren",
+        formLead: "Firmenname, Kontakt und Einsatzort genügen. Die Registrierung speichert Ihr Unternehmen bei ROVGO und erzeugt Ihren persönlichen GOLD PARTNER Empfehlungscode.",
+        company: "Firmenname", email: "E-Mail", phone: "Telefon", sector: "Branche", city: "Ort", postal: "PLZ",
+        professions: "Berufe (EFZ / EBA, optional)",
+        receiveRequests: "Ich möchte Projektanfragen erhalten, auch bevor ein Abonnement aktiv ist.",
+        accountType: "Art des Kontos", accountHuman: "Einzelperson / Mensch", accountBusiness: "Unternehmen",
+        accountAi: "KI-Agent oder Roboter", accountOther: "Andere Identität",
+        providerHumanName: "Vor- und Nachname", providerBusinessName: "Firmenname",
+        providerAiName: "Name des KI-Agenten oder Roboters", providerOtherName: "Name des Kontos oder der Organisation",
+        customAccountTypeLabel: "Eigene Kontoart beschreiben",
+        earningModel: "Zahlungsmodell",
+        billingSubscriptionLabel: "Monats- oder Jahresabo · 0% Provision",
+        billingPayg: "Nutzungsabhängiges Guthaben (Pay-as-you-go)",
+        billingCustom: "Andere Zahlungsart oder Angebot",
+        customBillingLabel: "Gewünschte Preis- oder Zahlungsart beschreiben",
+        billingReviewSuccess: "Ihre Anmeldung und Ihr Preiswunsch wurden zur Prüfung gespeichert. Es wird nichts berechnet, bevor die Zahlungsart bestätigt ist.",
+        billingCalcPending: "Nutzungsabhängige und individuelle Preise werden vor der Aktivierung geprüft.",
+        billingIntervalLabel: "Abrechnungszeitraum", billingMonthly: "Monatlich", billingYearly: "Jährlich",
+        modelSubscription: "Abo ohne Provision",
+        modelCommission: "5% Provision pro Seite und Auftrag",
+        ref: "Empfehlungscode (optional)",
+        consent: "Ich habe die <a href=\"/datenschutz\">Datenschutzerklärung (nDSG)</a> und die <a href=\"/agb\">AGB</a> gelesen und stimme der Bearbeitung meiner Angaben zu.",
+        submit: "Jetzt als ROVGO Partner registrieren",
+        successTitle: "Willkommen bei ROVGO",
+        successLead: "Ihre Registrierung ist gespeichert. Ihr Abo ist noch nicht aktiv. Sie können jetzt 29 CHF mit Stripe / TWINT oder per Swiss QR-Rechnung bezahlen.",
+        commissionSuccess: "Ihre Registrierung ist gespeichert. Sie haben 5% Provision pro Auftrag gewählt; jetzt ist keine Abo-Zahlung nötig.",
+        paymentUnavailable: "Onlinezahlung ist gerade nicht verfügbar. Bitte kontaktieren Sie ROVGO, bevor Sie bezahlen.",
+        duplicateLead: "Vielen Dank. Wenn diese Registrierung möglich ist, erhalten Sie die nächsten Schritte. Falls Sie bereits bei ROVGO registriert sind, nutzen Sie bitte Ihren bestehenden Zugang.",
+        yourCode: "Ihr GOLD PARTNER Empfehlungscode",
+        yourLink: "Ihr Empfehlungslink",
+        payStripe: "Jetzt 29 CHF mit Stripe / TWINT bezahlen",
+        payQr: "Swiss QR-Rechnung anfordern",
+        error: "Bitte prüfen Sie die Angaben und versuchen Sie es erneut.",
+        rate: "Zu viele Versuche. Bitte warten Sie einen Moment.",
+        missing: "Bitte füllen Sie Firmenname, E-Mail, Telefon, Branche, Ort oder PLZ aus und bestätigen Sie Datenschutz und AGB."
+      },
+      fr: {
+        badge: "ROVGO Partner Pro · 3427 Utzenstorf, Berne",
+        title: "0% de commission avec abonnement, ou 5% par partie et par mandat.",
+        lead: "ROVGO oriente des demandes adaptées vers votre entreprise. Avec abonnement, la commission est de 0%. Sans abonnement, 5% par partie et par mandat, minimum CHF 5, maximum CHF 99. L'abonnement équitable à 4 niveaux s'applique dès le premier mois, en CH/LI CHF 14.90 particulier / CHF 29.– entreprise.",
+        stat1Title: "0%", stat1: "de commission avec abonnement",
+        stat2Title: "5%", stat2: "par partie et par mandat, ou 0% avec abonnement",
+        stat3Title: "Abo", stat3: "dès le premier mois",
+        stat4Title: "29 CHF", stat4: "abonnement entreprise CH/LI par mois; lien Stripe actif",
+        calcTitle: "Calculateur ROI pour votre entreprise",
+        calcLead: "Réglez la valeur moyenne d'une affaire et le nombre de mandats par mois. Avec abonnement, ROVGO prélève 0% de commission. Sans abonnement, 5% par partie et par mandat, minimum CHF 5, maximum CHF 99.",
+        calcLabel: "Valeur moyenne de l'affaire en CHF:",
+        calcDeals: "Affaires par mois:",
+        calcVolume: "Volume mensuel des affaires",
+        calcCommission: "Commission ROVGO",
+        calcCommissionValue: "0 CHF · 0% de commission avec abonnement",
+        calcAbo: "Abonnement mensuel fixe",
+        calcStay: "Revenu net de votre entreprise",
+        calcYear: "Revenu annuel de votre entreprise",
+        calcNote: "Avec abonnement, la part de ROVGO est de 0 CHF. Sans abonnement, 5% par partie et par mandat, minimum CHF 5, maximum CHF 99. L'abonnement s'applique dès le premier mois; le lien Stripe actif facture 29 CHF.",
+        treuTitle: "Programme fiduciaires pour conseillers suisses",
+        treuLead: "Les fiduciaires et conseillers reçoivent un code TH- personnel. Lorsque 3 entreprises recommandées sont activées, 90 jours bonus sont accordés une seule fois. 0% de commission avec abonnement, ou 5% par partie et par mandat, aucune rémunération en espèces.",
+        treuContact: "Personne de contact",
+        treuSubmit: "S'inscrire comme fiduciaire",
+        treuCode: "Votre code de recommandation fiduciaire",
+        gold: "GOLD PARTNER: lorsque 3 entreprises recommandées deviennent actives, vous recevez 3 mois bonus.",
+        formTitle: "Inscription directe",
+        formLead: "Le nom de l'entreprise, le contact et le lieu suffisent. L'inscription enregistre votre entreprise chez ROVGO et crée votre code de recommandation GOLD PARTNER.",
+        company: "Nom de l'entreprise", email: "E-mail", phone: "Téléphone", sector: "Secteur", city: "Localité", postal: "NPA",
+        professions: "Métiers (CFC / AFP, facultatif)",
+        receiveRequests: "Je souhaite recevoir des demandes, même avant qu’un abonnement soit actif.",
+        accountType: "Type de compte", accountHuman: "Particulier / personne", accountBusiness: "Entreprise",
+        accountAi: "Agent IA ou robot", accountOther: "Autre identité",
+        providerHumanName: "Nom et prénom", providerBusinessName: "Nom de l’entreprise",
+        providerAiName: "Nom de l’agent IA ou du robot", providerOtherName: "Nom du compte ou de l’organisation",
+        customAccountTypeLabel: "Décrivez le type de compte",
+        earningModel: "Mode de paiement",
+        billingSubscriptionLabel: "Abonnement mensuel ou annuel · 0 % de commission",
+        billingPayg: "Crédit selon l’utilisation (paiement à l’usage)",
+        billingCustom: "Autre moyen de paiement ou offre",
+        customBillingLabel: "Décrivez votre tarif ou moyen de paiement préféré",
+        billingReviewSuccess: "Votre inscription et votre demande tarifaire sont enregistrées pour examen. Aucun paiement ne sera prélevé avant confirmation.",
+        billingCalcPending: "Les tarifs à l’usage et personnalisés sont examinés avant activation.",
+        billingIntervalLabel: "Période de facturation", billingMonthly: "Mensuelle", billingYearly: "Annuelle",
+        modelSubscription: "Abonnement sans commission",
+        modelCommission: "5 % de commission par partie et par mandat",
+        ref: "Code de recommandation (facultatif)",
+        consent: "J'ai lu la <a href=\"/datenschutz\">déclaration de confidentialité (nLPD)</a> et les <a href=\"/agb\">CG</a> et j'accepte le traitement de mes données.",
+        submit: "S'inscrire maintenant comme partenaire ROVGO",
+        successTitle: "Bienvenue chez ROVGO",
+        successLead: "Votre inscription est enregistrée. Votre abonnement n'est pas encore actif. Vous pouvez payer 29 CHF avec Stripe / TWINT ou par QR-facture suisse.",
+        commissionSuccess: "Votre inscription est enregistrée. Vous avez choisi une commission de 5 % par mandat; aucun abonnement n'est à payer maintenant.",
+        paymentUnavailable: "Le paiement en ligne est momentanément indisponible. Contactez ROVGO avant de payer.",
+        duplicateLead: "Merci. Si cette inscription peut être finalisée, vous recevrez la suite. Si vous êtes déjà inscrit chez ROVGO, veuillez utiliser votre accès existant.",
+        yourCode: "Votre code de recommandation GOLD PARTNER",
+        yourLink: "Votre lien de recommandation",
+        payStripe: "Payer 29 CHF avec Stripe / TWINT",
+        payQr: "Demander une QR-facture suisse",
+        error: "Veuillez vérifier les informations et réessayer.",
+        rate: "Trop de tentatives. Veuillez patienter un instant.",
+        missing: "Veuillez indiquer le nom de l'entreprise, l'e-mail, le téléphone, le secteur, la localité ou le NPA, et confirmer la confidentialité et les CG."
+      },
+      it: {
+        badge: "ROVGO Partner Pro · 3427 Utzenstorf, Berna",
+        title: "0% di commissione con abbonamento, oppure 5% per parte e incarico.",
+        lead: "ROVGO porta richieste adatte alla vostra attività. Con abbonamento la commissione è 0%. Senza abbonamento vale 5% per parte e incarico, minimo CHF 5, massimo CHF 99. L'abbonamento equo a 4 livelli vale dal primo mese, in CH/LI CHF 14.90 privato / CHF 29.– azienda.",
+        stat1Title: "0%", stat1: "di commissione con abbonamento",
+        stat2Title: "5%", stat2: "per parte e incarico, oppure 0% con abbonamento",
+        stat3Title: "Abo", stat3: "dal primo mese",
+        stat4Title: "29 CHF", stat4: "abbonamento azienda CH/LI al mese; link Stripe attivo",
+        calcTitle: "Calcolatore ROI per la vostra azienda",
+        calcLead: "Impostate il valore medio dell'affare e il numero di incarichi al mese. Con abbonamento ROVGO trattiene lo 0% di commissione. Senza abbonamento vale 5% per parte e incarico, minimo CHF 5, massimo CHF 99.",
+        calcLabel: "Valore medio dell'affare in CHF:",
+        calcDeals: "Affari al mese:",
+        calcVolume: "Volume mensile degli affari",
+        calcCommission: "Commissione ROVGO",
+        calcCommissionValue: "0 CHF · 0% di commissione con abbonamento",
+        calcAbo: "Abbonamento mensile fisso",
+        calcStay: "Ricavo netto della vostra azienda",
+        calcYear: "Ricavo annuale della vostra azienda",
+        calcNote: "Con abbonamento la quota ROVGO è 0 CHF. Senza abbonamento vale 5% per parte e incarico, minimo CHF 5, massimo CHF 99. L'abbonamento vale dal primo mese; il link Stripe attivo addebita 29 CHF.",
+        treuTitle: "Programma fiduciari per consulenti svizzeri",
+        treuLead: "Fiduciari e consulenti ricevono un codice TH- personale. Quando 3 aziende segnalate sono attivate, vengono concessi una sola volta 90 giorni bonus. 0% di commissione con abbonamento, oppure 5% per parte e incarico, nessun compenso in denaro.",
+        treuContact: "Persona di contatto",
+        treuSubmit: "Registrarsi come fiduciario",
+        treuCode: "Il vostro codice fiduciario",
+        gold: "GOLD PARTNER: quando 3 aziende segnalate diventano attive, ricevete 3 mesi bonus.",
+        formTitle: "Registrazione diretta",
+        formLead: "Bastano nome azienda, contatto e luogo. La registrazione salva la vostra azienda su ROVGO e genera il codice GOLD PARTNER personale.",
+        company: "Nome azienda", email: "E-mail", phone: "Telefono", sector: "Settore", city: "Località", postal: "NPA",
+        professions: "Professioni (AFC / CFP, facoltativo)",
+        receiveRequests: "Desidero ricevere richieste anche prima che un abbonamento sia attivo.",
+        accountType: "Tipo di account", accountHuman: "Persona fisica", accountBusiness: "Azienda",
+        accountAi: "Agente IA o robot", accountOther: "Altra identità",
+        providerHumanName: "Nome e cognome", providerBusinessName: "Nome dell’azienda",
+        providerAiName: "Nome dell’agente IA o del robot", providerOtherName: "Nome dell’account o dell’organizzazione",
+        customAccountTypeLabel: "Descriva il tipo di account",
+        earningModel: "Metodo di pagamento",
+        billingSubscriptionLabel: "Abbonamento mensile o annuale · 0% di commissione",
+        billingPayg: "Credito in base all’uso (pay-as-you-go)",
+        billingCustom: "Altro metodo di pagamento o offerta",
+        customBillingLabel: "Descriva il prezzo o il metodo di pagamento preferito",
+        billingReviewSuccess: "La registrazione e la richiesta tariffaria sono state salvate per la verifica. Non verrà effettuato alcun addebito prima della conferma.",
+        billingCalcPending: "I prezzi a consumo e personalizzati vengono verificati prima dell’attivazione.",
+        billingIntervalLabel: "Intervallo di fatturazione", billingMonthly: "Mensile", billingYearly: "Annuale",
+        modelSubscription: "Abbonamento senza commissione",
+        modelCommission: "5% di commissione per parte e incarico",
+        ref: "Codice di riferimento (facoltativo)",
+        consent: "Ho letto l'<a href=\"/datenschutz\">informativa sulla privacy (nLPD)</a> e le <a href=\"/agb\">CGC</a> e acconsento al trattamento dei miei dati.",
+        submit: "Registrati ora come partner ROVGO",
+        successTitle: "Benvenuti su ROVGO",
+        successLead: "La registrazione è salvata. L'abbonamento non è ancora attivo. Potete pagare 29 CHF con Stripe / TWINT o con QR-fattura svizzera.",
+        commissionSuccess: "La registrazione è salvata. Avete scelto una commissione del 5% per incarico; ora non è necessario pagare un abbonamento.",
+        paymentUnavailable: "Il pagamento online non è disponibile al momento. Contattate ROVGO prima di pagare.",
+        duplicateLead: "Grazie. Se questa registrazione può essere completata, riceverete i prossimi passi. Se siete già registrati su ROVGO, usate il vostro accesso esistente.",
+        yourCode: "Il vostro codice GOLD PARTNER",
+        yourLink: "Il vostro link di riferimento",
+        payStripe: "Paga 29 CHF con Stripe / TWINT",
+        payQr: "Richiedi QR-fattura svizzera",
+        error: "Controllate i dati e riprovate.",
+        rate: "Troppi tentativi. Attendete un momento.",
+        missing: "Inserite nome azienda, e-mail, telefono, settore, località o NPA e confermate privacy e CGC."
+      },
+      en: {
+        badge: "ROVGO Partner Pro · 3427 Utzenstorf, Bern",
+        title: "0% commission with a subscription, or 5% per side and job.",
+        lead: "ROVGO brings matching requests to your business. With a subscription the commission is 0%. Without a subscription the commission is 5% per side and job, minimum CHF 5, maximum CHF 99. A fair 4-tier subscription applies from the first month by country and account type, in CH/LI CHF 14.90 private / CHF 29.– business.",
+        stat1Title: "0%", stat1: "commission with a subscription",
+        stat2Title: "5%", stat2: "per side and job, or 0% with a subscription",
+        stat3Title: "Plan", stat3: "from the first month",
+        stat4Title: "29 CHF", stat4: "CH/LI business subscription per month; live Stripe link",
+        calcTitle: "ROI calculator for your business",
+        calcLead: "Set the average deal value and the number of deals per month. With a subscription ROVGO takes 0% commission. Without a subscription the commission is 5% per side and job, minimum CHF 5, maximum CHF 99.",
+        calcLabel: "Average deal value in CHF:",
+        calcDeals: "Deals per month:",
+        calcVolume: "Monthly deal volume",
+        calcCommission: "ROVGO commission",
+        calcCommissionValue: "0 CHF · 0% commission with a subscription",
+        calcAbo: "Fixed monthly subscription",
+        calcStay: "Net revenue kept by your business",
+        calcYear: "Annual revenue kept by your business",
+        calcNote: "With a subscription the ROVGO share is 0 CHF. Without a subscription the commission is 5% per side and job, minimum CHF 5, maximum CHF 99. The subscription applies from the first month; the live Stripe link charges 29 CHF.",
+        treuTitle: "Fiduciary programme for Swiss advisors",
+        treuLead: "Accountants and business advisors receive a personal TH- referral code. When 3 referred companies are activated, 90 bonus days are granted once. 0% commission with a subscription, or 5% per side and job, no cash reward.",
+        treuContact: "Contact person",
+        treuSubmit: "Register as a fiduciary advisor",
+        treuCode: "Your fiduciary referral code",
+        gold: "GOLD PARTNER: when 3 referred companies become active, you receive 3 bonus months.",
+        formTitle: "Register directly",
+        formLead: "Company name, contact details, and location are enough. Registration stores your company with ROVGO and creates your personal GOLD PARTNER referral code.",
+        company: "Company name", email: "Email", phone: "Phone", sector: "Sector", city: "City", postal: "Postal code",
+        professions: "Professions (EFZ / EBA, optional)",
+        receiveRequests: "I want to receive project requests even before a subscription is active.",
+        accountType: "Account type", accountHuman: "Individual / Human", accountBusiness: "Company / Business",
+        accountAi: "AI agent or robot", accountOther: "Other identity",
+        providerHumanName: "Full name", providerBusinessName: "Business name",
+        providerAiName: "AI agent or robot name", providerOtherName: "Account or organization name",
+        customAccountTypeLabel: "Describe your account type",
+        earningModel: "Payment model",
+        billingSubscriptionLabel: "Monthly or yearly subscription · 0% commission",
+        billingPayg: "Usage-based credit (pay as you go)",
+        billingCustom: "Another payment method or offer",
+        customBillingLabel: "Describe your preferred pricing or payment method",
+        billingReviewSuccess: "Your registration and pricing request are saved for review. No payment will be taken until the requested option is confirmed.",
+        billingCalcPending: "Usage-based and custom pricing is reviewed before activation.",
+        billingIntervalLabel: "Billing interval", billingMonthly: "Monthly", billingYearly: "Yearly",
+        modelSubscription: "Subscription with no commission",
+        modelCommission: "5% commission per side and job",
+        ref: "Referral code (optional)",
+        consent: "I have read the <a href=\"/datenschutz\">privacy policy (nDSG)</a> and the <a href=\"/agb\">terms</a> and I agree to the processing of my details.",
+        submit: "Register now as a ROVGO partner",
+        successTitle: "Welcome to ROVGO",
+        successLead: "Your registration is stored. Your subscription is not active yet. You can now pay 29 CHF with Stripe / TWINT or by Swiss QR-bill.",
+        commissionSuccess: "Your registration is saved. You chose 5% commission per job; no subscription payment is due now.",
+        paymentUnavailable: "Online payment is unavailable right now. Please contact ROVGO before paying.",
+        duplicateLead: "Thank you. If this registration can be completed, you will receive the next steps. If you already registered with ROVGO, please use your existing access.",
+        yourCode: "Your GOLD PARTNER referral code",
+        yourLink: "Your referral link",
+        payStripe: "Pay 29 CHF with Stripe / TWINT",
+        payQr: "Request a Swiss QR-bill",
+        error: "Please check the details and try again.",
+        rate: "Too many attempts. Please wait a moment.",
+        missing: "Please fill in company name, email, phone, sector, city or postal code, and confirm privacy and terms."
+      }
+    };
+
+    const ALLOWED = ["de", "fr", "it", "en"];
+    const params = new URLSearchParams(window.location.search);
+    let lang = ALLOWED.includes((params.get("lang") || "").toLowerCase()) ? params.get("lang").toLowerCase() : "de";
+
+    function cookieValue(name) {
+      const parts = document.cookie.split(";").map((item) => item.trim());
+      for (const part of parts) {
+        if (part.startsWith(name + "=")) return decodeURIComponent(part.slice(name.length + 1));
+      }
+      return "";
+    }
+
+    function formatChf(value) {
+      const amount = Math.max(0, Number(value) || 0);
+      return amount.toLocaleString("de-CH") + " CHF";
+    }
+
+    function applyLang(next) {
+      lang = ALLOWED.includes(next) ? next : "de";
+      document.documentElement.lang = lang;
+      const dict = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        const key = node.getAttribute("data-i18n");
+        if (dict[key]) node.innerHTML = dict[key];
+      });
+      document.querySelectorAll(".lang-bar button").forEach((button) => {
+        button.classList.toggle("active", button.getAttribute("data-lang") === lang);
+      });
+      const select = document.getElementById("sector");
+      const current = select.value;
+      select.innerHTML = SECTORS.map((sector) => `<option value="${sector.key}">${sector.key} · ${sector[lang]}</option>`).join("");
+      if (current) select.value = current;
+      updateCalc();
+      const errorBox = document.getElementById("formError");
+      if (errorBox && errorBox.style.display === "block") {
+        errorBox.textContent = dict.missing || dict.error;
+      }
+      const url = new URL(window.location.href);
+      if (lang === "de") url.searchParams.delete("lang");
+      else url.searchParams.set("lang", lang);
+      window.history.replaceState({}, "", url.pathname + url.search);
+    }
+
+    let monthlyAbo = 29;
+
+    function commissionForDeal(dealValue) {
+      return Math.min(99, Math.max(5, Math.round(dealValue * 0.05 * 100) / 100));
+    }
+
+    function updateCalc() {
+      const dealValue = Number(document.getElementById("dealValue").value) || 1500;
+      const deals = Number(document.getElementById("dealsPerMonth").value) || 5;
+      const volume = dealValue * deals;
+      const model = (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription";
+      const isReviewModel = model === "payg" || model === "custom";
+      document.getElementById("calcOutput").hidden = isReviewModel;
+      document.getElementById("billingReviewCalcNote").hidden = !isReviewModel;
+      if (isReviewModel) return;
+      const commission = model === "commission" ? commissionForDeal(dealValue) * deals : 0;
+      const abo = model === "commission" ? 0 : monthlyAbo;
+      const net = Math.max(0, volume - commission - abo);
+      document.getElementById("dealValueLabel").textContent = formatChf(dealValue);
+      document.getElementById("dealsPerMonthLabel").textContent = String(deals);
+      document.getElementById("dealVolume").textContent = formatChf(volume);
+      document.getElementById("dealCommission").textContent = model === "commission"
+        ? (formatChf(commission) + " · 5% / min. CHF 5 / max. CHF 99")
+        : (I18N[lang].calcCommissionValue || "0 CHF · 0% Provision im Abo");
+      document.getElementById("dealAbo").textContent = formatChf(abo);
+      document.getElementById("dealStay").textContent = formatChf(net);
+      document.getElementById("dealYear").textContent = formatChf(net * 12);
+    }
+
+    fetch("/api/v1/pricing").then((response) => response.json()).then((data) => {
+      const price = data && data.tiers && data.tiers.tier1 && Number(data.tiers.tier1.price_chf);
+      if (price) {
+        monthlyAbo = price;
+        updateCalc();
+      }
+    }).catch(() => {});
+
+    document.querySelectorAll(".lang-bar button").forEach((button) => {
+      button.addEventListener("click", () => applyLang(button.getAttribute("data-lang")));
+    });
+    document.getElementById("dealValue").addEventListener("input", updateCalc);
+    document.getElementById("dealsPerMonth").addEventListener("input", updateCalc);
+    function syncSignupChoices() {
+      const accountType = (document.querySelector('input[name="entity_type"]:checked') || {}).value || "business";
+      const model = (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription";
+      const customTypeField = document.getElementById("customEntityTypeField");
+      const customTypeInput = document.getElementById("custom_entity_type");
+      const intervalChoices = document.getElementById("billingIntervalChoices");
+      const customBillingField = document.getElementById("customBillingOfferField");
+      const customBillingInput = document.getElementById("custom_billing_offer");
+      const providerNameLabel = document.getElementById("providerNameLabel");
+      const providerNameKey = {
+        human: "providerHumanName",
+        business: "providerBusinessName",
+        ai_agent: "providerAiName",
+        other: "providerOtherName"
+      }[accountType] || "providerBusinessName";
+      if (providerNameLabel) providerNameLabel.textContent = I18N[lang][providerNameKey];
+      customTypeField.hidden = accountType !== "other";
+      customTypeInput.required = accountType === "other";
+      if (accountType !== "other") customTypeInput.value = "";
+      intervalChoices.hidden = model !== "subscription";
+      customBillingField.hidden = model !== "custom";
+      customBillingInput.required = model === "custom";
+      if (model !== "custom") customBillingInput.value = "";
+      updateCalc();
+    }
+    document.querySelectorAll('input[name="earning_model"], input[name="entity_type"]').forEach((input) => input.addEventListener("change", syncSignupChoices));
+    syncSignupChoices();
+
+    document.getElementById("treuForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const errorBox = document.getElementById("treuError");
+      errorBox.style.display = "none";
+      const payload = {
+        company_name: document.getElementById("treu_company").value.trim(),
+        contact_name: document.getElementById("treu_name").value.trim(),
+        email: document.getElementById("treu_email").value.trim(),
+        phone: document.getElementById("treu_phone").value.trim(),
+        city: document.getElementById("treu_city").value.trim(),
+        postal_code: document.getElementById("treu_postal").value.trim(),
+        website: document.getElementById("treu_website").value,
+        consent: document.getElementById("treu_consent").checked,
+        language: lang
+      };
+      if (!payload.company_name || !payload.email || !payload.phone || (!payload.city && !payload.postal_code) || !payload.consent) {
+        errorBox.textContent = I18N[lang].missing;
+        errorBox.style.display = "block";
+        return;
+      }
+      try {
+        const response = await fetch("/api/v1/treuhaender/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.created) {
+          errorBox.textContent = data.message || I18N[lang].error;
+          errorBox.style.display = "block";
+          return;
+        }
+        document.getElementById("treuSuccess").style.display = "block";
+        document.getElementById("treuReferralCode").textContent = data.referral_code || "";
+      } catch {
+        errorBox.textContent = I18N[lang].error;
+        errorBox.style.display = "block";
+      }
+    });
+
+    let sessionRef = "";
+    try { sessionRef = sessionStorage.getItem("rovgo_ref") || ""; } catch (err) {}
+    const incomingRef = (params.get("ref") || sessionRef || cookieValue("rovgo_ref") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
+    if (incomingRef) document.getElementById("referred_by").value = incomingRef;
+    applyLang(lang);
+
+    const incomingLead = (params.get("lead_id") || "").trim();
+    if (incomingLead) {
+      fetch("/api/v1/outreach/lead?lead_id=" + encodeURIComponent(incomingLead))
+        .then((response) => response.json())
+        .then((data) => {
+          if (!data || !data.ok || !data.preview) return;
+          const note = document.createElement("p");
+          note.className = "muted";
+          note.textContent = "Einladung: " + (data.preview.service || "Anfrage") + " in " + (data.preview.city || "Ihrer Region")
+            + ". Registrieren Sie sich mit derselben E-Mail, um die Kundendaten zu öffnen. Abo ab dem ersten Monat.";
+          const form = document.getElementById("partnerForm");
+          if (form) form.insertBefore(note, form.firstChild);
+        })
+        .catch(() => {});
+    }
+
+    document.getElementById("partnerForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const errorBox = document.getElementById("formError");
+      const submit = event.target.querySelector("button.submit");
+      errorBox.style.display = "none";
+      submit.disabled = true;
+      const payload = {
+        company_name: document.getElementById("company_name").value.trim(),
+        entity_type: (document.querySelector('input[name="entity_type"]:checked') || {}).value || "business",
+        custom_entity_type: document.getElementById("custom_entity_type").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        sector: document.getElementById("sector").value,
+        professions: document.getElementById("professions").value.trim(),
+        receive_requests: document.getElementById("receive_requests").checked,
+        earning_model: (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription",
+        requested_billing_method: (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription",
+        billing_interval: (document.querySelector('input[name="billing_interval"]:checked') || {}).value || "monthly",
+        custom_billing_offer: document.getElementById("custom_billing_offer").value.trim(),
+        city: document.getElementById("city").value.trim(),
+        postal_code: document.getElementById("postal_code").value.trim(),
+        referred_by: document.getElementById("referred_by").value.trim(),
+        consent: document.getElementById("consent").checked,
+        website: document.getElementById("website").value,
+        language: lang,
+        lead_id: (params.get("lead_id") || "").trim()
+      };
+      if (!payload.company_name || !payload.email || !payload.phone || !payload.sector || (!payload.city && !payload.postal_code) || !payload.consent ||
+          (payload.entity_type === "other" && !payload.custom_entity_type) ||
+          (payload.requested_billing_method === "custom" && !payload.custom_billing_offer)) {
+        errorBox.textContent = I18N[lang].missing;
+        errorBox.style.display = "block";
+        submit.disabled = false;
+        return;
+      }
+      try {
+        const response = await fetch("/api/v1/providers/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (response.status === 429) {
+          errorBox.textContent = I18N[lang].rate;
+          errorBox.style.display = "block";
+          return;
+        }
+        if (!response.ok) {
+          errorBox.textContent = I18N[lang].error;
+          errorBox.style.display = "block";
+          return;
+        }
+        document.getElementById("formWrap").classList.add("hide");
+        document.getElementById("successWrap").classList.add("show");
+        if (data.created && data.referral_code) {
+          document.getElementById("successLead").textContent = I18N[lang].successLead;
+          document.getElementById("referralBox").style.display = "block";
+          document.getElementById("referralCode").textContent = data.referral_code;
+          document.getElementById("referralUrl").textContent = data.referral_url;
+          document.getElementById("referralUrl").href = data.referral_url;
+          const paymentWrap = document.querySelector("#successWrap .pay");
+          const stripeLink = document.getElementById("stripeLink");
+          const qrLink = paymentWrap.querySelector(".secondary");
+          const paymentUnavailable = document.getElementById("paymentUnavailable");
+          if (data.billing_review_required) {
+            document.getElementById("successLead").textContent = I18N[lang].billingReviewSuccess;
+            paymentWrap.hidden = true;
+          } else if (data.earning_model === "commission") {
+            document.getElementById("successLead").textContent = I18N[lang].commissionSuccess;
+            paymentWrap.hidden = true;
+          } else if (data.payment_link) {
+            stripeLink.href = data.payment_link;
+            stripeLink.hidden = false;
+            paymentUnavailable.hidden = true;
+            const price = data.payment_price;
+            if (price && Number.isFinite(Number(price.amount)) && price.currency) {
+              const formatted = new Intl.NumberFormat(lang, {
+                style: "currency",
+                currency: price.currency
+              }).format(Number(price.amount));
+              const period = price.interval === "yearly"
+                ? ({ de: " / Jahr", fr: " / an", it: " / anno", en: " / year" }[lang] || " / year")
+                : ({ de: " / Monat", fr: " / mois", it: " / mese", en: " / month" }[lang] || " / month");
+              stripeLink.textContent = I18N[lang].payStripe
+                .replace(/(?:29|14(?:[.,]90)?|7(?:[.,]90)?)\s*(?:CHF|EUR|USD)/i, formatted + period)
+                .replace(/\s*\/\s*TWINT/i, price.currency === "CHF" ? " / TWINT" : "");
+            }
+            if (qrLink) qrLink.hidden = data.country !== "CH";
+          } else {
+            stripeLink.hidden = true;
+            if (qrLink) qrLink.hidden = true;
+            paymentUnavailable.hidden = false;
+            paymentUnavailable.textContent = I18N[lang].paymentUnavailable;
+          }
+          if (data.lead_claimed && data.lead_request) {
+            const lead = data.lead_request;
+            const box = document.createElement("div");
+            box.className = "success-box";
+            const title = document.createElement("strong");
+            title.textContent = "Erste Anfrage freigeschaltet";
+            const tracking = document.createElement("p");
+            tracking.textContent = "Auftragsnummer: " + String(lead.tracking_id || "");
+            const customer = document.createElement("p");
+            customer.textContent = "Kunde: " + String(lead.customer_name || "")
+              + " · E-Mail: " + String(lead.customer_email || "")
+              + " · Telefon: " + String(lead.customer_phone || "-");
+            const description = document.createElement("p");
+            description.textContent = String(lead.description || "");
+            const free = document.createElement("p");
+            free.textContent = "Abo ab dem ersten Monat.";
+            box.appendChild(title);
+            box.appendChild(tracking);
+            box.appendChild(customer);
+            box.appendChild(description);
+            box.appendChild(free);
+            document.getElementById("successWrap").appendChild(box);
+          }
+        } else {
+          document.getElementById("successLead").textContent = I18N[lang].duplicateLead;
+          document.getElementById("referralBox").style.display = "none";
+        }
+      } catch {
+        errorBox.textContent = I18N[lang].error;
+        errorBox.style.display = "block";
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

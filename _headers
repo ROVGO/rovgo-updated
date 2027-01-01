@@ -1,0 +1,208 @@
+# Cache-Control for static pages and sitemaps.
+# Cloudflare Pages Functions middleware also sets these headers and stores
+# responses in the Cache API, because middleware-handled responses are otherwise
+# marked DYNAMIC and are not served from the edge cache.
+# Browser pages and scripts revalidate before reuse after a deployment.
+#
+# Query strings such as ?ref= and ?track= are personalized: middleware sets
+# cookies on those responses and forces Cache-Control: no-store. Do not rely on
+# this path-only _headers file to keep referral URLs uncached.
+
+/
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
+
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
+
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
+
+/partner-werden
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/partner-werden.html
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/app
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/app.html
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/remote
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/remote.html
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/impressum
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/impressum.html
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/datenschutz
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/datenschutz.html
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/agb
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/agb.html
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/*.js
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/*.css
+  Cache-Control: no-cache, max-age=0, must-revalidate
+  CDN-Cache-Control: no-store
+
+/sitemap.xml
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/sitemap-core.xml
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/sitemap-cities.xml
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/sitemap-partners.xml
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/sitemap-local.xml
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/api/v1/founder-spots
+  Cache-Control: public, max-age=60, stale-while-revalidate=300
+
+/api/v1/pricing
+  Cache-Control: public, max-age=60, stale-while-revalidate=300
+
+/api/v1/badge/*
+  Cache-Control: no-store
+  CDN-Cache-Control: no-store
+  Access-Control-Allow-Origin: *
+
+/api/*
+  Cache-Control: no-store
+
+/mcp
+  Cache-Control: no-store
+
+/admin/dashboard
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/admin/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/BingSiteAuth.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/partner/portal
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/partner/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/invoices/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/certificates
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/reviews
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/appointments/book
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/appointments/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/cron/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/api/v1/strikes/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/robots.txt
+  Content-Type: text/plain; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/*.xml
+  Content-Type: application/xml; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/manifest.json
+  Content-Type: application/manifest+json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=86400
+
+/offline
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
+
+/offline.html
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
+
+/icons/*
+  Cache-Control: public, max-age=86400
+
+/.well-known/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+
+/.well-known/*.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=3600
+

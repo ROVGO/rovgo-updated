@@ -1,0 +1,632 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ROVGO AI & Human Brokerage API",
+    "version": "8.2.0",
+    "description": "Real-time deal discovery and brokerage gateway headquartered in 3427 Utzenstorf, Bern, Switzerland. Includes MCP, AI agent request intake, transactional email, geo-matching, Stripe/TWINT webhooks, and the partners sitemap."
+  },
+  "servers": [
+    {
+      "url": "https://rovgo.ch"
+    }
+  ],
+  "paths": {
+    "/api/v1/universal-search": {
+      "post": {
+        "operationId": "universalSearch",
+        "summary": "Search the Swiss directory or live global web results",
+        "description": "Swiss service searches use D1. Travel and global queries use configured live search providers. Results are not confirmed bookings or prices. Do not send sensitive information.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["query"],
+                "properties": {
+                  "query": { "type": "string", "minLength": 1, "maxLength": 2000 },
+                  "lang": { "type": "string" },
+                  "country": { "type": "string" },
+                  "city": { "type": "string" },
+                  "sector": { "type": "string" },
+                  "officialCode": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Local directory entries or sourced live web results" },
+          "400": { "description": "Invalid request" },
+          "429": { "description": "Usage limit reached" },
+          "502": { "description": "Search providers unavailable" },
+          "503": { "description": "Search or usage tracking not configured" }
+        }
+      }
+    },
+    "/api/v1/deals/match": {
+      "post": {
+        "operationId": "matchDealRequest",
+        "summary": "Match a deal request and return initiation metadata",
+        "description": "Accepts a sector, language, and query, then returns matched deal initiation metadata and an action_url that opens ROVGO with the request pre-filled.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "sector",
+                  "language",
+                  "query"
+                ],
+                "properties": {
+                  "sector": {
+                    "type": "string",
+                    "maxLength": 80,
+                    "description": "Marketplace sector key or alias, for example IT, Handwerk, or Immobilien."
+                  },
+                  "language": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "description": "Language code such as de, en, fr, or it."
+                  },
+                  "region": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "description": "ISO-2 country or region code. Defaults to CH."
+                  },
+                  "query": {
+                    "type": "string",
+                    "maxLength": 300,
+                    "description": "Free-text deal or service request."
+                  },
+                  "ref": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "description": "Optional referral token using letters, digits, underscore, or hyphen."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matched deal initiation metadata and action_url",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "platform",
+                    "headquarters",
+                    "commission",
+                    "compliance",
+                    "payment_methods",
+                    "matched_sector",
+                    "action_url",
+                    "timestamp"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ready"
+                    },
+                    "platform": {
+                      "type": "string",
+                      "example": "ROVGO.CH"
+                    },
+                    "headquarters": {
+                      "type": "string",
+                      "example": "3427 Utzenstorf, Bern, Switzerland"
+                    },
+                    "commission": {
+                      "type": "string",
+                      "example": "0% commission for subscribers, or 5% per job without a subscription"
+                    },
+                    "compliance": {
+                      "type": "string",
+                      "example": "Swiss nDSG"
+                    },
+                    "payment_methods": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "example": [
+                        "TWINT",
+                        "Stripe",
+                        "Swiss QR-Bill"
+                      ]
+                    },
+                    "matched_sector": {
+                      "type": "string"
+                    },
+                    "action_url": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Deep link that opens ROVGO with the matched request parameters."
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/mcp.json": {
+      "get": {
+        "operationId": "mcpDiscoveryManifest",
+        "summary": "MCP discovery manifest",
+        "description": "Official MCP discovery document for https://rovgo.ch/mcp, including search_catalog, suggest_request, get_platform_info, search_services, create_booking_request, create_instant_request, get_instant_estimate, and get_request_status.",
+        "responses": {
+          "200": {
+            "description": "MCP server card and tool listing"
+          }
+        }
+      }
+    },
+    "/api/v1/ecosystem/verify": {
+      "get": {
+        "operationId": "ecosystemVerifyDocs",
+        "summary": "Ecosystem verification endpoint discovery",
+        "responses": {
+          "200": {
+            "description": "Accepted fields email or ecosystem_user_id and supported platforms"
+          }
+        }
+      },
+      "post": {
+        "operationId": "ecosystemVerify",
+        "summary": "Verify a ROVGO account for the ecosystem",
+        "description": "Looks up providers, partners, requests, and subscriptions by email or ecosystem_user_id. Returns non-PII status fields. When ECOSYSTEM_API_KEY is configured, Authorization Bearer is required.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "ecosystem_user_id": { "type": "string" },
+                  "requesting_platform": { "type": "string", "example": "rovgo" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verification result with db_ready, verified, account_type, subscription_status, and tier"
+          },
+          "400": {
+            "description": "Missing email and ecosystem_user_id"
+          },
+          "401": {
+            "description": "ECOSYSTEM_API_KEY is configured and the Bearer token is missing or invalid"
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "get": {
+        "operationId": "mcpDiscovery",
+        "summary": "MCP server discovery metadata",
+        "responses": {
+          "200": {
+            "description": "MCP capability document"
+          }
+        }
+      },
+      "post": {
+        "operationId": "mcpJsonRpc",
+        "summary": "MCP JSON-RPC 2.0 endpoint",
+        "description": "Supports initialize, notifications/initialized, ping, tools/list, and tools/call for search_catalog, suggest_request, get_platform_info, search_services, create_booking_request, create_instant_request, get_instant_estimate, and get_request_status. Writes require consent.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 response"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog": {
+      "get": {
+        "operationId": "searchCatalog",
+        "summary": "Search NOGA sectors and official EFZ/EBA professions",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string", "maxLength": 80 } },
+          { "name": "sector", "in": "query", "schema": { "type": "string", "maxLength": 80 } }
+        ],
+        "responses": { "200": { "description": "Matching sectors and official professions" } }
+      }
+    },
+    "/api/v1/track": {
+      "post": {
+        "operationId": "trackRequest",
+        "summary": "Track a request with tracking number and customer email",
+        "description": "Returns a non-PII status payload. A tracking number without the matching email returns the same generic error.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["tracking_number", "customer_email"],
+                "properties": {
+                  "tracking_number": { "type": "string" },
+                  "customer_email": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Non-PII status" },
+          "404": { "description": "Request not found or verification email does not match" }
+        }
+      }
+    },
+    "/api/v1/ai-describe": {
+      "post": {
+        "operationId": "describeRequest",
+        "summary": "Structure a request and suggest a NOGA sector and official EFZ/EBA profession",
+        "responses": {
+          "200": { "description": "Structured description" },
+          "400": { "description": "Invalid input" },
+          "429": { "description": "Per-IP rate limit" }
+        }
+      }
+    },
+    "/api/v1/ai-request": {
+      "get": {
+        "operationId": "aiRequestDocs",
+        "summary": "AI agent request endpoint documentation",
+        "responses": {
+          "200": {
+            "description": "Accepted schema and 23 sectors"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAiAgentRequest",
+        "summary": "Create a customer request from an AI agent",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "sector",
+                  "customer_name",
+                  "customer_email",
+                  "description",
+                  "consent"
+                ],
+                "properties": {
+                  "sector": {
+                    "type": "string"
+                  },
+                  "postal_code": {
+                    "type": "string"
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "country": {
+                    "type": "string"
+                  },
+                  "customer_name": {
+                    "type": "string"
+                  },
+                  "customer_email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "customer_phone": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string"
+                  },
+                  "agent_name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tracking ID and confirmation"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/send-email": {
+      "post": {
+        "operationId": "sendTransactionalEmail",
+        "summary": "Submit anfrage, herzensprojekt, or partner_anmeldung and dispatch Brevo mail",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tracking ID issued"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/sitemap-partners.xml": {
+      "get": {
+        "operationId": "partnersSitemap",
+        "summary": "XML sitemap of active ROVGO partners",
+        "responses": {
+          "200": {
+            "description": "application/xml urlset"
+          }
+        }
+      }
+    },
+    "/api/v1/match": {
+      "get": {
+        "operationId": "geoMatchDocsOrAccept",
+        "summary": "Geo-match documentation or one-click partner accept",
+        "description": "Without query parameters, returns endpoint documentation. With action=accept and a signed token, verifies the HMAC-SHA256 accept link and returns a confirmation page.",
+        "parameters": [
+          {
+            "name": "action",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["accept"] }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documentation JSON or HTML confirmation after a valid accept token"
+          },
+          "401": {
+            "description": "Invalid accept token"
+          },
+          "410": {
+            "description": "Expired accept token"
+          },
+          "503": {
+            "description": "MATCH_TOKEN_SECRET or D1 is not configured"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createGeoMatch",
+        "summary": "Match a request to the 5 nearest active partners",
+        "description": "Accepts an existing tracking_id or a new request payload, ranks active partners in the same sector by Swiss postal-code proximity, stores HMAC-signed matches, and emails partners a one-click accept link.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tracking_id": { "type": "string" },
+                  "request_id": { "type": "integer" },
+                  "sector": { "type": "string" },
+                  "postal_code": { "type": "string", "example": "3427" },
+                  "city": { "type": "string", "example": "Utzenstorf" },
+                  "customer_name": { "type": "string" },
+                  "customer_email": { "type": "string", "format": "email" },
+                  "description": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matched partners and notification status"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "429": {
+            "description": "Rate limited"
+          },
+          "503": {
+            "description": "MATCH_TOKEN_SECRET or D1 is not configured"
+          }
+        }
+      }
+    },
+    "/api/v1/pricing": {
+      "get": {
+        "operationId": "getPartnerPricing",
+        "summary": "Get current subscription and country-tier pricing",
+        "description": "Returns current list prices, the founder-offer state, and the country/account-type pricing catalog. Currency and account type are provided per service-country tier.",
+        "responses": {
+          "200": {
+            "description": "Pricing and country-tier catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok", "currency", "tiers", "founder_offer", "service_country_tiers"],
+                  "properties": {
+                    "ok": { "type": "boolean" },
+                    "currency": { "type": "string", "example": "CHF" },
+                    "tiers": { "type": "object" },
+                    "prices_chf": { "type": "array", "items": { "type": "number" } },
+                    "founder_offer": { "type": "object" },
+                    "founder_spots": { "type": "object" },
+                    "service_country_tiers": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/anfrage/gebuehr": {
+      "get": {
+        "operationId": "viewDealCommissionPayment",
+        "summary": "View the payment gate for an accepted marketplace deal",
+        "description": "A signed, short-lived token identifies the customer or provider side. Request and partner contact details remain gated until every applicable commission fee is paid.",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "query",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment status, confirmation, or fee page",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "401": { "description": "Invalid token" },
+          "410": { "description": "Expired token" },
+          "503": { "description": "Matching token secret is not configured" }
+        }
+      },
+      "post": {
+        "operationId": "startDealCommissionCheckout",
+        "summary": "Create or resume a Stripe checkout for the deal commission",
+        "description": "Accepts a signed payment token and redirects to a Stripe Checkout Session. The current deal commission is charged in CHF; a 5% rate is subject to configured minimum and maximum fees.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": ["token"],
+                "properties": { "token": { "type": "string" } }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["token"],
+                "properties": { "token": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Already paid or fee page returned",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "303": { "description": "Redirect to Stripe Checkout" },
+          "401": { "description": "Invalid token" },
+          "410": { "description": "Expired token" },
+          "502": { "description": "Stripe Checkout could not be created" },
+          "503": { "description": "Stripe secret or matching token secret is not configured" }
+        }
+      }
+    },
+    "/api/webhooks/stripe": {
+      "post": {
+        "operationId": "stripeWebhook",
+        "summary": "Stripe and TWINT payment webhook",
+        "description": "Verifies the Stripe-Signature header, enforces event idempotency, activates partners after checkout.session.completed or invoice.paid, sends a Swiss invoice, applies GOLD PARTNER rewards, and sends a recovery email after checkout.session.expired.",
+        "parameters": [
+          {
+            "name": "Stripe-Signature",
+            "in": "header",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Event processed or duplicate ignored"
+          },
+          "400": {
+            "description": "Invalid payload or signature header"
+          },
+          "401": {
+            "description": "Invalid or expired Stripe signature"
+          },
+          "503": {
+            "description": "STRIPE_WEBHOOK_SECRET or D1 is not configured"
+          }
+        }
+      }
+    }
+  }
+}
