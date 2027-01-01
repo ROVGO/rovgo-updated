@@ -89,6 +89,7 @@ function shouldBypass(request, url) {
   if (path.indexOf("/api/") === 0 || path === "/api") return true;
   if (path.indexOf("/functions/") === 0) return true;
   if (path.indexOf("/admin") === 0) return true;
+  if (path === "/dashboard" || path.indexOf("/dashboard/") === 0) return true;
   if (path === "/mcp" || path.indexOf("/mcp/") === 0) return true;
   if (path.indexOf("/partner/portal") === 0) return true;
   if (path.indexOf("/appointments/") === 0) return true;

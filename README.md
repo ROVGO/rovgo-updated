@@ -121,3 +121,12 @@ The dashboard creates, rotates and revokes an optional read-only API key.
 It is shown once and only its hash is stored. Send it as
 `Authorization: Bearer <key>` to GET `/api/v1/partner/affiliate` to read only
 that partner's referral statistics; it cannot change the key or access leads.
+
+## Customer and partner dashboards
+
+`/dashboard/client` tracks an individual request using its tracking number and
+matching email via `/api/v1/track`. `/dashboard/partner` uses the existing
+partner portal and sign-in; it shows matching verified leads and the VIP seat
+count including reservations. The CHF 149 plan is displayed as unavailable:
+it has no checkout in the current system. Lead contact unlocks still require
+the separately configured one-time checkout described above.

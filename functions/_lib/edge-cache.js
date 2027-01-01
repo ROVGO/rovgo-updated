@@ -54,6 +54,8 @@ export function isUncacheablePath(pathname) {
     || path.startsWith('/api/')
     || path.startsWith('/api')
     || path.startsWith('/admin')
+    || path === '/dashboard'
+    || path.startsWith('/dashboard/')
     || path.startsWith('/partner/portal')
     || path.includes('/webhook');
 }

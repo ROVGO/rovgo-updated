@@ -212,6 +212,8 @@ Homepage sector cards and search use this map.
 - Provider registration: https://rovgo.ch/partner-werden
 - Provider registration API: POST https://rovgo.ch/api/v1/providers/register
 - Affiliate dashboard: https://rovgo.ch/dashboard/affiliate (partner sign-in required)
+- Partner dashboard: https://rovgo.ch/dashboard/partner (partner sign-in required)
+- Client dashboard: https://rovgo.ch/dashboard/client (tracking number and matching email required)
 - Affiliate statistics: GET https://rovgo.ch/api/v1/partner/affiliate (partner session or scoped read-only key)
 - Quick request: POST https://rovgo.ch/api/v1/quick-request
 - Instant request: POST https://rovgo.ch/api/v1/requests

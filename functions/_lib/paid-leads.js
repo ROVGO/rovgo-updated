@@ -22,7 +22,7 @@ function otpSecret(env) {
   return asTrimmedString(env && (env.LEAD_OTP_SECRET || env.MATCH_TOKEN_SECRET));
 }
 
-function citySlug(value) {
+export function citySlug(value) {
   return asTrimmedString(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
 }

@@ -384,8 +384,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "Ihr Tarif: {monthly} / Monat (monatlich kündbar) oder {yearly} / Jahr"
   },
   "en": {
-    "title": "Every sector. Every profession.<br>Every project. From A to Z.",
-    "sub1": "Connect directly. Close fairly.",
+    "title": "Find directly. Close immediately.",
+    "sub1": "All industries, professions, services & projects — Switzerland & worldwide.",
     "sub2": "Fair 4-tier subscription by country and account type. The subscription is paid from the first month.",
     "search": "What do you need? (e.g. plumber, carpenter…)",
     "searchBtn": "Search",
@@ -768,8 +768,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "Your rate: {monthly} / month (cancel monthly) or {yearly} / year"
   },
   "fr": {
-    "title": "Chaque secteur. Chaque métier.<br>Chaque projet. De A à Z.",
-    "sub1": "Connecter directement. Conclure équitablement.",
+    "title": "Trouvez directement. Concluez immédiatement.",
+    "sub1": "Tous les secteurs, métiers, services et projets — Suisse et monde entier.",
     "sub2": "Abonnement équitable à 4 niveaux selon le pays et le type de compte. L’abonnement est payant dès le premier mois.",
     "search": "De quoi avez-vous besoin ? (ex. plombier, menuisier…)",
     "searchBtn": "Rechercher",
@@ -1152,8 +1152,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "Votre tarif : {monthly} / mois (résiliable chaque mois) ou {yearly} / an"
   },
   "it": {
-    "title": "Ogni settore. Ogni professione.<br>Ogni progetto. Dalla A alla Z.",
-    "sub1": "Collegarsi direttamente. Chiudere in modo equo.",
+    "title": "Trova direttamente. Concludi subito.",
+    "sub1": "Tutti i settori, mestieri, servizi e progetti — Svizzera e mondo.",
     "sub2": "Abbonamento equo a 4 livelli per Paese e tipo di conto. L’abbonamento è a pagamento dal primo mese.",
     "search": "Di cosa hai bisogno? (es. idraulico, falegname…)",
     "searchBtn": "Cerca",
@@ -1536,8 +1536,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "La Sua tariffa: {monthly} / mese (disdetta mensile) oppure {yearly} / anno"
   },
   "es": {
-    "title": "Cada sector. Cada profesión.<br>Cada proyecto. De la A a la Z.",
-    "sub1": "Conectar directamente. Cerrar con justicia.",
+    "title": "Encuentra directamente. Concluye al instante.",
+    "sub1": "Todos los sectores, profesiones, servicios y proyectos — Suiza y el mundo.",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "¿Qué necesitas? (p. ej. fontanero, carpintero…)",
     "searchBtn": "Buscar",
@@ -1920,8 +1920,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "Su tarifa: {monthly} / mes (cancelable cada mes) o {yearly} / año"
   },
   "ar": {
-    "title": "كل قطاع. كل مهنة.<br>كل مشروع. من الألف للياء.",
-    "sub1": "تواصل مباشر. إغلاق عادل.",
+    "title": "اعثر مباشرة. أنجز فورًا.",
+    "sub1": "جميع القطاعات والمهن والخدمات والمشاريع — سويسرا وحول العالم.",
     "sub2": "اشتراك عادل من 4 مستويات حسب البلد ونوع الحساب. الاشتراك مدفوع من الشهر الأول.",
     "search": "إيه اللي محتاجه؟ (مثال: سباك، نجار...)",
     "searchBtn": "بحث",
@@ -2304,8 +2304,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "سعركم: {monthly} / شهر (يمكن الإلغاء شهرياً) أو {yearly} / سنة"
   },
   "pt": {
-    "title": "Cada setor. Cada profissão.<br>Cada projeto. De A a Z.",
-    "sub1": "Ligar diretamente. Fechar com justiça.",
+    "title": "Encontre diretamente. Conclua de imediato.",
+    "sub1": "Todos os setores, profissões, serviços e projetos — Suíça e todo o mundo.",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "Do que precisa? (ex. canalizador, carpinteiro…)",
     "searchBtn": "Pesquisar",
@@ -2688,8 +2688,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "A sua tarifa: {monthly} / mês (cancelável mensalmente) ou {yearly} / ano"
   },
   "tr": {
-    "title": "Her sektör. Her meslek.<br>Her proje. A’dan Z’ye.",
-    "sub1": "Doğrudan bağlanın. Adil kapatın.",
+    "title": "Doğrudan bulun. Hemen sonuçlandırın.",
+    "sub1": "Tüm sektörler, meslekler, hizmetler ve projeler — İsviçre ve dünya çapında.",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "Neye ihtiyacınız var? (örn. tesisatçı, marangoz…)",
     "searchBtn": "Ara",
@@ -3072,8 +3072,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "Tarifeniz: {monthly} / ay (aylık iptal edilebilir) veya {yearly} / yıl"
   },
   "nl": {
-    "title": "Elke sector. Elk beroep.<br>Elk project. Van A tot Z.",
-    "sub1": "Direct verbinden. Eerlijk afronden.",
+    "title": "Vind direct. Rond meteen af.",
+    "sub1": "Alle sectoren, beroepen, diensten en projecten — Zwitserland en wereldwijd.",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "Wat heb je nodig? (bijv. loodgieter, timmerman…)",
     "searchBtn": "Zoeken",
@@ -3456,8 +3456,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "Uw tarief: {monthly} / maand (maandelijks opzegbaar) of {yearly} / jaar"
   },
   "pl": {
-    "title": "Każda branża. Każdy zawód.<br>Każdy projekt. Od A do Z.",
-    "sub1": "Łącz się bezpośrednio. Zamykaj uczciwie.",
+    "title": "Znajdź bezpośrednio. Sfinalizuj od razu.",
+    "sub1": "Wszystkie branże, zawody, usługi i projekty — Szwajcaria i cały świat.",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "Czego potrzebujesz? (np. hydraulik, stolarz…)",
     "searchBtn": "Szukaj",
@@ -3840,8 +3840,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "Państwa stawka: {monthly} / miesiąc (wypowiedzenie miesięczne) albo {yearly} / rok"
   },
   "ru": {
-    "title": "Каждая отрасль. Каждая профессия.<br>Каждый проект. От А до Я.",
-    "sub1": "Связывайтесь напрямую. Заключайте честно.",
+    "title": "Находите напрямую. Заключайте сразу.",
+    "sub1": "Все отрасли, профессии, услуги и проекты — Швейцария и весь мир.",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "Что вам нужно? (например, сантехник, плотник…)",
     "searchBtn": "Искать",
@@ -4224,8 +4224,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "Ваш тариф: {monthly} / месяц (можно отменить ежемесячно) или {yearly} / год"
   },
   "uk": {
-    "title": "Кожна галузь. Кожна професія.<br>Кожен проєкт. Від А до Я.",
-    "sub1": "З’єднуйтесь напряму. Укладайте чесно.",
+    "title": "Знаходьте напряму. Завершуйте одразу.",
+    "sub1": "Усі галузі, професії, послуги та проєкти — Швейцарія і весь світ.",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "Що вам потрібно? (напр. сантехнік, столяр…)",
     "searchBtn": "Шукати",
@@ -4608,8 +4608,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "Ваш тариф: {monthly} / місяць (можна скасувати щомісяця) або {yearly} / рік"
   },
   "zh": {
-    "title": "每个行业。每个职业。<br>每个项目。从 A 到 Z。",
-    "sub1": "直接连接。公平成交。",
+    "title": "直接查找，即刻成交。",
+    "sub1": "所有行业、职业、服务与项目 — 瑞士及全球。",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "你需要什么？（例如水管工、木匠…）",
     "searchBtn": "搜索",
@@ -4992,8 +4992,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "您的资费：{monthly} / 月（可按月取消）或 {yearly} / 年"
   },
   "ja": {
-    "title": "すべての業界。すべての職業。<br>すべての案件。AからZまで。",
-    "sub1": "直接つながる。公正に成約する。",
+    "title": "直接見つけて、すぐに成立。",
+    "sub1": "あらゆる業界、職業、サービス、プロジェクト — スイスと世界。",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "何をお探しですか？（例：配管工、大工…）",
     "searchBtn": "検索",
@@ -5376,8 +5376,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "料金：{monthly} / 月（毎月解約可）または {yearly} / 年"
   },
   "ko": {
-    "title": "모든 업종. 모든 직업.<br>모든 프로젝트. A부터 Z까지.",
-    "sub1": "직접 연결하고 공정하게 성사합니다.",
+    "title": "바로 찾고 즉시 완료하세요.",
+    "sub1": "모든 산업, 직업, 서비스와 프로젝트 — 스위스와 전 세계.",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "무엇이 필요하신가요? (예: 배관공, 목수…)",
     "searchBtn": "검색",
@@ -5760,8 +5760,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "요금: {monthly} / 월(매월 해지 가능) 또는 {yearly} / 년"
   },
   "hi": {
-    "title": "हर क्षेत्र। हर पेशा।<br>हर परियोजना। A से Z तक।",
-    "sub1": "सीधे जुड़ें। निष्पक्ष रूप से पूरा करें।",
+    "title": "सीधे खोजें। तुरंत पूरा करें।",
+    "sub1": "सभी उद्योग, पेशे, सेवाएँ और परियोजनाएँ — स्विट्ज़रलैंड और दुनिया भर में।",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "आपको क्या चाहिए? (जैसे प्लंबर, बढ़ई…)",
     "searchBtn": "खोजें",
@@ -6144,8 +6144,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "आपकी दर: {monthly} / माह (मासिक रद्द) या {yearly} / वर्ष"
   },
   "sv": {
-    "title": "Varje bransch. Varje yrke.<br>Varje projekt. Från A till Z.",
-    "sub1": "Koppla ihop direkt. Avsluta rättvist.",
+    "title": "Hitta direkt. Avsluta genast.",
+    "sub1": "Alla branscher, yrken, tjänster och projekt — Schweiz och hela världen.",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "Vad behöver du? (t.ex. rörmokare, snickare…)",
     "searchBtn": "Sök",
@@ -6528,8 +6528,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "Er taxa: {monthly} / månad (kan sägas upp månadsvis) eller {yearly} / år"
   },
   "el": {
-    "title": "Κάθε κλάδος. Κάθε επάγγελμα.<br>Κάθε έργο. Από το Α έως το Ω.",
-    "sub1": "Άμεση σύνδεση. Δίκαιη ολοκλήρωση.",
+    "title": "Βρείτε απευθείας. Ολοκληρώστε αμέσως.",
+    "sub1": "Όλοι οι κλάδοι, τα επαγγέλματα, οι υπηρεσίες και τα έργα — Ελβετία και παγκοσμίως.",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "Τι χρειάζεστε; (π.χ. υδραυλικός, ξυλουργός…)",
     "searchBtn": "Αναζήτηση",
@@ -6912,8 +6912,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "Η τιμή σας: {monthly} / μήνα (μηνιαία ακύρωση) ή {yearly} / έτος"
   },
   "sq": {
-    "title": "Çdo sektor. Çdo profesion.<br>Çdo projekt. Nga A në Z.",
-    "sub1": "Lidhu drejtpërdrejt. Mbyll me drejtësi.",
+    "title": "Gjeni drejtpërdrejt. Përfundoni menjëherë.",
+    "sub1": "Të gjithë sektorët, profesionet, shërbimet dhe projektet — Zvicër dhe në mbarë botën.",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "Çfarë ju duhet? (p.sh. hidraulik, zdrukthëtar…)",
     "searchBtn": "Kërko",
@@ -7296,8 +7296,8 @@ window.ROVGO_I18N = {
     "geoPriceLine": "Tarifa juaj: {monthly} / muaj (e anulueshme çdo muaj) ose {yearly} / vit"
   },
   "id": {
-    "title": "Setiap sektor. Setiap profesi.<br>Setiap proyek. Dari A sampai Z.",
-    "sub1": "Terhubung langsung. Tutup dengan adil.",
+    "title": "Temukan langsung. Selesaikan segera.",
+    "sub1": "Semua industri, profesi, layanan dan proyek — Swiss dan seluruh dunia.",
     "sub2": "Faires 4-Stufen-Abo nach Land und Kontotyp. Das Abo gilt ab dem ersten Monat.",
     "search": "Apa yang Anda butuhkan? (mis. tukang ledeng, tukang kayu…)",
     "searchBtn": "Cari",

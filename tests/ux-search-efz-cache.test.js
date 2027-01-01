@@ -31,6 +31,19 @@ function loadEfz() {
 }
 
 describe('top 9 sectors, human-first cards, and expandable remainder', () => {
+  it('uses the new homepage identity in all 20 language packs', () => {
+    const pack = loadI18n();
+    assert.equal(pack.de.title, 'Direkt finden. Sofort abschliessen.');
+    assert.equal(pack.en.title, 'Find directly. Close immediately.');
+    assert.equal(pack.ar.title, 'اعثر مباشرة. أنجز فورًا.');
+    for (const lang of LANGS) {
+      assert.ok(pack[lang].title, `${lang}.title`);
+      assert.ok(pack[lang].sub1, `${lang}.sub1`);
+      assert.doesNotMatch(pack[lang].title, /<br>/i, lang);
+    }
+    assert.equal(read('i18n.js'), read('public/i18n.js'));
+  });
+
   it('keeps all 23 NOGA cards in the DOM with 9 visible and 14 expandable', () => {
     const index = read('index.html');
     const topBlock = index.match(/id="categories">([\s\S]*?)<\/div>\s*<div class="sectors-toggle-wrap">/);

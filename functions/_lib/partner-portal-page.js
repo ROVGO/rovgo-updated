@@ -69,6 +69,14 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
         <button type="button" class="secondary" id="logoutBtn">Abmelden</button>
       </div>
 
+      <section class="card" aria-labelledby="plansTitle">
+        <h2 id="plansTitle">Abos für Unternehmen</h2>
+        <p>Basic: CHF 29.– / Monat · <a href="/partner-werden">Registrierung</a></p>
+        <p>Pro: CHF 149.– / Monat · derzeit nicht buchbar</p>
+        <p>VIP: CHF 499.– / Monat</p>
+        <p class="muted" id="vipSeats" role="status">VIP-Plätze werden geladen …</p>
+      </section>
+
       <div class="tabs" id="tabs">
         <button type="button" data-tab="profile" class="active">Profil</button>
         <button type="button" data-tab="leads">Kundenanfragen</button>
@@ -317,6 +325,7 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
       renderReviews(body.reviews || {});
       loadAppointments();
       loadLeads();
+      loadVipSeats();
       return true;
     }
     async function consumeToken() {
@@ -392,7 +401,7 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
         const title = document.createElement("strong");
         title.textContent = [lead.sector, lead.city, lead.postal_code].filter(Boolean).join(" · ");
         const summary = document.createElement("p");
-        summary.textContent = lead.summary || "";
+        summary.textContent = lead.public_summary || "";
         const budget = document.createElement("p");
         budget.textContent = "Budget: " + (lead.budget_range || "Not specified") + " · " + lead.unlock_count + "/3";
         const action = document.createElement("button");
@@ -432,6 +441,17 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
       const { response, body } = await api("/api/v1/leads");
       if (response.ok) renderLeads(body.leads || []);
       else show(document.getElementById("leadLoadError"), (body && body.error) || "Anfragen konnten nicht geladen werden", "error");
+    }
+    async function loadVipSeats() {
+      const target = document.getElementById("vipSeats");
+      try {
+        const { response, body } = await api("/api/v1/partner/vip-seats");
+        target.textContent = response.ok
+          ? "VIP-Plätze frei: " + body.remaining + " / " + body.total + " (reservierte Plätze eingeschlossen)"
+          : "VIP-Plätze konnten nicht geladen werden: " + (body.error || "Bitte Ort und Beruf prüfen.");
+      } catch (error) {
+        target.textContent = "VIP-Plätze konnten nicht geladen werden.";
+      }
     }
     document.getElementById("vipCheckoutBtn").addEventListener("click", async () => {
       show(document.getElementById("vipCheckoutError"), "", "error");
