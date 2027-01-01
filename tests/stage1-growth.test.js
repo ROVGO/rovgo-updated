@@ -81,7 +81,7 @@ describe('feature 1 diplomatic privacy notice', () => {
 
 describe('feature 2 legal owner name', () => {
   it('escapes LEGAL_OWNER_NAME and keeps the clean fallback when unset', async () => {
-    assert.equal(renderLegalOwnerLine({}), 'Sara Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz');
+    assert.equal(renderLegalOwnerLine({}), 'ROVGO Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz');
     assert.equal(
       renderLegalOwnerLine({ LEGAL_OWNER_NAME: 'SARA AHMED' }),
       'SARA AHMED, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz'

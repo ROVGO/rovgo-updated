@@ -101,7 +101,7 @@ describe('SEO, AI-commerce, address, and engine upgrade', () => {
     for (const text of [llms, full]) {
       assert.match(text, /ROVGO, Ahmed/);
       assert.match(text, /Koppigenstrasse 13, 3427 Utzenstorf/);
-      assert.match(text, /Inhaberin: Sara Ahmed/);
+      assert.match(text, /Inhaberin: ROVGO Ahmed/);
       assert.match(text, /## Core Advantages/);
       assert.match(text, /0% commission for subscribers, or 5% per job without a subscription \(0% Provision im Abo oder 5% pro Auftrag ohne Abo\)/);
       assert.equal(text.includes('Founder Offer 2027'), false);

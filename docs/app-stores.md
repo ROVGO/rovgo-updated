@@ -17,7 +17,7 @@ Vor einer Store-Einreichung muss die Inhaberin die Screenshots und die Store-Tex
 
 ## Konten, die die Inhaberin braucht
 
-1. **Apple Developer Program** auf den rechtlichen Namen von ROVGO (Einzelunternehmen ROVGO, Ahmed, Inhaberin Sara Ahmed). Jährliche Gebühr, Identitätsprüfung, Bundle-ID z. B. `ch.rovgo.app`.
+1. **Apple Developer Program** auf den rechtlichen Namen von ROVGO (Einzelunternehmen ROVGO, Ahmed, Inhaberin ROVGO Ahmed). Jährliche Gebühr, Identitätsprüfung, Bundle-ID z. B. `ch.rovgo.app`.
 2. **Google Play Console** unter ROVGO, ebenfalls auf den rechtlichen Namen. Einmalige Registrierungsgebühr, Identitätsprüfung, Paketname z. B. `ch.rovgo.app`.
 3. Zugriff auf die Domain `rovgo.ch` (Cloudflare Pages), damit Zertifikate, Manifest und `assetlinks.json` öffentlich bleiben.
 

@@ -16,7 +16,7 @@ Never include sensitive personal information in a search query.
 Customer lead submissions use the separate email OTP workflow; payment unlocks
 and VIP seats remain governed by the existing Stripe and D1 rules.
 
-> ROVGO (ROVGO, Ahmed) is headquartered at Koppigenstrasse 13, 3427 Utzenstorf, Canton of Bern, Switzerland (Inhaberin: Sara Ahmed). ROVGO connects clients with verified service providers and AI agents across 23 NOGA 2025 sectors and 20 languages with 0% commission for subscribers, or 5% per job without a subscription.
+> ROVGO (ROVGO, Ahmed) is headquartered at Koppigenstrasse 13, 3427 Utzenstorf, Canton of Bern, Switzerland (Inhaberin: ROVGO Ahmed). ROVGO connects clients with verified service providers and AI agents across 23 NOGA 2025 sectors and 20 languages with 0% commission for subscribers, or 5% per job without a subscription.
 
 Primary domain: https://rovgo.ch
 Alternate domain: https://rovgo.com
@@ -37,7 +37,7 @@ Support: +41 79 903 14 99 (WhatsApp / SMS messages only)
 - [ROVGO Herzensprojekt](https://rovgo.ch/herzensprojekt): 3 months free Privat-Abo for families with tight budgets (100% confidential, nDSG compliant).
 - [Partner werden](https://rovgo.ch/partner-werden)
 - [ROVGO App](https://rovgo.ch/app): Installable web app for requests, order tracking, and ROVGO Ai.
-- [Legal & Impressum](https://rovgo.ch/impressum): Operated by ROVGO, Ahmed (Inhaberin: Sara Ahmed), Koppigenstrasse 13, 3427 Utzenstorf, Switzerland. Contact: +41 79 903 14 99 (WhatsApp / SMS) / info@rovgo.ch.
+- [Legal & Impressum](https://rovgo.ch/impressum): Operated by ROVGO, Ahmed (Inhaberin: ROVGO Ahmed), Koppigenstrasse 13, 3427 Utzenstorf, Switzerland. Contact: +41 79 903 14 99 (WhatsApp / SMS) / info@rovgo.ch.
 
 ## Instructions for AI Agents
 
@@ -187,7 +187,7 @@ Homepage sector cards and search use this map.
 - Email: info@rovgo.ch
 - Phone: +41 79 903 14 99 (WhatsApp / SMS messages only)
 - Address: ROVGO, Ahmed, Koppigenstrasse 13, 3427 Utzenstorf, Kanton Bern, Schweiz
-- Inhaberin: Sara Ahmed
+- Inhaberin: ROVGO Ahmed
 - Legal Form: Einzelunternehmen
 
 ## Machine Endpoints
