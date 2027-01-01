@@ -30,7 +30,6 @@ export default function App() {
   const [mwst, setMwst] = useState(true);
   const [calcAmount, setCalcAmount] = useState(5000);
   const [faqOpen, setFaqOpen] = useState(null);
-  const [freeSpots] = useState(468);
 
   useEffect(() => {
     if (showShareModal && window.QRCode) {
@@ -99,8 +98,8 @@ export default function App() {
 
       {/* Hero */}
       <section className="px-6 py-16 text-center max-w-4xl mx-auto">
-        <div className="mb-6 inline-block rounded-full bg-white px-6 py-2 text-sm font-bold text-black border-2 border-[#dc2626] shadow-sm">
-          {t.heroBadge}
+        <div dir="ltr" className="mb-6 inline-block max-w-full rounded-full bg-white px-6 py-2 text-sm font-bold text-black border-2 border-red-600 shadow-sm" style={{ overflowWrap: 'anywhere' }}>
+          <span className="font-bold text-red-600">ROVGO.</span> {t.heroBadge}
         </div>
         <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4 leading-tight">
           {t.heroHeadline}
@@ -204,7 +203,7 @@ export default function App() {
           <button onClick={() => setShowImpressum(true)} className="underline">Impressum</button>
           <button onClick={() => setShowPrivacy(true)} className="underline">Datenschutz (nDSG)</button>
         </div>
-        <p className="mt-4">© 2026 ROVGO. Alle Rechte vorbehalten.</p>
+        <p className="mt-4">© ROVGO Ahmed. Alle Rechte vorbehalten.</p>
       </footer>
 
       {/* Request Wizard Modal */}
@@ -263,8 +262,7 @@ export default function App() {
             </div>
             {businessTab === 'overview' && (
               <div className="space-y-4">
-                <p className="text-gray-800">Vorteile für Schweizer KMU: 6 Monate Gratis, 0% Provision, faire CHF-Abrechnung.</p>
-                <div className="text-center text-2xl font-bold text-[#D52B1E]">{freeSpots} / 500 frei</div>
+                <p className="text-gray-800">0% Provision im Abo oder 5% Provision ohne Abo.</p>
                 <div>
                   <label className="block text-sm font-medium">Sparrechner (0% vs 15%)</label>
                   <input type="number" value={calcAmount} onChange={e => setCalcAmount(Number(e.target.value))} className="border rounded px-3 py-2 w-full" />
@@ -322,6 +320,7 @@ export default function App() {
                             checked={form.paymentModel === m.id}
                             onChange={e => setForm({...form, paymentModel: e.target.value})}
                             className="w-4 h-4 text-[#D52B1E] focus:ring-[#D52B1E] border-gray-300"
+                            style={{ appearance: 'auto', accentColor: '#dc2626', flexShrink: 0 }}
                           />
                           <span className="text-sm text-gray-800">{m.label}</span>
                         </label>
@@ -341,6 +340,7 @@ export default function App() {
                             type="radio"
                             name="billingPeriod"
                             value={p.id}
+                            disabled={p.id === 'yearly'}
                             checked={form.billingPeriod === p.id}
                             onChange={e => setForm({...form, billingPeriod: e.target.value})}
                             className="w-4 h-4 text-[#D52B1E] focus:ring-[#D52B1E] border-gray-300"
@@ -474,6 +474,7 @@ export default function App() {
           <div className="bg-white rounded-2xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
             <h2 className="text-xl font-bold mb-4">Datenschutz (nDSG)</h2>
             <div className="text-sm text-gray-800 space-y-3">
+              <p>Verantwortlich: ROVGO Ahmed.</p>
               <p><strong>100% Zero-Tracking:</strong> Wir verwenden keine Cookies, keine Google Analytics und keine externen Tracker.</p>
               <p><strong>Datenstandort:</strong> Alle Daten werden ausschliesslich in der Schweiz gespeichert und verarbeitet.</p>
               <p><strong>nDSG Konform:</strong> Wir halten uns strikt an das neue Schweizer Datenschutzgesetz (nDSG).</p>

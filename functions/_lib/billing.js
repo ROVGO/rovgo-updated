@@ -25,9 +25,11 @@ import {
   releaseVip499Subscription
 } from './paid-leads.js';
 import {
+  BUSINESS_PLAN_PRICES,
   SERVICE_COUNTRY_TIERS,
   lockPriceForAccount,
-  readPricingConfig
+  readPricingConfig,
+  subscriptionPriceForCountry
 } from './pricing.js';
 import {
   STRIPE_PAYMENT_LINKS,
@@ -135,6 +137,7 @@ export async function createProviderSubscriptionCheckout(env, input = {}, pricin
   const metadata = {
     rovgo_kind: 'subscription',
     subscription_plan_id: pricing.tier_id,
+    subscription_plan: pricing.plan || input.subscription_plan || 'basic',
     subscription_amount_minor: amount,
     subscription_currency: pricing.currency,
     subscription_interval: pricing.interval === 'yearly' ? 'yearly' : 'monthly',
@@ -159,7 +162,7 @@ export async function createProviderSubscriptionCheckout(env, input = {}, pricin
     'line_items[0][price_data][currency]': pricing.currency.toLowerCase(),
     'line_items[0][price_data][unit_amount]': String(amount),
     'line_items[0][price_data][recurring][interval]': pricing.interval === 'yearly' ? 'year' : 'month',
-    'line_items[0][price_data][product_data][name]': 'ROVGO Partner subscription'
+    'line_items[0][price_data][product_data][name]': `ROVGO ${String(pricing.plan || input.subscription_plan || 'basic').toUpperCase()} subscription`
   });
   for (const [key, value] of Object.entries(metadata)) {
     if (!value) continue;
@@ -410,6 +413,7 @@ async function upsertSubscription(env, record) {
            tier = ?,
            status = ?,
            amount_chf = ?,
+           currency = ?,
            source_platform = ?,
            updated_at = datetime('now')
        WHERE id = ?`,
@@ -421,6 +425,7 @@ async function upsertSubscription(env, record) {
         record.tier || '',
         record.status || 'active',
         record.amount_chf == null ? null : record.amount_chf,
+        record.currency || 'CHF',
         record.source_platform || 'rovgo',
         existing.row.id
       ]
@@ -430,8 +435,8 @@ async function upsertSubscription(env, record) {
   return safeRun(
     env,
     `INSERT INTO subscriptions (
-      partner_id, provider_id, email, stripe_customer_id, stripe_session_id, tier, status, amount_chf, source_platform
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      partner_id, provider_id, email, stripe_customer_id, stripe_session_id, tier, status, amount_chf, currency, source_platform
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       record.partner_id || null,
       record.provider_id || null,
@@ -441,6 +446,7 @@ async function upsertSubscription(env, record) {
       record.tier || '',
       record.status || 'active',
       record.amount_chf == null ? null : record.amount_chf,
+      record.currency || 'CHF',
       record.source_platform || 'rovgo'
     ]
   );
@@ -987,7 +993,9 @@ function extractCheckoutDetails(object) {
     amount_chf: amount,
     currency: asTrimmedString(object.currency).toUpperCase() || 'CHF',
     subscription_plan_id: sanitizeLimited(metadata.subscription_plan_id, 80, ''),
+    subscription_plan: sanitizeLimited(metadata.subscription_plan, 16, 'basic'),
     subscription_interval: metadata.subscription_interval === 'yearly' ? 'yearly' : 'monthly',
+    account_type: sanitizeLimited(metadata.account_type, 16, 'business'),
     payment_method: paymentMethodFromSession(object),
     source_platform: sourcePlatformFrom(object, metadata)
   };
@@ -1038,7 +1046,9 @@ function extractInvoiceDetails(object) {
     amount_chf: amount,
     currency: asTrimmedString(object.currency).toUpperCase() || 'CHF',
     subscription_plan_id: sanitizeLimited(metadata.subscription_plan_id, 80, ''),
+    subscription_plan: sanitizeLimited(metadata.subscription_plan, 16, 'basic'),
     subscription_interval: metadata.subscription_interval === 'yearly' ? 'yearly' : 'monthly',
+    account_type: sanitizeLimited(metadata.account_type, 16, 'business'),
     payment_method: 'Stripe',
     source_platform: sourcePlatformFrom(object, metadata)
   };
@@ -1058,6 +1068,7 @@ async function handlePaidEvent(env, event, details) {
     ? {
       tier: 'partner-pro',
       amount: details.amount_chf,
+      currency: details.currency || 'CHF',
       label: `${details.amount_chf} ${details.currency || 'CHF'} / ${details.subscription_interval === 'yearly' ? 'Jahr' : 'Monat'}`
     }
     : await tierFromAmountForEnv(env, details.amount_chf);
@@ -1169,6 +1180,7 @@ async function handleExpiredCheckout(env, event, session) {
     ? {
       tier: 'partner-pro',
       amount: details.amount_chf,
+      currency: details.currency || 'CHF',
       label: `${details.amount_chf} ${details.currency || 'CHF'} / ${details.subscription_interval === 'yearly' ? 'Jahr' : 'Monat'}`
     }
     : await tierFromAmountForEnv(env, details.amount_chf);
@@ -1177,7 +1189,7 @@ async function handleExpiredCheckout(env, event, session) {
     stripe_session_id: details.session_id,
     partner_id: null,
     amount_chf: tierInfo.amount,
-    currency: details.currency || 'CHF',
+    currency: tierInfo.currency || details.currency || 'CHF',
     tier: tierInfo.tier,
     status: 'expired',
     source_platform: details.source_platform || 'rovgo'
@@ -1247,7 +1259,20 @@ export async function processStripeEvent(env, event) {
       const expectedCurrency = asTrimmedString(metadata.subscription_currency).toUpperCase();
       const knownPlan = Object.values(SERVICE_COUNTRY_TIERS)
         .some((tier) => tier.id === metadata.subscription_plan_id);
-      if (!knownPlan || !Number.isInteger(expected) || expected <= 0 ||
+      const planName = asTrimmedString(metadata.subscription_plan || 'basic');
+      const configured = ['basic', 'pro'].includes(planName)
+        ? subscriptionPriceForCountry(
+          metadata.country || 'CH',
+          metadata.account_type || 'business',
+          metadata.subscription_interval || 'monthly',
+          planName
+        )
+        : null;
+      if (!knownPlan || !configured ||
+          configured.tier_id !== metadata.subscription_plan_id ||
+          Math.round(configured.amount * 100) !== expected ||
+          configured.currency !== expectedCurrency ||
+          !Number.isInteger(expected) || expected <= 0 ||
           object.status !== 'paid' || object.amount_paid !== expected ||
           asTrimmedString(object.currency).toUpperCase() !== expectedCurrency) {
         return { ok: false, status: 400, error: 'subscription invoice does not match checkout' };

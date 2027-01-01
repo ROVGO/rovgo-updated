@@ -2,6 +2,7 @@ import { sendBrevoEmail, escapeHtml } from './brevo.js';
 import { base64UrlEncode, constantTimeEqual, hmacSha256Hex, hexToBytes, randomToken } from './crypto.js';
 import { ensureSchemaForEnv, hasDb, safeAll, safeFirst, safeRun } from './db.js';
 import { CONTACT_EMAIL, asTrimmedString, isValidEmail, sanitizeLimited } from './platform.js';
+import { vipPriceForCountry } from './pricing.js';
 import { isIdentityBanned } from './bans.js';
 import { readIdempotencyKey } from './agent-write.js';
 import { validateInstantRequest } from './instant-request.js';
@@ -685,10 +686,12 @@ export async function expireLeadUnlock(env, sessionId) {
   return { ok: true, released: false };
 }
 
-export async function startVip499Checkout(env, partner) {
+export async function startVip499Checkout(env, partner, { allowPending = false } = {}) {
   await ensureSchemaForEnv(env);
   if (!hasDb(env)) return { ok: false, status: 503, error: 'D1 is not available' };
-  if (asTrimmedString(partner.status).toLowerCase() !== 'active' || Number(partner.banned) === 1) {
+  const partnerStatus = asTrimmedString(partner.status).toLowerCase();
+  if ((!['active', 'pending'].includes(partnerStatus) ||
+      (partnerStatus === 'pending' && !allowPending)) || Number(partner.banned) === 1) {
     return { ok: false, status: 403, error: 'Active partner status is required' };
   }
   const city = asTrimmedString(partner.city);
@@ -723,11 +726,11 @@ export async function startVip499Checkout(env, partner) {
       `INSERT INTO vip_city_slots
        (partner_id, city_slug, profession_id, status, previous_tier, previous_subscription_status)
        SELECT ?, ?, ?, 'reserved', ?, ?
-       WHERE (SELECT COUNT(*) FROM vip_city_slots WHERE city_slug = ? AND profession_id = ? AND status IN ('reserved', 'active')) < 3
+       WHERE (SELECT COUNT(*) FROM vip_city_slots WHERE city_slug = ? AND status IN ('reserved', 'active')) < 3
        ON CONFLICT(partner_id, city_slug, profession_id) DO NOTHING`,
       [
         partner.id, cityKey, profession, asTrimmedString(partner.tier), asTrimmedString(partner.subscription_status),
-        cityKey, profession
+        cityKey
       ]
     );
     if (!inserted.ok) return { ok: false, status: 503, error: 'VIP seat could not be reserved' };
@@ -748,6 +751,7 @@ export async function startVip499Checkout(env, partner) {
     slot = found.row;
   }
 
+  const price = vipPriceForCountry(partner.country || 'CH');
   const form = new URLSearchParams({
     mode: 'subscription',
     customer_email: asTrimmedString(partner.email),
@@ -755,18 +759,19 @@ export async function startVip499Checkout(env, partner) {
     success_url: 'https://rovgo.ch/partner/portal?vip=success',
     cancel_url: 'https://rovgo.ch/partner/portal?vip=cancelled',
     'line_items[0][quantity]': '1',
-    'line_items[0][price_data][currency]': 'chf',
-    'line_items[0][price_data][unit_amount]': '49900',
+    'line_items[0][price_data][currency]': price.currency.toLowerCase(),
+    'line_items[0][price_data][unit_amount]': String(Math.round(price.amount * 100)),
     'line_items[0][price_data][recurring][interval]': 'month',
-    'line_items[0][price_data][product_data][name]': 'ROVGO VIP 499'
+    'line_items[0][price_data][product_data][name]': `ROVGO VIP ${price.amount} ${price.currency}`
   });
   const metadata = {
     rovgo_kind: 'vip_499',
     partner_id: String(partner.id),
     city_slug: cityKey,
     profession_id: profession,
-    expected_amount_minor: '49900',
-    expected_currency: 'CHF'
+    expected_amount_minor: String(Math.round(price.amount * 100)),
+    expected_currency: price.currency,
+    country: price.country
   };
   for (const [key, value] of Object.entries(metadata)) {
     form.set(`metadata[${key}]`, value);
@@ -805,9 +810,11 @@ export async function completeVip499Invoice(env, invoice, eventId) {
     ? invoice.parent.subscription_details.metadata || {}
     : invoice && invoice.subscription_details && invoice.subscription_details.metadata || {};
   const partnerId = Number(metadata.partner_id);
+  const expectedAmount = Number(metadata.expected_amount_minor || 49900);
+  const expectedCurrency = asTrimmedString(metadata.expected_currency || 'CHF').toUpperCase();
   if (metadata.rovgo_kind !== 'vip_499' || !partnerId ||
-      Number(invoice.amount_paid) !== 49900 ||
-      asTrimmedString(invoice.currency).toUpperCase() !== 'CHF' ||
+      !Number.isInteger(expectedAmount) || Number(invoice.amount_paid) !== expectedAmount ||
+      asTrimmedString(invoice.currency).toUpperCase() !== expectedCurrency ||
       asTrimmedString(invoice.status) !== 'paid') {
     return { ok: false, status: 400, error: 'VIP invoice does not match subscription' };
   }
@@ -841,26 +848,26 @@ export async function completeVip499Invoice(env, invoice, eventId) {
     env,
     `UPDATE subscriptions
      SET partner_id = ?, email = ?, stripe_customer_id = ?, tier = 'VIP_499',
-         status = 'active', amount_chf = 499, source_platform = 'rovgo', updated_at = datetime('now')
+         status = 'active', amount_chf = ?, currency = ?, source_platform = 'rovgo', updated_at = datetime('now')
      WHERE stripe_subscription_id = ?`,
-    [partnerId, partner.row.email, partner.row.stripe_customer_id || '', subscriptionId]
+    [partnerId, partner.row.email, partner.row.stripe_customer_id || '', expectedAmount / 100, expectedCurrency, subscriptionId]
   );
   if (!subscriptionUpdate.ok) return { ok: false, status: 503, error: 'VIP subscription could not be recorded' };
   if (Number(subscriptionUpdate.result && subscriptionUpdate.result.meta && subscriptionUpdate.result.meta.changes) === 0) {
     const subscriptionInsert = await safeRun(
       env,
       `INSERT OR IGNORE INTO subscriptions
-       (partner_id, email, stripe_customer_id, stripe_subscription_id, tier, status, amount_chf, source_platform)
-       VALUES (?, ?, ?, ?, 'VIP_499', 'active', 499, 'rovgo')`,
-      [partnerId, partner.row.email, partner.row.stripe_customer_id || '', subscriptionId]
+       (partner_id, email, stripe_customer_id, stripe_subscription_id, tier, status, amount_chf, currency, source_platform)
+       VALUES (?, ?, ?, ?, 'VIP_499', 'active', ?, ?, 'rovgo')`,
+      [partnerId, partner.row.email, partner.row.stripe_customer_id || '', subscriptionId, expectedAmount / 100, expectedCurrency]
     );
     if (!subscriptionInsert.ok) return { ok: false, status: 503, error: 'VIP subscription could not be recorded' };
   }
   const recorded = await safeRun(
     env,
     `INSERT OR IGNORE INTO payments (stripe_event_id, stripe_session_id, partner_id, amount_chf, currency, tier, status, source_platform)
-     VALUES (?, ?, ?, 499, 'CHF', 'VIP_499', 'paid', 'rovgo')`,
-    [eventId, asTrimmedString(invoice.id), partnerId]
+     VALUES (?, ?, ?, ?, ?, 'VIP_499', 'paid', 'rovgo')`,
+    [eventId, asTrimmedString(invoice.id), partnerId, expectedAmount / 100, expectedCurrency]
   );
   return recorded.ok ? { ok: true, vip_activated: true, partner_id: partnerId } : { ok: false, status: 503, error: 'VIP payment could not be recorded' };
 }
@@ -878,18 +885,18 @@ export async function expireVipCheckout(env, sessionId) {
     [slot.row.id]
   );
   const didRelease = Boolean(released.ok && Number(released.result && released.result.meta && released.result.meta.changes) > 0);
-  if (didRelease) await promoteVipWaitlist(env, slot.row.city_slug, slot.row.profession_id);
+  if (didRelease) await promoteVipWaitlist(env, slot.row.city_slug);
   return { ok: Boolean(released.ok), released: didRelease };
 }
 
-async function promoteVipWaitlist(env, cityKey, profession) {
+async function promoteVipWaitlist(env, cityKey) {
   const waiting = await safeFirst(
     env,
-    `SELECT w.id, w.partner_id, p.tier, p.subscription_status
+    `SELECT w.id, w.partner_id, w.profession_id, p.tier, p.subscription_status
      FROM vip_waitlist w JOIN partners p ON p.id = w.partner_id
-     WHERE w.city_slug = ? AND w.profession_id = ?
+     WHERE w.city_slug = ?
      ORDER BY w.created_at ASC, w.id ASC LIMIT 1`,
-    [cityKey, profession]
+    [cityKey]
   );
   if (!waiting.ok || !waiting.row) return false;
   const reserved = await safeRun(
@@ -897,11 +904,11 @@ async function promoteVipWaitlist(env, cityKey, profession) {
     `INSERT INTO vip_city_slots
      (partner_id, city_slug, profession_id, status, previous_tier, previous_subscription_status)
      SELECT ?, ?, ?, 'reserved', ?, ?
-     WHERE (SELECT COUNT(*) FROM vip_city_slots WHERE city_slug = ? AND profession_id = ? AND status IN ('reserved', 'active')) < 3
+     WHERE (SELECT COUNT(*) FROM vip_city_slots WHERE city_slug = ? AND status IN ('reserved', 'active')) < 3
      ON CONFLICT(partner_id, city_slug, profession_id) DO NOTHING`,
     [
-      waiting.row.partner_id, cityKey, profession, waiting.row.tier || '',
-      waiting.row.subscription_status || '', cityKey, profession
+      waiting.row.partner_id, cityKey, waiting.row.profession_id, waiting.row.tier || '',
+      waiting.row.subscription_status || '', cityKey
     ]
   );
   if (!reserved.ok || Number(reserved.result && reserved.result.meta && reserved.result.meta.changes) !== 1) return false;
@@ -949,6 +956,6 @@ export async function releaseVip499Subscription(env, subscription) {
   }
   const removed = await safeRun(env, `DELETE FROM vip_city_slots WHERE id = ?`, [slot.row.id]);
   const didRelease = Boolean(removed.ok && Number(removed.result && removed.result.meta && removed.result.meta.changes) > 0);
-  if (didRelease) await promoteVipWaitlist(env, slot.row.city_slug, slot.row.profession_id);
+  if (didRelease) await promoteVipWaitlist(env, slot.row.city_slug);
   return { ok: didRelease, released: didRelease };
 }

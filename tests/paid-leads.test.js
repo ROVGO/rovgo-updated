@@ -289,7 +289,9 @@ describe('paid lead requests', () => {
 
   it('limits VIP seats to three and promotes the first waitlisted company when a subscription ends', async () => {
     const partners = [];
-    for (let id = 1; id <= 4; id += 1) partners.push(await seedPartner(id));
+    for (let id = 1; id <= 4; id += 1) {
+      partners.push(await seedPartner(id, { sector: `sector-${id}` }));
+    }
     const checkouts = await Promise.all(partners.map((partner) => startVip499Checkout(env, partner)));
     assert.equal(checkouts.filter((result) => result.ok && result.checkout_url).length, 3);
     assert.equal(checkouts[3].error, 'VIP_SLOTS_FULL_ADDED_TO_WAITLIST');
@@ -341,7 +343,7 @@ describe('paid lead requests', () => {
     });
     assert.equal(released.released, true);
     const promoted = await env.DB.prepare(
-      `SELECT status FROM vip_city_slots WHERE partner_id = 4 AND city_slug = 'zurich' AND profession_id = 'IT'`
+      `SELECT status FROM vip_city_slots WHERE partner_id = 4 AND city_slug = 'zurich' AND profession_id = 'sector-4'`
     ).first();
     assert.equal(promoted.status, 'reserved');
     assert.equal((await env.DB.prepare(

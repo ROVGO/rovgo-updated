@@ -56,7 +56,8 @@ const COPY = {
     feeWait: 'Die Kontaktdaten folgen, sobald alle fälligen Gebühren bezahlt sind.',
     feeBasis: 'Grundlage',
     hours: 'Geschätzte Stunden',
-    feeRule: '5% pro Seite, mindestens CHF 5, höchstens CHF 99. Zahlungsfrist 1 Stunde; bei Fristablauf automatische Rückerstattung.',
+    feeRule: '5% pro Seite, mindestens CHF 8.–. Zahlungsfrist 1 Stunde; bei Fristablauf automatische Rückerstattung.',
+    feeLocked: 'Die angezeigte Gebühr gilt für diesen Auftrag. Zahlungsfrist 1 Stunde; bei Fristablauf automatische Rückerstattung.',
     priceRequired: 'Bitte geben Sie den vereinbarten Preis an, bevor die Annahme gilt.',
     stripeUnavailable: 'Die Provisionszahlung ist derzeit nicht verfügbar.'
   },
@@ -115,7 +116,8 @@ const COPY = {
     feeWait: 'Les coordonnées suivent dès que tous les frais dus sont payés.',
     feeBasis: 'Base',
     hours: 'Heures estimées',
-    feeRule: '5 % par partie, minimum CHF 5, maximum CHF 99. Délai de paiement 1 heure ; remboursement automatique en cas d’expiration.',
+    feeRule: '5 % par partie, minimum CHF 8.–. Délai de paiement 1 heure ; remboursement automatique en cas d’expiration.',
+    feeLocked: 'Les frais affichés s’appliquent à ce mandat. Délai de paiement 1 heure ; remboursement automatique en cas d’expiration.',
     priceRequired: 'Veuillez indiquer le prix convenu avant que l’acceptation soit valable.',
     stripeUnavailable: 'Le paiement de la commission n’est pas disponible pour le moment.'
   },
@@ -174,7 +176,8 @@ const COPY = {
     feeWait: 'I contatti seguono quando tutte le commissioni dovute sono pagate.',
     feeBasis: 'Base',
     hours: 'Ore stimate',
-    feeRule: '5% per parte, minimo CHF 5, massimo CHF 99. Termine di pagamento 1 ora; rimborso automatico alla scadenza.',
+    feeRule: '5% per parte, minimo CHF 8.–. Termine di pagamento 1 ora; rimborso automatico alla scadenza.',
+    feeLocked: 'La tariffa indicata si applica a questo incarico. Termine di pagamento 1 ora; rimborso automatico alla scadenza.',
     priceRequired: 'Indichi il prezzo concordato prima che l’accettazione sia valida.',
     stripeUnavailable: 'Il pagamento della commissione non è disponibile in questo momento.'
   },
@@ -233,7 +236,8 @@ const COPY = {
     feeWait: 'Contact details follow once every due fee is paid.',
     feeBasis: 'Basis',
     hours: 'Estimated hours',
-    feeRule: '5% per side, minimum CHF 5, maximum CHF 99. Payment window 1 hour; unpaid expiry refunds any amount already paid.',
+    feeRule: '5% per side, minimum CHF 8. Payment window 1 hour; unpaid expiry refunds any amount already paid.',
+    feeLocked: 'The displayed fee applies to this job. Payment window 1 hour; unpaid expiry refunds any amount already paid.',
     priceRequired: 'Please enter the agreed price before acceptance can take effect.',
     stripeUnavailable: 'Commission payment is not available at the moment.'
   },
@@ -292,7 +296,8 @@ const COPY = {
     feeWait: 'تظهر بيانات التواصل بعد سداد كل الرسوم المستحقة.',
     feeBasis: 'الأساس',
     hours: 'الساعات المقدّرة',
-    feeRule: '5% على كل طرف، بحد أدنى 5 CHF وحد أقصى 99 CHF. مهلة الدفع ساعة واحدة؛ ويُعاد المبلغ تلقائياً عند انتهاء المهلة.',
+    feeRule: '5% على كل طرف، بحد أدنى 8 CHF. مهلة الدفع ساعة واحدة؛ ويُعاد المبلغ تلقائياً عند انتهاء المهلة.',
+    feeLocked: 'الرسوم المعروضة خاصة بهذا الطلب. مهلة الدفع ساعة واحدة؛ ويُعاد المبلغ تلقائياً عند انتهاء المهلة.',
     priceRequired: 'يرجى إدخال السعر المتفق عليه قبل أن يسري القبول.',
     stripeUnavailable: 'دفع العمولة غير متاح حالياً.'
   }

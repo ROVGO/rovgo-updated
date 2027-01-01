@@ -355,7 +355,8 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     assert.equal(/\bFree\b/.test(page), false);
     assert.equal(page.includes('Danach'), false);
     assert.equal(page.includes('100% jedes Deals'), false);
-    assert.match(page, /mindestens CHF 5, höchstens CHF 99/);
+    assert.match(page, /mindestens CHF 8.–/);
+    assert.doesNotMatch(page, /mindestens CHF 5|höchstens CHF 99/);
     assert.equal(read('i18n.js'), read('public/i18n.js'));
     assert.equal(read('rovgo-homepage.js'), read('public/rovgo-homepage.js'));
     assert.equal(read('rovgo-ds.css'), read('public/rovgo-ds.css'));

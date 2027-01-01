@@ -153,6 +153,7 @@ CREATE TABLE IF NOT EXISTS subscriptions (
   tier TEXT,
   status TEXT NOT NULL DEFAULT 'active',
   amount_chf REAL,
+  currency TEXT NOT NULL DEFAULT 'CHF',
   source_platform TEXT NOT NULL DEFAULT 'rovgo',
   free_until TEXT,
   gold_partner INTEGER DEFAULT 0,

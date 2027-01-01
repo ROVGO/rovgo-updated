@@ -109,7 +109,8 @@ describe('PWA preview fixes', () => {
     const index = read('index.html');
     assert.equal(css, read('public/rovgo-ds.css'));
     assert.match(css, /\.tri-tagline-zero \{ white-space: normal; \}/);
-    assert.match(index, /class="tri-tagline-red tri-tagline-zero"/);
+    assert.match(index, /id="topTagline" dir="ltr"/);
+    assert.match(index, /data-i18n="heroCompensationBadge"/);
     assert.match(css, /#headerSignupCta/);
     assert.match(css, /\.header-actions \.rovgo-app-link/);
     assert.match(css, /\.header-actions \.rovgo-app-link,\s*\.header-actions \.btn-partner,[\s\S]*?min-height: var\(--rg-btn-h\); height: var\(--rg-btn-h\);/);
@@ -212,7 +213,7 @@ describe('PWA preview fixes', () => {
     assert.match(css, /accent-color: #E60000;/);
     assert.match(css, /\.prefer-row \{[\s\S]*grid-column: 1 \/ -1;/);
     assert.match(index, /<\/div>\s*<label class="prefer-row" id="preferEfzRow">/);
-    assert.match(index, /rovgo-ds\.css\?v=20261230a/);
+    assert.match(index, /rovgo-ds\.css\?v=20270101b/);
     assert.match(read('sw.js'), /rovgo-v31-pwa/);
     assert.match(read('rovgo-homepage.js'), /\[A-Z\]\[A-Za-z0-9\+\]/);
     assert.match(read('rovgo-homepage.js'), /rovgo-brand rovgo-brand-text/);

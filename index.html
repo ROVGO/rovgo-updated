@@ -34,7 +34,7 @@
   <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="icon" href="/icons/favicon-16.png" type="image/png" sizes="16x16" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="stylesheet" href="/rovgo-ds.css?v=20261230a" />
+  <link rel="stylesheet" href="/rovgo-ds.css?v=20270101b" />
   <link rel="stylesheet" href="/rovgo-ai-widget.css" />
   <meta name="theme-color" content="#E05A50" />
   <meta name="msvalidate.01" content="2A8FB52AA7B700126FCED928B83D4268" />
@@ -279,7 +279,7 @@
   </header>
 
   <section class="hero" id="heroSection">
-    <div class="tri-tagline" id="topTagline"><span class="tri-tagline-red hero-brand rovgo-brand rovgo-brand-text" dir="ltr">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span> <span class="tri-tagline-red tri-tagline-zero" dir="ltr">0% Provision im Abo (ab CHF 29.–)</span></div>
+    <div class="tri-tagline" id="topTagline" dir="ltr"><span class="hero-brand">ROVGO.</span> <span data-i18n="heroCompensationBadge">0% Provision • Freie Wahl • 5% Provision</span></div>
     <h1 class="hero-title" data-i18n-html="title" aria-label="Direkt finden. Sofort abschliessen.">Direkt finden<span class="hero-period">.</span> Sofort abschliessen<span class="hero-period">.</span></h1>
     <p data-i18n="sub1">Alle Branchen, Berufe, Services &amp; Projekte — Schweiz &amp; Weltweit.</p>
     <span class="heading-accent" aria-hidden="true"></span>
@@ -493,12 +493,19 @@
             <label><input type="radio" name="billing_interval" value="monthly" checked> <span data-i18n="billingMonthly">Monthly</span></label>
             <label><input type="radio" name="billing_interval" value="yearly"> <span data-i18n="billingYearly">Yearly</span></label>
           </div>
+          <fieldset class="choice-row subscription-plan-choices" id="subscriptionPlanChoices">
+            <legend data-i18n="subscriptionPlanLabel">Monthly plans · prices depend on country</legend>
+            <label><input type="radio" name="subscription_plan" value="basic" checked> <span data-i18n="planBasic">Basic</span></label>
+            <label><input type="radio" name="subscription_plan" value="pro"> <span data-i18n="planPro">Pro</span></label>
+            <label><input type="radio" name="subscription_plan" value="vip"> <span data-i18n="planVip">VIP · max. 3 places per city</span></label>
+          </fieldset>
+          <p class="muted" id="businessPlanMonthlyOnly" data-i18n="planMonthlyOnly">Business plans are monthly only. Individual pricing and annual billing remain unchanged.</p>
         </fieldset>
         <div class="form-group custom-billing-offer-block" id="customBillingOfferBlock" hidden>
           <label for="customBillingOfferInput" data-i18n="customBillingLabel">Describe your preferred pricing or payment method</label>
           <textarea name="custom_billing_offer" id="customBillingOfferInput" rows="3" maxlength="1000"></textarea>
         </div>
-        <p class="muted earning-model-hint" data-i18n="earningModelHint">Die Wahl gilt für einen Monat. Im Abo 0% Provision, ohne Abo 5% pro Seite und Auftrag (mindestens CHF 5, höchstens CHF 99).</p>
+        <p class="muted earning-model-hint" data-i18n="earningModelHint">Die Wahl gilt für einen Monat. Im Abo 0% Provision, ohne Abo 5% pro Seite und Auftrag (mindestens CHF 8.–).</p>
       </div>
       <div class="desc-box span-2" id="descBox">
         <label for="descInput" data-i18n="descLabel">Beschreibung der Anfrage / gewünschte Dienstleistung</label>
@@ -632,9 +639,9 @@
   </div>
 
   <div class="form-box" id="herzensprojekt" hidden>
-    <h2 style="text-align:center;" data-i18n="herzensTitle">ROVGO Herzensprojekt – 3 Monate kostenlos für Familien</h2>
+    <h2 style="text-align:center;" data-i18n="herzensTitle">ROVGO Herzensprojekt für Familien</h2>
     <span class="heading-accent" aria-hidden="true"></span>
-    <p style="text-align:center; margin-bottom:1rem;" data-i18n="herzensDesc">Reicht das Budget gerade nicht? Wir schenken Ihnen das Abo für 3 Monate – ohne Nachweise, 100 % vertraulich.</p>
+    <p style="text-align:center; margin-bottom:1rem;" data-i18n="herzensDesc">Kontaktieren Sie uns vertraulich mit Fragen zu Familienunterstützung.</p>
     <form id="herzensForm" novalidate>
       <div class="form-alert" id="herzensAlert"></div>
       <div class="form-group"><label data-i18n="name">Name</label><input type="text" name="name" required></div>
@@ -731,7 +738,7 @@
       <span class="pay-pill">Mastercard</span><span class="pay-pill">Apple Pay</span><span class="pay-pill">Stripe</span>
     </div>
     <div style="margin-bottom: 12px;">20 Sprachen · Weltweit verfügbar</div>
-    <div><span class="rovgo-brand" dir="ltr" style="font-size:1.1rem;">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span><br>Koppigenstrasse 13, 3427 Utzenstorf, Schweiz<br>rovgo.ch · rovgo.com<br>WhatsApp / SMS: +41 79 903 14 99<br>© <span class="rovgo-brand" dir="ltr">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span> Alle Rechte vorbehalten.</div>
+    <div><span class="rovgo-brand" dir="ltr" style="font-size:1.1rem;">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span><br>Inhaberin: ROVGO Ahmed<br>Koppigenstrasse 13, 3427 Utzenstorf, Schweiz<br>rovgo.ch · rovgo.com<br>WhatsApp / SMS: +41 79 903 14 99<br>© <span class="rovgo-brand" dir="ltr">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span> Alle Rechte vorbehalten.</div>
     <p class="privacy-note" data-i18n="privacy">Ihre Angaben werden gemäss dem Schweizer Datenschutzgesetz (nDSG) vertraulich verarbeitet und ausschliesslich an passende Dienstleister zur Angebotserstellung weitergeleitet. ROVGO agiert als unabhängige Vermittlungsplattform; Verträge und Leistungen kommen direkt zwischen Auftraggeber und Anbieter zustande. Für ein dauerhaft hohes Qualitäts- und Vertrauensniveau setzen wir auf verlässliche Zusammenarbeit und behalten uns vor, unsere Plattform-Funktionen, Fairness-Richtlinien sowie zukünftige Paket- und Preismodelle laufend im Sinne einer starken Partnerschaft weiterzuentwickeln.</p>
   </footer>
 
@@ -836,7 +843,7 @@
     window.ROVGO_PHONE_E164 = "41799031499";
   </script>
   <script src="/countries.js?v=20261228g" defer></script>
-  <script src="/i18n.js?v=20270101a" defer></script>
+  <script src="/i18n.js?v=20270101b" defer></script>
   <script src="/pricingConfig.js?v=20261228g" defer></script>
   <script src="/efz-eba-data.js?v=20261229m" defer></script>
   <script src="/rovgo-homepage.js?v=20261230c" defer></script>

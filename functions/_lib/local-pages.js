@@ -145,7 +145,7 @@ const COPY = {
     description: (service, city) => `${service.name} in ${city.name} (${city.canton}) über ROVGO anfragen. 0% Provision im Abo oder 5% pro Auftrag ohne Abo, erster Abschluss gratis. Für Menschen und KI.`,
     query: (service, city) => `${service.query} in ${city.name}`,
     heading: (service, city) => `${service.name} in ${city.name}`,
-    intro: (service, city) => `Finden Sie ${service.name} in ${city.name} über ROVGO. Stellen Sie Ihre Anfrage in einem Satz. Der ROVGO Ai Agent ordnet Sektor und Ort zu. Es gilt <strong>0% Provision im Abo oder 5% pro Auftrag ohne Abo</strong>. Der erste Abschluss ist <strong>100% gratis</strong>.`,
+    intro: (service, city) => `Finden Sie ${service.name} in ${city.name} über ROVGO. Stellen Sie Ihre Anfrage in einem Satz. Der ROVGO Ai Agent ordnet Sektor und Ort zu. Für Firmen gilt <strong>0% Provision im Abo oder 5% ohne Abo (mindestens CHF 8.–)</strong>. Die bisherigen Preise für Einzelpersonen bleiben unverändert.`,
     price: 'Partner-Preise: 0% Provision im Abo oder 5% pro Auftrag ohne Abo · erster Abschluss gratis · danach 29 / 14 / 7 CHF je nach Land',
     formLabel: (city) => `Was brauchen Sie in ${city.name}?`,
     contactPlaceholder: 'E-Mail für den Bestätigungscode',
@@ -168,7 +168,7 @@ const COPY = {
     otpError: 'Bitte eine gültige E-Mail-Adresse für den Bestätigungscode eingeben.',
     otpVerify: 'Code bestätigen',
     thanks: 'Danke. Ihre Auftragsnummer: ',
-    offer: '0% Provision im Abo oder 5% pro Auftrag ohne Abo. Erster Abschluss 100% gratis.',
+    offer: 'Firmen zahlen 0% Provision im Abo oder 5% ohne Abo (mindestens CHF 8.–). Einzelpersonen behalten ihre bisherigen Preise.',
     faqs: (service, city) => ([
       {
         q: `Wie frage ich ${service.name} in ${city.name} an?`,
@@ -176,7 +176,7 @@ const COPY = {
       },
       {
         q: 'Was kostet ROVGO für Kundinnen und Kunden?',
-        a: 'Die Anfrage ist kostenlos. Es gilt 0% Provision im Abo oder 5% pro Auftrag ohne Abo lebenslang. Der erste Abschluss ist gratis.'
+        a: 'Die Anfrage ist kostenlos. Für Firmen gilt 0% Provision im Abo oder 5% ohne Abo (mindestens CHF 8.–). Die bisherigen Preise für Einzelpersonen bleiben unverändert.'
       },
       {
         q: 'Welche Branchen deckt ROVGO ab?',

@@ -1,8 +1,7 @@
 import { resolveSector, asTrimmedString } from './platform.js';
 
 export const COMMISSION_PERCENT = 5;
-export const COMMISSION_MIN_MINOR = 500;
-export const COMMISSION_MAX_MINOR = 9900;
+export const COMMISSION_MIN_MINOR = 800;
 export const MODEL_LOCK_DAYS = 30;
 export const COMMISSION_PAY_HOURS = 1;
 export const DEFAULT_CURRENCY = 'CHF';
@@ -56,7 +55,7 @@ export function commissionMinorFromBasis(basisMinor, ratePercent = COMMISSION_PE
   const rate = Number(ratePercent);
   const safeRate = Number.isFinite(rate) && rate > 0 ? rate : COMMISSION_PERCENT;
   const raw = Math.round(basis * safeRate / 100);
-  return Math.min(COMMISSION_MAX_MINOR, Math.max(COMMISSION_MIN_MINOR, raw));
+  return Math.max(COMMISSION_MIN_MINOR, raw);
 }
 
 export function partnerRatePercent(partner) {

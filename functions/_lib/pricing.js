@@ -53,6 +53,13 @@ export const SERVICE_COUNTRY_TIERS = {
   }
 };
 
+export const BUSINESS_PLAN_PRICES = {
+  TIER_1_CH: { currency: 'CHF', basic: 29, pro: 149, vip: 499 },
+  TIER_2_EU_GULF_US: { currency: 'EUR', basic: 14.90, pro: 74.50, vip: 249.50 },
+  TIER_3_EMERGING: { currency: 'USD', basic: 7.90, pro: 39.50, vip: 129 },
+  TIER_4_DEVELOPING_DEFAULT: { currency: 'USD', basic: 3.90, pro: 19.50, vip: 69 }
+};
+
 export const GEO_TIER1 = [
   'CH', 'LI', 'US', 'NO', 'LU', 'SG', 'DK', 'IS', 'IE', 'AU', 'CA', 'GB',
   'DE', 'AT', 'FR', 'NL', 'BE', 'SE', 'FI', 'NZ', 'AE', 'QA', 'JP', 'IL',
@@ -86,28 +93,43 @@ export function normalizeCountryIso(value) {
   return iso || 'CH';
 }
 
-export function subscriptionPriceForCountry(country, accountType = 'business', interval = 'monthly') {
+export function subscriptionPriceForCountry(country, accountType = 'business', interval = 'monthly', plan = 'basic') {
   const iso = normalizeCountryIso(country);
   const serviceTier = Object.values(SERVICE_COUNTRY_TIERS).find((tier) => (
     tier.countries.includes(iso)
   )) || SERVICE_COUNTRY_TIERS.TIER_4_DEVELOPING_DEFAULT;
   const account = accountType === 'private' ? 'private' : 'business';
   const billingInterval = interval === 'yearly' ? 'yearly' : 'monthly';
+  const normalizedPlan = ['pro', 'vip'].includes(plan) ? plan : 'basic';
+  const businessPlan = BUSINESS_PLAN_PRICES[serviceTier.id];
   return {
     tier_id: serviceTier.id,
     country: iso,
     account_type: account,
     interval: billingInterval,
-    amount: serviceTier[account][billingInterval],
-    currency: serviceTier.currency
+    amount: account === 'business' && billingInterval === 'monthly'
+      ? businessPlan[normalizedPlan]
+      : serviceTier[account][billingInterval],
+    currency: account === 'business' && billingInterval === 'monthly' ? businessPlan.currency : serviceTier.currency,
+    plan: normalizedPlan
   };
 }
 
-export async function providerSubscriptionPrice(env, country, interval = 'monthly', accountType = 'business') {
-  const pricing = subscriptionPriceForCountry(country, accountType, interval);
-  if (pricing.account_type !== 'business' || pricing.tier_id !== 'TIER_1_CH' || pricing.interval === 'yearly') return pricing;
+export async function providerSubscriptionPrice(env, country, interval = 'monthly', accountType = 'business', plan = 'basic') {
+  const pricing = subscriptionPriceForCountry(country, accountType, interval, plan);
+  if (pricing.account_type !== 'business' || pricing.tier_id !== 'TIER_1_CH' ||
+      pricing.interval !== 'monthly' || pricing.plan !== 'basic') return pricing;
   const config = await readPricingConfig(env);
-  return { ...pricing, amount: config.prices.tier1, currency: 'CHF' };
+  return { ...pricing, amount: config.prices.tier1 };
+}
+
+export function vipPriceForCountry(country) {
+  const pricing = subscriptionPriceForCountry(country, 'business', 'monthly', 'basic');
+  return {
+    country: pricing.country,
+    currency: BUSINESS_PLAN_PRICES[pricing.tier_id].currency,
+    amount: BUSINESS_PLAN_PRICES[pricing.tier_id].vip
+  };
 }
 
 export function tierKeyForCountry(country) {

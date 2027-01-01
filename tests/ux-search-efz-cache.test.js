@@ -44,6 +44,19 @@ describe('top 9 sectors, human-first cards, and expandable remainder', () => {
     assert.equal(read('i18n.js'), read('public/i18n.js'));
   });
 
+  it('localizes the commission badge in all 20 languages in a fixed order', () => {
+    const pack = loadI18n();
+    assert.equal(pack.de.heroCompensationBadge, '0% Provision • Freie Wahl • 5% Provision');
+    assert.equal(pack.en.heroCompensationBadge, '0% Commission • Free Choice • 5% Commission');
+    assert.equal(pack.ar.heroCompensationBadge, '0% عمولة • حرية الاختيار • 5% عمولة');
+    for (const lang of LANGS) {
+      assert.match(pack[lang].heroCompensationBadge, /^0% .+ • .+ • 5% .+$/u, lang);
+    }
+    const index = read('index.html');
+    assert.match(index, /id="topTagline" dir="ltr"/);
+    assert.match(index, /data-i18n="heroCompensationBadge"/);
+  });
+
   it('keeps all 23 NOGA cards in the DOM with 9 visible and 14 expandable', () => {
     const index = read('index.html');
     const topBlock = index.match(/id="categories">([\s\S]*?)<\/div>\s*<div class="sectors-toggle-wrap">/);

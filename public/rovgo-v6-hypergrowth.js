@@ -17,7 +17,7 @@
     de: {
       referralEyebrow: "ROVGO. NETWORK & GOLD PARTNER PROGRAM",
       referralHeading: "Gemeinsam wachsen – 0% Provision im Abo oder 5% pro Auftrag ohne Abo für alle",
-      referralBody: "Laden Sie Freunde oder Geschäftspartner ein: Ab 3 aktiven Partner-Abos erhalten Sie 3 Bonusmonate und das Gold Founding Partner Badge.",
+      referralBody: "Verfolgen Sie Empfehlungen und deren Status in Ihrem Partner-Dashboard.",
       referralPartnerCta: "Partner werden",
       referralCopy: "Link kopieren",
       referralCopied: "✓ Kopiert"
@@ -25,7 +25,7 @@
     en: {
       referralEyebrow: "ROVGO. NETWORK & GOLD PARTNER PROGRAM",
       referralHeading: "Grow together – 0% commission for subscribers, or 5% per job without a subscription for everyone",
-      referralBody: "Invite friends or business partners: from 3 active partner subscriptions you receive 3 bonus months and the Gold Founding Partner Badge.",
+      referralBody: "Track referrals and their status in your partner dashboard.",
       referralPartnerCta: "Become a partner",
       referralCopy: "Copy link",
       referralCopied: "✓ Copied"
@@ -33,7 +33,7 @@
     ar: {
       referralEyebrow: "برنامج شركاء ROVGO. والولاء الذهبي",
       referralHeading: "ننمو معاً – 0% عمولة للجميع",
-      referralBody: "ادعُ أصدقاءك أو شركاءك: عند تفعيل 3 اشتراكات شركاء تحصل على 3 أشهر إضافية وشارة الشريك المؤسس الذهبي.",
+      referralBody: "تابع الإحالات وحالتها من لوحة الشريك.",
       referralPartnerCta: "كن شريكاً",
       referralCopy: "نسخ الرابط",
       referralCopied: "✓ تم النسخ"

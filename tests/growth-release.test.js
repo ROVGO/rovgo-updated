@@ -379,7 +379,7 @@ describe('batched growth release', () => {
     assert.match(read('remote.html'), /\+14/);
     assert.match(read('remote.html'), /WhatsApp \/ SMS: \+41 79 903 14 99/);
     assert.equal(read('remote-page.js').includes('vorausgefülltem'), false);
-    assert.match(read('index.html'), /hero-brand rovgo-brand rovgo-brand-text/);
+    assert.match(read('index.html'), /class="hero-brand">ROVGO\./);
     assert.match(read('rovgo-v7-enterprise.js'), /rovgo-brand rovgo-brand-text/);
     assert.match(read('sitemap-core.xml'), /https:\/\/rovgo\.ch\/remote/);
     assert.equal(read('sitemap-core.xml').includes('/admin'), false);

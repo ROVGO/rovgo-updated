@@ -679,11 +679,11 @@ export function buildSwissInvoiceEmail({ partner, invoice }) {
     `Leistung: Partner-Pro ${invoice.tier_label}`,
     `Betrag: ${invoice.amount_chf} ${invoice.currency}`,
     `Zahlungsart: ${invoice.payment_method}`,
-    '0% Provision im Abo oder 5% pro Auftrag ohne Abo, lebenslang.',
+    '0% Provision im Abo oder 5% Provision ohne Abo (mindestens CHF 8.–).',
     '',
     'ROVGO, 3427 Utzenstorf, Kanton Bern, Switzerland',
     `GOLD PARTNER PROGRAM: ${referralLink}`,
-    'Für jeweils 3 aktivierte Empfehlungen erhalten Sie 3 Monate gratis.',
+    'Empfehlungen und deren Status können Sie im Partner-Dashboard verfolgen.',
     '',
     COPY.de.privacy,
     '',
@@ -699,11 +699,11 @@ export function buildSwissInvoiceEmail({ partner, invoice }) {
     <tr><td style="padding:4px 8px;font-weight:700;">Leistung</td><td style="padding:4px 8px;">Partner-Pro ${escapeHtml(invoice.tier_label)}</td></tr>
     <tr><td style="padding:4px 8px;font-weight:700;">Betrag</td><td style="padding:4px 8px;">${escapeHtml(invoice.amount_chf)} ${escapeHtml(invoice.currency)}</td></tr>
     <tr><td style="padding:4px 8px;font-weight:700;">Zahlungsart</td><td style="padding:4px 8px;">${escapeHtml(invoice.payment_method)}</td></tr>
-    <tr><td style="padding:4px 8px;font-weight:700;">Provision</td><td style="padding:4px 8px;">0% lebenslang</td></tr>
+    <tr><td style="padding:4px 8px;font-weight:700;">Provision</td><td style="padding:4px 8px;">0% im Abo oder 5% ohne Abo (mindestens CHF 8.–)</td></tr>
   </table>
   <p>ROVGO, 3427 Utzenstorf, Kanton Bern, Switzerland<br>${escapeHtml(CONTACT_EMAIL)}</p>
   <p><strong>GOLD PARTNER PROGRAM:</strong> <a href="${escapeHtml(referralLink)}">${escapeHtml(referralLink)}</a><br>
-  Für jeweils 3 aktivierte Empfehlungen erhalten Sie 3 Monate gratis.</p>
+  Empfehlungen und deren Status können Sie im Partner-Dashboard verfolgen.</p>
   ${swissFooterHtml()}
   `);
   return { subject, text, html };
@@ -750,7 +750,7 @@ export function buildCheckoutReminderEmail({ name, amountChf, paymentLink, iban,
     `IBAN: ${iban}`,
     `Betrag: ${amountChf} CHF`,
     '',
-    'Der erste Abschluss bleibt 100% gratis. Danach gilt 0% Provision im Abo oder 5% pro Auftrag ohne Abo.',
+    'Im Abo gilt 0% Provision; ohne Abo gilt 5% Provision, mindestens CHF 8.–.',
     '',
     COPY.de.signoff,
     COPY.de.team
@@ -763,7 +763,7 @@ export function buildCheckoutReminderEmail({ name, amountChf, paymentLink, iban,
      ${escapeHtml(creditor)}<br>
      IBAN: ${escapeHtml(iban)}<br>
      Betrag: ${escapeHtml(amountChf)} CHF</p>
-  <p>Der erste Abschluss bleibt 100% gratis. Danach gilt 0% Provision im Abo oder 5% pro Auftrag ohne Abo.</p>
+  <p>Im Abo gilt 0% Provision; ohne Abo gilt 5% Provision, mindestens CHF 8.–.</p>
   ${swissFooterHtml()}
   `);
   return { subject, text, html };
@@ -786,11 +786,11 @@ export async function sendCheckoutReminderEmail(env, payload) {
 
 export function buildPartnerProReminderEmail({ partner, paymentLink, amountChf }) {
   const name = asTrimmedString(partner.contact_name || partner.company_name) || 'Partner';
-  const subject = 'ROVGO.CH · 3 Monate gratis — Partner-Pro freischalten';
+  const subject = 'ROVGO.CH · Partner-Pro aktivieren';
   const text = [
     `Guten Tag ${name},`,
     '',
-    'Sie haben Ihren ersten ROVGO-Abschluss erfolgreich abgeschlossen. Dieser erste Abschluss ist 100% gratis.',
+    'Ihr ROVGO-Partnerkonto wurde aktualisiert.',
     `Wenn Sie weitere Anfragen erhalten möchten, können Sie Partner-Pro für ${amountChf} CHF pro Monat aktivieren.`,
     'Es gilt weiterhin 0% Provision im Abo oder 5% pro Auftrag ohne Abo.',
     paymentLink,
@@ -800,7 +800,7 @@ export function buildPartnerProReminderEmail({ partner, paymentLink, amountChf }
   ].join('\n');
   const html = wrapHtml('de', `
   <p>Guten Tag ${escapeHtml(name)},</p>
-  <p>Sie haben Ihren ersten ROVGO-Abschluss erfolgreich abgeschlossen. Dieser erste Abschluss ist 100% gratis.</p>
+  <p>Ihr ROVGO-Partnerkonto wurde aktualisiert.</p>
   <p>Wenn Sie weitere Anfragen erhalten möchten, können Sie Partner-Pro für ${escapeHtml(amountChf)} CHF pro Monat aktivieren. Es gilt weiterhin 0% Provision im Abo oder 5% pro Auftrag ohne Abo.</p>
   <p><a href="${escapeHtml(paymentLink)}">Partner-Pro aktivieren</a></p>
   ${swissFooterHtml()}
@@ -823,15 +823,14 @@ export async function sendPartnerProReminderEmail(env, payload) {
   });
 }
 
-export function buildGoldPartnerEmail({ partner, freeMonthsEarned }) {
+export function buildGoldPartnerEmail({ partner }) {
   const name = asTrimmedString(partner.contact_name || partner.company_name) || 'Partner';
-  const subject = 'ROVGO.CH · GOLD PARTNER PROGRAM · 3 Monate gratis';
+  const subject = 'ROVGO.CH · GOLD PARTNER PROGRAM';
   const text = [
     `Guten Tag ${name},`,
     '',
     'herzlichen Glückwunsch: 3 von Ihnen empfohlene Partner sind jetzt aktiv.',
-    'Wir haben Ihnen 3 Monate Partner-Pro gutgeschrieben.',
-    `Bisher gutgeschriebene Gratismonate: ${freeMonthsEarned}`,
+    'Empfehlungen und deren Status können Sie im Partner-Dashboard verfolgen.',
     '',
     COPY.de.signoff,
     COPY.de.team
@@ -839,14 +838,14 @@ export function buildGoldPartnerEmail({ partner, freeMonthsEarned }) {
   const html = wrapHtml('de', `
   <p>Guten Tag ${escapeHtml(name)},</p>
   <p>herzlichen Glückwunsch: 3 von Ihnen empfohlene Partner sind jetzt aktiv.</p>
-  <p>Wir haben Ihnen 3 Monate Partner-Pro gutgeschrieben. Bisher gutgeschriebene Gratismonate: ${escapeHtml(freeMonthsEarned)}.</p>
+  <p>Empfehlungen und deren Status können Sie im Partner-Dashboard verfolgen.</p>
   ${swissFooterHtml()}
   `);
   return { subject, text, html };
 }
 
 export async function sendGoldPartnerRewardEmail(env, { partner, freeMonthsEarned }) {
-  const email = buildGoldPartnerEmail({ partner, freeMonthsEarned });
+  const email = buildGoldPartnerEmail({ partner });
   const partnerSend = isValidEmail(partner.email)
     ? await sendBrevoEmail(env, {
       sender: SENDER,

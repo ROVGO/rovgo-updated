@@ -141,10 +141,10 @@
         reviewPlaceholder: "Was können wir verbessern?", reviewThanks: "Danke! Deine Meinung stärkt die Partnerschaft.",
         reviewOrderLabel: "Auftragsnummer (optional)", reviewOrderPlaceholder: "10001", reviewVerifiedBadge: "✓ Verifizierter Abschluss",
         trackPlaceholder: "10001",
-        herzensTitle: "ROVGO Herzensprojekt – 3 Monate kostenlos für Familien",
-        herzensDesc: "Reicht das Budget gerade nicht? Wir schenken Ihnen das Abo für 3 Monate – ohne Nachweise, 100 % vertraulich.",
+        herzensTitle: "ROVGO Herzensprojekt für Familien",
+        herzensDesc: "Kontaktieren Sie uns vertraulich mit Fragen zu Familienunterstützung.",
         name: "Name", email: "E-Mail", phone: "Telefon (erforderlich)", message: "Kurze Nachricht", send: "Senden",
-        requestTitle: "Anfrage senden", firstFree: "3 Monate gratis", commissionZero: "0% Provision im Abo oder 5% pro Auftrag ohne Abo",
+        requestTitle: "Anfrage senden", firstFree: "0% Provision im Abo", commissionZero: "0% Provision im Abo oder 5% pro Auftrag ohne Abo",
         descLabel: "Beschreibung der Anfrage / gewünschte Dienstleistung",
         contactMethod: "Bevorzugte Kontaktmethode",
         accountType: "Art des Kontos", selectAccount: "Bitte wählen", private: "Privatperson", company: "Unternehmen",
@@ -184,7 +184,7 @@
         geoTiersSummary: "Faire Preise nach Land & Kontotyp: Schweiz (Privat CHF 14.90 / Firmen CHF 29.–), EU/Golf/USA (Privat EUR 7.90 / Firmen EUR 14.90), Schwellenländer (Privat USD 3.90 / Firmen USD 7.90), Entwicklungsländer (Privat USD 1.90 / Firmen USD 3.90) – jeweils 0% Provision im Abo oder 5% pro Auftrag ohne Abo.",
         geoFirstFree: "Abo ab dem ersten Monat",
         paymentModalContact: "Schnelle Hilfe & Support (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (nur Nachrichten): +41 79 903 14 99",
-        paymentCtaLive: "Jetzt 3 Monate gratis starten (0.–) – Keine automatische Verlängerung",
+        paymentCtaLive: "Zum Bezahlen fortfahren",
         heroGruenderBanner: "",
         planPrivateTitle: "Privat & Nebenerwerb",
         planPrivateSubtitle: "Für Privatpersonen, Freelancer & Alltagshelfer",
@@ -230,10 +230,10 @@
         reviewPlaceholder: "What can we improve?", reviewThanks: "Thank you! Your opinion strengthens the partnership.",
         reviewOrderLabel: "Order number (optional)", reviewOrderPlaceholder: "10001", reviewVerifiedBadge: "✓ Verified Deal",
         trackPlaceholder: "10001",
-        herzensTitle: "ROVGO Herzensprojekt – 3 months free for families",
-        herzensDesc: "Is the budget tight right now? We gift the subscription for 3 months – no proof required, 100% confidential.",
+        herzensTitle: "ROVGO community project for families",
+        herzensDesc: "Contact us confidentially with questions about family support.",
         name: "Name", email: "Email", phone: "Phone (required)", message: "Short message", send: "Send",
-        requestTitle: "Send Request", firstFree: "3 months free", commissionZero: "0% commission for subscribers, or 5% per job without a subscription",
+        requestTitle: "Send Request", firstFree: "0% commission with a subscription", commissionZero: "0% commission for subscribers, or 5% per job without a subscription",
         descLabel: "Request description / desired service",
         contactMethod: "Preferred contact method",
         accountType: "Account type", selectAccount: "Please select", private: "Private", company: "Company",
@@ -273,7 +273,7 @@
         geoTiersSummary: "Fair pricing by country & account type: Switzerland (Private CHF 14.90 / Business CHF 29.–), EU/Gulf/USA (Private EUR 7.90 / Business EUR 14.90), Emerging Markets (Private USD 3.90 / Business USD 7.90), Developing Markets (Private USD 1.90 / Business USD 3.90) – always 0% commission for subscribers, or 5% per job without a subscription.",
         geoFirstFree: "Subscription from the first month.",
         paymentModalContact: "Fast Help & Support (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (messages only): +41 79 903 14 99",
-        paymentCtaLive: "Start 3 Months Free Now (0.–) – No Automatic Renewal",
+        paymentCtaLive: "Continue to payment",
         heroGruenderBanner: "",
         planPrivateTitle: "Private & Side-Hustle",
         planPrivateSubtitle: "For individuals, freelancers & everyday helpers",
@@ -311,10 +311,10 @@
         reviewPlaceholder: "ما الذي يمكننا تحسينه؟", reviewThanks: "شكرًا! رأيك يعزز الشراكة.",
         reviewOrderLabel: "رقم الطلب (اختياري)", reviewOrderPlaceholder: "10001", reviewVerifiedBadge: "✓ صفقة موثقة",
         trackPlaceholder: "10001",
-        herzensTitle: "مشروع ROVGO القلبي – 3 أشهر مجانًا للعائلات",
-        herzensDesc: "الميزانية ضيقة؟ نهديكم الاشتراك لمدة 3 أشهر – بدون إثبات، وبسرية تامة.",
+        herzensTitle: "مبادرة ROVGO للعائلات",
+        herzensDesc: "تواصلوا معنا بسرية بشأن استفسارات دعم العائلات.",
         name: "الاسم", email: "البريد الإلكتروني", phone: "رقم الهاتف (إلزامي)", message: "رسالة قصيرة", send: "إرسال",
-        requestTitle: "إرسال طلب", firstFree: "3 أشهر مجاناً", commissionZero: "0 % عمولة",
+        requestTitle: "إرسال طلب", firstFree: "0% عمولة مع الاشتراك", commissionZero: "0 % عمولة",
         descLabel: "وصف الطلب / الخدمة المطلوبة",
         contactMethod: "طريقة التواصل المفضلة",
         accountType: "نوع الحساب", selectAccount: "يرجى الاختيار", private: "فرد", company: "شركة",
@@ -376,7 +376,7 @@
         geoTiersSummary: "تسعير عادل حسب الدولة ونوع الحساب: سويسرا (أفراد 14.90 CHF / شركات 29.– CHF)، أوروبا والخليج وأمريكا (أفراد 7.90 EUR / شركات 14.90 EUR)، الدول المتوسطة (أفراد 3.90 USD / شركات 7.90 USD)، الدول النامية (أفراد 1.90 USD / شركات 3.90 USD) – دائماً عمولة 0% مع الاشتراك أو 5% على الطلب.",
         geoFirstFree: "الاشتراك من الشهر الأول.",
         paymentModalContact: "للمساعدة والتفعيل السريع (3427 Utzenstorf): info@rovgo.ch | واتساب أو رسائل فقط: +41 79 903 14 99",
-        paymentCtaLive: "ابدأ الآن 3 أشهر مجاناً (0.–) – بدون تجديد تلقائي إلزامي",
+        paymentCtaLive: "متابعة إلى الدفع",
         heroGruenderBanner: "",
         planPrivateTitle: "باقة الأفراد والعمل الإضافي",
         planPrivateSubtitle: "للأفراد والمستقلين وأصحاب المهارات",
@@ -389,7 +389,7 @@
         geoPriceMonth: "Votre tarif fondateur bloqué à partir du 4e mois (résiliable à tout moment) :",
         geoTiersSummary: "Tarifs équitables selon le pays et le type de compte : Suisse (Particulier CHF 14.90 / Entreprise CHF 29.–), UE/Golfe/USA (Particulier EUR 7.90 / Entreprise EUR 14.90), Marchés émergents (Particulier USD 3.90 / Entreprise USD 7.90), Pays en développement (Particulier USD 1.90 / Entreprise USD 3.90) – toujours 0 % de commission pour les abonnés, ou 5 % par mandat sans abonnement.",
         paymentModalContact: "Aide et support rapides (3427 Utzenstorf) : info@rovgo.ch | WhatsApp / SMS (messages uniquement) : +41 79 903 14 99",
-        paymentCtaLive: "Commencer 3 mois gratuits maintenant (0.–) – Pas de renouvellement automatique",
+        paymentCtaLive: "Continuer vers le paiement",
         heroGruenderBanner: "",
         planPrivateTitle: "Particulier et activité complémentaire",
         planPrivateSubtitle: "Pour les particuliers, freelances et aides du quotidien",
@@ -402,7 +402,7 @@
         geoPriceMonth: "La tua tariffa fondatore bloccata dal 4° mese (disdici quando vuoi):",
         geoTiersSummary: "Prezzi equi per Paese e tipo di account: Svizzera (Privato CHF 14.90 / Azienda CHF 29.–), UE/Golfo/USA (Privato EUR 7.90 / Azienda EUR 14.90), Mercati emergenti (Privato USD 3.90 / Azienda USD 7.90), Paesi in via di sviluppo (Privato USD 1.90 / Azienda USD 3.90) – sempre 0% di commissione per gli abbonati, o 5% per incarico senza abbonamento.",
         paymentModalContact: "Aiuto e supporto rapido (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (solo messaggi): +41 79 903 14 99",
-        paymentCtaLive: "Inizia ora 3 mesi gratis (0.–) – Nessun rinnovo automatico",
+        paymentCtaLive: "Continua al pagamento",
         heroGruenderBanner: "",
         planPrivateTitle: "Privato e attività extra",
         planPrivateSubtitle: "Per privati, freelance e aiuti quotidiani",
@@ -415,7 +415,7 @@
         geoPriceMonth: "Tu tarifa fundador bloqueada a partir del mes 4 (cancela cuando quieras):",
         geoTiersSummary: "Precios justos por país y tipo de cuenta: Suiza (Particular CHF 14.90 / Empresa CHF 29.–), UE/Golfo/EE. UU. (Particular EUR 7.90 / Empresa EUR 14.90), Mercados emergentes (Particular USD 3.90 / Empresa USD 7.90), Países en desarrollo (Particular USD 1.90 / Empresa USD 3.90) – siempre 0% de comisión.",
         paymentModalContact: "Ayuda y soporte rápidos (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (solo mensajes): +41 79 903 14 99",
-        paymentCtaLive: "Empieza ahora 3 meses gratis (0.–) – Sin renovación automática",
+        paymentCtaLive: "Continuar al pago",
         heroGruenderBanner: "",
         planPrivateTitle: "Particular y actividad extra",
         planPrivateSubtitle: "Para particulares, autónomos y ayuda cotidiana",
@@ -428,7 +428,7 @@
         geoPriceMonth: "A sua tarifa de fundador bloqueada a partir do 4.º mês (cancele quando quiser):",
         geoTiersSummary: "Preços justos por país e tipo de conta: Suíça (Particular CHF 14.90 / Empresa CHF 29.–), UE/Golfo/EUA (Particular EUR 7.90 / Empresa EUR 14.90), Mercados emergentes (Particular USD 3.90 / Empresa USD 7.90), Países em desenvolvimento (Particular USD 1.90 / Empresa USD 3.90) – sempre 0% de comissão.",
         paymentModalContact: "Ajuda e suporte rápidos (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (apenas mensagens): +41 79 903 14 99",
-        paymentCtaLive: "Começar agora 3 meses grátis (0.–) – Sem renovação automática",
+        paymentCtaLive: "Continuar para pagamento",
         heroGruenderBanner: "",
         planPrivateTitle: "Particular e atividade extra",
         planPrivateSubtitle: "Para particulares, freelancers e ajuda do dia a dia",
@@ -441,7 +441,7 @@
         geoPriceMonth: "4. aydan itibaren kilitli kurucu tarifeniz (istediğiniz zaman iptal):",
         geoTiersSummary: "Ülke ve hesap türüne göre adil fiyatlar: İsviçre (Bireysel CHF 14.90 / İşletme CHF 29.–), AB/Körfez/ABD (Bireysel EUR 7.90 / İşletme EUR 14.90), Gelişen pazarlar (Bireysel USD 3.90 / İşletme USD 7.90), Gelişmekte olan ülkeler (Bireysel USD 1.90 / İşletme USD 3.90) – her zaman %0 komisyon.",
         paymentModalContact: "Hızlı yardım ve destek (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (yalnızca mesaj): +41 79 903 14 99",
-        paymentCtaLive: "Şimdi 3 ay ücretsiz başla (0.–) – Otomatik yenileme yok",
+        paymentCtaLive: "Ödemeye devam et",
         heroGruenderBanner: "",
         planPrivateTitle: "Bireysel ve ek iş",
         planPrivateSubtitle: "Bireyler, serbest çalışanlar ve günlük yardımcılar için",
@@ -454,7 +454,7 @@
         geoPriceMonth: "Uw vaste oprichterstarief vanaf maand 4 (maandelijks opzegbaar):",
         geoTiersSummary: "Eerlijke prijzen per land en accounttype: Zwitserland (Particulier CHF 14.90 / Bedrijf CHF 29.–), EU/Golf/VS (Particulier EUR 7.90 / Bedrijf EUR 14.90), Opkomende markten (Particulier USD 3.90 / Bedrijf USD 7.90), Ontwikkelingslanden (Particulier USD 1.90 / Bedrijf USD 3.90) – altijd 0% commissie.",
         paymentModalContact: "Snelle hulp en support (3427 Utzenstorf): info@rovgo.ch | WhatsApp / sms (alleen berichten): +41 79 903 14 99",
-        paymentCtaLive: "Start nu 3 maanden gratis (0.–) – Geen automatische verlenging",
+        paymentCtaLive: "Doorgaan naar betalen",
         heroGruenderBanner: "",
         planPrivateTitle: "Particulier en bijverdienste",
         planPrivateSubtitle: "Voor particulieren, freelancers en dagelijkse helpers",
@@ -467,7 +467,7 @@
         geoPriceMonth: "Twoja zablokowana stawka założycielska od 4. miesiąca (anuluj w dowolnym momencie):",
         geoTiersSummary: "Uczciwe ceny według kraju i typu konta: Szwajcaria (Prywatnie CHF 14.90 / Firma CHF 29.–), UE/Zatoka/USA (Prywatnie EUR 7.90 / Firma EUR 14.90), Rynki wschodzące (Prywatnie USD 3.90 / Firma USD 7.90), Kraje rozwijające się (Prywatnie USD 1.90 / Firma USD 3.90) – zawsze 0% prowizji.",
         paymentModalContact: "Szybka pomoc i wsparcie (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (tylko wiadomości): +41 79 903 14 99",
-        paymentCtaLive: "Zacznij teraz 3 miesiące za darmo (0.–) – Bez automatycznego odnowienia",
+        paymentCtaLive: "Przejdź do płatności",
         heroGruenderBanner: "",
         planPrivateTitle: "Prywatnie i dodatkowy zarobek",
         planPrivateSubtitle: "Dla osób prywatnych, freelancerów i codziennej pomocy",
@@ -480,7 +480,7 @@
         geoPriceMonth: "Ваш зафиксированный тариф основателя с 4-го месяца (можно отменить в любой момент):",
         geoTiersSummary: "Справедливые цены по стране и типу аккаунта: Швейцария (частные CHF 14.90 / компании CHF 29.–), ЕС/Залив/США (частные EUR 7.90 / компании EUR 14.90), развивающиеся рынки (частные USD 3.90 / компании USD 7.90), развивающиеся страны (частные USD 1.90 / компании USD 3.90) – всегда 0% комиссии.",
         paymentModalContact: "Быстрая помощь и поддержка (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (только сообщения): +41 79 903 14 99",
-        paymentCtaLive: "Начать 3 месяца бесплатно сейчас (0.–) – Без автоматического продления",
+        paymentCtaLive: "Перейти к оплате",
         heroGruenderBanner: "",
         planPrivateTitle: "Частные лица и подработка",
         planPrivateSubtitle: "Для частных лиц, фрилансеров и повседневной помощи",
@@ -493,7 +493,7 @@
         geoPriceMonth: "Ваш зафіксований тариф засновника з 4-го місяця (скасувати можна будь-коли):",
         geoTiersSummary: "Справедливі ціни за країною та типом облікового запису: Швейцарія (приватні CHF 14.90 / компанії CHF 29.–), ЄС/Затока/США (приватні EUR 7.90 / компанії EUR 14.90), ринки що розвиваються (приватні USD 3.90 / компанії USD 7.90), країни що розвиваються (приватні USD 1.90 / компанії USD 3.90) – завжди 0% комісії.",
         paymentModalContact: "Швидка допомога та підтримка (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (лише повідомлення): +41 79 903 14 99",
-        paymentCtaLive: "Почати 3 місяці безкоштовно зараз (0.–) – Без автоматичного продовження",
+        paymentCtaLive: "Перейти до оплати",
         heroGruenderBanner: "",
         planPrivateTitle: "Приватні особи та підробіток",
         planPrivateSubtitle: "Для приватних осіб, фрилансерів і щоденної допомоги",
@@ -506,7 +506,7 @@
         geoPriceMonth: "自第 4 个月起锁定的创始价格（可随时取消）：",
         geoTiersSummary: "按国家与账户类型的公平定价：瑞士（个人 CHF 14.90 / 企业 CHF 29.–），欧盟/海湾/美国（个人 EUR 7.90 / 企业 EUR 14.90），新兴市场（个人 USD 3.90 / 企业 USD 7.90），发展中市场（个人 USD 1.90 / 企业 USD 3.90）– 始终 0% 佣金。",
         paymentModalContact: "快速帮助与支持（3427 Utzenstorf）：info@rovgo.ch | WhatsApp / 短信（仅限消息）：+41 79 903 14 99",
-        paymentCtaLive: "立即开始 3 个月免费（0.–）– 不会自动续订",
+        paymentCtaLive: "继续付款",
         heroGruenderBanner: "",
         planPrivateTitle: "个人与副业",
         planPrivateSubtitle: "适用于个人、自由职业者与日常帮手",
@@ -519,7 +519,7 @@
         geoPriceMonth: "4か月目からの固定創設者料金（いつでも解約可能）：",
         geoTiersSummary: "国とアカウント種別による公正な料金：スイス（個人 CHF 14.90 / 企業 CHF 29.–）、EU/湾岸/米国（個人 EUR 7.90 / 企業 EUR 14.90）、新興市場（個人 USD 3.90 / 企業 USD 7.90）、発展途上市場（個人 USD 1.90 / 企業 USD 3.90）– 常に手数料0%。",
         paymentModalContact: "迅速なヘルプとサポート（3427 Utzenstorf）：info@rovgo.ch | WhatsApp / SMS（メッセージのみ）：+41 79 903 14 99",
-        paymentCtaLive: "今すぐ3か月無料で開始（0.–）– 自動更新なし",
+        paymentCtaLive: "支払いに進む",
         heroGruenderBanner: "",
         planPrivateTitle: "個人・副業",
         planPrivateSubtitle: "個人、フリーランス、日常の手伝い向け",
@@ -532,7 +532,7 @@
         geoPriceMonth: "4개월 차부터 적용되는 고정 창립 요금(언제든 해지 가능):",
         geoTiersSummary: "국가 및 계정 유형별 공정 요금: 스위스(개인 CHF 14.90 / 기업 CHF 29.–), EU/걸프/미국(개인 EUR 7.90 / 기업 EUR 14.90), 신흥 시장(개인 USD 3.90 / 기업 USD 7.90), 개발도상 시장(개인 USD 1.90 / 기업 USD 3.90) – 항상 수수료 0%.",
         paymentModalContact: "빠른 도움 및 지원(3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS(메시지만): +41 79 903 14 99",
-        paymentCtaLive: "지금 3개월 무료로 시작(0.–) – 자동 갱신 없음",
+        paymentCtaLive: "결제 진행",
         heroGruenderBanner: "",
         planPrivateTitle: "개인 및 부업",
         planPrivateSubtitle: "개인, 프리랜서 및 일상 도우미용",
@@ -545,7 +545,7 @@
         geoPriceMonth: "चौथे महीने से आपकी लॉक की गई संस्थापक दर (कभी भी रद्द करें):",
         geoTiersSummary: "देश और खाता प्रकार के अनुसार उचित मूल्य: स्विट्ज़रलैंड (निजी CHF 14.90 / व्यवसाय CHF 29.–), यूरोपीय संघ/खाड़ी/अमेरिका (निजी EUR 7.90 / व्यवसाय EUR 14.90), उभरते बाज़ार (निजी USD 3.90 / व्यवसाय USD 7.90), विकासशील बाज़ार (निजी USD 1.90 / व्यवसाय USD 3.90) – हमेशा 0% कमीशन।",
         paymentModalContact: "तेज़ सहायता और समर्थन (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (केवल संदेश): +41 79 903 14 99",
-        paymentCtaLive: "अभी 3 महीने मुफ़्त शुरू करें (0.–) – कोई स्वचालित नवीनीकरण नहीं",
+        paymentCtaLive: "भुगतान जारी रखें",
         heroGruenderBanner: "",
         planPrivateTitle: "निजी और अतिरिक्त काम",
         planPrivateSubtitle: "व्यक्तियों, फ्रीलांसरों और रोज़मर्रा की मदद के लिए",
@@ -558,7 +558,7 @@
         geoPriceMonth: "Ditt låsta grundarpris från månad 4 (avsluta när som helst):",
         geoTiersSummary: "Rättvisa priser efter land och kontotyp: Schweiz (Privat CHF 14.90 / Företag CHF 29.–), EU/Gulfen/USA (Privat EUR 7.90 / Företag EUR 14.90), Tillväxtmarknader (Privat USD 3.90 / Företag USD 7.90), Utvecklingsländer (Privat USD 1.90 / Företag USD 3.90) – alltid 0 % provision.",
         paymentModalContact: "Snabb hjälp och support (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (endast meddelanden): +41 79 903 14 99",
-        paymentCtaLive: "Starta 3 månader gratis nu (0.–) – Ingen automatisk förnyelse",
+        paymentCtaLive: "Fortsätt till betalning",
         heroGruenderBanner: "",
         planPrivateTitle: "Privat och extrajobb",
         planPrivateSubtitle: "För privatpersoner, frilansare och vardagshjälp",
@@ -571,7 +571,7 @@
         geoPriceMonth: "Η κλειδωμένη ιδρυτική σας τιμή από τον 4ο μήνα (ακύρωση οποτεδήποτε):",
         geoTiersSummary: "Δίκαιες τιμές ανά χώρα και τύπο λογαριασμού: Ελβετία (Ιδιώτης CHF 14.90 / Επιχείρηση CHF 29.–), ΕΕ/Κόλπος/ΗΠΑ (Ιδιώτης EUR 7.90 / Επιχείρηση EUR 14.90), Αναδυόμενες αγορές (Ιδιώτης USD 3.90 / Επιχείρηση USD 7.90), Αναπτυσσόμενες αγορές (Ιδιώτης USD 1.90 / Επιχείρηση USD 3.90) – πάντα 0% προμήθεια.",
         paymentModalContact: "Γρήγορη βοήθεια και υποστήριξη (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (μόνο μηνύματα): +41 79 903 14 99",
-        paymentCtaLive: "Ξεκινήστε τώρα 3 μήνες δωρεάν (0.–) – Χωρίς αυτόματη ανανέωση",
+        paymentCtaLive: "Συνέχεια στην πληρωμή",
         heroGruenderBanner: "",
         planPrivateTitle: "Ιδιώτες και συμπληρωματική εργασία",
         planPrivateSubtitle: "Για ιδιώτες, ελεύθερους επαγγελματίες και καθημερινή βοήθεια",
@@ -584,7 +584,7 @@
         geoPriceMonth: "Tarifa juaj e bllokuar e themeluesit nga muaji 4 (anuloni kur të doni):",
         geoTiersSummary: "Çmime të drejta sipas vendit dhe llojit të llogarisë: Zvicra (Privat CHF 14.90 / Biznes CHF 29.–), BE/Gjiri/SHBA (Privat EUR 7.90 / Biznes EUR 14.90), Tregjet në zhvillim (Privat USD 3.90 / Biznes USD 7.90), Vendet në zhvillim (Privat USD 1.90 / Biznes USD 3.90) – gjithmonë 0% komision.",
         paymentModalContact: "Ndihmë dhe mbështetje e shpejtë (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (vetëm mesazhe): +41 79 903 14 99",
-        paymentCtaLive: "Fillo tani 3 muaj falas (0.–) – Pa rinovim automatik",
+        paymentCtaLive: "Vazhdo te pagesa",
         heroGruenderBanner: "",
         planPrivateTitle: "Privat dhe punë shtesë",
         planPrivateSubtitle: "Për individë, freelancerë dhe ndihmë të përditshme",
@@ -597,7 +597,7 @@
         geoPriceMonth: "Tarif pendiri terkunci Anda mulai bulan ke-4 (batalkan kapan saja):",
         geoTiersSummary: "Harga adil menurut negara dan jenis akun: Swiss (Pribadi CHF 14.90 / Bisnis CHF 29.–), UE/Teluk/AS (Pribadi EUR 7.90 / Bisnis EUR 14.90), Pasar berkembang (Pribadi USD 3.90 / Bisnis USD 7.90), Negara berkembang (Pribadi USD 1.90 / Bisnis USD 3.90) – selalu 0% komisi.",
         paymentModalContact: "Bantuan dan dukungan cepat (3427 Utzenstorf): info@rovgo.ch | WhatsApp / SMS (pesan saja): +41 79 903 14 99",
-        paymentCtaLive: "Mulai 3 bulan gratis sekarang (0.–) – Tanpa perpanjangan otomatis",
+        paymentCtaLive: "Lanjutkan ke pembayaran",
         heroGruenderBanner: "",
         planPrivateTitle: "Pribadi dan kerja sampingan",
         planPrivateSubtitle: "Untuk individu, pekerja lepas, dan bantuan sehari-hari",
@@ -625,6 +625,7 @@
     let lastUpsellCountryIso = "";
     let paymentTierManual = "";
     let paymentAccountType = "private";
+    let businessPlanPricingData = null;
 
     function pricingApi() {
       return (typeof window !== "undefined" && window.ROVGO_PRICING) || (typeof globalThis !== "undefined" && globalThis.ROVGO_PRICING) || null;
@@ -876,7 +877,42 @@
       updateGeoPricing();
     }
 
+    function updateSubscriptionPlanPricing(countryIso) {
+      const data = businessPlanPricingData;
+      if (!data || !data.service_country_tiers || !data.business_plan_prices) return;
+      let iso = String(countryIso || "CH").trim().toUpperCase();
+      if (iso === "UK") iso = "GB";
+      const serviceTier = Object.values(data.service_country_tiers).find((tier) => (
+        Array.isArray(tier.countries) && tier.countries.includes(iso)
+      )) || data.service_country_tiers.TIER_4_DEVELOPING_DEFAULT;
+      const pricing = serviceTier && data.business_plan_prices[serviceTier.id];
+      if (!pricing) return;
+      ["basic", "pro", "vip"].forEach((plan) => {
+        const input = document.querySelector(`input[name="subscription_plan"][value="${plan}"]`);
+        const label = input && input.closest("label");
+        const text = label && label.querySelector("[data-i18n]");
+        if (text) {
+          const key = `plan${plan.charAt(0).toUpperCase()}${plan.slice(1)}`;
+          text.textContent = `${tget(key)} · ${formatMoney(pricing[plan], pricing.currency)}`;
+        }
+      });
+    }
+
+    fetch("/api/v1/pricing").then((response) => {
+      if (!response.ok) throw new Error(`Pricing API returned ${response.status}`);
+      return response.json();
+    }).then((data) => {
+      if (!data || !data.service_country_tiers || !data.business_plan_prices) {
+        throw new Error("Pricing API omitted business plan prices");
+      }
+      businessPlanPricingData = data;
+      updateSubscriptionPlanPricing(activePricingCountryIso);
+    }).catch((error) => {
+      console.error("Could not load country-specific business plan prices:", error);
+    });
+
     function updateGeoPricing() {
+      updateSubscriptionPlanPricing(activePricingCountryIso);
       const tier = getActivePaymentTier();
       const priceLabel = formatGeoPrice(tier.price, tier.yearly, tier.currency);
       const paymentPrice = document.getElementById("paymentGeoPrice");
@@ -1188,6 +1224,7 @@
         input.disabled = !isCompany;
         if (!isCompany) input.value = "";
       });
+      syncBillingChoice();
       document.querySelectorAll(".account-toggle-btn").forEach(function(btn) {
         const active = btn.getAttribute("data-account") === select.value;
         btn.classList.toggle("is-active", active);
@@ -1215,9 +1252,23 @@
     function syncBillingChoice() {
       const model = (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription";
       const intervalBlock = document.getElementById("billingIntervalBlock");
+      const accountType = (document.getElementById("accountTypeSelect") || {}).value || "";
+      const isPrivate = accountType === "private";
+      const yearly = document.querySelector('input[name="billing_interval"][value="yearly"]');
+      const planChoices = document.getElementById("subscriptionPlanChoices");
+      const planNote = document.getElementById("businessPlanMonthlyOnly");
       const customBlock = document.getElementById("customBillingOfferBlock");
       const customInput = document.getElementById("customBillingOfferInput");
       if (intervalBlock) intervalBlock.hidden = model !== "subscription";
+      if (yearly) {
+        yearly.disabled = !isPrivate;
+        if (yearly.disabled && yearly.checked) {
+          document.querySelector('input[name="billing_interval"][value="monthly"]').checked = true;
+        }
+      }
+      if (planChoices) planChoices.hidden = model !== "subscription" || isPrivate;
+      if (planNote) planNote.hidden = model !== "subscription" || isPrivate;
+      if (isPrivate) document.querySelector('input[name="subscription_plan"][value="basic"]').checked = true;
       if (customBlock) customBlock.hidden = model !== "custom";
       if (customInput) {
         customInput.required = model === "custom";
@@ -1263,6 +1314,7 @@
       document.documentElement.dir = dir;
       document.documentElement.lang = lang;
       populateCountryAndDial();
+      updateSubscriptionPlanPricing(activePricingCountryIso);
       syncDialFromCountry();
       syncCompanyFields();
       populateLegalInfo(document);
@@ -1784,12 +1836,12 @@
       datenschutz: {
         title: "Datenschutz (nDSG)",
         href: "/datenschutz",
-        html: '<p>Verantwortliche Person: ROVGO Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz, <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>ROVGO Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>Rechtsform:</strong> Einzelunternehmen</p><h3>Bearbeitung von Personendaten</h3><p>Wir bearbeiten Personendaten nach dem Schweizer Bundesgesetz über den Datenschutz (nDSG / FADP). Dazu gehören Angaben aus Anfrage-, Herzensprojekt- und Kontaktformularen, insbesondere Name, E-Mail, Telefon, Ort und Beschreibung des Auftrags sowie die Auftragsnummer 10001 und folgende.</p><h3>Zwecke</h3><ul><li>Entgegennahme, Zuordnung und Nachverfolgung von Anfragen</li><li>Benachrichtigung von ROVGO unter info@rovgo.ch</li><li>Partner-Abos und Zahlungsabwicklung über Stripe / TWINT über unsere aktiven Zahlungslinks</li><li>Betrieb, Sicherheit und Missbrauchsprävention der Website</li></ul><h3>Empfänger und Auftragsbearbeiter</h3><p>Je nach Konfiguration können Cloudflare (Hosting), Cloudflare D1 (Auftragsnummern und Tracking), Web3Forms (E-Mail-Zustellung) und Stripe (Zahlungen) eingesetzt werden. Eine Weitergabe zu Werbezwecken an Dritte findet nicht statt.</p><h3>Speicherdauer und Rechte</h3><p>Daten werden nur so lange gespeichert, wie es für den Auftrag, gesetzliche Pflichten oder die Nachverfolgung erforderlich ist. Betroffene Personen haben nach nDSG insbesondere Auskunfts-, Berichtigungs-, Löschungs- und Herausgaberechte. Anfragen richten Sie an info@rovgo.ch.</p><h3>Modell</h3><p>ROVGO arbeitet mit 0% Provision im Abo oder 5% pro Auftrag ohne Abo. Der erste Abschluss ist gratis. Das Herzensprojekt gewährt Familien 3 Monate kostenlos.</p>'
+        html: '<p>Verantwortliche Person: ROVGO Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz, <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>ROVGO Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>Rechtsform:</strong> Einzelunternehmen</p><h3>Bearbeitung von Personendaten</h3><p>Wir bearbeiten Personendaten nach dem Schweizer Bundesgesetz über den Datenschutz (nDSG / FADP). Dazu gehören Angaben aus Anfrage-, Herzensprojekt- und Kontaktformularen, insbesondere Name, E-Mail, Telefon, Ort und Beschreibung des Auftrags sowie die Auftragsnummer 10001 und folgende.</p><h3>Zwecke</h3><ul><li>Entgegennahme, Zuordnung und Nachverfolgung von Anfragen</li><li>Benachrichtigung von ROVGO unter info@rovgo.ch</li><li>Partner-Abos und Zahlungsabwicklung über Stripe / TWINT über unsere aktiven Zahlungslinks</li><li>Betrieb, Sicherheit und Missbrauchsprävention der Website</li></ul><h3>Empfänger und Auftragsbearbeiter</h3><p>Je nach Konfiguration können Cloudflare (Hosting), Cloudflare D1 (Auftragsnummern und Tracking), Web3Forms (E-Mail-Zustellung) und Stripe (Zahlungen) eingesetzt werden. Eine Weitergabe zu Werbezwecken an Dritte findet nicht statt.</p><h3>Speicherdauer und Rechte</h3><p>Daten werden nur so lange gespeichert, wie es für den Auftrag, gesetzliche Pflichten oder die Nachverfolgung erforderlich ist. Betroffene Personen haben nach nDSG insbesondere Auskunfts-, Berichtigungs-, Löschungs- und Herausgaberechte. Anfragen richten Sie an info@rovgo.ch.</p><h3>Modell</h3><p>Firmen wählen monatlich ein provisionsfreies Abo (Basic CHF 29.–, Pro CHF 149.–, VIP CHF 499.– in der Schweiz; maximal drei VIP-Plätze je Stadt). Internationale Firmenpreise richten sich nach der Ländergruppe. Einzelpersonen behalten ihre bisherigen Preise und Abrechnungsoptionen. Ohne Abo gilt eine Provision von 5%, mindestens CHF 8.–.</p>'
       },
       agb: {
         title: "AGB",
         href: "/agb",
-        html: '<p>Diese AGB gelten für die Nutzung von <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, rovgo.ch / rovgo.com, Kontakt: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>ROVGO Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>Rechtsform:</strong> Einzelunternehmen</p><h3>Leistungsmodell</h3><p>ROVGO ist ein Marktplatz für Menschen und KI. Es gilt 0% Provision im Abo oder 5% pro Auftrag ohne Abo. Anbietende wählen ein Abo ohne Provision oder 5% pro Auftrag ohne Abo. Das Herzensprojekt bietet Familien 3 Monate kostenlos.</p><h3>Rolle von ROVGO</h3><p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p><h3>Auftragsnummern</h3><p>Anfragen erhalten eine fortlaufende rein numerische Auftragsnummer, beginnend bei 10001.</p><h3>Pflichten der Nutzenden</h3><p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p><h3>Zahlungen</h3><p>Partner-Abos können über Stripe und in der Schweiz über TWINT über unsere aktiven Zahlungslinks bezahlt werden. Die ersten 199 Anbieter (100 Firmen & 99 Privatpersonen) starten 3 Monate gratis, mit 0% Provision im Abo oder 5% pro Auftrag ohne Abo, ohne Kreditkarte und ohne automatische Verlängerung. Danach gilt ein faires 4-Stufen-Abo: CH/LI CHF 14.90 / 29.–, EU/Golf/USA EUR 7.90 / 14.90, Schwellenländer USD 3.90 / 7.90, Entwicklungsländer USD 1.90 / 3.90. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p><h3>Haftung und Recht</h3><p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>'
+        html: '<p>Diese AGB gelten für die Nutzung von <span data-legal-company>ROVGO</span>, <span data-legal-address>3427 Utzenstorf, Kanton Bern, Schweiz</span>, rovgo.ch / rovgo.com, Kontakt: <a data-legal-email href="mailto:info@rovgo.ch">info@rovgo.ch</a>.</p><p><strong>Verantwortliche Person:</strong> <span data-legal-owner>ROVGO Ahmed, Inhaberin ROVGO, Koppigenstrasse 13, 3427 Utzenstorf, Bern, Schweiz</span><br><strong>Rechtsform:</strong> Einzelunternehmen</p><h3>Leistungsmodell</h3><p>ROVGO ist ein Marktplatz für Menschen und KI. Firmen wählen monatlich Basic, Pro oder VIP ohne Provision; die Schweizer Preise betragen CHF 29.–, CHF 149.– und CHF 499.–. Internationale Preise richten sich nach der Ländergruppe. Einzelpersonen behalten ihre bisherigen Preise und Abrechnungsoptionen. Ohne Abo gilt eine Provision von 5%, mindestens CHF 8.–.</p><h3>Rolle von ROVGO</h3><p>ROVGO stellt die Plattform, die Anfrageannahme und die Nachverfolgung bereit. Verträge über konkrete Arbeiten entstehen zwischen Kundschaft und Anbietenden. ROVGO wird nicht Vertragspartnerin dieser Leistungsbeziehung.</p><h3>Auftragsnummern</h3><p>Anfragen erhalten eine fortlaufende rein numerische Auftragsnummer, beginnend bei 10001.</p><h3>Pflichten der Nutzenden</h3><p>Angaben müssen wahrheitsgetreu sein. Rechtswidrige, irreführende oder missbräuchliche Anfragen sind untersagt. ROVGO kann Anfragen bei Missbrauch ablehnen oder sperren.</p><h3>Zahlungen</h3><p>Partner-Abos werden monatlich über Stripe bezahlt. Schweizer Firmenpläne: CHF 29.– (Basic), CHF 149.– (Pro) und CHF 499.– (VIP; maximal drei Plätze pro Stadt). Internationale Firmenpreise richten sich nach der Ländergruppe. Die bisherigen Preise und Abrechnungsoptionen für Einzelpersonen bleiben unverändert. Ohne Abo gilt eine Provision von 5%, mindestens CHF 8.–. Es gelten zusätzlich die Bedingungen des Zahlungsdienstleisters.</p><h3>Haftung und Recht</h3><p>ROVGO haftet nur bei Vorsatz oder grober Fahrlässigkeit, soweit gesetzlich zulässig. Es gilt Schweizer Recht. Gerichtsstand ist, soweit zulässig, Bern, Schweiz.</p>'
       }
     };
 
@@ -2058,6 +2110,7 @@
         customEntityType: (form.querySelector('[name="custom_entity_type"]') || {}).value || "",
         billingMethod: (form.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription",
         billingInterval: (form.querySelector('input[name="billing_interval"]:checked') || {}).value || "monthly",
+        billingPlan: (form.querySelector('input[name="subscription_plan"]:checked') || {}).value || "basic",
         customBillingOffer: (form.querySelector('[name="custom_billing_offer"]') || {}).value || "",
         companyName: (form.querySelector('[name="companyName"]') || {}).value || "",
         uid: (form.querySelector('[name="uid"]') || {}).value || "",
@@ -2581,6 +2634,7 @@
           earning_model: order.billingMethod === "commission" ? "commission" : "subscription",
           requested_billing_method: order.billingMethod,
           billing_interval: order.billingInterval,
+          subscription_plan: order.billingPlan,
           entity_type: ({ private: "human", company: "business", ai_agent: "ai_agent", other: "other" })[accountType] || "business",
           custom_entity_type: order.customEntityType,
           custom_billing_offer: order.customBillingOffer,

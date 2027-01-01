@@ -11,6 +11,7 @@ import {
   parseSitemapLocs
 } from '../functions/_lib/indexnow.js';
 import { enforceRateLimit, MAX_REQUESTS } from '../functions/_lib/rate-limit.js';
+import { subscriptionPriceForCountry } from '../functions/_lib/pricing.js';
 import { onRequest as middleware } from '../functions/_middleware.js';
 import { onRequestPost as indexNowPost } from '../functions/api/v1/seo/index-now.js';
 import { onRequestPost as registerPost } from '../functions/api/v1/providers/register.js';
@@ -208,6 +209,41 @@ describe('IndexNow admin endpoint', () => {
 });
 
 describe('provider registration', () => {
+  it('prices business plans by country group while preserving individual annual pricing', () => {
+    assert.deepEqual(
+      ['CH', 'DE', 'TR', 'IN'].map((country) => {
+        const price = subscriptionPriceForCountry(country, 'business', 'monthly', 'pro');
+        return [price.currency, price.amount];
+      }),
+      [['CHF', 149], ['EUR', 74.5], ['USD', 39.5], ['USD', 19.5]]
+    );
+    assert.equal(subscriptionPriceForCountry('CH', 'private', 'yearly').amount, 99);
+  });
+
+  it('starts Stripe checkout for the selected business plan price', async () => {
+    const env = createEnv({ STRIPE_SECRET_KEY: 'test-stripe-key' });
+    let params;
+    globalThis.fetch = async (url, options = {}) => {
+      if (String(url).includes('api.stripe.com/v1/checkout/sessions')) {
+        params = new URLSearchParams(options.body);
+        return Response.json({ url: 'https://checkout.stripe.com/c/pay/cs_pro' });
+      }
+      return originalFetch(url, options);
+    };
+    const response = await registerPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration({
+        subscription_plan: 'pro'
+      }))
+    });
+    const body = await response.json();
+    assert.equal(response.status, 201);
+    assert.equal(body.payment_price.amount, 149);
+    assert.equal(body.payment_price.currency, 'CHF');
+    assert.equal(params.get('line_items[0][price_data][unit_amount]'), '14900');
+    assert.equal(params.get('subscription_data[metadata][subscription_plan]'), 'pro');
+  });
+
   it('stores a free pending provider, generates a GOLD PARTNER code, and captures a referral', async () => {
     const env = createEnv();
     await ensureSchema(env.DB);
@@ -353,6 +389,31 @@ describe('provider registration', () => {
       .get('new.partner@example.com').locked_price, 7.9);
   });
 
+  it('keeps yearly billing available at the existing individual price', async () => {
+    const env = createEnv({ STRIPE_SECRET_KEY: 'test-stripe-key' });
+    let params;
+    globalThis.fetch = async (url, options = {}) => {
+      if (String(url).includes('api.stripe.com/v1/checkout/sessions')) {
+        params = new URLSearchParams(options.body);
+        return Response.json({ url: 'https://checkout.stripe.com/c/pay/cs_private_yearly' });
+      }
+      return originalFetch(url, options);
+    };
+    const response = await registerPost({
+      env,
+      request: jsonRequest('https://rovgo.ch/api/v1/providers/register', validRegistration({
+        entity_type: 'human',
+        billing_interval: 'yearly'
+      }))
+    });
+    const body = await response.json();
+    assert.equal(response.status, 201);
+    assert.equal(body.payment_price.amount, 99);
+    assert.equal(body.payment_price.interval, 'yearly');
+    assert.equal(params.get('line_items[0][price_data][recurring][interval]'), 'year');
+    assert.equal(params.get('subscription_data[metadata][account_type]'), 'private');
+  });
+
   it('uses the locked configured price for both the registration and Stripe checkout', async () => {
     const env = createEnv({ STRIPE_SECRET_KEY: 'test-stripe-key', PRICE_TIER_1_CHF: '31' });
     let params;
@@ -376,7 +437,7 @@ describe('provider registration', () => {
       .get('new.partner@example.com').locked_price, 31);
   });
 
-  it('creates and stores a yearly regional subscription when selected', async () => {
+  it('rejects new yearly subscriptions without starting checkout', async () => {
     const env = createEnv({ STRIPE_SECRET_KEY: 'test-stripe-key' });
     let params;
     globalThis.fetch = async (url, options = {}) => {
@@ -394,14 +455,11 @@ describe('provider registration', () => {
       }))
     });
     const body = await response.json();
-    assert.equal(response.status, 201);
-    assert.equal(body.payment_price.amount, 129);
-    assert.equal(body.payment_price.currency, 'EUR');
-    assert.equal(body.payment_price.interval, 'yearly');
-    assert.equal(params.get('line_items[0][price_data][recurring][interval]'), 'year');
-    assert.equal(params.get('subscription_data[metadata][subscription_interval]'), 'yearly');
-    assert.equal(env.DB.sqlite.prepare('SELECT billing_interval, locked_price FROM partners WHERE email = ?')
-      .get('new.partner@example.com').billing_interval, 'yearly');
+    assert.equal(response.status, 400);
+    assert.ok(body.fields.includes('billing_interval'));
+    assert.equal(params, undefined);
+    assert.equal(env.DB.sqlite.prepare('SELECT count(*) AS count FROM partners WHERE email = ?')
+      .get('new.partner@example.com').count, 0);
   });
 
   it('emails admin when a custom billing offer is submitted and never charges before review', async () => {

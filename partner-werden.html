@@ -8,7 +8,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Partner werden – ROVGO</title>
-  <meta name="description" content="ROVGO Partner werden: 0% Provision im Abo oder 5% pro Seite und Auftrag (mindestens CHF 5, höchstens CHF 99), 4-Stufen-Abo ab dem ersten Monat (CH/LI Privat CHF 14.90 / Firma CHF 29.–)." />
+  <meta name="description" content="ROVGO Partner werden: 0% Provision im Abo oder 5% Provision (mindestens CHF 8.–), Schweizer Firmenpläne CHF 29.– / CHF 149.– / CHF 499.–." />
   <link rel="canonical" href="https://rovgo.ch/partner-werden" />
   <link rel="alternate" hreflang="de" href="https://rovgo.ch/partner-werden" />
   <link rel="alternate" hreflang="fr" href="https://rovgo.ch/partner-werden?lang=fr" />
@@ -24,7 +24,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <meta property="og:title" content="Partner werden – ROVGO" />
-  <meta property="og:description" content="0% Provision im Abo oder 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99. 4-Stufen-Abo ab dem ersten Monat, CH/LI Privat CHF 14.90 / Firma CHF 29.–." />
+  <meta property="og:description" content="0% Provision im Abo oder 5% Provision, mindestens CHF 8.–. Schweizer Firmenpläne CHF 29.– / CHF 149.– / CHF 499.–." />
   <meta property="og:url" content="https://rovgo.ch/partner-werden" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://rovgo.ch/og-image.png" />
@@ -39,7 +39,7 @@
         "@id": "https://rovgo.ch/partner-werden#webpage",
         "url": "https://rovgo.ch/partner-werden",
         "name": "Partner werden – ROVGO",
-        "description": "0% Provision im Abo oder 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99. 4-Stufen-Abo ab dem ersten Monat, CH/LI Privat CHF 14.90 / Firma CHF 29.–.",
+        "description": "0% Provision im Abo oder 5% Provision, mindestens CHF 8.–. Schweizer Firmenpläne CHF 29.– / CHF 149.– / CHF 499.–.",
         "inLanguage": ["de", "fr", "it", "en"],
         "isPartOf": { "@id": "https://rovgo.ch/#website" },
         "about": { "@id": "https://rovgo.ch/#organization" }
@@ -64,7 +64,7 @@
         "url": "https://rovgo.ch/partner-werden",
         "price": "29",
         "priceCurrency": "CHF",
-        "description": "Abo ab dem ersten Monat, 0% Provision im Abo oder 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99. Der aktive Stripe-Zahlungslink belastet 29 CHF.",
+        "description": "Monatliche Schweizer Firmenpläne CHF 29.– / CHF 149.– / CHF 499.–. 0% Provision im Abo oder 5% Provision, mindestens CHF 8.–.",
         "seller": { "@id": "https://rovgo.ch/#organization" }
       }
     ]
@@ -103,7 +103,7 @@
     fieldset.signup-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     fieldset.signup-options legend { padding: 0 6px; font-size: 13px; font-weight: 800; }
     fieldset.signup-options label { display: flex; align-items: flex-start; gap: 8px; margin: 0; }
-    fieldset.signup-options input { width: 18px; min-height: 18px; margin: 2px 0 0; }
+    fieldset.signup-options input[type="radio"] { appearance: auto; -webkit-appearance: radio; box-sizing: border-box; flex: 0 0 18px; width: 18px; height: 18px; min-height: 18px; padding: 0; margin: 2px 0 0; accent-color: #dc2626; }
     fieldset.signup-options .span-2 { grid-column: 1 / -1; }
     .inline-choice { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
     .inline-choice label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
@@ -185,7 +185,7 @@
     <section class="hero">
       <div class="badge" data-i18n="badge">ROVGO Partner Pro · 3427 Utzenstorf, Bern</div>
       <h1 data-i18n="title">0% Provision im Abo oder 5% pro Seite und Auftrag.</h1>
-      <p data-i18n="lead">ROVGO bringt passende Anfragen zu Ihrem Betrieb. Im Abo gilt 0% Provision. Ohne Abo gilt 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99. Das Abo gilt ab dem ersten Monat nach Land und Kontotyp, in CH/LI Privat CHF 14.90 / Firma CHF 29.–.</p>
+      <p data-i18n="lead">ROVGO bringt passende Anfragen zu Ihrem Betrieb. Firmen wählen monatlich CHF 29.– (Basic), CHF 149.– (Pro) oder CHF 499.– (VIP, max. 3 Plätze pro Stadt) ohne Provision. Ohne Abo gilt 5% Provision, mindestens CHF 8.–. Internationale Preise richten sich nach der Ländergruppe; Preise für Einzelpersonen bleiben unverändert.</p>
     </section>
 
     <section class="grid">
@@ -198,7 +198,7 @@
     <section class="layout">
       <article class="card">
         <h2 data-i18n="calcTitle">ROI-Rechner für Ihr Unternehmen</h2>
-        <p class="muted" data-i18n="calcLead">Stellen Sie den durchschnittlichen Deal-Wert und die Anzahl Abschlüsse pro Monat ein. Im Abo zieht ROVGO 0% Provision ab. Ohne Abo gilt 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99.</p>
+        <p class="muted" data-i18n="calcLead">Stellen Sie den durchschnittlichen Deal-Wert und die Anzahl Abschlüsse pro Monat ein. Im Abo zieht ROVGO 0% Provision ab. Ohne Abo gilt 5% Provision, mindestens CHF 8.–.</p>
         <label for="dealValue"><span data-i18n="calcLabel">Durchschnittlicher Deal-Wert in CHF:</span> <span class="range-value" id="dealValueLabel">1'500 CHF</span></label>
         <input id="dealValue" type="range" min="200" max="10000" step="50" value="1500" />
         <label for="dealsPerMonth"><span data-i18n="calcDeals">Abschlüsse pro Monat:</span> <span class="range-value" id="dealsPerMonthLabel">5</span></label>
@@ -211,9 +211,9 @@
             <div><span data-i18n="calcStay">Nettoerlös Ihres Unternehmens</span><strong id="dealStay">7'471 CHF</strong></div>
             <div><span data-i18n="calcYear">Jahreserlös Ihres Unternehmens</span><strong id="dealYear">89'652 CHF</strong></div>
           </div>
-          <p class="muted" data-i18n="calcNote">Im Abo beträgt der ROVGO-Anteil 0 CHF. Ohne Abo gilt 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99. Das Abo gilt ab dem ersten Monat; der aktive Stripe-Link belastet 29 CHF.</p>
+          <p class="muted" data-i18n="calcNote">Im Abo beträgt der ROVGO-Anteil 0 CHF. Ohne Abo gilt 5% Provision, mindestens CHF 8.–. Schweizer Firmenpläne: CHF 29.– / CHF 149.– / CHF 499.– pro Monat.</p>
         </div>
-        <p class="muted" style="margin-top:16px;" data-i18n="gold">GOLD PARTNER: Wenn 3 geworbene Unternehmen aktiv werden, erhalten Sie 3 Bonusmonate.</p>
+        <p class="muted" style="margin-top:16px;" data-i18n="gold">GOLD PARTNER: Wenn 3 geworbene Unternehmen aktiv werden, erhalten Sie das Gold Founding Partner Badge.</p>
       </article>
 
       <article class="card">
@@ -260,6 +260,12 @@
                   <label><input type="radio" name="billing_interval" value="monthly" checked /><span data-i18n="billingMonthly">Monthly</span></label>
                   <label><input type="radio" name="billing_interval" value="yearly" /><span data-i18n="billingYearly">Yearly</span></label>
                 </div>
+                <div class="inline-choice" id="subscriptionPlanChoices">
+                  <label><input type="radio" name="subscription_plan" value="basic" checked /><span data-i18n="planBasic">Basic</span></label>
+                  <label><input type="radio" name="subscription_plan" value="pro" /><span data-i18n="planPro">Pro</span></label>
+                  <label><input type="radio" name="subscription_plan" value="vip" /><span data-i18n="planVip">VIP · max. 3 Plätze pro Stadt</span></label>
+                </div>
+                <p class="muted" id="businessPlanMonthlyOnly" data-i18n="planMonthlyOnly">CHF 29.– / CHF 149.– / CHF 499.– in der Schweiz; internationale Preise richten sich nach der Ländergruppe. Jahresabos für Unternehmen sind vorübergehend nicht verfügbar. Preise für Einzelpersonen bleiben unverändert.</p>
               </div>
               <div class="custom-choice-field span-2" id="customBillingOfferField" hidden>
                 <label for="custom_billing_offer" data-i18n="customBillingLabel">Describe your preferred pricing or payment method</label>
@@ -379,7 +385,7 @@
       <a href="/agb">AGB</a>
       <a href="mailto:info@rovgo.ch">info@rovgo.ch</a>
     </nav>
-    <p>ROVGO · 3427 Utzenstorf · Bern, Schweiz</p>
+    <p>ROVGO Ahmed · 3427 Utzenstorf · Bern, Schweiz</p>
   </footer>
   <script>
     const SECTORS = [
@@ -412,13 +418,13 @@
       de: {
         badge: "ROVGO Partner Pro · 3427 Utzenstorf, Bern",
         title: "0% Provision im Abo oder 5% pro Seite und Auftrag.",
-        lead: "ROVGO bringt passende Anfragen zu Ihrem Betrieb. Im Abo gilt 0% Provision. Ohne Abo gilt 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99. Das Abo gilt ab dem ersten Monat nach Land und Kontotyp, in CH/LI Privat CHF 14.90 / Firma CHF 29.–.",
+        lead: "ROVGO bringt passende Anfragen zu Ihrem Betrieb. Firmen wählen monatlich CHF 29.– (Basic), CHF 149.– (Pro) oder CHF 499.– (VIP, max. 3 Plätze pro Stadt) ohne Provision. Ohne Abo gilt 5% Provision, mindestens CHF 8.–. Internationale Preise richten sich nach der Ländergruppe; Preise für Einzelpersonen bleiben unverändert.",
         stat1Title: "0%", stat1: "Provision im Abo",
-        stat2Title: "5%", stat2: "pro Seite und Auftrag, mind. CHF 5, max. CHF 99",
+        stat2Title: "5%", stat2: "Provision, mindestens CHF 8.–",
         stat3Title: "Abo", stat3: "ab dem ersten Monat",
         stat4Title: "29 CHF", stat4: "CH/LI Firmenabo pro Monat; aktiver Stripe-Link",
         calcTitle: "ROI-Rechner für Ihr Unternehmen",
-        calcLead: "Stellen Sie den durchschnittlichen Deal-Wert und die Anzahl Abschlüsse pro Monat ein. Im Abo zieht ROVGO 0% Provision ab. Ohne Abo gilt 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99.",
+        calcLead: "Stellen Sie den durchschnittlichen Deal-Wert und die Anzahl Abschlüsse pro Monat ein. Im Abo zieht ROVGO 0% Provision ab. Ohne Abo gilt 5% Provision, mindestens CHF 8.–.",
         calcLabel: "Durchschnittlicher Deal-Wert in CHF:",
         calcDeals: "Abschlüsse pro Monat:",
         calcVolume: "Monatliches Deal-Volumen",
@@ -427,13 +433,13 @@
         calcAbo: "Festes Monatsabo",
         calcStay: "Nettoerlös Ihres Unternehmens",
         calcYear: "Jahreserlös Ihres Unternehmens",
-        calcNote: "Im Abo beträgt der ROVGO-Anteil 0 CHF. Ohne Abo gilt 5% pro Seite und Auftrag, mindestens CHF 5, höchstens CHF 99. Das Abo gilt ab dem ersten Monat; der aktive Stripe-Link belastet 29 CHF.",
+        calcNote: "Im Abo beträgt der ROVGO-Anteil 0 CHF. Ohne Abo gilt 5% Provision, mindestens CHF 8.–. Schweizer Firmenpläne: CHF 29.– / CHF 149.– / CHF 499.– pro Monat.",
         treuTitle: "Treuhänder-Programm für Schweizer Berater",
-        treuLead: "Treuhänder und Wirtschaftsberater erhalten einen persönlichen TH-Empfehlungscode. Wenn 3 empfohlene Unternehmen aktiviert sind, gibt es einmalig 90 Bonustage. 0% Provision im Abo oder 5% pro Seite und Auftrag, keine Barvergütung.",
+        treuLead: "Treuhänder und Wirtschaftsberater erhalten einen persönlichen TH-Empfehlungscode. Aktivierte Empfehlungen werden im Partner-Dashboard angezeigt. 0% Provision im Abo oder 5% Provision ohne Abo (mindestens CHF 8.–); keine Barvergütung.",
         treuContact: "Kontaktperson",
         treuSubmit: "Als Treuhänder registrieren",
         treuCode: "Ihr Treuhänder-Empfehlungscode",
-        gold: "GOLD PARTNER: Wenn 3 geworbene Unternehmen aktiv werden, erhalten Sie 3 Bonusmonate.",
+        gold: "GOLD PARTNER: Wenn 3 geworbene Unternehmen aktiv werden, erhalten Sie das Gold Founding Partner Badge.",
         formTitle: "Direkt registrieren",
         formLead: "Firmenname, Kontakt und Einsatzort genügen. Die Registrierung speichert Ihr Unternehmen bei ROVGO und erzeugt Ihren persönlichen GOLD PARTNER Empfehlungscode.",
         company: "Firmenname", email: "E-Mail", phone: "Telefon", sector: "Branche", city: "Ort", postal: "PLZ",
@@ -452,13 +458,15 @@
         billingReviewSuccess: "Ihre Anmeldung und Ihr Preiswunsch wurden zur Prüfung gespeichert. Es wird nichts berechnet, bevor die Zahlungsart bestätigt ist.",
         billingCalcPending: "Nutzungsabhängige und individuelle Preise werden vor der Aktivierung geprüft.",
         billingIntervalLabel: "Abrechnungszeitraum", billingMonthly: "Monatlich", billingYearly: "Jährlich",
+        planBasic: "Basic", planPro: "Pro", planVip: "VIP · max. 3 Plätze pro Stadt",
+        planMonthlyOnly: "Schweizer Firmenpläne pro Monat: CHF 29.– / CHF 149.– / CHF 499.–. Internationale Preise nach Ländergruppe. Jahresabos und bisherige Preise für Einzelpersonen bleiben unverändert.",
         modelSubscription: "Abo ohne Provision",
         modelCommission: "5% Provision pro Seite und Auftrag",
         ref: "Empfehlungscode (optional)",
         consent: "Ich habe die <a href=\"/datenschutz\">Datenschutzerklärung (nDSG)</a> und die <a href=\"/agb\">AGB</a> gelesen und stimme der Bearbeitung meiner Angaben zu.",
         submit: "Jetzt als ROVGO Partner registrieren",
         successTitle: "Willkommen bei ROVGO",
-        successLead: "Ihre Registrierung ist gespeichert. Ihr Abo ist noch nicht aktiv. Sie können jetzt 29 CHF mit Stripe / TWINT oder per Swiss QR-Rechnung bezahlen.",
+        successLead: "Ihre Registrierung ist gespeichert. Ihr Abo ist noch nicht aktiv. Den gewählten Tarif können Sie über den Zahlungslink abschliessen.",
         commissionSuccess: "Ihre Registrierung ist gespeichert. Sie haben 5% Provision pro Auftrag gewählt; jetzt ist keine Abo-Zahlung nötig.",
         paymentUnavailable: "Onlinezahlung ist gerade nicht verfügbar. Bitte kontaktieren Sie ROVGO, bevor Sie bezahlen.",
         duplicateLead: "Vielen Dank. Wenn diese Registrierung möglich ist, erhalten Sie die nächsten Schritte. Falls Sie bereits bei ROVGO registriert sind, nutzen Sie bitte Ihren bestehenden Zugang.",
@@ -473,13 +481,13 @@
       fr: {
         badge: "ROVGO Partner Pro · 3427 Utzenstorf, Berne",
         title: "0% de commission avec abonnement, ou 5% par partie et par mandat.",
-        lead: "ROVGO oriente des demandes adaptées vers votre entreprise. Avec abonnement, la commission est de 0%. Sans abonnement, 5% par partie et par mandat, minimum CHF 5, maximum CHF 99. L'abonnement équitable à 4 niveaux s'applique dès le premier mois, en CH/LI CHF 14.90 particulier / CHF 29.– entreprise.",
+        lead: "ROVGO transmet des demandes adaptées à votre activité. Les entreprises choisissent un forfait mensuel sans commission : CHF 29.– (Basic), CHF 149.– (Pro) ou CHF 499.– (VIP, maximum 3 places par ville) en Suisse. Sans abonnement, la commission est de 5%, minimum CHF 8.–. Les prix internationaux varient selon le groupe de pays; les tarifs des particuliers restent inchangés.",
         stat1Title: "0%", stat1: "de commission avec abonnement",
         stat2Title: "5%", stat2: "par partie et par mandat, ou 0% avec abonnement",
         stat3Title: "Abo", stat3: "dès le premier mois",
         stat4Title: "29 CHF", stat4: "abonnement entreprise CH/LI par mois; lien Stripe actif",
         calcTitle: "Calculateur ROI pour votre entreprise",
-        calcLead: "Réglez la valeur moyenne d'une affaire et le nombre de mandats par mois. Avec abonnement, ROVGO prélève 0% de commission. Sans abonnement, 5% par partie et par mandat, minimum CHF 5, maximum CHF 99.",
+        calcLead: "Réglez la valeur moyenne d'une affaire et le nombre de mandats par mois. Avec abonnement, ROVGO prélève 0% de commission. Sans abonnement, la commission est de 5%, minimum CHF 8.–.",
         calcLabel: "Valeur moyenne de l'affaire en CHF:",
         calcDeals: "Affaires par mois:",
         calcVolume: "Volume mensuel des affaires",
@@ -488,13 +496,13 @@
         calcAbo: "Abonnement mensuel fixe",
         calcStay: "Revenu net de votre entreprise",
         calcYear: "Revenu annuel de votre entreprise",
-        calcNote: "Avec abonnement, la part de ROVGO est de 0 CHF. Sans abonnement, 5% par partie et par mandat, minimum CHF 5, maximum CHF 99. L'abonnement s'applique dès le premier mois; le lien Stripe actif facture 29 CHF.",
+        calcNote: "Avec abonnement, la part de ROVGO est de 0 CHF. Sans abonnement, la commission est de 5%, minimum CHF 8.–. Forfaits mensuels pour entreprises en Suisse : CHF 29.– / CHF 149.– / CHF 499.–.",
         treuTitle: "Programme fiduciaires pour conseillers suisses",
         treuLead: "Les fiduciaires et conseillers reçoivent un code TH- personnel. Lorsque 3 entreprises recommandées sont activées, 90 jours bonus sont accordés une seule fois. 0% de commission avec abonnement, ou 5% par partie et par mandat, aucune rémunération en espèces.",
         treuContact: "Personne de contact",
         treuSubmit: "S'inscrire comme fiduciaire",
         treuCode: "Votre code de recommandation fiduciaire",
-        gold: "GOLD PARTNER: lorsque 3 entreprises recommandées deviennent actives, vous recevez 3 mois bonus.",
+        gold: "GOLD PARTNER: lorsque 3 entreprises recommandées deviennent actives, vous recevez le badge Gold Founding Partner.",
         formTitle: "Inscription directe",
         formLead: "Le nom de l'entreprise, le contact et le lieu suffisent. L'inscription enregistre votre entreprise chez ROVGO et crée votre code de recommandation GOLD PARTNER.",
         company: "Nom de l'entreprise", email: "E-mail", phone: "Téléphone", sector: "Secteur", city: "Localité", postal: "NPA",
@@ -513,13 +521,15 @@
         billingReviewSuccess: "Votre inscription et votre demande tarifaire sont enregistrées pour examen. Aucun paiement ne sera prélevé avant confirmation.",
         billingCalcPending: "Les tarifs à l’usage et personnalisés sont examinés avant activation.",
         billingIntervalLabel: "Période de facturation", billingMonthly: "Mensuelle", billingYearly: "Annuelle",
+        planBasic: "Basic", planPro: "Pro", planVip: "VIP · max. 3 places par ville",
+        planMonthlyOnly: "Forfaits mensuels pour entreprises en Suisse : CHF 29.– / CHF 149.– / CHF 499.–. Prix internationaux selon le groupe de pays. Les prix et forfaits annuels des particuliers restent inchangés.",
         modelSubscription: "Abonnement sans commission",
         modelCommission: "5 % de commission par partie et par mandat",
         ref: "Code de recommandation (facultatif)",
         consent: "J'ai lu la <a href=\"/datenschutz\">déclaration de confidentialité (nLPD)</a> et les <a href=\"/agb\">CG</a> et j'accepte le traitement de mes données.",
         submit: "S'inscrire maintenant comme partenaire ROVGO",
         successTitle: "Bienvenue chez ROVGO",
-        successLead: "Votre inscription est enregistrée. Votre abonnement n'est pas encore actif. Vous pouvez payer 29 CHF avec Stripe / TWINT ou par QR-facture suisse.",
+        successLead: "Votre inscription est enregistrée. Votre abonnement n'est pas encore actif. Vous pouvez finaliser le forfait choisi via le lien de paiement.",
         commissionSuccess: "Votre inscription est enregistrée. Vous avez choisi une commission de 5 % par mandat; aucun abonnement n'est à payer maintenant.",
         paymentUnavailable: "Le paiement en ligne est momentanément indisponible. Contactez ROVGO avant de payer.",
         duplicateLead: "Merci. Si cette inscription peut être finalisée, vous recevrez la suite. Si vous êtes déjà inscrit chez ROVGO, veuillez utiliser votre accès existant.",
@@ -534,13 +544,13 @@
       it: {
         badge: "ROVGO Partner Pro · 3427 Utzenstorf, Berna",
         title: "0% di commissione con abbonamento, oppure 5% per parte e incarico.",
-        lead: "ROVGO porta richieste adatte alla vostra attività. Con abbonamento la commissione è 0%. Senza abbonamento vale 5% per parte e incarico, minimo CHF 5, massimo CHF 99. L'abbonamento equo a 4 livelli vale dal primo mese, in CH/LI CHF 14.90 privato / CHF 29.– azienda.",
+        lead: "ROVGO porta richieste adatte alla vostra attività. Le aziende scelgono un piano mensile senza commissioni: CHF 29.– (Basic), CHF 149.– (Pro) o CHF 499.– (VIP, massimo 3 posti per città) in Svizzera. Senza abbonamento la commissione è del 5%, minimo CHF 8.–. I prezzi internazionali variano in base al gruppo di Paesi; i prezzi per i privati restano invariati.",
         stat1Title: "0%", stat1: "di commissione con abbonamento",
         stat2Title: "5%", stat2: "per parte e incarico, oppure 0% con abbonamento",
         stat3Title: "Abo", stat3: "dal primo mese",
         stat4Title: "29 CHF", stat4: "abbonamento azienda CH/LI al mese; link Stripe attivo",
         calcTitle: "Calcolatore ROI per la vostra azienda",
-        calcLead: "Impostate il valore medio dell'affare e il numero di incarichi al mese. Con abbonamento ROVGO trattiene lo 0% di commissione. Senza abbonamento vale 5% per parte e incarico, minimo CHF 5, massimo CHF 99.",
+        calcLead: "Impostate il valore medio dell'affare e il numero di incarichi al mese. Con abbonamento ROVGO trattiene lo 0% di commissione. Senza abbonamento la commissione è del 5%, minimo CHF 8.–.",
         calcLabel: "Valore medio dell'affare in CHF:",
         calcDeals: "Affari al mese:",
         calcVolume: "Volume mensile degli affari",
@@ -549,13 +559,13 @@
         calcAbo: "Abbonamento mensile fisso",
         calcStay: "Ricavo netto della vostra azienda",
         calcYear: "Ricavo annuale della vostra azienda",
-        calcNote: "Con abbonamento la quota ROVGO è 0 CHF. Senza abbonamento vale 5% per parte e incarico, minimo CHF 5, massimo CHF 99. L'abbonamento vale dal primo mese; il link Stripe attivo addebita 29 CHF.",
+        calcNote: "Con abbonamento la quota ROVGO è 0 CHF. Senza abbonamento la commissione è del 5%, minimo CHF 8.–. Piani mensili per aziende in Svizzera: CHF 29.– / CHF 149.– / CHF 499.–.",
         treuTitle: "Programma fiduciari per consulenti svizzeri",
         treuLead: "Fiduciari e consulenti ricevono un codice TH- personale. Quando 3 aziende segnalate sono attivate, vengono concessi una sola volta 90 giorni bonus. 0% di commissione con abbonamento, oppure 5% per parte e incarico, nessun compenso in denaro.",
         treuContact: "Persona di contatto",
         treuSubmit: "Registrarsi come fiduciario",
         treuCode: "Il vostro codice fiduciario",
-        gold: "GOLD PARTNER: quando 3 aziende segnalate diventano attive, ricevete 3 mesi bonus.",
+        gold: "GOLD PARTNER: quando 3 aziende segnalate diventano attive, ricevete il badge Gold Founding Partner.",
         formTitle: "Registrazione diretta",
         formLead: "Bastano nome azienda, contatto e luogo. La registrazione salva la vostra azienda su ROVGO e genera il codice GOLD PARTNER personale.",
         company: "Nome azienda", email: "E-mail", phone: "Telefono", sector: "Settore", city: "Località", postal: "NPA",
@@ -574,13 +584,15 @@
         billingReviewSuccess: "La registrazione e la richiesta tariffaria sono state salvate per la verifica. Non verrà effettuato alcun addebito prima della conferma.",
         billingCalcPending: "I prezzi a consumo e personalizzati vengono verificati prima dell’attivazione.",
         billingIntervalLabel: "Intervallo di fatturazione", billingMonthly: "Mensile", billingYearly: "Annuale",
+        planBasic: "Basic", planPro: "Pro", planVip: "VIP · max. 3 posti per città",
+        planMonthlyOnly: "Piani mensili per aziende in Svizzera: CHF 29.– / CHF 149.– / CHF 499.–. Prezzi internazionali in base al gruppo di Paesi. I prezzi e i piani annuali per privati restano invariati.",
         modelSubscription: "Abbonamento senza commissione",
         modelCommission: "5% di commissione per parte e incarico",
         ref: "Codice di riferimento (facoltativo)",
         consent: "Ho letto l'<a href=\"/datenschutz\">informativa sulla privacy (nLPD)</a> e le <a href=\"/agb\">CGC</a> e acconsento al trattamento dei miei dati.",
         submit: "Registrati ora come partner ROVGO",
         successTitle: "Benvenuti su ROVGO",
-        successLead: "La registrazione è salvata. L'abbonamento non è ancora attivo. Potete pagare 29 CHF con Stripe / TWINT o con QR-fattura svizzera.",
+        successLead: "La registrazione è salvata. L'abbonamento non è ancora attivo. Potete completare il piano scelto tramite il link di pagamento.",
         commissionSuccess: "La registrazione è salvata. Avete scelto una commissione del 5% per incarico; ora non è necessario pagare un abbonamento.",
         paymentUnavailable: "Il pagamento online non è disponibile al momento. Contattate ROVGO prima di pagare.",
         duplicateLead: "Grazie. Se questa registrazione può essere completata, riceverete i prossimi passi. Se siete già registrati su ROVGO, usate il vostro accesso esistente.",
@@ -595,13 +607,13 @@
       en: {
         badge: "ROVGO Partner Pro · 3427 Utzenstorf, Bern",
         title: "0% commission with a subscription, or 5% per side and job.",
-        lead: "ROVGO brings matching requests to your business. With a subscription the commission is 0%. Without a subscription the commission is 5% per side and job, minimum CHF 5, maximum CHF 99. A fair 4-tier subscription applies from the first month by country and account type, in CH/LI CHF 14.90 private / CHF 29.– business.",
+        lead: "ROVGO brings matching requests to your business. Choose a monthly business plan with 0% commission: CHF 29.– (Basic), CHF 149.– (Pro), or CHF 499.– (VIP, max. 3 spots per city) in Switzerland. Without a subscription, commission is 5%, minimum CHF 8.–. International prices vary by country group; individual pricing remains unchanged.",
         stat1Title: "0%", stat1: "commission with a subscription",
         stat2Title: "5%", stat2: "per side and job, or 0% with a subscription",
         stat3Title: "Plan", stat3: "from the first month",
         stat4Title: "29 CHF", stat4: "CH/LI business subscription per month; live Stripe link",
         calcTitle: "ROI calculator for your business",
-        calcLead: "Set the average deal value and the number of deals per month. With a subscription ROVGO takes 0% commission. Without a subscription the commission is 5% per side and job, minimum CHF 5, maximum CHF 99.",
+        calcLead: "Set the average deal value and the number of deals per month. With a subscription ROVGO takes 0% commission. Without a subscription the commission is 5%, minimum CHF 8.–.",
         calcLabel: "Average deal value in CHF:",
         calcDeals: "Deals per month:",
         calcVolume: "Monthly deal volume",
@@ -610,13 +622,13 @@
         calcAbo: "Fixed monthly subscription",
         calcStay: "Net revenue kept by your business",
         calcYear: "Annual revenue kept by your business",
-        calcNote: "With a subscription the ROVGO share is 0 CHF. Without a subscription the commission is 5% per side and job, minimum CHF 5, maximum CHF 99. The subscription applies from the first month; the live Stripe link charges 29 CHF.",
+        calcNote: "With a subscription the ROVGO share is 0 CHF. Without a subscription the commission is 5%, minimum CHF 8.–. Swiss monthly business plans: CHF 29.– / CHF 149.– / CHF 499.–.",
         treuTitle: "Fiduciary programme for Swiss advisors",
         treuLead: "Accountants and business advisors receive a personal TH- referral code. When 3 referred companies are activated, 90 bonus days are granted once. 0% commission with a subscription, or 5% per side and job, no cash reward.",
         treuContact: "Contact person",
         treuSubmit: "Register as a fiduciary advisor",
         treuCode: "Your fiduciary referral code",
-        gold: "GOLD PARTNER: when 3 referred companies become active, you receive 3 bonus months.",
+        gold: "GOLD PARTNER: when 3 referred companies become active, you receive the Gold Founding Partner badge.",
         formTitle: "Register directly",
         formLead: "Company name, contact details, and location are enough. Registration stores your company with ROVGO and creates your personal GOLD PARTNER referral code.",
         company: "Company name", email: "Email", phone: "Phone", sector: "Sector", city: "City", postal: "Postal code",
@@ -635,13 +647,15 @@
         billingReviewSuccess: "Your registration and pricing request are saved for review. No payment will be taken until the requested option is confirmed.",
         billingCalcPending: "Usage-based and custom pricing is reviewed before activation.",
         billingIntervalLabel: "Billing interval", billingMonthly: "Monthly", billingYearly: "Yearly",
+        planBasic: "Basic", planPro: "Pro", planVip: "VIP · max. 3 spots per city",
+        planMonthlyOnly: "Monthly Swiss business plans: CHF 29.– / CHF 149.– / CHF 499.–. International prices vary by country group. Individual prices and annual plans remain unchanged.",
         modelSubscription: "Subscription with no commission",
         modelCommission: "5% commission per side and job",
         ref: "Referral code (optional)",
         consent: "I have read the <a href=\"/datenschutz\">privacy policy (nDSG)</a> and the <a href=\"/agb\">terms</a> and I agree to the processing of my details.",
         submit: "Register now as a ROVGO partner",
         successTitle: "Welcome to ROVGO",
-        successLead: "Your registration is stored. Your subscription is not active yet. You can now pay 29 CHF with Stripe / TWINT or by Swiss QR-bill.",
+        successLead: "Your registration is stored. Your subscription is not active yet. Complete the selected plan through the payment link.",
         commissionSuccess: "Your registration is saved. You chose 5% commission per job; no subscription payment is due now.",
         paymentUnavailable: "Online payment is unavailable right now. Please contact ROVGO before paying.",
         duplicateLead: "Thank you. If this registration can be completed, you will receive the next steps. If you already registered with ROVGO, please use your existing access.",
@@ -701,7 +715,7 @@
     let monthlyAbo = 29;
 
     function commissionForDeal(dealValue) {
-      return Math.min(99, Math.max(5, Math.round(dealValue * 0.05 * 100) / 100));
+      return Math.max(8, Math.round(dealValue * 0.05 * 100) / 100);
     }
 
     function updateCalc() {
@@ -714,13 +728,15 @@
       document.getElementById("billingReviewCalcNote").hidden = !isReviewModel;
       if (isReviewModel) return;
       const commission = model === "commission" ? commissionForDeal(dealValue) * deals : 0;
-      const abo = model === "commission" ? 0 : monthlyAbo;
+      const selectedPlan = (document.querySelector('input[name="subscription_plan"]:checked') || {}).value || "basic";
+      const planPrices = { basic: monthlyAbo, pro: 149, vip: 499 };
+      const abo = model === "commission" ? 0 : (planPrices[selectedPlan] || monthlyAbo);
       const net = Math.max(0, volume - commission - abo);
       document.getElementById("dealValueLabel").textContent = formatChf(dealValue);
       document.getElementById("dealsPerMonthLabel").textContent = String(deals);
       document.getElementById("dealVolume").textContent = formatChf(volume);
       document.getElementById("dealCommission").textContent = model === "commission"
-        ? (formatChf(commission) + " · 5% / min. CHF 5 / max. CHF 99")
+        ? (formatChf(commission) + " · 5% / min. CHF 8")
         : (I18N[lang].calcCommissionValue || "0 CHF · 0% Provision im Abo");
       document.getElementById("dealAbo").textContent = formatChf(abo);
       document.getElementById("dealStay").textContent = formatChf(net);
@@ -746,6 +762,10 @@
       const customTypeField = document.getElementById("customEntityTypeField");
       const customTypeInput = document.getElementById("custom_entity_type");
       const intervalChoices = document.getElementById("billingIntervalChoices");
+      const yearlyChoice = document.querySelector('input[name="billing_interval"][value="yearly"]');
+      const planChoices = document.getElementById("subscriptionPlanChoices");
+      const planNote = document.getElementById("businessPlanMonthlyOnly");
+      const isPrivate = accountType === "human";
       const customBillingField = document.getElementById("customBillingOfferField");
       const customBillingInput = document.getElementById("custom_billing_offer");
       const providerNameLabel = document.getElementById("providerNameLabel");
@@ -760,12 +780,22 @@
       customTypeInput.required = accountType === "other";
       if (accountType !== "other") customTypeInput.value = "";
       intervalChoices.hidden = model !== "subscription";
+      if (yearlyChoice) {
+        yearlyChoice.disabled = model === "subscription" && !isPrivate;
+        if (yearlyChoice.disabled && yearlyChoice.checked) {
+          document.querySelector('input[name="billing_interval"][value="monthly"]').checked = true;
+        }
+      }
+      if (planChoices) planChoices.hidden = model !== "subscription" || isPrivate;
+      if (planNote) planNote.hidden = model !== "subscription" || isPrivate;
+      if (isPrivate) document.querySelector('input[name="subscription_plan"][value="basic"]').checked = true;
       customBillingField.hidden = model !== "custom";
       customBillingInput.required = model === "custom";
       if (model !== "custom") customBillingInput.value = "";
       updateCalc();
     }
     document.querySelectorAll('input[name="earning_model"], input[name="entity_type"]').forEach((input) => input.addEventListener("change", syncSignupChoices));
+    document.querySelectorAll('input[name="subscription_plan"]').forEach((input) => input.addEventListener("change", updateCalc));
     syncSignupChoices();
 
     document.getElementById("treuForm").addEventListener("submit", async (event) => {
@@ -848,6 +878,7 @@
         earning_model: (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription",
         requested_billing_method: (document.querySelector('input[name="earning_model"]:checked') || {}).value || "subscription",
         billing_interval: (document.querySelector('input[name="billing_interval"]:checked') || {}).value || "monthly",
+        subscription_plan: (document.querySelector('input[name="subscription_plan"]:checked') || {}).value || "basic",
         custom_billing_offer: document.getElementById("custom_billing_offer").value.trim(),
         city: document.getElementById("city").value.trim(),
         postal_code: document.getElementById("postal_code").value.trim(),
@@ -914,7 +945,7 @@
                 ? ({ de: " / Jahr", fr: " / an", it: " / anno", en: " / year" }[lang] || " / year")
                 : ({ de: " / Monat", fr: " / mois", it: " / mese", en: " / month" }[lang] || " / month");
               stripeLink.textContent = I18N[lang].payStripe
-                .replace(/(?:29|14(?:[.,]90)?|7(?:[.,]90)?)\s*(?:CHF|EUR|USD)/i, formatted + period)
+                .replace(/[\d.,]+\s*(?:CHF|EUR|USD)/i, formatted + period)
                 .replace(/\s*\/\s*TWINT/i, price.currency === "CHF" ? " / TWINT" : "");
             }
             if (qrLink) qrLink.hidden = data.country !== "CH";

@@ -3,6 +3,7 @@ import {
   looksLikeReferralCode,
   uniqueReferralCode
 } from './billing.js';
+import { startVip499Checkout } from './paid-leads.js';
 import {
   ensureSchemaForEnv,
   hasDb,
@@ -84,6 +85,8 @@ export function validateProviderRegistration(body) {
   ).toLowerCase();
   const billingMethods = new Set(['subscription', 'commission', 'payg', 'custom']);
   const requested_billing_method = billingMethods.has(requestedBillingMethod) ? requestedBillingMethod : '';
+  const subscriptionPlan = String(body.subscription_plan || body.plan || 'basic').toLowerCase();
+  const subscription_plan = ['basic', 'pro', 'vip'].includes(subscriptionPlan) ? subscriptionPlan : '';
   const custom_billing_offer = requested_billing_method === 'custom'
     ? sanitizeLimited(body.custom_billing_offer || body.billing_offer, 1000, '')
     : '';
@@ -93,6 +96,7 @@ export function validateProviderRegistration(body) {
   const earning_model = requested_billing_method === 'commission' || (
     !requested_billing_method && legacyEarningModel === 'commission'
   ) ? 'commission' : 'subscription';
+  const billingInterval = String(body.billing_interval || body.billingInterval || 'monthly').toLowerCase();
   const receive_requests = earning_model === 'commission' || receiveRaw === true || receiveRaw === 1 || receiveRaw === '1' || receiveRaw === 'true' || receiveRaw === 'on' ? 1 : 0;
 
   if (!company_name) errors.push('company_name');
@@ -104,6 +108,16 @@ export function validateProviderRegistration(body) {
   if (!entity_type) errors.push('entity_type');
   if (entity_type === 'other' && !custom_entity_type) errors.push('custom_entity_type');
   if (!requested_billing_method) errors.push('billing_method');
+  if (requested_billing_method === 'subscription' && !subscription_plan) errors.push('subscription_plan');
+  if (requested_billing_method === 'subscription' && billingInterval === 'yearly' && entity_type !== 'human') {
+    errors.push('billing_interval');
+  }
+  if (requested_billing_method === 'subscription' && entity_type === 'human' && subscription_plan !== 'basic') {
+    errors.push('subscription_plan');
+  }
+  if (requested_billing_method === 'subscription' && subscription_plan === 'vip' && entity_type !== 'business') {
+    errors.push('subscription_plan');
+  }
   if (requested_billing_method === 'custom' && !custom_billing_offer) errors.push('custom_billing_offer');
   if (earning_model === 'commission' && sector && ['R', 'L', 'P', 'V'].includes(sector.key)) {
     errors.push('earning_model');
@@ -133,7 +147,8 @@ export function validateProviderRegistration(body) {
       requested_billing_method,
       custom_billing_offer,
       billing_review_status,
-      billing_interval: String(body.billing_interval || body.billingInterval || 'monthly').toLowerCase() === 'yearly' ? 'yearly' : 'monthly'
+      billing_interval: billingInterval === 'yearly' ? 'yearly' : 'monthly',
+      subscription_plan: subscription_plan || 'basic'
     }
   };
 }
@@ -312,7 +327,8 @@ export async function registerProvider(env, body) {
     env,
     record.country,
     record.billing_interval,
-    pricingAccountType
+    pricingAccountType,
+    record.subscription_plan
   );
 
   const providerInsert = await safeRun(
@@ -434,10 +450,13 @@ export async function registerProvider(env, body) {
   }
 
   const isSubscription = record.requested_billing_method === 'subscription';
-  const checkout = isSubscription
+  const isVip = isSubscription && record.subscription_plan === 'vip';
+  const checkout = isVip
+    ? await startVip499Checkout(env, createdPartner.row, { allowPending: true })
+    : isSubscription
     ? await createProviderSubscriptionCheckout(env, {
       ...record,
-      account_type: 'business'
+      account_type: pricingAccountType
     }, locked)
     : null;
   const payload = successPayload(record, {
@@ -446,7 +465,7 @@ export async function registerProvider(env, body) {
     payment_amount: isSubscription ? locked.amount : null,
     payment_currency: locked.currency,
     payment_interval: locked.interval,
-    payment_link: checkout && checkout.ok ? checkout.url : '',
+    payment_link: checkout && checkout.ok ? (checkout.url || checkout.checkout_url || '') : '',
     payment_error: checkout && !checkout.ok ? checkout.error : ''
   });
   if (record.billing_review_status === 'pending') {

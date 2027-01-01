@@ -1,6 +1,11 @@
 import { ensureSchemaForEnv } from '../../_lib/db.js';
 import { FOUNDER_SPOTS_CACHE_CONTROL, readFounderSpots } from '../../_lib/founder-spots.js';
-import { FOUNDER_OFFER, SERVICE_COUNTRY_TIERS, readPricingConfig } from '../../_lib/pricing.js';
+import {
+  BUSINESS_PLAN_PRICES,
+  FOUNDER_OFFER,
+  SERVICE_COUNTRY_TIERS,
+  readPricingConfig
+} from '../../_lib/pricing.js';
 import { jsonResponse, optionsResponse } from '../../_lib/platform.js';
 
 export async function onRequestOptions() {
@@ -31,6 +36,7 @@ export async function onRequestGet(context) {
     },
     founder_spots: founderSpots,
     service_country_tiers: SERVICE_COUNTRY_TIERS,
+    business_plan_prices: BUSINESS_PLAN_PRICES,
     locked_price_note: 'Existing subscribers keep the locked_price stored at registration. This endpoint returns the current list prices only.'
   }, 200, { 'Cache-Control': FOUNDER_SPOTS_CACHE_CONTROL });
 }

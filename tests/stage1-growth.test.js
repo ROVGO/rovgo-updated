@@ -166,6 +166,18 @@ describe('feature 3 dynamic pricing and price lock', () => {
     assert.equal(payload.service_country_tiers.TIER_3_EMERGING.business.monthly, 7.90);
     assert.equal(payload.service_country_tiers.TIER_4_DEVELOPING_DEFAULT.private.monthly, 1.90);
     assert.equal(payload.service_country_tiers.TIER_4_DEVELOPING_DEFAULT.business.monthly, 3.90);
+    assert.deepEqual(payload.business_plan_prices.TIER_1_CH, {
+      currency: 'CHF', basic: 29, pro: 149, vip: 499
+    });
+    assert.deepEqual(payload.business_plan_prices.TIER_2_EU_GULF_US, {
+      currency: 'EUR', basic: 14.90, pro: 74.50, vip: 249.50
+    });
+    assert.deepEqual(payload.business_plan_prices.TIER_3_EMERGING, {
+      currency: 'USD', basic: 7.90, pro: 39.50, vip: 129
+    });
+    assert.deepEqual(payload.business_plan_prices.TIER_4_DEVELOPING_DEFAULT, {
+      currency: 'USD', basic: 3.90, pro: 19.50, vip: 69
+    });
 
     const registered = await registerProvider(env, {
       company_name: 'Locked Price GmbH',

@@ -334,7 +334,7 @@ h2:has(+ .heading-accent),
 .hero .hero-title, .hero-count, .hero p { text-wrap: pretty; }
 .hero p { font-size: var(--rg-fs-md); color: var(--rg-muted); margin: 0 0 8px; }
 .hero-count { font-size: var(--rg-fs-sm); color: var(--rg-muted); margin: 0 0 8px; }
-.tri-tagline { margin: 0 auto 12px; max-width: 860px; color: #1f2937; font-size: 20px; font-weight: 700; line-height: 1.4; }
+.tri-tagline { display: inline-block; box-sizing: border-box; margin: 0 auto 12px; max-width: 100%; padding: 8px 16px; border: 2px solid #dc2626; border-radius: 9999px; color: #000; font-size: 20px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 #rovgo-live-trust-bar { display: none !important; }
 .tri-tagline-red, .tri-tagline .rovgo-inline, .hero-brand { color: #E60000 !important; font-weight: 800; }
 .hero-brand .rovgo-square { background: #E60000; }

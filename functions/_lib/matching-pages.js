@@ -207,7 +207,7 @@ export function feePage({ request, deal, side, token, paid }) {
       <p>${escapeHtml(copy.t.summary)} · ${ltr(request.tracking_id || '')}</p>
       <p>${escapeHtml(copy.t.feeLead)} <strong>${escapeHtml(formatFeeSafe(fee))}</strong></p>
       <p class="muted">${escapeHtml(copy.t.feeBasis)}: ${escapeHtml(copy.t[deal.price_basis] || deal.basis_note || '')}${deal.estimated_hours ? ` · ${escapeHtml(String(deal.estimated_hours))} h` : ''} · CHF ${escapeHtml(String(deal.price_chf || ''))}</p>
-      <p class="muted">${escapeHtml(copy.t.feeRule)}</p>
+      <p class="muted">${escapeHtml(copy.t.feeLocked)}</p>
       ${done ? `<p>${escapeHtml(copy.t.confirmThanks)}</p>` : already || paid ? `<p>${escapeHtml(copy.t.feeWait)}</p>` : `<form method="post">
         <input type="hidden" name="token" value="${escapeHtml(token)}">
         <p><button type="submit">${escapeHtml(copy.t.feePay)}</button></p>

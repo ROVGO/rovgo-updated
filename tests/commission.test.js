@@ -127,10 +127,10 @@ function markPaid(sessionId) {
 }
 
 describe('commission fees', () => {
-  it('computes 5% with min 5 and max 99 in minor units', () => {
-    assert.equal(commissionMinorFromBasis(majorToMinor(40)), 500);
+  it('computes 5% with an 8 CHF minimum and no maximum', () => {
+    assert.equal(commissionMinorFromBasis(majorToMinor(40)), 800);
     assert.equal(commissionMinorFromBasis(majorToMinor(200)), 1000);
-    assert.equal(commissionMinorFromBasis(majorToMinor(10000)), 9900);
+    assert.equal(commissionMinorFromBasis(majorToMinor(10000)), 50000);
     const weekly = dealBasis({ price_chf: 120, price_basis: 'weekly' }, { recurrence: 'weekly' });
     assert.equal(weekly.amount_chf, 120);
     assert.equal(weekly.note, '1 week');

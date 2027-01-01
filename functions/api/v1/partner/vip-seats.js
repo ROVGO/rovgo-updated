@@ -14,8 +14,8 @@ export async function onRequestGet({ env, request }) {
   }
   const result = await safeFirst(env,
     `SELECT COUNT(*) AS occupied FROM vip_city_slots
-     WHERE city_slug = ? AND profession_id = ? AND status IN ('reserved', 'active')`,
-    [city, profession]);
+     WHERE city_slug = ? AND status IN ('reserved', 'active')`,
+    [city]);
   if (!result.ok || !result.row) {
     return privateJson({ ok: false, error: 'VIP seat availability is unavailable' }, 503);
   }

@@ -89,7 +89,7 @@ function buildEmail({ lang, company, city, country, sector, trackingUrl }) {
 
   if (lang === 'en') {
     return {
-      subject: `ROVGO.CH for ${name}: 0% commission for subscribers, or 5% per job without a subscription, first deal 100% free`,
+      subject: `ROVGO.CH for ${name}: subscription plans with 0% commission`,
       body: [
         `Hello ${name},`,
         '',
@@ -138,7 +138,7 @@ function buildEmail({ lang, company, city, country, sector, trackingUrl }) {
   }
 
   return {
-    subject: `ROVGO.CH für ${name}: 0% Provision im Abo oder 5% pro Auftrag ohne Abo lebenslang, erster Abschluss 100% gratis`,
+    subject: `ROVGO.CH für ${name}: Abos mit 0% Provision`,
     body: [
       `Guten Tag ${name},`,
       '',
@@ -146,7 +146,7 @@ function buildEmail({ lang, company, city, country, sector, trackingUrl }) {
       '',
       `Für ${name} in ${place} bietet ROVGO im Bereich ${sector}:`,
       '- 0% Provision im Abo oder 5% pro Auftrag ohne Abo, lebenslang',
-      '- Erster Abschluss 100% gratis',
+      '- Firmen zahlen im Abo 0% Provision oder ohne Abo 5% Provision (mindestens CHF 8.–)',
       '- 23 Branchen: Schweizer NOGA A–V plus individuelle Projekte',
       '- 20 Sprachen, inklusive Rechts-nach-links-Unterstützung',
       '- Schweizer Datenschutz nach nDSG / FADP',

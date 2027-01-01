@@ -38,7 +38,7 @@
     },
     {
       "name": "get_platform_info",
-      "description": "Return ROVGO.CH platform facts: 23 sectors, 20 languages, 0% commission for subscribers, or 5% per job without a subscription, geo-pricing 29/14/7 CHF, and headquarters in 3427 Utzenstorf, Switzerland."
+      "description": "Return ROVGO.CH platform facts: 23 sectors, 20 languages, country-tiered business subscriptions, 0% commission with subscription or 5% without (minimum CHF 8), individual pricing, and headquarters in 3427 Utzenstorf, Switzerland."
     },
     {
       "name": "search_catalog",

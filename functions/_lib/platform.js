@@ -164,8 +164,8 @@ export function platformInfo() {
     url: SITE_ORIGIN,
     headquarters: HQ,
     contact_email: CONTACT_EMAIL,
-    commission: '0% lifetime commission',
-    first_deal: '100% free',
+    commission: '0% commission with subscription; 5% without subscription (minimum CHF 8)',
+    first_deal: null,
     compliance: 'Swiss nDSG / FADP',
     sectors_count: 23,
     sectors: SECTORS.map((sector) => ({
