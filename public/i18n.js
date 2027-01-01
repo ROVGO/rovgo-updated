@@ -7683,7 +7683,7 @@ window.ROVGO_I18N = {
 
 const FLEXIBLE_SIGNUP_I18N = {
   de: {
-    accountHuman: "Einzelperson / Mensch",
+    accountHuman: "Einzelperson",
     accountAi: "KI-Agent oder Roboter",
     accountOther: "Andere Identität",
     customAccountTypeLabel: "Eigene Kontoart beschreiben",
@@ -7701,7 +7701,7 @@ const FLEXIBLE_SIGNUP_I18N = {
     tierDeveloping: "Weitere Regionen"
   },
   en: {
-    accountHuman: "Individual / Human",
+    accountHuman: "Individual",
     accountAi: "AI agent or robot",
     accountOther: "Other identity",
     customAccountTypeLabel: "Describe your account type",
@@ -7719,7 +7719,7 @@ const FLEXIBLE_SIGNUP_I18N = {
     tierDeveloping: "Other regions"
   },
   fr: {
-    accountHuman: "Particulier / personne",
+    accountHuman: "Particulier",
     accountAi: "Agent IA ou robot",
     accountOther: "Autre identité",
     customAccountTypeLabel: "Décrivez le type de compte",
@@ -7773,7 +7773,7 @@ const FLEXIBLE_SIGNUP_I18N = {
     tierDeveloping: "Otras regiones"
   },
   ar: {
-    accountHuman: "فرد / إنسان",
+    accountHuman: "فرد",
     accountAi: "وكيل ذكاء اصطناعي أو روبوت",
     accountOther: "هوية أخرى",
     customAccountTypeLabel: "اكتب نوع الحساب",
@@ -7809,7 +7809,7 @@ const FLEXIBLE_SIGNUP_I18N = {
     tierDeveloping: "Outras regiões"
   },
   tr: {
-    accountHuman: "Birey / insan",
+    accountHuman: "Birey",
     accountAi: "Yapay zekâ aracısı veya robot",
     accountOther: "Başka bir kimlik",
     customAccountTypeLabel: "Hesap türünüzü açıklayın",
@@ -7827,7 +7827,7 @@ const FLEXIBLE_SIGNUP_I18N = {
     tierDeveloping: "Diğer bölgeler"
   },
   nl: {
-    accountHuman: "Particulier / persoon",
+    accountHuman: "Particulier",
     accountAi: "AI-agent of robot",
     accountOther: "Andere identiteit",
     customAccountTypeLabel: "Beschrijf uw accounttype",
@@ -7899,7 +7899,7 @@ const FLEXIBLE_SIGNUP_I18N = {
     tierDeveloping: "Інші регіони"
   },
   zh: {
-    accountHuman: "个人 / 自然人",
+    accountHuman: "个人",
     accountAi: "人工智能代理或机器人",
     accountOther: "其他身份",
     customAccountTypeLabel: "描述您的账户类型",
@@ -7917,7 +7917,7 @@ const FLEXIBLE_SIGNUP_I18N = {
     tierDeveloping: "其他地区"
   },
   ja: {
-    accountHuman: "個人 / 人間",
+    accountHuman: "個人",
     accountAi: "AIエージェントまたはロボット",
     accountOther: "その他のアカウント種別",
     customAccountTypeLabel: "アカウント種別を入力",
@@ -7935,7 +7935,7 @@ const FLEXIBLE_SIGNUP_I18N = {
     tierDeveloping: "その他の地域"
   },
   ko: {
-    accountHuman: "개인 / 사람",
+    accountHuman: "개인",
     accountAi: "AI 에이전트 또는 로봇",
     accountOther: "기타 계정 유형",
     customAccountTypeLabel: "계정 유형을 직접 입력하세요",
@@ -7953,7 +7953,7 @@ const FLEXIBLE_SIGNUP_I18N = {
     tierDeveloping: "기타 지역"
   },
   hi: {
-    accountHuman: "व्यक्ति / मानव",
+    accountHuman: "व्यक्ति",
     accountAi: "AI एजेंट या रोबोट",
     accountOther: "अन्य पहचान",
     customAccountTypeLabel: "अपने खाते का प्रकार लिखें",
@@ -7989,7 +7989,7 @@ const FLEXIBLE_SIGNUP_I18N = {
     tierDeveloping: "Övriga regioner"
   },
   el: {
-    accountHuman: "Ιδιώτης / άνθρωπος",
+    accountHuman: "Ιδιώτης",
     accountAi: "Πράκτορας AI ή ρομπότ",
     accountOther: "Άλλη ταυτότητα",
     customAccountTypeLabel: "Περιγράψτε τον τύπο λογαριασμού",
@@ -8007,7 +8007,7 @@ const FLEXIBLE_SIGNUP_I18N = {
     tierDeveloping: "Άλλες περιοχές"
   },
   sq: {
-    accountHuman: "Individ / person",
+    accountHuman: "Individ",
     accountAi: "Agjent AI ose robot",
     accountOther: "Identitet tjetër",
     customAccountTypeLabel: "Përshkruani llojin e llogarisë",
@@ -8025,7 +8025,7 @@ const FLEXIBLE_SIGNUP_I18N = {
     tierDeveloping: "Rajone të tjera"
   },
   id: {
-    accountHuman: "Perorangan / manusia",
+    accountHuman: "Perorangan",
     accountAi: "Agen AI atau robot",
     accountOther: "Identitas lainnya",
     customAccountTypeLabel: "Jelaskan jenis akun Anda",

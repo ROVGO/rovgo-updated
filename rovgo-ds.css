@@ -443,15 +443,18 @@ h2:has(+ .heading-accent),
 .custom-entity-type-block[hidden], .custom-billing-offer-block[hidden],
 .billing-interval-block[hidden] { display: none !important; }
 .signup-consent { align-items: flex-start; }
-.account-toggle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 2px solid #7d8791; border-radius: var(--rg-radius); overflow: hidden; background: #fbfbfc; }
-.account-toggle:hover { border-color: #5f6872; }
+.account-toggle { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; border: 0; background: transparent; }
 .account-toggle:focus-within { border-color: #E05A50; box-shadow: 0 0 0 3px rgba(224, 90, 80, 0.18); }
 .account-toggle-btn {
-  min-height: 44px; border: 0; background: #fbfbfc; color: var(--rg-text);
-  font: inherit; font-weight: 700; cursor: pointer; width: auto; height: auto;
+  width: min(100%, 156px); aspect-ratio: 1; justify-self: center;
+  display: grid; place-items: center; padding: 12px;
+  border: 2px solid #7d8791; border-radius: 50%; background: #fbfbfc; color: var(--rg-text);
+  font: inherit; font-size: clamp(12px, 1.5vw, 16px); line-height: 1.2;
+  font-weight: 700; overflow-wrap: anywhere; text-align: center; cursor: pointer;
 }
-.account-toggle-btn + .account-toggle-btn { border-inline-start: 2px solid #7d8791; }
-.account-toggle-btn.is-active { background: #faf7f7; box-shadow: inset 0 -2px 0 var(--rg-red-soft); }
+.account-toggle-btn:hover { border-color: #5f6872; }
+.account-toggle-btn:focus-visible { outline: 3px solid rgba(224, 90, 80, 0.3); outline-offset: 3px; }
+.account-toggle-btn.is-active { border-color: var(--rg-red-soft); background: #fff7f6; box-shadow: 0 0 0 3px rgba(224, 90, 80, 0.14); }
 .company-fields { display: none; }
 .company-fields.open { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
@@ -654,6 +657,9 @@ footer .privacy-note { color: #d1d5db; max-width: 860px; margin: 18px auto 0; li
   .phone-row .combo { width: 100%; flex: none; }
   .main-phone-row { flex-direction: row; }
   .main-phone-row .combo { width: 112px; flex: 0 0 112px; }
+}
+@media (max-width: 600px) {
+  .account-toggle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
   .header-inner { flex-direction: column; gap: 10px; }

@@ -31,6 +31,21 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     for (const lang of LANGS) assert.doesNotMatch(translations[lang].heroCountLine, /\b(?:85|240)\b/, lang);
   });
 
+  it('shows four circular account choices and removes redundant human wording', () => {
+    const css = read('rovgo-ds.css');
+    const translations = loadI18n();
+    assert.match(css, /\.account-toggle \{[^}]*grid-template-columns: repeat\(4,/);
+    assert.match(css, /\.account-toggle-btn \{[^}]*aspect-ratio: 1;[^}]*border-radius: 50%/);
+    assert.match(css, /@media \(max-width: 600px\) \{\s*\.account-toggle \{ grid-template-columns: repeat\(2,/);
+    assert.match(read('index.html'), /data-account="private" data-i18n="accountHuman">Individual<\/button>/);
+    assert.equal(translations.de.accountHuman, 'Einzelperson');
+    assert.equal(translations.en.accountHuman, 'Individual');
+    assert.equal(translations.fr.accountHuman, 'Particulier');
+    for (const lang of LANGS) {
+      assert.doesNotMatch(translations[lang].accountHuman, /\/|Mensch|Human|إنسان|manusia|人間|사람|मानव|άνθρωπος/i, lang);
+    }
+  });
+
   it('finds countries by their localized names and calling codes', () => {
     const source = read('rovgo-homepage.js');
     const start = source.indexOf('function renderCombo(');
