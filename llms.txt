@@ -121,7 +121,7 @@ ROVGO covers 23 sectors: NOGA A–V plus individual projects.
 
 ## NOGA sectors and official EFZ / EBA occupations
 
-Homepage sector cards and search use this map. Count: 85 listed EFZ/EBA occupations (homepage copy: rund 85 Berufe).
+Homepage sector cards and search use this map.
 
 - NOGA A · Land- und Forstwirtschaft, Fischerei: Landwirt/in EFZ; Gemüsegärtner/in EFZ; Gärtner/in EFZ; Forstwart/in EFZ; Florist/in EFZ; Agrarpraktiker/in EBA
 - NOGA B · Bergbau und Gewinnung von Steinen und Erden: Steinmetz/in EFZ; Baumaschinenmechaniker/in EFZ

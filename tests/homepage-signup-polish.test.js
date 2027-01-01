@@ -23,6 +23,88 @@ function loadI18n() {
 }
 
 describe('homepage partner CTA, signup model, and payment modal', () => {
+  it('offers searchable international calling codes and avoids an advertised profession count', () => {
+    const index = read('index.html');
+    assert.match(index, /data-combo="dial" data-sync-country="true" id="dialCodeCombo"/);
+    assert.match(index, /<input type="tel" name="phone" id="phoneInput" required>/);
+    const translations = loadI18n();
+    for (const lang of LANGS) assert.doesNotMatch(translations[lang].heroCountLine, /\b(?:85|240)\b/, lang);
+  });
+
+  it('finds countries by their localized names and calling codes', () => {
+    const source = read('rovgo-homepage.js');
+    const start = source.indexOf('function renderCombo(');
+    const end = source.indexOf('function setComboValue(', start);
+    assert.ok(start !== -1 && end !== -1);
+    const countries = [
+      { iso: 'CH', de: 'Schweiz', en: 'Switzerland', dial: '+41', flag: '🇨🇭' },
+      { iso: 'EG', de: 'Ägypten', en: 'Egypt', dial: '+20', flag: '🇪🇬' }
+    ];
+    const list = { innerHTML: '' };
+    const hidden = { value: 'CH' };
+    const toggle = { textContent: '' };
+    const combo = {
+      dataset: { combo: 'country' },
+      querySelector(selector) {
+        return { "input[type='hidden']": hidden, '.combo-list': list, '.combo-toggle': toggle }[selector];
+      }
+    };
+    const context = {
+      currentLang: 'ar',
+      orderedCountries: () => countries,
+      countryByIso: (iso) => countries.find((country) => country.iso === iso),
+      comboLabel: (_, country) => country.en
+    };
+    vm.runInNewContext(source.slice(start, end), context);
+    context.renderCombo(combo, 'مصر');
+    assert.match(list.innerHTML, /data-iso="EG"/);
+    assert.doesNotMatch(list.innerHTML, /data-iso="CH"/);
+    context.renderCombo(combo, '+41');
+    assert.match(list.innerHTML, /data-iso="CH"/);
+  });
+
+  it('explains unconfirmed signup without clearing the form on server or network errors', async () => {
+    const source = read('rovgo-homepage.js');
+    const start = source.indexOf('async function submitHomepageSignup(');
+    const end = source.indexOf('document.getElementById("mainForm").addEventListener', start);
+    assert.ok(start !== -1 && end !== -1);
+    assert.match(read('index.html'), /id="mainAlert" role="alert"/);
+    const translations = loadI18n();
+    for (const lang of LANGS) assert.match(translations[lang].signupError, /info@rovgo\.ch/, lang);
+
+    for (const fetch of [
+      async () => ({ ok: false, json: async () => ({}) }),
+      async () => { throw new Error('network failure'); }
+    ]) {
+      const alert = { textContent: '', classList: { add(value) { assert.equal(value, 'open'); } } };
+      const button = { disabled: false };
+      let reset = false;
+      const form = {
+        querySelector(selector) {
+          if (selector === 'button[type="submit"]') return button;
+          if (selector === '.form-alert') return alert;
+          return null;
+        },
+        reset() { reset = true; }
+      };
+      const confirm = { innerHTML: '', style: {} };
+      const context = {
+        validateForm: () => true,
+        collectMainForm: () => ({}),
+        currentLang: 'en',
+        fetch,
+        tget: (key) => translations.en[key],
+        console: { error() {} }
+      };
+      vm.runInNewContext(source.slice(start, end), context);
+      assert.equal(await context.submitHomepageSignup(form, confirm), false);
+      assert.equal(alert.textContent, translations.en.signupError);
+      assert.equal(button.disabled, false);
+      assert.equal(reset, false);
+      assert.equal(confirm.innerHTML, '');
+    }
+  });
+
   it('explains unavailable checkout without affecting other billing choices', async () => {
     const source = read('rovgo-homepage.js');
     const start = source.indexOf('async function submitHomepageSignup(');

@@ -1011,9 +1011,13 @@
       const toggle = combo.querySelector(".combo-toggle");
       const selected = (hidden && hidden.value) || "CH";
       const q = String(query || "").trim().toLowerCase();
+      const regionNames = typeof Intl === "object" && typeof Intl.DisplayNames === "function"
+        ? new Intl.DisplayNames([currentLang], { type: "region" })
+        : null;
       const items = orderedCountries().filter(function(c) {
         if (!q) return true;
-        return [c.iso, c.de, c.en, c.dial, c.flag].join(" ").toLowerCase().indexOf(q) !== -1;
+        const localName = regionNames ? regionNames.of(c.iso) : "";
+        return [c.iso, c.de, c.en, localName, c.dial, c.flag].join(" ").toLowerCase().indexOf(q) !== -1;
       });
       list.innerHTML = items.map(function(c) {
         const label = comboLabel(kind, c);
@@ -2334,6 +2338,13 @@
       if (!validateForm(form)) return false;
       const submitBtn = form.querySelector('button[type="submit"]');
       if (submitBtn) submitBtn.disabled = true;
+      function showSignupError() {
+        const alertBox = form.querySelector(".form-alert");
+        if (alertBox) {
+          alertBox.textContent = tget("signupError");
+          alertBox.classList.add("open");
+        }
+      }
       try {
         const order = collectMainForm(form);
         const accountType = order.accountType || "";
@@ -2366,11 +2377,7 @@
         });
         const data = await response.json().catch(function() { return {}; });
         if (!response.ok) {
-          const alertBox = form.querySelector(".form-alert");
-          if (alertBox) {
-            alertBox.innerHTML = "<strong>" + tget("validationTitle") + "</strong>";
-            alertBox.classList.add("open");
-          }
+          showSignupError();
           return false;
         }
         const reviewRequired = Boolean(data && data.billing_review_required);
@@ -2406,6 +2413,8 @@
         syncTriCard();
         return true;
       } catch (err) {
+        console.error("Could not confirm partner registration.");
+        showSignupError();
         return false;
       } finally {
         if (submitBtn) submitBtn.disabled = false;

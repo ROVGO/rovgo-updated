@@ -458,6 +458,8 @@ h2:has(+ .heading-accent),
 .phone-row { display: flex; gap: 8px; align-items: stretch; }
 .phone-row .combo { flex: 0 0 168px; width: 168px; }
 .phone-row input { flex: 1; min-width: 0; }
+.main-phone-row .combo { flex: 0 0 112px; width: 112px; }
+.main-phone-row .combo-toggle { white-space: nowrap; padding-inline: 8px; }
 .phone-one { display: flex; align-items: stretch; border: 2px solid #7d8791; border-radius: var(--rg-radius); background: #fbfbfc; overflow: hidden; }
 .phone-one:hover { border-color: #5f6872; }
 .phone-one:focus-within { border-color: #E05A50; box-shadow: 0 0 0 3px rgba(224, 90, 80, 0.18); }
@@ -650,6 +652,8 @@ footer .privacy-note { color: #d1d5db; max-width: 860px; margin: 18px auto 0; li
   .company-fields.open { grid-template-columns: 1fr; }
   .phone-row { flex-direction: column; }
   .phone-row .combo { width: 100%; flex: none; }
+  .main-phone-row { flex-direction: row; }
+  .main-phone-row .combo { width: 112px; flex: 0 0 112px; }
 }
 @media (max-width: 640px) {
   .header-inner { flex-direction: column; gap: 10px; }

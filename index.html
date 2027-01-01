@@ -43,7 +43,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <meta property="og:title" content="ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z." />
-  <meta property="og:description" content="Schweizer Marktplatz für Menschen und KI. 23 Branchen (NOGA), rund 85 Berufe (EFZ / EBA), nDSG-konform. Koppigenstrasse 13, 3427 Utzenstorf, Bern." />
+  <meta property="og:description" content="Schweizer Marktplatz für Menschen und KI. 23 Branchen (NOGA), Berufe EFZ / EBA, nDSG-konform. Koppigenstrasse 13, 3427 Utzenstorf, Bern." />
   <meta property="og:url" content="https://rovgo.ch/" />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://rovgo.ch/og-image.png" />
@@ -53,7 +53,7 @@
   <meta property="og:site_name" content="ROVGO" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z." />
-  <meta name="twitter:description" content="Schweizer Marktplatz für Menschen und KI. 23 Branchen (NOGA), rund 85 Berufe (EFZ / EBA), nDSG-konform." />
+  <meta name="twitter:description" content="Schweizer Marktplatz für Menschen und KI. 23 Branchen (NOGA), Berufe EFZ / EBA, nDSG-konform." />
   <meta name="twitter:image" content="https://rovgo.ch/og-image.png" />
 
   <script type="application/ld+json">
@@ -281,7 +281,7 @@
     <h1 class="tri-tagline" id="topTagline"><span class="tri-tagline-red hero-brand rovgo-brand rovgo-brand-text" dir="ltr">ROVGO<span class="rovgo-square" aria-hidden="true"></span></span> <span data-i18n="topTaglineBody">Schweizer Plattform für die Vernetzung von Unternehmen &amp; Privatpersonen mit Dienstleistern in allen Branchen, in Ihrer Stadt und weltweit, mit</span> <span class="tri-tagline-red tri-tagline-zero" data-i18n="topTaglineZero">0% Provision im Abo oder 5% pro Auftrag ohne Abo.</span></h1>
     <h2 class="hero-title" data-i18n-html="title" aria-label="Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z.">Jede Branche<span class="hero-period">.</span> Jeder Beruf<span class="hero-period">.</span><br>Jedes Projekt<span class="hero-period">.</span> Von A bis Z<span class="hero-period">.</span></h2>
     <span class="heading-accent" aria-hidden="true"></span>
-    <p class="hero-count" data-i18n="heroCountLine">23 Branchen (NOGA) · rund 85 Berufe (EFZ / EBA) · von A bis Z</p>
+    <p class="hero-count" data-i18n="heroCountLine">23 Branchen (NOGA) · Berufe EFZ / EBA · von A bis Z</p>
     <p data-i18n="sub1">Direkt verbinden. Fair abschliessen.</p>
     <p class="founder-spots-live" id="founderSpotsLive" data-i18n="launchBadge">Offizieller Start: Januar 2027</p>
     <div class="swiss-trust-strip" id="swissTrustStrip" role="list" aria-label="Schweizer Vertrauensmerkmale" data-i18n-aria="trustStripLabel">
@@ -454,7 +454,7 @@
       <p class="tri-subtitle" id="triCardSubtitle" data-i18n="tabRequestSubtitle">Beschreiben Sie den Auftrag. Wir leiten ihn an passende Anbieter weiter.</p>
       <div class="tri-panel" role="tabpanel" id="triPanelMain" aria-labelledby="tabAnfrage">
     <form id="mainForm" class="form-grid" novalidate>
-      <div class="form-alert span-2" id="mainAlert"></div>
+      <div class="form-alert span-2" id="mainAlert" role="alert"></div>
       <div class="account-block span-2" id="accountTypeBlock" hidden>
         <span class="field-label" id="accountTypeLabel" data-i18n="accountType">Art des Kontos</span>
         <input type="hidden" name="accountType" id="accountTypeSelect" value="">
@@ -555,9 +555,16 @@
       <div class="form-group"><label for="emailInput" data-i18n="email">E-Mail</label><input type="email" name="email" id="emailInput" required></div>
       <div class="form-group">
         <label for="phoneInput" data-i18n="phone">Telefon</label>
-        <div class="phone-one">
-          <span class="phone-prefix" id="phonePrefix">+41</span>
-          <input type="hidden" name="dialCode" id="dialCodeSelect" value="CH">
+        <div class="phone-row main-phone-row">
+          <div class="combo" data-combo="dial" data-sync-country="true" id="dialCodeCombo">
+            <input type="hidden" name="dialCode" id="dialCodeSelect" value="CH">
+            <button type="button" class="combo-toggle" aria-haspopup="listbox" aria-expanded="false">🇨🇭 +41</button>
+            <div class="combo-panel" hidden>
+              <label class="combo-search-label" data-i18n="comboSearchDialLabel">Vorwahl suchen</label>
+              <input type="search" class="combo-search" autocomplete="off">
+              <div class="combo-list" role="listbox"></div>
+            </div>
+          </div>
           <input type="tel" name="phone" id="phoneInput" required>
         </div>
       </div>
