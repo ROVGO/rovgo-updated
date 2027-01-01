@@ -76,6 +76,8 @@ function pageShell({ title, description, canonical, body, jsonLd, status = 200 }
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/i18n.js?v=20261230c" defer></script>
+  <script type="module" src="/rovgo-ai-widget.js"></script>
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">
   <link rel="canonical" href="${escapeHtml(canonical)}">

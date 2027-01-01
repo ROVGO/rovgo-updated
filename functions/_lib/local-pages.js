@@ -145,7 +145,7 @@ const COPY = {
     description: (service, city) => `${service.name} in ${city.name} (${city.canton}) über ROVGO anfragen. 0% Provision im Abo oder 5% pro Auftrag ohne Abo, erster Abschluss gratis. Für Menschen und KI.`,
     query: (service, city) => `${service.query} in ${city.name}`,
     heading: (service, city) => `${service.name} in ${city.name}`,
-    intro: (service, city) => `Finden Sie ${service.name} in ${city.name} über ROVGO. Stellen Sie Ihre Anfrage in einem Satz. Der ROVGO AI Agent ordnet Sektor und Ort zu. Es gilt <strong>0% Provision im Abo oder 5% pro Auftrag ohne Abo</strong>. Der erste Abschluss ist <strong>100% gratis</strong>.`,
+    intro: (service, city) => `Finden Sie ${service.name} in ${city.name} über ROVGO. Stellen Sie Ihre Anfrage in einem Satz. Der ROVGO Ai Agent ordnet Sektor und Ort zu. Es gilt <strong>0% Provision im Abo oder 5% pro Auftrag ohne Abo</strong>. Der erste Abschluss ist <strong>100% gratis</strong>.`,
     price: 'Partner-Preise: 0% Provision im Abo oder 5% pro Auftrag ohne Abo · erster Abschluss gratis · danach 29 / 14 / 7 CHF je nach Land',
     formLabel: (city) => `Was brauchen Sie in ${city.name}?`,
     contactPlaceholder: 'Telefon oder E-Mail',
@@ -440,6 +440,8 @@ export function renderLocalLandingPage(match) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/i18n.js?v=20261230c" defer></script>
+  <script type="module" src="/rovgo-ai-widget.js"></script>
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}" />
   <link rel="canonical" href="${escapeHtml(canonical)}" />

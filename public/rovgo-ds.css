@@ -114,6 +114,11 @@ footer .rovgo-brand .rovgo-square { background: #E60000; }
 .rovgo-mark-name,
 .rovgo-mark-suffix { color: inherit; font-weight: 800; }
 .rovgo-mark-suffix { margin-inline-start: 0.28em; }
+.rovgo-mark[data-suffix="Ai"], .rovgo-ai-badge {
+  direction: ltr; unicode-bidi: isolate; text-transform: none;
+}
+.rovgo-ai-badge { display: inline-block; color: #a83930; font-size: 12px; font-weight: 700; }
+.rovgo-ai-notice { font-size: 12px !important; color: #626b73 !important; margin: 6px 0 !important; }
 h1 .rovgo-mark, h2 .rovgo-mark, .rovgo-sheet-card h2 .rovgo-mark,
 .app-download-page h1 .rovgo-mark, .app-download-page h2 .rovgo-mark,
 .offline-card .rovgo-mark {

@@ -1,4 +1,5 @@
 import { classifyRequestText } from './classify.js';
+import { maskAiText } from '../../public/rovgo-ai-privacy.js';
 import { sha256Hex } from './crypto.js';
 import { ensureSchemaForEnv, hasDb, safeFirst, safeRun } from './db.js';
 import { PROFESSIONS, resolveProfession, suggestProfessionFromText } from './professions.js';
@@ -265,7 +266,7 @@ async function rewriteWithWorkersAi(env, payload) {
     const body = {
       messages: [
         { role: 'system', content: AI_DESCRIBE_SYS },
-        { role: 'user', content: payload.text }
+        { role: 'user', content: maskAiText(payload.text) }
       ],
       max_tokens: 60,
       temperature: 0

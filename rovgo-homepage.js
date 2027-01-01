@@ -116,7 +116,7 @@
         search: "Was brauchst du? (z. B. Klempner, Schreiner…)",
         searchBtn: "Suchen",
         partner: "Partner werden",
-        aiTitle: "ROVGO AI Agent",
+        aiTitle: "ROVGO Ai Agent",
         ai: "Der Agent findet passende Anbieter für dich.",
         aiBtn: "AI-Anfrage starten",
         badge: "0% Provision im Abo oder 5% pro Auftrag ohne Abo • nDSG-konform • AI-Powered",
@@ -176,7 +176,7 @@
         trackTimelineTitle: "Auftragsstatus", trackStepReceived: "Eingegangen",
         trackStepMatching: "KI-Matching läuft", trackStepOffers: "Anbieter-Angebote (0% Provision im Abo oder 5% pro Auftrag ohne Abo)",
         trackStepReceivedHint: "Ihre Anfrage ist bei ROVGO eingegangen.",
-        trackStepMatchingHint: "Der ROVGO AI Agent ordnet passende Anbieter zu.",
+        trackStepMatchingHint: "Der ROVGO Ai Agent ordnet passende Anbieter zu.",
         trackStepOffersHint: "Als Nächstes folgen Angebote ohne Provision.",
         trackDemoDesc: "Beispielauftrag zur Statusanzeige.",
         aiSummaryLead: "Die Anfrage wurde dem Sektor {sector} zugeordnet.",
@@ -206,7 +206,7 @@
         sub2: "Fair 4-tier subscription by country and account type. Paid from the first month.",
         search: "What do you need? (e.g. plumber, carpenter…)",
         searchBtn: "Search", partner: "Become a Partner",
-        aiTitle: "ROVGO AI Agent",
+        aiTitle: "ROVGO Ai Agent",
         ai: "The agent finds suitable providers for you.", aiBtn: "Start AI Request",
         badge: "0% Commission • nDSG-compliant • AI-Powered",
         faqTitle: "Frequently asked questions",
@@ -265,7 +265,7 @@
         trackTimelineTitle: "Order status", trackStepReceived: "Received",
         trackStepMatching: "AI matching in progress", trackStepOffers: "Provider offers (0% commission for subscribers, or 5% per job without a subscription)",
         trackStepReceivedHint: "Your request has been received by ROVGO.",
-        trackStepMatchingHint: "The ROVGO AI Agent is matching suitable providers.",
+        trackStepMatchingHint: "The ROVGO Ai Agent is matching suitable providers.",
         trackStepOffersHint: "Provider offers without commission come next.",
         trackDemoDesc: "Sample order for the status display.",
         aiSummaryLead: "The request was matched to the sector {sector}.",
@@ -1386,6 +1386,7 @@
     }
 
     function applySearchResult(result, rawQuery, shouldScroll) {
+      searchAiSequence++;
       const query = String(rawQuery || (result && result.title) || "").trim();
       const noga = result && result.noga ? result.noga : (query ? matchAiSector(query) : "");
       if (noga) setSelectedSector(noga);
@@ -1405,13 +1406,48 @@
       }
     }
 
-    function runUnifiedSearch(rawQuery, shouldScroll) {
+    let searchAiSequence = 0;
+    function runUnifiedSearch(rawQuery, shouldScroll, useAi) {
       const query = String(rawQuery || "").trim();
       if (!query) return null;
+      const sequence = ++searchAiSequence;
       const results = searchCatalog(query, { limit: 8 });
       const best = results[0] || null;
-      applySearchResult(best, query, shouldScroll);
-      return best;
+      const api = efzApi();
+      const normalize = api && typeof api.normalize === "function" ? api.normalize : function(value) { return String(value || "").trim().toLowerCase(); };
+      const normalizedQuery = normalize(query);
+      const exact = results.find(function(item) {
+        return [item.title, item.official].concat(item.synonyms || []).some(function(value) {
+          return value && normalize(value) === normalizedQuery;
+        });
+      });
+      if (!exact && useAi) {
+        setSearchStatus(tget("aiAssistBusy"));
+        import("/rovgo-ai-privacy.js").then(function(ai) {
+          return ai.requestAiDescription({ text: query, lang: currentLang });
+        }).then(function(data) {
+          const input = document.getElementById("mainSearch");
+          if (sequence !== searchAiSequence || (input && input.value.trim() !== query)) return;
+          if (data.source !== "workers-ai" || !data.suggestedSector) {
+            if (best) applySearchResult(best, query, false);
+            setSearchStatus(tget("aiAssistError"));
+            return;
+          }
+          applySearchResult({
+            type: data.suggestedProfession ? "profession" : "sector",
+            title: data.suggestedProfession || data.suggestedSectorName,
+            noga: data.suggestedSector
+          }, query, shouldScroll);
+        }).catch(function() {
+          const input = document.getElementById("mainSearch");
+          if (sequence !== searchAiSequence || (input && input.value.trim() !== query)) return;
+          if (best) applySearchResult(best, query, false);
+          setSearchStatus(tget("aiAssistError"));
+        });
+        return null;
+      }
+      applySearchResult(exact || best, query, shouldScroll);
+      return exact || best;
     }
 
     function renderSuggestionBox(box, results, onPick) {
@@ -1581,13 +1617,14 @@
 
     const mainSearchBtn = document.getElementById("mainSearchBtn");
     const mainSearchInput = document.getElementById("mainSearch");
+    if (mainSearchInput) mainSearchInput.addEventListener("input", function() { searchAiSequence++; });
     if (mainSearchBtn) mainSearchBtn.addEventListener("click", function() {
-      runUnifiedSearch((mainSearchInput && mainSearchInput.value) || "", true);
+      runUnifiedSearch((mainSearchInput && mainSearchInput.value) || "", true, true);
     });
     if (mainSearchInput) mainSearchInput.addEventListener("keydown", function(e) {
       if (e.key === "Enter") {
         e.preventDefault();
-        runUnifiedSearch(mainSearchInput.value || "", true);
+        runUnifiedSearch(mainSearchInput.value || "", true, true);
       }
     });
 
@@ -3201,36 +3238,38 @@
         const profession = document.getElementById("professionInput");
         if (profession && hits[0] && hits[0].type === "profession") profession.value = hits[0].title;
         const desc = document.getElementById("descInput");
-        if (desc) desc.value = text;
+        if (desc && !desc.value.trim()) desc.value = text;
       };
       const controller = typeof AbortController === "function" ? new AbortController() : null;
       const timer = setTimeout(function() { if (controller) controller.abort(); }, 15000);
-      const countryEl = document.getElementById("countrySelect");
-      const plzEl = document.getElementById("plzInput");
-      fetch("/api/v1/ai-describe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        signal: controller ? controller.signal : undefined,
-        body: JSON.stringify({
-          text: text,
-          lang: currentLang,
-          country: countryEl ? countryEl.value : "",
-          plz: plzEl ? plzEl.value : ""
-        })
-      }).then(function(res) { return res.json(); }).then(function(data) {
+      const status = document.getElementById("chatAiStatus");
+      const chatSend = document.getElementById("chatSend");
+      if (status) status.textContent = tget("aiAssistBusy");
+      if (chatSend) chatSend.disabled = true;
+      import("/rovgo-ai-privacy.js").then(function(ai) {
+        return ai.requestAiDescription({
+          text: text, lang: currentLang, signal: controller ? controller.signal : undefined
+        }).then(function(data) { return { data: data, restoredText: ai.restoreAiText(data.text, text) }; });
+      }).then(function(result) {
         clearTimeout(timer);
-        if (!data || !data.ok) {
+        if (chatSend) chatSend.disabled = false;
+        const data = result.data;
+        if (!data || data.source !== "workers-ai") {
           applyLocal();
+          if (status) status.textContent = tget("aiAssistError");
           return;
         }
         if (data.suggestedSector) setSelectedSector(data.suggestedSector);
         const profession = document.getElementById("professionInput");
         if (profession && data.suggestedProfession) profession.value = data.suggestedProfession;
         const desc = document.getElementById("descInput");
-        if (desc) desc.value = data.text || text;
+        if (desc && !desc.value.trim()) desc.value = result.restoredText || text;
+        if (status) status.textContent = tget("aiAssistDone");
       }).catch(function() {
         clearTimeout(timer);
+        if (chatSend) chatSend.disabled = false;
         applyLocal();
+        if (status) status.textContent = tget("aiAssistError");
       });
     });
     chatInput.addEventListener("keypress", function(e) { if (e.key === "Enter") document.getElementById("chatSend").click(); });

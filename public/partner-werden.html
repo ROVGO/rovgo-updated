@@ -2,6 +2,9 @@
 <html lang="de">
 <head>
   <script src="/rovgo-live-update.js?v=20261230b" defer></script>
+  <script src="/i18n.js?v=20261230c" defer></script>
+  <script type="module" src="/rovgo-ai-widget.js"></script>
+  <link rel="stylesheet" href="/rovgo-ai-widget.css" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Partner werden – ROVGO</title>
@@ -243,6 +246,7 @@
 
             <label for="professions" data-i18n="professions">Berufe (EFZ / EBA, optional)</label>
             <input id="professions" name="professions" maxlength="240" />
+            <button type="button" class="rovgo-ai-button" dir="ltr" data-rovgo-ai-open data-ai-target="partner" data-ai-source="#professions">ROVGO Ai</button>
 
             <fieldset class="signup-options">
               <legend data-i18n="earningModel">Vergütungsmodell für einen Monat</legend>

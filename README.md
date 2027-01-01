@@ -37,6 +37,12 @@ Node.js 26 is pinned for local, GitHub Actions, and Vercel build consistency.
 The search performance test uses a 50 ms median CPU budget to tolerate shared
 build-machine variance while catching severe regressions.
 
+ROVGO Ai uses the Pages `AI` binding and the existing D1-backed daily budget.
+The description endpoint also has an in-memory per-IP limit; without D1, daily
+usage is not tracked across instances. Browser requests omit dedicated contact
+fields and mask common email, telephone, and card patterns before sending.
+Masking is best-effort and does not reliably identify names or all personal data.
+
 The service worker checks for updates every 30 seconds in visible, online tabs
 and on return to a tab. It reloads clean pages after an update; a page with
 edited form fields is not reloaded automatically, to avoid losing work. Static

@@ -204,6 +204,7 @@
         title: sector.human,
         official: sector.official,
         cert: "",
+        synonyms: sector.synonyms || [],
         hay: [sector.noga, sector.human, sector.official].concat(sector.synonyms || []).join(" ")
       });
     }
@@ -215,6 +216,7 @@
         title: job.title,
         official: job.cert,
         cert: job.cert,
+        synonyms: job.synonyms || [],
         hay: [job.title, job.cert, job.noga].concat(job.synonyms || []).join(" ")
       });
     }

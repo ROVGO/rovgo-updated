@@ -82,6 +82,7 @@ describe('fast unified search and official EFZ/EBA professions', () => {
     const electrician = api.search('Elektriker');
     assert.ok(electrician.length > 0 && electrician.length <= 8);
     assert.ok(electrician.some((item) => item.noga === 'F' && /Elektroinstallateur/.test(item.title)));
+    assert.ok(api.search('plumber').some((item) => item.synonyms.includes('plumber')));
     const umlaut = api.search('Gartner');
     assert.ok(umlaut.some((item) => /Gärtner/.test(item.title) || item.noga === 'A'));
     const arabic = api.search('كهربائي');

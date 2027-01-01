@@ -8073,3 +8073,29 @@ const SIGNUP_PAYMENT_UNAVAILABLE = {
 Object.keys(SIGNUP_PAYMENT_UNAVAILABLE).forEach(function(lang) {
   window.ROVGO_I18N[lang].signupPaymentUnavailable = SIGNUP_PAYMENT_UNAVAILABLE[lang];
 });
+
+const AI_PRIVACY_NOTICES = {
+  de: "Bitte keine sensiblen persönlichen Daten eingeben.",
+  en: "Please do not enter sensitive personal information.",
+  fr: "Ne saisissez pas de données personnelles sensibles.",
+  it: "Non inserire dati personali sensibili.",
+  es: "No introduzca datos personales sensibles.",
+  ar: "يرجى عدم إدخال بيانات شخصية حساسة.",
+  pt: "Não introduza dados pessoais sensíveis.",
+  tr: "Lütfen hassas kişisel bilgiler girmeyin.",
+  nl: "Vul geen gevoelige persoonlijke gegevens in.",
+  pl: "Nie wpisuj wrażliwych danych osobowych.",
+  ru: "Не вводите конфиденциальные личные данные.",
+  uk: "Не вводьте конфіденційні особисті дані.",
+  zh: "请勿输入敏感个人信息。",
+  ja: "機微な個人情報を入力しないでください。",
+  ko: "민감한 개인정보를 입력하지 마세요.",
+  hi: "कृपया संवेदनशील व्यक्तिगत जानकारी न डालें।",
+  sv: "Ange inte känsliga personuppgifter.",
+  el: "Μην εισάγετε ευαίσθητα προσωπικά δεδομένα.",
+  sq: "Mos shkruani të dhëna personale të ndjeshme.",
+  id: "Jangan masukkan informasi pribadi yang sensitif."
+};
+Object.keys(AI_PRIVACY_NOTICES).forEach(function(lang) {
+  window.ROVGO_I18N[lang].aiPrivacyNotice = AI_PRIVACY_NOTICES[lang];
+});

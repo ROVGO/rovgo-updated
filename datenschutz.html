@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
   <script src="/rovgo-live-update.js?v=20261230b" defer></script>
+  <script src="/i18n.js?v=20261230c" defer></script>
+  <script type="module" src="/rovgo-ai-widget.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Datenschutz (nDSG) – ROVGO</title>
@@ -73,11 +75,13 @@
       </ul>
       <h2>5. Speicherung und Nachverfolgung</h2>
       <p>Aufträge werden in Cloudflare D1 gespeichert, damit die Nachverfolgung geräteübergreifend funktioniert. Zusätzlich kann der Browser eine lokale Kopie in <code>localStorage</code> halten.</p>
+      <p>Bei Nutzung von ROVGO Ai kann der eingegebene Such- oder Beschreibungstext zur Verarbeitung an Cloudflare Workers AI gesendet werden. Separate Namens-, Telefon- und E-Mail-Felder werden dafür nicht übernommen. Offensichtliche E-Mail-Adressen, Telefonnummern und Kartennummern im Text werden vor dem Senden nach Möglichkeit ersetzt; die Erkennung ist nicht vollständig. Bitte geben Sie keine sensiblen persönlichen Daten ein.</p>
       <h2>6. Empfänger und Auftragsbearbeiter</h2>
       <p>Je nach aktivierter Konfiguration können folgende Dienstleister Personendaten in unserem Auftrag bearbeiten:</p>
       <ul>
         <li>Cloudflare, Inc. für Hosting und Auslieferung der Website</li>
         <li>Cloudflare D1 für Auftragsnummern und Tracking</li>
+        <li>Cloudflare Workers AI für die optionale Verarbeitung von Such- und Beschreibungstexten</li>
         <li>Web3Forms für den E-Mail-Versand an ROVGO</li>
         <li>Stripe für Zahlungen, einschliesslich TWINT in der Schweiz</li>
       </ul>

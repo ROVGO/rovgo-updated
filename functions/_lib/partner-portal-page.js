@@ -3,6 +3,8 @@ export const PARTNER_PORTAL_HTML = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/i18n.js?v=20261230c" defer></script>
+  <script type="module" src="/rovgo-ai-widget.js"></script>
   <meta name="robots" content="noindex, nofollow" />
   <title>Partner-Portal · ROVGO</title>
   <style>

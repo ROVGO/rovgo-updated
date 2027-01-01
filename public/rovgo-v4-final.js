@@ -587,35 +587,28 @@
       lastAssistOriginal = field.value;
       setFieldStatus(field, t("aiAssistBusy"));
       btn.disabled = true;
-      var countryEl = document.getElementById("countrySelect");
-      var plzEl = document.getElementById("plzInput");
       var sectorEl = document.getElementById("sectorSelect");
       var controller = typeof AbortController === "function" ? new AbortController() : null;
       var timer = setTimeout(function () { if (controller) controller.abort(); }, 15000);
-      fetch("/api/v1/ai-describe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        signal: controller ? controller.signal : undefined,
-        body: JSON.stringify({
-          text: text,
-          lang: currentLang(),
-          country: countryEl ? countryEl.value : "",
-          plz: plzEl ? plzEl.value : "",
-          currentSector: sectorEl ? sectorEl.value : ""
-        })
-      }).then(function (res) {
-        return res.json().then(function (data) {
-          return { ok: res.ok, data: data };
+      import("/rovgo-ai-privacy.js").then(function (ai) {
+        return ai.requestAiDescription({
+          text: text, lang: currentLang(),
+          currentSector: sectorEl ? sectorEl.value : "",
+          signal: controller ? controller.signal : undefined
+        }).then(function (data) {
+          return { data: data, restoredText: ai.restoreAiText(data.text, text) };
         });
       }).then(function (result) {
         clearTimeout(timer);
         btn.disabled = false;
-        if (!result.ok || !result.data || !result.data.text) {
+        if (!result.data || result.data.source !== "workers-ai" || !result.data.text) {
           setFieldStatus(field, t("aiAssistError"));
           return;
         }
-        field.value = result.data.text;
-        field.dispatchEvent(new Event("input", { bubbles: true }));
+        if (field.value === lastAssistOriginal) {
+          field.value = result.restoredText;
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+        }
         lastSuggestedSector = result.data.suggestedSector || "";
         var professionEl = document.getElementById("professionInput");
         if (professionEl && !String(professionEl.value || "").trim() && result.data.suggestedProfession) {
@@ -739,6 +732,9 @@
     }
     ensurePrintButton();
     ensureVoiceInputs();
+    var descField = document.getElementById("descInput");
+    var aiButton = document.getElementById("descAiButton");
+    if (descField && aiButton) bindAiAssist(descField, aiButton);
     refreshLocalizedUi();
     observeLanguage();
   }

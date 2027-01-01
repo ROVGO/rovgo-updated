@@ -8,7 +8,7 @@
   <title>ROVGO. – Jede Branche. Jeder Beruf. Jedes Projekt. Von A bis Z.</title>
   <meta name="description" content="ROVGO – Schweizer Marktplatz für Menschen und KI. 20 Sprachen, 23 Branchen (NOGA), nDSG-konform, Sitz in Utzenstorf BE." />
   <link rel="canonical" href="https://rovgo.ch/" />
-  <link rel="alternate" type="text/plain" href="https://rovgo.ch/llms.txt" title="ROVGO AI Guide" />
+  <link rel="alternate" type="text/plain" href="https://rovgo.ch/llms.txt" title="ROVGO Ai Guide" />
   <link rel="alternate" hreflang="de" href="https://rovgo.ch/de/" />
   <link rel="alternate" hreflang="en" href="https://rovgo.ch/en/" />
   <link rel="alternate" hreflang="fr" href="https://rovgo.ch/fr/" />
@@ -35,6 +35,7 @@
   <link rel="icon" href="/icons/favicon-16.png" type="image/png" sizes="16x16" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="stylesheet" href="/rovgo-ds.css?v=20261230a" />
+  <link rel="stylesheet" href="/rovgo-ai-widget.css" />
   <meta name="theme-color" content="#E05A50" />
   <meta name="msvalidate.01" content="2A8FB52AA7B700126FCED928B83D4268" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -291,6 +292,7 @@
     </div>
     <div class="search-field">
       <label for="mainSearch" data-i18n="searchLabel">Suche nach Beruf oder Projekt</label>
+      <span class="rovgo-ai-badge" dir="ltr">Ai</span>
     </div>
     <div class="main-search">
       <input type="text" id="mainSearch" autocomplete="off" placeholder="z. B. Maler …">
@@ -298,6 +300,7 @@
       <div class="search-suggestions" id="mainSuggestions"></div>
     </div>
     <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
+    <p class="rovgo-ai-notice" data-i18n="aiPrivacyNotice">Bitte keine sensiblen persönlichen Daten eingeben.</p>
   </section>
 
   <div class="section-wrap" id="sectorsSection">
@@ -437,6 +440,8 @@
       </div>
       <button type="button" id="chatSend" class="btn-primary" data-i18n="aiApply">Übernehmen</button>
     </div>
+    <p class="rovgo-ai-notice" data-i18n="aiPrivacyNotice">Bitte keine sensiblen persönlichen Daten eingeben.</p>
+    <div id="chatAiStatus" class="desc-assist-status" role="status" aria-live="polite"></div>
     <div class="desc-assist-status" id="descAssistStatus" aria-live="polite"></div>
     <div class="desc-assist-actions" id="descAssistActions" hidden>
       <button type="button" class="desc-undo-btn btn-secondary" id="descAssistUndo" data-i18n="aiAssistUndo">Rückgängig</button>
@@ -497,6 +502,8 @@
       <div class="desc-box span-2" id="descBox">
         <label for="descInput" data-i18n="descLabel">Beschreibung der Anfrage / gewünschte Dienstleistung</label>
         <textarea id="descInput" name="description" rows="4" required></textarea>
+        <button type="button" id="descAiButton" class="rovgo-ai-button" dir="ltr">ROVGO Ai</button>
+        <p class="rovgo-ai-notice" data-i18n="aiPrivacyNotice">Bitte keine sensiblen persönlichen Daten eingeben.</p>
         <div class="suggestions" id="descSuggestions"></div>
       </div>
       <div class="form-group" id="matchingModeGroup">
@@ -548,6 +555,8 @@
         <label for="professionInput" data-i18n="professionLabel">Beruf (EFZ / EBA)</label>
         <input type="text" id="professionInput" name="profession" autocomplete="off">
         <div class="suggestions" id="professionSuggestions"></div>
+        <button type="button" class="rovgo-ai-button" dir="ltr" data-rovgo-ai-open data-ai-target="main" data-ai-source="#professionInput">ROVGO Ai</button>
+        <p class="rovgo-ai-notice" data-i18n="aiPrivacyNotice">Bitte keine sensiblen persönlichen Daten eingeben.</p>
       </div>
       <label class="prefer-row" id="preferEfzRow"><input type="checkbox" name="preferEfzEba" id="preferEfzEba" value="1"> <span data-i18n="preferEfzEba">Bevorzugt mit EFZ / EBA</span></label>
       <label class="prefer-row signup-consent" id="signupConsentRow" hidden><input type="checkbox" name="consent" id="signupConsent" value="1"> <span data-i18n="signupConsent">Ich habe die Datenschutzerklärung (nDSG) und die AGB gelesen und stimme der Bearbeitung meiner Angaben zu.</span></label>
@@ -831,6 +840,7 @@
   <script src="/efz-eba-data.js?v=20261229m" defer></script>
   <script src="/rovgo-homepage.js?v=20261230c" defer></script>
   <script src="/rovgo-v4-final.js?v=20261230b" defer></script>
+  <script type="module" src="/rovgo-ai-widget.js"></script>
   <script src="/rovgo-v5-engine.js?v=20261229x" defer></script>
   <script src="/rovgo-v6-hypergrowth.js?v=20261229x" defer></script>
   <script src="/rovgo-v7-enterprise.js?v=20261229x" defer></script>
