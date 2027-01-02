@@ -8182,3 +8182,30 @@ Object.entries(REQUEST_ENTRY_COPY).forEach(function([lang, copy]) {
   window.ROVGO_I18N[lang].requestEntryHeading = copy[0];
   window.ROVGO_I18N[lang].requestEntryDescription = copy[1];
 });
+
+const SIGNUP_ACCOUNT_LINKS = {
+  de: ["Für Unternehmen", "Für Privat"],
+  en: ["For businesses", "For individuals"],
+  fr: ["Pour les entreprises", "Pour les particuliers"],
+  it: ["Per le aziende", "Per i privati"],
+  es: ["Para empresas", "Para particulares"],
+  ar: ["للشركات", "للأفراد"],
+  pt: ["Para empresas", "Para particulares"],
+  tr: ["İşletmeler için", "Bireyler için"],
+  nl: ["Voor bedrijven", "Voor particulieren"],
+  pl: ["Dla firm", "Dla osób prywatnych"],
+  ru: ["Для компаний", "Для частных лиц"],
+  uk: ["Для компаній", "Для приватних осіб"],
+  zh: ["企业用户", "个人用户"],
+  ja: ["企業向け", "個人向け"],
+  ko: ["기업용", "개인용"],
+  hi: ["व्यवसायों के लिए", "व्यक्तियों के लिए"],
+  sv: ["För företag", "För privatpersoner"],
+  el: ["Για επιχειρήσεις", "Για ιδιώτες"],
+  sq: ["Për bizneset", "Për individët"],
+  id: ["Untuk bisnis", "Untuk individu"]
+};
+Object.entries(SIGNUP_ACCOUNT_LINKS).forEach(function([lang, copy]) {
+  window.ROVGO_I18N[lang].signupForCompany = copy[0];
+  window.ROVGO_I18N[lang].signupForPrivate = copy[1];
+});

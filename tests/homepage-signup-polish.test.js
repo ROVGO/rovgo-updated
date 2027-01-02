@@ -61,9 +61,15 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     const navigation = index.match(/<div class="form-navigation">([\s\S]*?)<\/div>/);
     assert.ok(navigation);
     assert.match(navigation[1], /id="tabAnfrage"[^>]*aria-controls="requestDialog"/);
-    assert.match(navigation[1], /id="providerFormLink" href="#partner" data-i18n="tabFreeSignup"/);
+    assert.match(navigation[1], /id="providerCompanyLink" href="#partner" data-signup-account="company" data-i18n="signupForCompany">Für Unternehmen/);
+    assert.match(navigation[1], /id="providerPrivateLink" href="#partner" data-signup-account="private" data-i18n="signupForPrivate">Für Privat/);
     assert.match(index, /id="partner">[\s\S]*?id="providerFormHost"/);
     const pack = loadI18n();
+    assert.equal(pack.de.signupForCompany, 'Für Unternehmen');
+    assert.equal(pack.de.signupForPrivate, 'Für Privat');
+    const css = read('rovgo-ds.css');
+    assert.match(css, /\.form-navigation \{ display: grid; grid-template-columns: minmax\(0, 1fr\)/);
+    assert.match(css, /@media \(min-width: 640px\) \{ \.form-navigation \{ grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
     assert.match(index, /data-i18n="requestEntryHeading">Anfrage senden oder Anbieter werden</);
     assert.match(index, /data-i18n="requestEntryDescription">Wählen Sie Ihr Anliegen: Auftrag kostenlos anfragen oder als Unternehmen &amp; Privat registrieren\.</);
     assert.equal(pack.de.requestEntryHeading, 'Anfrage senden oder Anbieter werden');
@@ -73,10 +79,12 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
       assert.ok(pack[lang].tabFreeSignup, `${lang}.tabFreeSignup`);
       assert.ok(pack[lang].requestEntryHeading, `${lang}.requestEntryHeading`);
       assert.ok(pack[lang].requestEntryDescription, `${lang}.requestEntryDescription`);
+      assert.ok(pack[lang].signupForCompany, `${lang}.signupForCompany`);
+      assert.ok(pack[lang].signupForPrivate, `${lang}.signupForPrivate`);
     }
   });
 
-  it('opens customer inquiries separately and restores the provider form on close', () => {
+  it('opens inquiries and selects the requested provider account', () => {
     const source = read('rovgo-homepage.js');
     const start = source.indexOf('var triActiveTab =');
     const end = source.indexOf('setupTriCard();', start) + 'setupTriCard();'.length;
@@ -85,6 +93,8 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     const makeButton = (id) => ({
       addEventListener(type, handler) { events[`${id}:${type}`] = handler; }
     });
+    const companyLink = { ...makeButton('company'), getAttribute: () => 'company' };
+    const privateLink = { ...makeButton('private'), getAttribute: () => 'private' };
     const panel = {
       parentElement: null,
       setAttribute(name, value) { this[name] = value; }
@@ -118,11 +128,18 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
       earningModelBlock: {},
       signupConsentRow: {}
     };
+    let selectedAccount;
+    let scrolledTo;
     const context = {
-      document: { getElementById: (id) => nodes[id] || null },
+      document: {
+        getElementById: (id) => nodes[id] || null,
+        querySelectorAll: (selector) => selector === '[data-signup-account]' ? [companyLink, privateLink] : []
+      },
       translations: { de: {} },
       currentLang: 'de',
-      syncCompanyFields() {}
+      syncCompanyFields() {},
+      setAccountType(value) { selectedAccount = value; },
+      jumpToRequestForm(value) { scrolledTo = value; }
     };
     vm.runInNewContext(source.slice(start, end), context);
     assert.equal(panel.parentElement, providerHost);
@@ -145,19 +162,35 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     assert.equal(desc.required, false);
     assert.equal(desc.value, 'Unsubmitted inquiry');
     assert.equal(nodes.activeTabInput.value, 'Anmeldung');
+
+    for (const account of ['company', 'private']) {
+      let prevented = false;
+      events[`${account}:click`]({ preventDefault() { prevented = true; } });
+      assert.equal(prevented, true);
+      assert.equal(selectedAccount, account);
+      assert.equal(scrolledTo, 'anmeldung');
+      assert.equal(panel.parentElement, providerHost);
+      assert.equal(nodes.accountTypeBlock.hidden, false);
+      assert.equal(nodes.activeTabInput.value, 'Anmeldung');
+    }
   });
 
   it('hides provider-only fields during inquiries without clearing their values', () => {
     const source = read('rovgo-homepage.js');
     const start = source.indexOf('function syncCompanyFields()');
-    const end = source.indexOf('function setAccountType(', start);
+    const end = source.indexOf('function setupAccountToggle(', start);
     assert.ok(start !== -1 && end !== -1);
     const input = { value: 'Example business', disabled: false };
     const company = {
       classList: { toggle(name, active) { company.open = active; } },
       querySelectorAll: () => [input]
     };
-    const account = { value: 'company' };
+    const account = { value: 'company', dispatchEvent() {} };
+    const accountButtons = ['company', 'private'].map((type) => ({
+      getAttribute: () => type,
+      classList: { toggle() {} },
+      setAttribute(name, value) { this[name] = value; }
+    }));
     const customBlock = {};
     const customInput = { value: '', required: false };
     const nodes = {
@@ -170,8 +203,9 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
       triActiveTab: 'anfrage',
       document: {
         getElementById: (id) => nodes[id],
-        querySelectorAll: () => []
+        querySelectorAll: () => accountButtons
       },
+      Event: class {},
       syncBillingChoice() {}
     };
     vm.runInNewContext(source.slice(start, end), context);
@@ -197,6 +231,16 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     assert.equal(customBlock.hidden, false);
     assert.equal(customInput.required, true);
     assert.equal(customInput.value, 'Custom identity');
+
+    context.setAccountType('private');
+    assert.equal(account.value, 'private');
+    assert.equal(accountButtons[1]['aria-pressed'], 'true');
+    assert.equal(accountButtons[0]['aria-pressed'], 'false');
+    context.setAccountType('company');
+    assert.equal(account.value, 'company');
+    assert.equal(accountButtons[0]['aria-pressed'], 'true');
+    assert.equal(accountButtons[1]['aria-pressed'], 'false');
+    assert.equal(company.open, true);
   });
 
   it('updates search suggestions immediately from the first character', () => {

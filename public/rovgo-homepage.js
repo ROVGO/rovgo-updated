@@ -3688,6 +3688,14 @@
       const close = document.getElementById("requestDialogClose");
       const dialog = document.getElementById("requestDialog");
       if (button) button.addEventListener("click", function() { setTriTab("anfrage", true); });
+      document.querySelectorAll("[data-signup-account]").forEach(function(link) {
+        link.addEventListener("click", function(event) {
+          event.preventDefault();
+          setTriTab("anmeldung", false);
+          setAccountType(link.getAttribute("data-signup-account"));
+          jumpToRequestForm("anmeldung");
+        });
+      });
       if (close) close.addEventListener("click", function() { setTriTab("anmeldung", false); });
       if (dialog) dialog.addEventListener("close", function() {
         if (triActiveTab === "anfrage") setTriTab("anmeldung", false);

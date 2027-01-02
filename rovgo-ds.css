@@ -403,8 +403,9 @@ h2:has(+ .heading-accent),
 .request-entry { text-align: center; }
 .form-box.request-entry h2, #providerHeading { text-align: center; }
 .request-entry .tri-subtitle { text-align: center; }
-.form-navigation { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.form-navigation > * { flex: 1 1 220px; max-width: 360px; height: auto; padding: 10px 16px; overflow-wrap: anywhere; }
+.form-navigation { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 640px) { .form-navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.form-navigation > * { min-width: 0; width: 100%; height: auto; padding: 10px 16px; overflow-wrap: anywhere; }
 .request-open { min-height: 44px; padding: 10px 24px; }
 .provider-link { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; text-align: center; }
 .request-dialog {
