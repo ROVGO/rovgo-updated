@@ -60,6 +60,7 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     const index = read('index.html');
     const navigation = index.match(/<div class="form-navigation">([\s\S]*?)<\/div>/);
     assert.ok(navigation);
+    assert.equal((navigation[1].match(/class="btn-primary\b/g) || []).length, 3);
     assert.match(navigation[1], /id="tabAnfrage"[^>]*aria-controls="requestDialog"/);
     assert.match(navigation[1], /id="providerCompanyLink" href="#partner" data-signup-account="company" data-i18n="signupForCompany">Für Unternehmen/);
     assert.match(navigation[1], /id="providerPrivateLink" href="#partner" data-signup-account="private" data-i18n="signupForPrivate">Für Privat/);
