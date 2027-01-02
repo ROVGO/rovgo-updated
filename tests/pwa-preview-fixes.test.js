@@ -189,8 +189,8 @@ describe('PWA preview fixes', () => {
     const index = read('index.html');
     const app = read('app.html');
     const growth = read('rovgo-v6-hypergrowth.js');
-    assert.equal((index.match(/class="heading-accent/g) || []).length, 7);
-    assert.match(index, /id="tabAnmeldung"[\s\S]*?<span class="heading-accent" aria-hidden="true"><\/span>/);
+    assert.equal((index.match(/class="heading-accent/g) || []).length, 8);
+    assert.match(index, /id="providerHeading"[\s\S]*?<span class="heading-accent" aria-hidden="true"><\/span>/);
     assert.match(index, /id="rovgoAiTitle"[\s\S]*?<span class="heading-accent heading-accent-start"/);
     assert.match(index, /data-i18n="faqTitle"[\s\S]*?<span class="heading-accent" aria-hidden="true"><\/span>/);
     assert.match(index, /data-i18n="herzensTitle"[\s\S]*?<span class="heading-accent"/);
@@ -213,7 +213,7 @@ describe('PWA preview fixes', () => {
     assert.match(css, /accent-color: #E60000;/);
     assert.match(css, /\.prefer-row \{[\s\S]*grid-column: 1 \/ -1;/);
     assert.match(index, /<\/div>\s*<label class="prefer-row" id="preferEfzRow">/);
-    assert.match(index, /rovgo-ds\.css\?v=20270101c/);
+    assert.match(index, /rovgo-ds\.css\?v=20270102a/);
     assert.match(read('sw.js'), /rovgo-v31-pwa/);
     assert.match(read('rovgo-homepage.js'), /\[A-Z\]\[A-Za-z0-9\+\]/);
     assert.match(read('rovgo-homepage.js'), /rovgo-brand rovgo-brand-text/);

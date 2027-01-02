@@ -56,6 +56,129 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     assert.match(css, /\.billing-interval-block > div\.choice-row > label:has\(input:disabled\)/);
   });
 
+  it('opens customer inquiries separately and restores the provider form on close', () => {
+    const source = read('rovgo-homepage.js');
+    const start = source.indexOf('var triActiveTab =');
+    const end = source.indexOf('setupTriCard();', start) + 'setupTriCard();'.length;
+    assert.ok(start !== -1 && end > start);
+    const events = {};
+    const makeButton = (id) => ({
+      addEventListener(type, handler) { events[`${id}:${type}`] = handler; }
+    });
+    const panel = {
+      parentElement: null,
+      setAttribute(name, value) { this[name] = value; }
+    };
+    const providerHost = { appendChild(child) { child.parentElement = this; } };
+    const requestHost = { appendChild(child) { child.parentElement = this; } };
+    const dialog = {
+      open: false,
+      addEventListener(type, handler) { events[`dialog:${type}`] = handler; },
+      showModal() { this.open = true; },
+      close() { this.open = false; events['dialog:close'](); }
+    };
+    const desc = { required: false, value: 'Unsubmitted inquiry', focus() { this.focused = true; } };
+    const nodes = {
+      partner: { classList: { contains: () => true } },
+      triPanelMain: panel,
+      providerFormHost: providerHost,
+      requestFormHost: requestHost,
+      requestDialog: dialog,
+      tabAnfrage: makeButton('request'),
+      requestDialogClose: makeButton('close'),
+      triCardSubtitle: {},
+      activeTabInput: { setAttribute() {} },
+      mainFormSubmit: {},
+      recurrenceGroup: {},
+      matchingModeGroup: {},
+      descBox: {},
+      descInput: desc,
+      preferEfzRow: {},
+      accountTypeBlock: {},
+      earningModelBlock: {},
+      signupConsentRow: {}
+    };
+    const context = {
+      document: { getElementById: (id) => nodes[id] || null },
+      translations: { de: {} },
+      currentLang: 'de',
+      syncCompanyFields() {}
+    };
+    vm.runInNewContext(source.slice(start, end), context);
+    assert.equal(panel.parentElement, providerHost);
+    assert.equal(nodes.accountTypeBlock.hidden, false);
+    assert.equal(nodes.descBox.hidden, true);
+    assert.equal(nodes.activeTabInput.value, 'Anmeldung');
+
+    events['request:click']();
+    assert.equal(dialog.open, true);
+    assert.equal(panel.parentElement, requestHost);
+    assert.equal(nodes.accountTypeBlock.hidden, true);
+    assert.equal(nodes.descBox.hidden, false);
+    assert.equal(desc.required, true);
+    assert.equal(desc.focused, true);
+    assert.equal(nodes.activeTabInput.value, 'Anfrage senden');
+
+    dialog.close();
+    assert.equal(panel.parentElement, providerHost);
+    assert.equal(nodes.accountTypeBlock.hidden, false);
+    assert.equal(desc.required, false);
+    assert.equal(desc.value, 'Unsubmitted inquiry');
+    assert.equal(nodes.activeTabInput.value, 'Anmeldung');
+  });
+
+  it('hides provider-only fields during inquiries without clearing their values', () => {
+    const source = read('rovgo-homepage.js');
+    const start = source.indexOf('function syncCompanyFields()');
+    const end = source.indexOf('function setAccountType(', start);
+    assert.ok(start !== -1 && end !== -1);
+    const input = { value: 'Example business', disabled: false };
+    const company = {
+      classList: { toggle(name, active) { company.open = active; } },
+      querySelectorAll: () => [input]
+    };
+    const account = { value: 'company' };
+    const customBlock = {};
+    const customInput = { value: '', required: false };
+    const nodes = {
+      accountTypeSelect: account,
+      companyFields: company,
+      customEntityTypeBlock: customBlock,
+      customEntityTypeInput: customInput
+    };
+    const context = {
+      triActiveTab: 'anfrage',
+      document: {
+        getElementById: (id) => nodes[id],
+        querySelectorAll: () => []
+      },
+      syncBillingChoice() {}
+    };
+    vm.runInNewContext(source.slice(start, end), context);
+    context.syncCompanyFields();
+    assert.equal(company.open, false);
+    assert.equal(input.disabled, true);
+    assert.equal(input.value, 'Example business');
+    context.triActiveTab = 'anmeldung';
+    context.syncCompanyFields();
+    assert.equal(company.open, true);
+    assert.equal(input.disabled, false);
+    assert.equal(input.value, 'Example business');
+
+    account.value = 'other';
+    customInput.value = 'Custom identity';
+    context.triActiveTab = 'anfrage';
+    context.syncCompanyFields();
+    assert.equal(customBlock.hidden, true);
+    assert.equal(customInput.required, false);
+    assert.equal(customInput.value, 'Custom identity');
+    context.triActiveTab = 'anmeldung';
+    context.syncCompanyFields();
+    assert.equal(customBlock.hidden, false);
+    assert.equal(customInput.required, true);
+    assert.equal(customInput.value, 'Custom identity');
+  });
+
   it('updates search suggestions immediately from the first character', () => {
     const source = read('rovgo-homepage.js');
     const start = source.indexOf('function setupUnifiedSearch(');

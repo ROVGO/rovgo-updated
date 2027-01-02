@@ -90,9 +90,9 @@ describe('static fallbacks and legal owner', () => {
     assert.match(index, /id="paymentModalTitle"/);
     assert.match(index, /id="paymentAccountType"/);
     assert.match(index, /src="\/pricingConfig\.js\?v=20261228g"/);
-    assert.match(index, /data-tri-tab="anfrage"/);
-    assert.match(index, /data-tri-tab="anmeldung"/);
-    assert.equal(index.includes('data-tri-tab="schnell"'), false);
+    assert.match(index, /id="tabAnfrage" aria-haspopup="dialog" aria-controls="requestDialog"/);
+    assert.match(index, /id="providerFormHost"/);
+    assert.match(index, /id="requestFormHost"/);
     assert.equal(index.includes('id="quickRequestForm"'), false);
   });
 

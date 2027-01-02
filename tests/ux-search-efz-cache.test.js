@@ -177,18 +177,18 @@ describe('fast unified search and official EFZ/EBA professions', () => {
 });
 
 describe('form UX cleanup and zero repetition', () => {
-  it('keeps two top tabs, one launch badge, and the nDSG notice only in the footer', () => {
+  it('separates inquiry from signup, keeps one launch badge, and places the nDSG notice in the footer', () => {
     const index = read('index.html');
     const homepage = read('rovgo-homepage.js');
-    assert.equal((index.match(/class="tri-tab(?: |")/g) || []).length, 2);
-    assert.match(index, /id="tabAnfrage"[\s\S]*Anfrage senden/);
-    assert.match(index, /id="tabAnmeldung"[\s\S]*Für Unternehmen &amp; Privat/);
+    assert.equal((index.match(/class="tri-tab(?: |")/g) || []).length, 0);
+    assert.match(index, /id="tabAnfrage"[^>]*aria-controls="requestDialog"/);
+    assert.match(index, /id="providerHeading"[^>]*>Ihr Anbieterprofil/);
     assert.equal(index.includes('id="tabSchnell"'), false);
     assert.equal(index.includes('Schnell anfragen'), false);
     assert.match(index, /data-account="private"/);
     assert.match(index, /data-account="company"/);
-    assert.match(read('rovgo-ds.css'), /\.tri-tabs \{\s*display: grid;\s*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
-    assert.match(homepage, /const order = \["anfrage", "anmeldung"\]/);
+    assert.match(homepage, /var triActiveTab = "anmeldung"/);
+    assert.match(homepage, /dialog\.showModal\(\)/);
     assert.equal((index.match(/data-i18n="launchBadge"/g) || []).length, 1);
     assert.match(index, /id="founderSpotsLive" data-i18n="launchBadge">Offizieller Start: Januar 2027</);
     assert.equal(index.includes('Noch 199 von 199 Gründerplätzen frei'), false);

@@ -34,7 +34,7 @@
   <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="icon" href="/icons/favicon-16.png" type="image/png" sizes="16x16" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="stylesheet" href="/rovgo-ds.css?v=20270101c" />
+  <link rel="stylesheet" href="/rovgo-ds.css?v=20270102a" />
   <link rel="stylesheet" href="/rovgo-ai-widget.css" />
   <meta name="theme-color" content="#E05A50" />
   <meta name="msvalidate.01" content="2A8FB52AA7B700126FCED928B83D4268" />
@@ -451,14 +451,18 @@
   </section>
 
   <section class="tri-request" id="quickRequestSection" aria-label="Anfrage">
-    <div class="form-box tri-card" id="partner">
-      <div class="tri-tabs" role="tablist" aria-label="Anfrage">
-        <button type="button" class="tri-tab is-active" role="tab" id="tabAnfrage" data-tri-tab="anfrage" aria-controls="triPanelMain" aria-selected="true" tabindex="0" data-i18n="requestTitle">Anfrage senden</button>
-        <button type="button" class="tri-tab" role="tab" id="tabAnmeldung" data-tri-tab="anmeldung" aria-controls="triPanelMain" aria-selected="false" tabindex="-1" data-i18n="tabFreeSignup">Für Unternehmen &amp; Privat</button>
-      </div>
+    <div class="form-box request-entry">
+      <h2 data-i18n="requestTitle">Anfrage senden</h2>
       <span class="heading-accent" aria-hidden="true"></span>
-      <p class="tri-subtitle" id="triCardSubtitle" data-i18n="tabRequestSubtitle">Beschreiben Sie den Auftrag. Wir leiten ihn an passende Anbieter weiter.</p>
-      <div class="tri-panel" role="tabpanel" id="triPanelMain" aria-labelledby="tabAnfrage">
+      <p class="tri-subtitle" data-i18n="tabRequestSubtitle">Beschreiben Sie den Auftrag. Wir leiten ihn an passende Anbieter weiter.</p>
+      <button type="button" class="btn-primary request-open" id="tabAnfrage" aria-haspopup="dialog" aria-controls="requestDialog" data-i18n="requestTitle">Anfrage senden</button>
+    </div>
+    <div class="form-box tri-card" id="partner">
+      <h2 id="providerHeading" data-i18n="tabSignupSubtitle">Ihr Anbieterprofil</h2>
+      <span class="heading-accent" aria-hidden="true"></span>
+      <div id="providerFormHost">
+      <div class="tri-panel" role="region" id="triPanelMain" aria-labelledby="providerHeading">
+      <p class="tri-subtitle" id="triCardSubtitle" data-i18n="tabSignupSubtitle">Ihr Anbieterprofil</p>
     <form id="mainForm" class="form-grid" novalidate>
       <div class="form-alert span-2" id="mainAlert" role="alert"></div>
       <div class="account-block span-2" id="accountTypeBlock" hidden>
@@ -625,7 +629,15 @@
       <div class="confirmation span-2" id="mainConfirm"></div>
     </form>
       </div>
+      </div>
     </div>
+    <dialog class="request-dialog" id="requestDialog" aria-labelledby="requestDialogTitle">
+      <div class="request-dialog-header">
+        <h2 id="requestDialogTitle" data-i18n="requestTitle">Anfrage senden</h2>
+        <button type="button" class="btn-secondary" id="requestDialogClose" data-i18n="closeModal">Schliessen</button>
+      </div>
+      <div id="requestFormHost"></div>
+    </dialog>
   </section>
 
   <div class="section-wrap" id="faqSection" style="max-width: 800px;">
@@ -846,7 +858,7 @@
   <script src="/i18n.js?v=20270101b" defer></script>
   <script src="/pricingConfig.js?v=20261228g" defer></script>
   <script src="/efz-eba-data.js?v=20261229m" defer></script>
-  <script src="/rovgo-homepage.js?v=20261230c" defer></script>
+  <script src="/rovgo-homepage.js?v=20270102a" defer></script>
   <script src="/rovgo-v4-final.js?v=20261230b" defer></script>
   <script type="module" src="/rovgo-ai-widget.js"></script>
   <script src="/rovgo-v5-engine.js?v=20261229x" defer></script>

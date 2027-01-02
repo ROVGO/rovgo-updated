@@ -400,6 +400,19 @@ h2:has(+ .heading-accent),
   max-width: 920px; margin: 0 auto 32px; background: var(--rg-white);
   border: 1px solid var(--rg-border); border-radius: var(--rg-radius-lg); padding: 20px;
 }
+.request-entry { text-align: center; }
+.form-box.request-entry h2, #providerHeading { text-align: center; }
+.request-entry .tri-subtitle { text-align: center; }
+.request-open { min-height: 44px; padding: 10px 24px; }
+.request-dialog {
+  width: min(920px, calc(100% - 24px)); max-height: calc(100% - 24px);
+  border: 1px solid var(--rg-border); border-radius: var(--rg-radius-lg);
+  padding: 20px; color: var(--rg-text); background: var(--rg-white);
+}
+.request-dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+.request-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.request-dialog-header h2 { margin: 0; color: #b63d34; }
+#providerFormHost .tri-subtitle { display: none; }
 .form-box h2, #faqSection h2, #trackSection h2 { color: #E05A50; font-size: var(--rg-fs-xl); margin: 0 0 8px; text-align: start; }
 #faqSection h2, #trackSection h2 { text-align: center; }
 .tri-tabs {

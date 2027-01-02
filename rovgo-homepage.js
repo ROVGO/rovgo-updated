@@ -1211,18 +1211,20 @@
       const select = document.getElementById("accountTypeSelect");
       const box = document.getElementById("companyFields");
       if (!select || !box) return;
-      const isCompany = select.value === "company";
+      const isSignup = typeof triActiveTab === "undefined" || triActiveTab === "anmeldung";
+      const isCompany = select.value === "company" && isSignup;
+      const isCustomType = select.value === "other" && isSignup;
       const customTypeBlock = document.getElementById("customEntityTypeBlock");
       const customTypeInput = document.getElementById("customEntityTypeInput");
-      if (customTypeBlock) customTypeBlock.hidden = select.value !== "other";
+      if (customTypeBlock) customTypeBlock.hidden = !isCustomType;
       if (customTypeInput) {
-        customTypeInput.required = select.value === "other";
+        customTypeInput.required = isCustomType;
         if (select.value !== "other") customTypeInput.value = "";
       }
       box.classList.toggle("open", isCompany);
       box.querySelectorAll("input").forEach(function(input) {
         input.disabled = !isCompany;
-        if (!isCompany) input.value = "";
+        if (select.value !== "company") input.value = "";
       });
       syncBillingChoice();
       document.querySelectorAll(".account-toggle-btn").forEach(function(btn) {
@@ -3197,11 +3199,16 @@
       return (!code || code === "ROVGO") ? tget("aiTipOther") : (tget("aiTip" + code) || tget("aiTipOther"));
     }
 
-    function jumpToRequestForm() {
-      const card = document.getElementById("partner") || document.getElementById("mainForm");
-      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
-      const desc = document.getElementById("descInput");
-      if (desc) desc.focus({ preventScroll: true });
+    function jumpToRequestForm(mode) {
+      const signup = mode === "anmeldung";
+      setTriTab(signup ? "anmeldung" : "anfrage", false);
+      if (signup) {
+        const card = document.getElementById("partner");
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        const desc = document.getElementById("descInput");
+        if (desc) desc.focus({ preventScroll: true });
+      }
     }
 
     function setSelectedSector(code) {
@@ -3618,7 +3625,7 @@
     }
 
 
-    var triActiveTab = "anfrage";
+    var triActiveTab = "anmeldung";
     function triText(key, fallback) {
       const t = translations[currentLang] || translations.de;
       return (t && t[key]) || (translations.de && translations.de[key]) || fallback;
@@ -3627,16 +3634,12 @@
       const card = document.getElementById("partner");
       if (!card || !card.classList.contains("tri-card")) return;
       const tab = triActiveTab === "anmeldung" ? "anmeldung" : "anfrage";
-      card.querySelectorAll("[data-tri-tab]").forEach(function(btn) {
-        const on = btn.getAttribute("data-tri-tab") === tab;
-        btn.setAttribute("aria-selected", on ? "true" : "false");
-        btn.classList.toggle("is-active", on);
-        btn.tabIndex = on ? 0 : -1;
-      });
       const mainPanel = document.getElementById("triPanelMain");
+      const panelHost = document.getElementById(tab === "anfrage" ? "requestFormHost" : "providerFormHost");
       if (mainPanel) {
+        if (panelHost && mainPanel.parentElement !== panelHost) panelHost.appendChild(mainPanel);
         mainPanel.hidden = false;
-        mainPanel.setAttribute("aria-labelledby", tab === "anfrage" ? "tabAnfrage" : "tabAnmeldung");
+        mainPanel.setAttribute("aria-labelledby", tab === "anfrage" ? "requestDialogTitle" : "providerHeading");
       }
       const subtitle = document.getElementById("triCardSubtitle");
       if (subtitle) {
@@ -3667,29 +3670,27 @@
       if (earningModelBlock) earningModelBlock.hidden = tab !== "anmeldung";
       const signupConsentRow = document.getElementById("signupConsentRow");
       if (signupConsentRow) signupConsentRow.hidden = tab !== "anmeldung";
+      syncCompanyFields();
     }
     function setTriTab(tab, focusTab) {
-      if (tab !== "anmeldung" && tab !== "anfrage") tab = "anfrage";
+      if (tab !== "anmeldung" && tab !== "anfrage") tab = "anmeldung";
       triActiveTab = tab; syncTriCard();
-      if (focusTab) { const btn = document.querySelector('[data-tri-tab="' + tab + '"]'); if (btn) btn.focus(); }
+      const dialog = document.getElementById("requestDialog");
+      if (dialog && tab === "anfrage" && !dialog.open) dialog.showModal();
+      if (dialog && tab === "anmeldung" && dialog.open) dialog.close();
+      if (focusTab && tab === "anfrage") {
+        const input = document.getElementById("descInput");
+        if (input) input.focus();
+      }
     }
     function setupTriCard() {
-      const list = document.querySelector(".tri-tabs");
-      if (!list) return;
-      list.addEventListener("click", function(e) {
-        const btn = e.target.closest("[data-tri-tab]");
-        if (btn) setTriTab(btn.getAttribute("data-tri-tab"), false);
-      });
-      list.addEventListener("keydown", function(e) {
-        const order = ["anfrage", "anmeldung"];
-        const rtl = document.documentElement.dir === "rtl";
-        let idx = order.indexOf(triActiveTab);
-        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-          e.preventDefault();
-          const dir = e.key === "ArrowRight" ? 1 : -1;
-          setTriTab(order[(idx + (rtl ? -dir : dir) + order.length) % order.length], true);
-        } else if (e.key === "Home") { e.preventDefault(); setTriTab(order[0], true); }
-        else if (e.key === "End") { e.preventDefault(); setTriTab(order[order.length - 1], true); }
+      const button = document.getElementById("tabAnfrage");
+      const close = document.getElementById("requestDialogClose");
+      const dialog = document.getElementById("requestDialog");
+      if (button) button.addEventListener("click", function() { setTriTab("anfrage", true); });
+      if (close) close.addEventListener("click", function() { setTriTab("anmeldung", false); });
+      if (dialog) dialog.addEventListener("close", function() {
+        if (triActiveTab === "anfrage") setTriTab("anmeldung", false);
       });
       syncTriCard();
     }
@@ -3765,7 +3766,7 @@
         e.preventDefault();
         closeOverlay("paymentModal");
         setTriTab("anmeldung", false);
-        jumpToRequestForm();
+        jumpToRequestForm("anmeldung");
       });
     }
 
