@@ -64,9 +64,15 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     assert.match(navigation[1], /id="providerFormLink" href="#partner" data-i18n="tabFreeSignup"/);
     assert.match(index, /id="partner">[\s\S]*?id="providerFormHost"/);
     const pack = loadI18n();
+    assert.match(index, /data-i18n="requestEntryHeading">Anfrage senden oder Anbieter werden</);
+    assert.match(index, /data-i18n="requestEntryDescription">Wählen Sie Ihr Anliegen: Auftrag kostenlos anfragen oder als Unternehmen &amp; Privat registrieren\.</);
+    assert.equal(pack.de.requestEntryHeading, 'Anfrage senden oder Anbieter werden');
+    assert.equal(pack.de.requestEntryDescription, 'Wählen Sie Ihr Anliegen: Auftrag kostenlos anfragen oder als Unternehmen & Privat registrieren.');
     for (const lang of LANGS) {
       assert.ok(pack[lang].requestTitle, `${lang}.requestTitle`);
       assert.ok(pack[lang].tabFreeSignup, `${lang}.tabFreeSignup`);
+      assert.ok(pack[lang].requestEntryHeading, `${lang}.requestEntryHeading`);
+      assert.ok(pack[lang].requestEntryDescription, `${lang}.requestEntryDescription`);
     }
   });
 

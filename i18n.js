@@ -8155,3 +8155,30 @@ Object.entries(SUBSCRIPTION_PLAN_COPY).forEach(function([lang, copy]) {
   window.ROVGO_I18N[lang].planVip = copy[1];
   window.ROVGO_I18N[lang].planMonthlyOnly = copy[2];
 });
+
+const REQUEST_ENTRY_COPY = {
+  de: ["Anfrage senden oder Anbieter werden", "Wählen Sie Ihr Anliegen: Auftrag kostenlos anfragen oder als Unternehmen & Privat registrieren."],
+  en: ["Send a request or become a provider", "Choose what you need: send a service request for free or register as a business or individual."],
+  fr: ["Envoyer une demande ou devenir prestataire", "Choisissez votre démarche : envoyez gratuitement une demande de service ou inscrivez-vous comme entreprise ou particulier."],
+  it: ["Invia una richiesta o diventa fornitore", "Scegli cosa desideri fare: invia gratuitamente una richiesta di servizio oppure registrati come azienda o privato."],
+  es: ["Enviar una solicitud o ser proveedor", "Elige lo que necesitas: envía gratis una solicitud de servicio o regístrate como empresa o particular."],
+  ar: ["أرسل طلبًا أو كن مقدم خدمة", "اختر ما تحتاجه: أرسل طلب خدمة مجانًا أو سجّل كشركة أو فرد."],
+  pt: ["Enviar um pedido ou ser prestador", "Escolha o que pretende: envie gratuitamente um pedido de serviço ou registe-se como empresa ou particular."],
+  tr: ["Talep gönderin veya hizmet sağlayıcı olun", "İhtiyacınızı seçin: Ücretsiz bir hizmet talebi gönderin veya işletme ya da bireysel olarak kaydolun."],
+  nl: ["Een aanvraag indienen of aanbieder worden", "Kies wat u wilt doen: dien gratis een aanvraag voor een dienst in of registreer u als bedrijf of particulier."],
+  pl: ["Wyślij zapytanie lub zostań usługodawcą", "Wybierz, czego potrzebujesz: wyślij bezpłatne zapytanie o usługę lub zarejestruj się jako firma albo osoba prywatna."],
+  ru: ["Отправить запрос или стать исполнителем", "Выберите, что вам нужно: бесплатно отправьте запрос на услугу или зарегистрируйтесь как компания либо частное лицо."],
+  uk: ["Надіслати запит або стати виконавцем", "Оберіть, що вам потрібно: безкоштовно надішліть запит на послугу або зареєструйтеся як компанія чи приватна особа."],
+  zh: ["发送需求或成为服务商", "请选择您的需求：免费发布服务需求，或以企业或个人身份注册。"],
+  ja: ["依頼を送信する、またはサービス提供者になる", "目的をお選びください。サービスの依頼を無料で送信するか、企業または個人として登録できます。"],
+  ko: ["요청 보내기 또는 서비스 제공자 되기", "원하는 항목을 선택하세요. 서비스 요청을 무료로 보내거나 기업 또는 개인으로 가입할 수 있습니다."],
+  hi: ["अनुरोध भेजें या सेवा प्रदाता बनें", "अपनी आवश्यकता चुनें: सेवा के लिए निःशुल्क अनुरोध भेजें या व्यवसाय अथवा व्यक्ति के रूप में पंजीकरण करें।"],
+  sv: ["Skicka en förfrågan eller bli leverantör", "Välj vad du vill göra: skicka en kostnadsfri tjänsteförfrågan eller registrera dig som företag eller privatperson."],
+  el: ["Στείλτε αίτημα ή γίνετε πάροχος", "Επιλέξτε τι χρειάζεστε: στείλτε δωρεάν αίτημα για υπηρεσία ή εγγραφείτε ως επιχείρηση ή ιδιώτης."],
+  sq: ["Dërgoni një kërkesë ose bëhuni ofrues", "Zgjidhni çfarë ju nevojitet: dërgoni falas një kërkesë për shërbim ose regjistrohuni si biznes apo individ."],
+  id: ["Kirim permintaan atau menjadi penyedia", "Pilih kebutuhan Anda: kirim permintaan layanan secara gratis atau daftar sebagai bisnis maupun individu."]
+};
+Object.entries(REQUEST_ENTRY_COPY).forEach(function([lang, copy]) {
+  window.ROVGO_I18N[lang].requestEntryHeading = copy[0];
+  window.ROVGO_I18N[lang].requestEntryDescription = copy[1];
+});
