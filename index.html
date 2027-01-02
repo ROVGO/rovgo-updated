@@ -34,7 +34,7 @@
   <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="icon" href="/icons/favicon-16.png" type="image/png" sizes="16x16" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="stylesheet" href="/rovgo-ds.css?v=20270102c" />
+  <link rel="stylesheet" href="/rovgo-ds.css?v=20270102d" />
   <link rel="stylesheet" href="/rovgo-ai-widget.css" />
   <meta name="theme-color" content="#E05A50" />
   <meta name="msvalidate.01" content="2A8FB52AA7B700126FCED928B83D4268" />
@@ -498,8 +498,10 @@
         <fieldset class="billing-interval-block" id="billingIntervalBlock">
           <legend data-i18n="billingIntervalLabel">Billing interval</legend>
           <div class="choice-row">
-            <label><input type="radio" name="billing_interval" value="monthly" checked> <span data-i18n="billingMonthly">Monthly</span></label>
-            <label><input type="radio" name="billing_interval" value="yearly"> <span data-i18n="billingYearly">Yearly</span></label>
+            <input type="radio" name="billing_interval" value="monthly" id="billingMonthly" checked>
+            <label for="billingMonthly"><span data-i18n="billingMonthly">Monthly</span></label>
+            <input type="radio" name="billing_interval" value="yearly" id="billingYearly">
+            <label for="billingYearly"><span data-i18n="billingYearly">Yearly</span></label>
           </div>
           <fieldset class="choice-row subscription-plan-choices" id="subscriptionPlanChoices">
             <legend data-i18n="subscriptionPlanLabel">Monthly plans · prices depend on country</legend>

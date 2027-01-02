@@ -46,14 +46,65 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     }
   });
 
-  it('centers signup headings and presents billing choices as responsive circles', () => {
+  it('centers signup headings and presents billing intervals as accessible rectangular choices', () => {
     const css = read('rovgo-ds.css');
     assert.equal(css, read('public/rovgo-ds.css'));
     assert.match(css, /\.account-block > \.field-label,[\s\S]*?\.billing-interval-block > legend \{[^}]*text-align: center/);
-    assert.match(css, /\.earning-model-row > label,[\s\S]*?\.billing-interval-block > div\.choice-row > label \{[^}]*aspect-ratio: 1;[^}]*border-radius: 50%/);
-    assert.match(css, /\.billing-interval-block > div\.choice-row \{ grid-template-columns: repeat\(2,/);
+    assert.match(css, /\.earning-model-row > label \{[^}]*aspect-ratio: 1;[^}]*border-radius: 50%/);
+    assert.match(css, /\.billing-interval-block > div\.choice-row \{[^}]*grid-template-columns: repeat\(2,[^}]*gap: 16px/);
+    assert.match(css, /\.billing-interval-block > div\.choice-row > input \{[^}]*position: absolute;[^}]*width: 1px;[^}]*clip: rect\(0, 0, 0, 0\)/);
+    assert.match(css, /\.billing-interval-block > div\.choice-row > label \{[^}]*border: 2px solid #e5e7eb;[^}]*border-radius: 12px;[^}]*background: #fff/);
+    assert.match(css, /\.billing-interval-block > div\.choice-row > input:checked \+ label \{[^}]*border-color: #dc2626; color: #dc2626; font-weight: 700/);
+    assert.match(css, /\.billing-interval-block > div\.choice-row > input:focus \+ label/);
     assert.match(css, /@media \(max-width: 440px\) \{\s*\.earning-model-row \{ grid-template-columns: 1fr;/);
-    assert.match(css, /\.billing-interval-block > div\.choice-row > label:has\(input:disabled\)/);
+    assert.match(css, /\.billing-interval-block > div\.choice-row > input:disabled \+ label/);
+    const index = read('index.html');
+    assert.match(index, /name="billing_interval" value="monthly" id="billingMonthly" checked>\s*<label for="billingMonthly">/);
+    assert.match(index, /name="billing_interval" value="yearly" id="billingYearly">\s*<label for="billingYearly">/);
+  });
+
+  it('keeps the existing monthly and yearly availability rules', () => {
+    const source = read('rovgo-homepage.js');
+    const start = source.indexOf('function syncBillingChoice()');
+    const end = source.indexOf('document.querySelectorAll(\'input[name="earning_model"]\')', start);
+    assert.ok(start !== -1 && end !== -1);
+    const model = { value: 'subscription' };
+    const account = { value: 'company' };
+    const yearly = { checked: true, disabled: false };
+    const monthly = { checked: false };
+    const basic = { checked: false };
+    const nodes = {
+      accountTypeSelect: account,
+      billingIntervalBlock: {},
+      subscriptionPlanChoices: {},
+      businessPlanMonthlyOnly: {},
+      customBillingOfferBlock: {},
+      customBillingOfferInput: { value: '' }
+    };
+    const context = {
+      document: {
+        getElementById: (id) => nodes[id] || null,
+        querySelector(selector) {
+          if (selector === 'input[name="earning_model"]:checked') return model;
+          if (selector === 'input[name="billing_interval"][value="yearly"]') return yearly;
+          if (selector === 'input[name="billing_interval"][value="monthly"]') return monthly;
+          if (selector === 'input[name="subscription_plan"][value="basic"]') return basic;
+          return null;
+        }
+      }
+    };
+    vm.runInNewContext(source.slice(start, end), context);
+    context.syncBillingChoice();
+    assert.equal(yearly.disabled, true);
+    assert.equal(monthly.checked, true);
+    assert.equal(nodes.billingIntervalBlock.hidden, false);
+    account.value = 'private';
+    context.syncBillingChoice();
+    assert.equal(yearly.disabled, false);
+    assert.equal(basic.checked, true);
+    model.value = 'commission';
+    context.syncBillingChoice();
+    assert.equal(nodes.billingIntervalBlock.hidden, true);
   });
 
   it('offers clear entry points for customer inquiries and provider signup', () => {

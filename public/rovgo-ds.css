@@ -453,13 +453,10 @@ h2:has(+ .heading-accent),
 }
 .earning-model-block { display: flex; flex-direction: column; gap: 8px; }
 .earning-model-hint, .muted { margin: 0; color: var(--rg-muted); font-size: var(--rg-fs-sm); line-height: 1.45; }
-.earning-model-row,
-.billing-interval-block > div.choice-row {
+.earning-model-row {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
 }
-.billing-interval-block > div.choice-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.earning-model-row > label,
-.billing-interval-block > div.choice-row > label {
+.earning-model-row > label {
   width: min(100%, 180px); aspect-ratio: 1; justify-self: center;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 6px; padding: 18px; border: 2px solid #7d8791;
@@ -467,17 +464,39 @@ h2:has(+ .heading-accent),
   font-size: 13px; font-weight: 700; line-height: 1.2;
   text-align: center; overflow-wrap: anywhere; cursor: pointer;
 }
-.earning-model-row > label:has(input:checked),
-.billing-interval-block > div.choice-row > label:has(input:checked) {
+.earning-model-row > label:has(input:checked) {
   border-color: var(--rg-red-soft); background: #fff7f6; box-shadow: 0 0 0 3px rgba(224, 90, 80, 0.14);
 }
-.earning-model-row > label:has(input:focus-visible),
-.billing-interval-block > div.choice-row > label:has(input:focus-visible) {
+.earning-model-row > label:has(input:focus-visible) {
   outline: 3px solid rgba(224, 90, 80, 0.3); outline-offset: 3px;
 }
-.earning-model-row > label:has(input:disabled),
-.billing-interval-block > div.choice-row > label:has(input:disabled) {
+.earning-model-row > label:has(input:disabled) {
   opacity: 0.55; cursor: not-allowed;
+}
+.billing-interval-block > div.choice-row {
+  position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+}
+.billing-interval-block > div.choice-row > input {
+  position: absolute; width: 1px; height: 1px; min-height: 0;
+  padding: 0; margin: -1px; border: 0; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap;
+}
+.billing-interval-block > div.choice-row > label {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 56px; padding: 12px; border: 2px solid #e5e7eb;
+  border-radius: 12px; background: #fff; color: #1f2937;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  font-size: 14px; font-weight: 500; line-height: 1.2;
+  text-align: center; overflow-wrap: anywhere; cursor: pointer;
+}
+.billing-interval-block > div.choice-row > input:checked + label {
+  border-color: #dc2626; color: #dc2626; font-weight: 700;
+}
+.billing-interval-block > div.choice-row > input:focus + label {
+  outline: 3px solid rgba(224, 90, 80, 0.5); outline-offset: 3px;
+}
+.billing-interval-block > div.choice-row > input:disabled + label {
+  opacity: 0.65; cursor: not-allowed;
 }
 .billing-interval-block {
   border: 1px solid var(--rg-border); border-radius: var(--rg-radius);
