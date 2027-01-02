@@ -46,6 +46,16 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     }
   });
 
+  it('centers signup headings and presents billing choices as responsive circles', () => {
+    const css = read('rovgo-ds.css');
+    assert.equal(css, read('public/rovgo-ds.css'));
+    assert.match(css, /\.account-block > \.field-label,[\s\S]*?\.billing-interval-block > legend \{[^}]*text-align: center/);
+    assert.match(css, /\.earning-model-row > label,[\s\S]*?\.billing-interval-block > div\.choice-row > label \{[^}]*aspect-ratio: 1;[^}]*border-radius: 50%/);
+    assert.match(css, /\.billing-interval-block > div\.choice-row \{ grid-template-columns: repeat\(2,/);
+    assert.match(css, /@media \(max-width: 440px\) \{\s*\.earning-model-row \{ grid-template-columns: 1fr;/);
+    assert.match(css, /\.billing-interval-block > div\.choice-row > label:has\(input:disabled\)/);
+  });
+
   it('updates search suggestions immediately from the first character', () => {
     const source = read('rovgo-homepage.js');
     const start = source.indexOf('function setupUnifiedSearch(');

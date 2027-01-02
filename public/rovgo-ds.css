@@ -427,22 +427,46 @@ h2:has(+ .heading-accent),
   background: #fbfbfc; font-weight: 600;
 }
 .prefer-row:hover { border-color: #5f6872; }
+.account-block > .field-label,
+.earning-model-block > .field-label,
+.billing-interval-block > legend {
+  display: block; width: 100%; min-height: 0; margin: 0 0 12px;
+  color: #b63d34; font-size: clamp(18px, 2vw, 22px); font-weight: 800;
+  line-height: 1.25; text-align: center;
+}
 .earning-model-block { display: flex; flex-direction: column; gap: 8px; }
 .earning-model-hint, .muted { margin: 0; color: var(--rg-muted); font-size: var(--rg-fs-sm); line-height: 1.45; }
-.earning-model-row { min-height: 44px; }
-.earning-model-row > label {
-  display: flex; align-items: flex-start; gap: 8px; min-height: 44px;
-  padding: 10px 12px; border: 1px solid var(--rg-border);
-  border-radius: var(--rg-radius); background: var(--rg-white);
+.earning-model-row,
+.billing-interval-block > div.choice-row {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
 }
-.earning-model-row > label:has(input:checked) {
-  border-color: var(--rg-red-soft); background: #fff7f6;
+.billing-interval-block > div.choice-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.earning-model-row > label,
+.billing-interval-block > div.choice-row > label {
+  width: min(100%, 180px); aspect-ratio: 1; justify-self: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; padding: 18px; border: 2px solid #7d8791;
+  border-radius: 50%; background: #fbfbfc; color: var(--rg-text);
+  font-size: 13px; font-weight: 700; line-height: 1.2;
+  text-align: center; overflow-wrap: anywhere; cursor: pointer;
+}
+.earning-model-row > label:has(input:checked),
+.billing-interval-block > div.choice-row > label:has(input:checked) {
+  border-color: var(--rg-red-soft); background: #fff7f6; box-shadow: 0 0 0 3px rgba(224, 90, 80, 0.14);
+}
+.earning-model-row > label:has(input:focus-visible),
+.billing-interval-block > div.choice-row > label:has(input:focus-visible) {
+  outline: 3px solid rgba(224, 90, 80, 0.3); outline-offset: 3px;
+}
+.earning-model-row > label:has(input:disabled),
+.billing-interval-block > div.choice-row > label:has(input:disabled) {
+  opacity: 0.55; cursor: not-allowed;
 }
 .billing-interval-block {
   border: 1px solid var(--rg-border); border-radius: var(--rg-radius);
   padding: 10px 12px; margin: 0; min-width: 0;
 }
-.billing-interval-block legend { padding-inline: 5px; font-size: var(--rg-fs-sm); font-weight: 700; }
+.billing-interval-block > legend { padding-inline: 5px; }
 .custom-entity-type-block, .custom-billing-offer-block { min-width: 0; }
 .custom-billing-offer-block { margin-top: 0; }
 .custom-entity-type-block[hidden], .custom-billing-offer-block[hidden],
@@ -663,8 +687,14 @@ footer .privacy-note { color: #d1d5db; max-width: 860px; margin: 18px auto 0; li
   .main-phone-row { flex-direction: row; }
   .main-phone-row .combo { width: 112px; flex: 0 0 112px; }
 }
+@media (max-width: 768px) {
+  .earning-model-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 600px) {
   .account-toggle { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 440px) {
+  .earning-model-row { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .header-inner { flex-direction: column; gap: 10px; }
