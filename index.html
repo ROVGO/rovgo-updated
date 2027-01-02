@@ -34,7 +34,7 @@
   <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="icon" href="/icons/favicon-16.png" type="image/png" sizes="16x16" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <link rel="stylesheet" href="/rovgo-ds.css?v=20270102a" />
+  <link rel="stylesheet" href="/rovgo-ds.css?v=20270102b" />
   <link rel="stylesheet" href="/rovgo-ai-widget.css" />
   <meta name="theme-color" content="#E05A50" />
   <meta name="msvalidate.01" content="2A8FB52AA7B700126FCED928B83D4268" />
@@ -455,7 +455,10 @@
       <h2 data-i18n="requestTitle">Anfrage senden</h2>
       <span class="heading-accent" aria-hidden="true"></span>
       <p class="tri-subtitle" data-i18n="tabRequestSubtitle">Beschreiben Sie den Auftrag. Wir leiten ihn an passende Anbieter weiter.</p>
-      <button type="button" class="btn-primary request-open" id="tabAnfrage" aria-haspopup="dialog" aria-controls="requestDialog" data-i18n="requestTitle">Anfrage senden</button>
+      <div class="form-navigation">
+        <button type="button" class="btn-primary request-open" id="tabAnfrage" aria-haspopup="dialog" aria-controls="requestDialog" data-i18n="requestTitle">Anfrage senden</button>
+        <a class="btn-secondary provider-link" id="providerFormLink" href="#partner" data-i18n="tabFreeSignup">Für Unternehmen &amp; Privat</a>
+      </div>
     </div>
     <div class="form-box tri-card" id="partner">
       <h2 id="providerHeading" data-i18n="tabSignupSubtitle">Ihr Anbieterprofil</h2>

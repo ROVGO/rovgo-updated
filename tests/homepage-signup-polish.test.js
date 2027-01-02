@@ -56,6 +56,20 @@ describe('homepage partner CTA, signup model, and payment modal', () => {
     assert.match(css, /\.billing-interval-block > div\.choice-row > label:has\(input:disabled\)/);
   });
 
+  it('offers clear entry points for customer inquiries and provider signup', () => {
+    const index = read('index.html');
+    const navigation = index.match(/<div class="form-navigation">([\s\S]*?)<\/div>/);
+    assert.ok(navigation);
+    assert.match(navigation[1], /id="tabAnfrage"[^>]*aria-controls="requestDialog"/);
+    assert.match(navigation[1], /id="providerFormLink" href="#partner" data-i18n="tabFreeSignup"/);
+    assert.match(index, /id="partner">[\s\S]*?id="providerFormHost"/);
+    const pack = loadI18n();
+    for (const lang of LANGS) {
+      assert.ok(pack[lang].requestTitle, `${lang}.requestTitle`);
+      assert.ok(pack[lang].tabFreeSignup, `${lang}.tabFreeSignup`);
+    }
+  });
+
   it('opens customer inquiries separately and restores the provider form on close', () => {
     const source = read('rovgo-homepage.js');
     const start = source.indexOf('var triActiveTab =');
